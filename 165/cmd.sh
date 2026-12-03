@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读**。第三轮 165 摸底，闭环两个问题：
-#   1) devdrv_sysfs_bdf_to_devid 的真实内容/格式（宿主机 + 容器内），
-#      验证现有解析器；并直接调用容器内已安装插件做只读映射验证；
-#   2) 容器内已安装的 kunpeng_affinity 来源、版本、是否 editable，
-#      以及 SGLang 的运行/历史配置（KUNPENG_AFFINITY_*、启动命令）。
-#   不装包、不改配置、不启服务、不跑推理。
+# 本次：**写入**。165 上第一次真实 E2E（SGLang 0.5.18 + 昇腾 910B + kunpeng-affinity 补丁）：
+#   1) 在 /home/models、/home/AgentDemo 下发现可运行的因果语言模型（排除 embedding，
+#      优先最小且带 tokenizer），超过 MODEL_LIMIT_GB（默认 55）则要求显式指定；
+#   2) 更新 /home/qch/tools/sglang_new 的 tmp/kunpeng-affinity-sglang-ascend 分支；
+#   3) 执行 e2e/run_e2e.sh：起一次性容器、打 10 个 patch、装独立 dist、单元测试、
+#      单卡启动 SGLang 并发一次 /v1/completions，核对插件注册与 scheduler 亲和性。
+#   只占 NPU 0；容器退出即删除（KEEP=1 保留）。模型可用 MODEL=/path 覆盖。
+#   若确认 NPU 0 空闲但前置检查误报，可 FORCE=1 重跑。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,107 +17,154 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+REPO="${REPO:-/home/qch/tools/sglang_new}"
+BRANCH="tmp/kunpeng-affinity-sglang-ascend"
+GIT_URL="https://gitcode.com/qinchenghan/sglang_new.git"
+MODEL_LIMIT_GB="${MODEL_LIMIT_GB:-55}"
+MODEL_PICK="$DIR/tmp/model.pick"
+
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 165 昇腾环境摸底 第三轮（只读；含容器内只读插件映射验证）"
+  echo "### script: 165 昇腾 SGLang kunpeng-affinity 首次真实 E2E（写入；仅 NPU 0）"
   echo
   set -x
 
-  echo "== A. 宿主机 devdrv 映射属性真实内容 =="
-  for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 \
-             0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0; do
-    d="/sys/bus/pci/devices/$bdf"
-    echo "--- $bdf"
-    echo "dev_id=$(cat "$d/dev_id" 2>/dev/null)"
-    echo "davinci_dev_id=$(cat "$d/davinci_dev_id" 2>/dev/null)"
-    echo "davinci_dev_num=$(cat "$d/davinci_dev_num" 2>/dev/null)"
-    echo "devdrv_sysfs_bdf_to_devid:"
-    cat "$d/devdrv_sysfs_bdf_to_devid" 2>/dev/null || echo "(read failed)"
-  done
+  echo "== A. 发现可用模型 =="
+  python3 - "$MODEL_PICK" "$MODEL_LIMIT_GB" <<'PY'
+import json
+import os
+import sys
 
-  echo
-  echo "== B. 容器内：映射属性内容 + 已安装插件事实 =="
-  C=sglang-serve-new
-  timeout 60 docker exec "$C" bash -lc '
-    set +e
-    echo "-- 容器内 devdrv 映射属性（0000:c1:00.0） --"
-    ls -l /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid 2>/dev/null
-    cat /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid 2>/dev/null || echo "(read failed)"
-    echo "-- 容器内 dev_id / davinci_dev_id --"
-    for b in 0000:01:00.0 0000:41:00.0 0000:81:00.0 0000:c1:00.0; do
-      echo "$b dev_id=$(cat /sys/bus/pci/devices/$b/dev_id 2>/dev/null) davinci_dev_id=$(cat /sys/bus/pci/devices/$b/davinci_dev_id 2>/dev/null)"
-    done
-    echo "-- kunpeng_affinity 安装信息 --"
-    python3 - <<'"'"'PY'"'"'
-import importlib.metadata as md
-import kunpeng_affinity
-print("dist version:", md.version("kunpeng-affinity"))
-print("package file:", kunpeng_affinity.__file__)
-dist = md.distribution("kunpeng-affinity")
-print("dist location:", dist.locate_file(""))
-print("dist files sample:", [str(f) for f in (dist.files or [])][:15])
-try:
-    import kunpeng_affinity.providers.ascend_sysfs as m
-    print("ascend_sysfs file:", m.__file__)
-    import inspect
-    print("has snapshot_metadata in adapter:",
-          "snapshot_metadata" in inspect.getsource(__import__("kunpeng_affinity.adapters.sglang_generic", fromlist=["x"])))
-    src = inspect.getsource(m)
-    print("has devdrv constant:", "devdrv_sysfs_bdf_to_devid" in src)
-except Exception as exc:
-    print("provider inspect failed:", type(exc).__name__, exc)
-PY
-    echo "-- 插件只读映射验证（不占 NPU，仅 sysfs） --"
-    timeout 60 python3 - <<'"'"'PY'"'"'
-import os, traceback
-print("ASCEND_RT_VISIBLE_DEVICES =", os.environ.get("ASCEND_RT_VISIBLE_DEVICES"))
-try:
-    from kunpeng_affinity.providers.ascend_sysfs import AscendSysfsProvider
-    p = AscendSysfsProvider()
-    table = p._read_mapping()
-    print("parsed BDF-to-devid table:", table)
-except Exception:
-    traceback.print_exc()
+pick_file = sys.argv[1]
+limit_gb = float(sys.argv[2])
+roots = ["/home/models", "/home/AgentDemo", "/home"]
+skip_prefix = ("/home/qch",)
+skip_names = {".git", "node_modules", "__pycache__", "kap-e2e", "site", "sglang-src"}
+skip_words = ("embedding",)
 
-try:
-    from kunpeng_affinity.adapters.sglang_generic import resolve_sglang_numa_node
-    for i in range(8):
+found = {}
+for root in roots:
+    if not os.path.isdir(root):
+        continue
+    for dirpath, dirnames, filenames in os.walk(root):
+        depth = dirpath[len(root):].count(os.sep)
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if not d.startswith(".") and d not in skip_names
+            and not any(os.path.join(dirpath, d).startswith(p) for p in skip_prefix)
+        )
+        if any(dirpath.startswith(p) for p in skip_prefix):
+            dirnames[:] = []
+            continue
+        if depth >= 4:
+            dirnames[:] = []
+        if "config.json" not in filenames:
+            continue
+        model_dir = dirpath
+        dirnames[:] = []
+        if model_dir in found:
+            continue
         try:
-            print(f"gpu_id={i} numa_node={resolve_sglang_numa_node(i, provider='ascend-sysfs-pci')}")
-        except Exception as exc:
-            print(f"gpu_id={i} FAILED {type(exc).__name__}: {exc}")
-except Exception:
-    traceback.print_exc()
+            with open(os.path.join(model_dir, "config.json"), errors="replace") as fh:
+                cfg = json.load(fh)
+        except (OSError, json.JSONDecodeError):
+            continue
+        archs = cfg.get("architectures") or []
+        haystack = " ".join(archs).lower() + " " + model_dir.lower()
+        if any(w in haystack for w in skip_words):
+            continue
+        has_tok = any(
+            os.path.exists(os.path.join(model_dir, f))
+            for f in ("tokenizer.json", "tokenizer_config.json", "tokenizer.model")
+        )
+        total = 0
+        try:
+            for dp, _, fs in os.walk(model_dir):
+                for f in fs:
+                    fp = os.path.join(dp, f)
+                    if os.path.isfile(fp) and not os.path.islink(fp):
+                        total += os.path.getsize(fp)
+        except OSError:
+            total = -1
+        found[model_dir] = (total, has_tok, archs)
+
+rows = sorted(found.items(), key=lambda kv: (kv[1][0] if kv[1][0] > 0 else 1 << 62))
+print(f"{'size_GB':>9}  {'tokenizer':<9}  path")
+cands = []
+for path, (total, has_tok, archs) in rows:
+    gb = total / (1024 ** 3) if total > 0 else -1
+    print(f"{gb:9.2f}  {str(has_tok):<9}  {path}  {','.join(archs)}")
+    if has_tok and total > 0:
+        cands.append((gb, path))
+
+pick, pick_gb = "", ""
+if cands:
+    pick_gb, pick = cands[0]
+with open(pick_file, "w") as fh:
+    fh.write(f"{pick}\n{pick_gb if pick else ''}\n")
+print(f"-- 选择: {pick or '(无)'}  {pick_gb and f'{pick_gb:.2f}GB'}")
+print(f"-- 阈值: {limit_gb:.0f}GB")
 PY
-    echo "-- 容器内进程与 SGLang 启动方式 --"
-    ps -eo pid,ppid,etime,args | grep -iE "sglang|launch_server" | grep -v grep | head -10
-    echo "-- 相关环境变量（当前 exec 环境） --"
-    env | grep -E "KUNPENG_AFFINITY|SGLANG_|ASCEND_RT_VISIBLE" | sort
-    echo "-- 容器入口 --"
-    command -v sglang || true
-    ls -l /sgl-workspace/sglang/python/sglang/version.py 2>/dev/null || true
-  ' 2>&1 | head -260 || true
+
+  PICKED="$(sed -n '1p' "$MODEL_PICK" 2>/dev/null)"
+  PICK_GB="$(sed -n '2p' "$MODEL_PICK" 2>/dev/null)"
+  if [ -n "${MODEL:-}" ]; then
+    echo "-- 使用指定模型: $MODEL"
+  elif [ -n "$PICKED" ] && [ -f "$PICKED/config.json" ]; then
+    if [ "${FORCE:-0}" = "1" ] || [ -z "$PICK_GB" ] || \
+       python3 -c "import sys; sys.exit(0 if float('$PICK_GB') <= float('$MODEL_LIMIT_GB') else 1)"; then
+      MODEL="$PICKED"
+      echo "-- 使用发现的最小模型: $MODEL (${PICK_GB}GB)"
+    else
+      echo "!! 最小可用模型 ${PICK_GB}GB 超过阈值 ${MODEL_LIMIT_GB}GB"
+      echo "!! 请用 MODEL=/path/to/model 指定，或 FORCE=1 强制尝试"
+      exit 2
+    fi
+  else
+    echo "!! 未发现带 tokenizer 的非 embedding 模型"
+    echo "!! 请用 MODEL=/path/to/model 指定"
+    exit 2
+  fi
 
   echo
-  echo "== C. 历史运行痕迹（只读） =="
-  timeout 60 docker exec sglang-serve-new bash -lc '
-    echo "-- 最近容器日志里的插件/启动痕迹 --"
-    ls -lt /workspace 2>/dev/null | head -10
-    ls -lt /model 2>/dev/null | head -20
-    ls -lt /root 2>/dev/null | head -10
-    find /workspace /model /root -maxdepth 2 -iname "*kunpeng*" 2>/dev/null | head -20
-  ' 2>&1 | head -120 || true
-  echo "-- docker logs 尾部（只读，最近 30 行） --"
-  timeout 30 docker logs --tail 30 sglang-serve-new 2>&1 | tail -30 || true
-  echo "-- 宿主侧 /home 下 kunpeng 相关目录 --"
-  find /home -maxdepth 3 -iname "*kunpeng*" 2>/dev/null | head -30 || true
+  echo "== B. 更新临时分支 $BRANCH =="
+  if [ -d "$REPO/.git" ]; then
+    echo "-- 已存在仓库: $REPO"
+    GIT_TERMINAL_PROMPT=0 git -C "$REPO" fetch -q origin "$BRANCH" || {
+      echo "!! fetch 失败（检查 /home/qch/tools/sglang_new 的 remote 与凭据）"; exit 3; }
+    CUR="$(git -C "$REPO" rev-parse --abbrev-ref HEAD 2>/dev/null)"
+    if [ "$CUR" != "$BRANCH" ]; then
+      git -C "$REPO" checkout -q "$BRANCH" || {
+        echo "!! 切换到 $BRANCH 失败，当前分支 $CUR，工作区："
+        git -C "$REPO" status --short
+        exit 3; }
+    fi
+    git -C "$REPO" merge -q --ff-only "origin/$BRANCH" || {
+      echo "!! 无法快进到 origin/$BRANCH（本地可能有改动），工作区："
+      git -C "$REPO" status --short
+      exit 3; }
+  else
+    mkdir -p "$(dirname "$REPO")"
+    GIT_TERMINAL_PROMPT=0 git clone -q --branch "$BRANCH" --single-branch "$GIT_URL" "$REPO" || {
+      echo "!! clone 失败：$GIT_URL ($BRANCH)"; exit 3; }
+  fi
+  git -C "$REPO" log --oneline -1
+  ls "$REPO/patch"/*.patch | wc -l
+
+  echo
+  echo "== C. 运行 E2E =="
+  MODEL="$MODEL" FORCE="${FORCE:-0}" KEEP="${KEEP:-0}" bash "$REPO/e2e/run_e2e.sh"
+  rc=$?
 
   set +x
   echo
-  echo "### 完成：以上均为只读探测；请 push 回本仓，结果在 $OUT 的相对路径。"
+  echo "### E2E exit: $rc"
+  echo "### 完成：结果见上方 PASS/FAIL；serve.log 在 /home/qch/kap-e2e/serve.log"
+  echo "### 请 push 回本仓，日志在 $OUT 的相对路径。"
   # ---- 命令结束 ----
+  exit "$rc"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
