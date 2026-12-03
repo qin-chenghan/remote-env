@@ -1,0 +1,158 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-03T06:11:02Z
+### script: 165 昇腾 SGLang kunpeng-affinity 首次真实 E2E（写入；仅 NPU 0）
+
++ echo '== A. 发现可用模型 =='
+== A. 发现可用模型 ==
++ python3 - /home/qch/tools/remote-env/165/tmp/model.pick 55
+  size_GB  tok    weights   path
+     0.01  True   True      /home/models/Meta-Llama-3.1-8B  LlamaForCausalLM
+     0.93  True   True      /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct  Qwen2ForCausalLM
+     2.31  True   True      /home/models/Llama-3.2-1B  LlamaForCausalLM
+     2.59  True   True      /home/yrg/code/openpangu-embedded-1b-model  PanguEmbeddedForCausalLM
+     5.15  True   True      /home/AgentDemo/VLLM-Qwen3-30B-A3B-W8A8  Qwen3MoeForCausalLM
+    14.19  True   True      /home/models/DeepSeek-R1-Distill-Qwen-7B  Qwen2ForCausalLM
+    23.22  True   True      /home/data/models/Qwen3-4B  Qwen3ForCausalLM
+    27.53  True   True      /home/models/DeepSeek-R1-Distill-Qwen-14B  Qwen2ForCausalLM
+    34.66  True   True      /home/AgentDemo/Qwen/Qwen3.6-27B-w8a8  Qwen3_5ForConditionalGeneration
+    39.84  True   True      /home/AgentDemo/Qwen/Qwen3-32B-W8A8  Qwen3ForCausalLM
+    61.03  True   True      /home/models/DeepSeek-R1-Distill-Qwen-32B  Qwen2ForCausalLM
+    85.76  True   True      /home/models/DeepSeek-R1-Distill-Llama-70B-W8A8  LlamaForCausalLM
+    85.79  True   True      /home/models/Meta-Llama-3.1-70B-Instruct_w8a8FA3  LlamaForCausalLM
+    85.79  True   True      /home/models/llama3.1-70b/Meta-Llama  LlamaForCausalLM
+   135.44  True   True      /home/AgentDemo/Qwen2.5-72B-Instruct  Qwen2ForCausalLM
+   205.79  True   True      /home/AgentDemo/GLM-4.5-Air  Glm4MoeForCausalLM
+   279.49  True   True      /home/AgentDemo/DeepSeek-V4-Flash-w8a8-mtp  DeepseekV4ForCausalLM
+   293.11  True   True      /home/AgentDemo/DeepSeek-V4-Flash-0731-w8a8  DeepseekV4ForCausalLM
+   342.02  True   True      /home/AgentDemo/GLM-4.7-W8A8  Glm4MoeForCausalLM
+   391.31  True   True      /home/AgentDemo/GLM-5.1-w4a8  GlmMoeDsaForCausalLM
+   720.92  True   True      /home/AgentDemo/GLM-5.2-W8A8  GlmMoeDsaForCausalLM
+-- 选择: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct  0.93GB
+-- 阈值: 55GB
+++ sed -n 1p /home/qch/tools/remote-env/165/tmp/model.pick
++ PICKED=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
+++ sed -n 2p /home/qch/tools/remote-env/165/tmp/model.pick
++ PICK_GB=0.9309532316401601
++ '[' -n '' ']'
++ '[' -n /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct ']'
++ '[' -f /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct/config.json ']'
++ '[' 0 = 1 ']'
++ '[' -z 0.9309532316401601 ']'
++ python3 -c 'import sys; sys.exit(0 if float('\''0.9309532316401601'\'') <= float('\''55'\'') else 1)'
++ MODEL=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
++ echo '-- 使用发现的最小模型: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct (0.9309532316401601GB)'
+-- 使用发现的最小模型: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct (0.9309532316401601GB)
++ echo
+
++ echo '== B. 更新临时分支 tmp/kunpeng-affinity-sglang-ascend =='
+== B. 更新临时分支 tmp/kunpeng-affinity-sglang-ascend ==
++ '[' -d /home/qch/tools/sglang_new/.git ']'
++ echo '-- 已存在仓库: /home/qch/tools/sglang_new'
+-- 已存在仓库: /home/qch/tools/sglang_new
++ GIT_TERMINAL_PROMPT=0
++ git -C /home/qch/tools/sglang_new fetch -q origin tmp/kunpeng-affinity-sglang-ascend
+++ git -C /home/qch/tools/sglang_new rev-parse --abbrev-ref HEAD
++ CUR=tmp/kunpeng-affinity-sglang-ascend
++ '[' tmp/kunpeng-affinity-sglang-ascend '!=' tmp/kunpeng-affinity-sglang-ascend ']'
++ git -C /home/qch/tools/sglang_new merge -q --ff-only origin/tmp/kunpeng-affinity-sglang-ascend
++ git -C /home/qch/tools/sglang_new log --oneline -1
+0e73752 refactor: 共用模块对齐 vLLM 线并精简 SGLang 适配层
++ ls /home/qch/tools/sglang_new/patch/0001-sglang_0.5.18-add-kunpeng-affinity-adapter-layer.patch /home/qch/tools/sglang_new/patch/0002-sglang_0.5.18-add-kunpeng-affinity-core.patch /home/qch/tools/sglang_new/patch/0003-sglang_0.5.18-add-kunpeng-affinity-topology.patch /home/qch/tools/sglang_new/patch/0004-sglang_0.5.18-add-kunpeng-affinity-providers.patch /home/qch/tools/sglang_new/patch/0005-sglang_0.5.18-add-kunpeng-affinity-policy-config.patch /home/qch/tools/sglang_new/patch/0006-sglang_0.5.18-wire-kunpeng-affinity-plugin.patch /home/qch/tools/sglang_new/patch/0007-sglang_0.5.18-add-kunpeng-affinity-sglang-tests.patch /home/qch/tools/sglang_new/patch/0008-sglang_0.5.18-add-kunpeng-affinity-ascend-provider-tests.patch /home/qch/tools/sglang_new/patch/0009-sglang_0.5.18-add-kunpeng-affinity-core-tests.patch /home/qch/tools/sglang_new/patch/0010-sglang_0.5.18-add-kunpeng-affinity-iluvatar-provider-tests.patch
++ wc -l
+10
++ echo
+
++ echo '== C. 运行 E2E =='
+== C. 运行 E2E ==
++ MODEL=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
++ FORCE=0
++ KEEP=0
++ SERVE_LOG_COPY=/home/qch/tools/remote-env/165/tmp/serve-20261203-141102.log
++ bash /home/qch/tools/sglang_new/e2e/run_e2e.sh
+### 165 SGLang patch E2E  time=2026-12-03T14:11:04+08:00  container=kap-e2e-20261203-141104
+### image=quay.io/ascend/sglang:v0.5.18-cann9.0.0-910b
+### model=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct  npu=0  expect node=6 cpus=144-167
+
+== 0. 预检 ==
+-- NPU 0 空闲 --
+
+== 1. 启动独立测试容器 ==
+-- 容器内基础检查 --
+Python 3.11.15
+torch 2.10.0+cpu torch_npu 2.10.0 npu_count 1
+(numactl 缺失，将走 SGLANG_NUMA_BIND_V2=0 进程内绑定)
+/usr/bin/git
+/usr/local/python3.11.15/bin/pytest
+-r--r----- 1 root root 4096 Oct  8 09:23 /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid
+
+== 2. 重建上游源码基线并应用 patch 序列 ==
+applied 0001-sglang_0.5.18-add-kunpeng-affinity-adapter-layer.patch
+applied 0002-sglang_0.5.18-add-kunpeng-affinity-core.patch
+applied 0003-sglang_0.5.18-add-kunpeng-affinity-topology.patch
+applied 0004-sglang_0.5.18-add-kunpeng-affinity-providers.patch
+applied 0005-sglang_0.5.18-add-kunpeng-affinity-policy-config.patch
+applied 0006-sglang_0.5.18-wire-kunpeng-affinity-plugin.patch
+applied 0007-sglang_0.5.18-add-kunpeng-affinity-sglang-tests.patch
+applied 0008-sglang_0.5.18-add-kunpeng-affinity-ascend-provider-tests.patch
+applied 0009-sglang_0.5.18-add-kunpeng-affinity-core-tests.patch
+applied 0010-sglang_0.5.18-add-kunpeng-affinity-iluvatar-provider-tests.patch
+
+== 3. 安装 patch 版本插件（独立 dist，--target） ==
+-- 移除镜像内旧的 kunpeng_affinity 插件 dist（仅本测试容器） --
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+dist version: 0.1.0+e2e
+entry points: [('kunpeng_affinity.sglang_plugin:register', 'kunpeng-affinity-plugin')]
+
+== 4. 容器内单元测试 ==
+....[kunpeng-affinity] registered SGLang NUMA query hook version=0.5.18 mode=auto provider=auto; SGLang confirms application with its Applied hook log
+...[kunpeng-affinity] decision=skip source=generic generic_attempted=false fallback=framework_native gpu=0 code=CALL_SITE_UNSUPPORTED: SGLang data-parallel NUMA fallback is not validated (dp_size=2)
+[kunpeng-affinity] decision=fail source=generic generic_attempted=false fallback=none gpu=0 code=CALL_SITE_UNSUPPORTED: SGLang data-parallel NUMA fallback is not validated (dp_size=2)
+...........................
+----------------------------------------------------------------------
+Ran 106 tests in 0.558s
+
+OK
+
+== 5. 启动 SGLang（单卡） ==
+pid=1544
+-- 等待服务就绪（最多 600s）--
+[wait 30s] [2026-12-03 06:13:58] Using default HuggingFace chat template with detected content format: string
+[wait 60s] [2026-12-03 06:14:45] INFO:     127.0.0.1:43478 - "GET /health HTTP/1.1" 503 Service Unavailable
+[wait 90s] [2026-12-03 06:15:17] INFO:     127.0.0.1:53154 - "GET /health HTTP/1.1" 503 Service Unavailable
+服务已就绪
+
+== 6. 发一次请求 ==
+model id: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
+[{"index": 0, "text": "\n\nI am trying to create a program", "logprobs": null, "finish_reason": "length", "matched_stop": null}]
+
+== 7. 插件日志与 NUMA 绑定核验 ==
+-- 插件日志 --
+[kunpeng-affinity] registered SGLang NUMA query hook version=0.5.18 mode=auto provider=auto; SGLang confirms application with its Applied hook log
+[kunpeng-affinity] registered SGLang NUMA query hook version=0.5.18 mode=auto provider=auto; SGLang confirms application with its Applied hook log
+[2026-12-03 06:14:14] [kunpeng-affinity] SGLang generic NUMA fallback selected node=6 gpu=0
+
+-- scheduler 进程亲和性 --
+pid=1955   pid 1955's current affinity list: 144-167  [sglang::scheduler                                                               ]
+pid=1956   pid 1956's current affinity list: 0-191  [sglang::detokenizer                                                             ]
+
+-- 期望：scheduler 进程 Cpus_allowed_list 落在 144-167（node 6，NPU 0）--
+pid=1955 Cpus_allowed_list:	144-167
+scheduler affinity: Cpus_allowed_list:	144-167
+
+== 8. 汇总 ==
+PASS  plugin registered
+PASS  generic fallback used
+PASS  no plugin load failure
+PASS  scheduler cpus (144-167)
+
+### 日志: /home/qch/kap-e2e/e2e-20261203-141104.log
+### serve.log: /home/qch/kap-e2e/serve.log
+### 源码/补丁: /home/qch/kap-e2e/sglang-src  /home/qch/tools/sglang_new/patch
+### 已删除测试容器 kap-e2e-20261203-141104
++ rc=0
++ set +x
+
+### E2E exit: 0
+### 完成：结果见上方 PASS/FAIL；serve.log 在 /home/qch/kap-e2e/serve.log
+### 请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261203-141102.log 的相对路径。
