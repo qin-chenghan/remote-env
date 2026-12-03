@@ -1,0 +1,381 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-03T01:54:25Z
+### script: 165 昇腾环境摸底 第三轮（只读；含容器内只读插件映射验证）
+
++ echo '== A. 宿主机 devdrv 映射属性真实内容 =='
+== A. 宿主机 devdrv 映射属性真实内容 ==
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:01:00.0
++ echo '--- 0000:01:00.0'
+--- 0000:01:00.0
+++ cat /sys/bus/pci/devices/0000:01:00.0/dev_id
++ echo dev_id=4
+dev_id=4
+++ cat /sys/bus/pci/devices/0000:01:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:01:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:01:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:02:00.0
++ echo '--- 0000:02:00.0'
+--- 0000:02:00.0
+++ cat /sys/bus/pci/devices/0000:02:00.0/dev_id
++ echo dev_id=5
+dev_id=5
+++ cat /sys/bus/pci/devices/0000:02:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:02:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:02:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:41:00.0
++ echo '--- 0000:41:00.0'
+--- 0000:41:00.0
+++ cat /sys/bus/pci/devices/0000:41:00.0/dev_id
++ echo dev_id=6
+dev_id=6
+++ cat /sys/bus/pci/devices/0000:41:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:41:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:41:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:42:00.0
++ echo '--- 0000:42:00.0'
+--- 0000:42:00.0
+++ cat /sys/bus/pci/devices/0000:42:00.0/dev_id
++ echo dev_id=7
+dev_id=7
+++ cat /sys/bus/pci/devices/0000:42:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:42:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:42:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:81:00.0
++ echo '--- 0000:81:00.0'
+--- 0000:81:00.0
+++ cat /sys/bus/pci/devices/0000:81:00.0/dev_id
++ echo dev_id=2
+dev_id=2
+++ cat /sys/bus/pci/devices/0000:81:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:81:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:81:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:82:00.0
++ echo '--- 0000:82:00.0'
+--- 0000:82:00.0
+++ cat /sys/bus/pci/devices/0000:82:00.0/dev_id
++ echo dev_id=3
+dev_id=3
+++ cat /sys/bus/pci/devices/0000:82:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:82:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:82:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:c1:00.0
++ echo '--- 0000:c1:00.0'
+--- 0000:c1:00.0
+++ cat /sys/bus/pci/devices/0000:c1:00.0/dev_id
++ echo dev_id=0
+dev_id=0
+++ cat /sys/bus/pci/devices/0000:c1:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:c1:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ for bdf in 0000:01:00.0 0000:02:00.0 0000:41:00.0 0000:42:00.0 0000:81:00.0 0000:82:00.0 0000:c1:00.0 0000:c2:00.0
++ d=/sys/bus/pci/devices/0000:c2:00.0
++ echo '--- 0000:c2:00.0'
+--- 0000:c2:00.0
+++ cat /sys/bus/pci/devices/0000:c2:00.0/dev_id
++ echo dev_id=1
+dev_id=1
+++ cat /sys/bus/pci/devices/0000:c2:00.0/davinci_dev_id
++ echo davinci_dev_id=0
+davinci_dev_id=0
+++ cat /sys/bus/pci/devices/0000:c2:00.0/davinci_dev_num
++ echo davinci_dev_num=1
+davinci_dev_num=1
++ echo devdrv_sysfs_bdf_to_devid:
+devdrv_sysfs_bdf_to_devid:
++ cat /sys/bus/pci/devices/0000:c2:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
++ echo
+
++ echo '== B. 容器内：映射属性内容 + 已安装插件事实 =='
+== B. 容器内：映射属性内容 + 已安装插件事实 ==
++ C=sglang-serve-new
++ timeout 60 docker exec sglang-serve-new bash -lc '
+    set +e
+    echo "-- 容器内 devdrv 映射属性（0000:c1:00.0） --"
+    ls -l /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid 2>/dev/null
+    cat /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid 2>/dev/null || echo "(read failed)"
+    echo "-- 容器内 dev_id / davinci_dev_id --"
+    for b in 0000:01:00.0 0000:41:00.0 0000:81:00.0 0000:c1:00.0; do
+      echo "$b dev_id=$(cat /sys/bus/pci/devices/$b/dev_id 2>/dev/null) davinci_dev_id=$(cat /sys/bus/pci/devices/$b/davinci_dev_id 2>/dev/null)"
+    done
+    echo "-- kunpeng_affinity 安装信息 --"
+    python3 - <<'\''PY'\''
+import importlib.metadata as md
+import kunpeng_affinity
+print("dist version:", md.version("kunpeng-affinity"))
+print("package file:", kunpeng_affinity.__file__)
+dist = md.distribution("kunpeng-affinity")
+print("dist location:", dist.locate_file(""))
+print("dist files sample:", [str(f) for f in (dist.files or [])][:15])
+try:
+    import kunpeng_affinity.providers.ascend_sysfs as m
+    print("ascend_sysfs file:", m.__file__)
+    import inspect
+    print("has snapshot_metadata in adapter:",
+          "snapshot_metadata" in inspect.getsource(__import__("kunpeng_affinity.adapters.sglang_generic", fromlist=["x"])))
+    src = inspect.getsource(m)
+    print("has devdrv constant:", "devdrv_sysfs_bdf_to_devid" in src)
+except Exception as exc:
+    print("provider inspect failed:", type(exc).__name__, exc)
+PY
+    echo "-- 插件只读映射验证（不占 NPU，仅 sysfs） --"
+    timeout 60 python3 - <<'\''PY'\''
+import os, traceback
+print("ASCEND_RT_VISIBLE_DEVICES =", os.environ.get("ASCEND_RT_VISIBLE_DEVICES"))
+try:
+    from kunpeng_affinity.providers.ascend_sysfs import AscendSysfsProvider
+    p = AscendSysfsProvider()
+    table = p._read_mapping()
+    print("parsed BDF-to-devid table:", table)
+except Exception:
+    traceback.print_exc()
+
+try:
+    from kunpeng_affinity.adapters.sglang_generic import resolve_sglang_numa_node
+    for i in range(8):
+        try:
+            print(f"gpu_id={i} numa_node={resolve_sglang_numa_node(i, provider=ascend-sysfs-pci)}")
+        except Exception as exc:
+            print(f"gpu_id={i} FAILED {type(exc).__name__}: {exc}")
+except Exception:
+    traceback.print_exc()
+PY
+    echo "-- 容器内进程与 SGLang 启动方式 --"
+    ps -eo pid,ppid,etime,args | grep -iE "sglang|launch_server" | grep -v grep | head -10
+    echo "-- 相关环境变量（当前 exec 环境） --"
+    env | grep -E "KUNPENG_AFFINITY|SGLANG_|ASCEND_RT_VISIBLE" | sort
+    echo "-- 容器入口 --"
+    command -v sglang || true
+    ls -l /sgl-workspace/sglang/python/sglang/version.py 2>/dev/null || true
+  '
++ head -260
+-- 容器内 devdrv 映射属性（0000:c1:00.0） --
+-r--r----- 1 root root 4096 Oct  8 09:23 /sys/bus/pci/devices/0000:c1:00.0/devdrv_sysfs_bdf_to_devid
+c1:00.0 ---> 0
+c2:00.0 ---> 1
+81:00.0 ---> 2
+82:00.0 ---> 3
+01:00.0 ---> 4
+02:00.0 ---> 5
+41:00.0 ---> 6
+42:00.0 ---> 7
+-- 容器内 dev_id / davinci_dev_id --
+0000:01:00.0 dev_id=4 davinci_dev_id=0
+0000:41:00.0 dev_id=6 davinci_dev_id=0
+0000:81:00.0 dev_id=2 davinci_dev_id=0
+0000:c1:00.0 dev_id=0 davinci_dev_id=0
+-- kunpeng_affinity 安装信息 --
+Traceback (most recent call last):
+  File "/usr/local/python3.11.15/lib/python3.11/importlib/metadata/__init__.py", line 563, in from_name
+    return next(cls.discover(name=name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/local/python3.11.15/lib/python3.11/importlib/metadata/__init__.py", line 1009, in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/importlib/metadata/__init__.py", line 982, in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/importlib/metadata/__init__.py", line 565, in from_name
+    raise PackageNotFoundError(name)
+importlib.metadata.PackageNotFoundError: No package metadata was found for kunpeng-affinity
+-- 插件只读映射验证（不占 NPU，仅 sysfs） --
+ASCEND_RT_VISIBLE_DEVICES = 0,1,2,3,4,5,6,7
+parsed BDF-to-devid table: {0: '0000:c1:00.0', 1: '0000:c2:00.0', 2: '0000:81:00.0', 3: '0000:82:00.0', 4: '0000:01:00.0', 5: '0000:02:00.0', 6: '0000:41:00.0', 7: '0000:42:00.0'}
+gpu_id=0 FAILED NameError: name 'ascend' is not defined
+gpu_id=1 FAILED NameError: name 'ascend' is not defined
+gpu_id=2 FAILED NameError: name 'ascend' is not defined
+gpu_id=3 FAILED NameError: name 'ascend' is not defined
+gpu_id=4 FAILED NameError: name 'ascend' is not defined
+gpu_id=5 FAILED NameError: name 'ascend' is not defined
+gpu_id=6 FAILED NameError: name 'ascend' is not defined
+gpu_id=7 FAILED NameError: name 'ascend' is not defined
+-- 容器内进程与 SGLang 启动方式 --
+   5185       1 50-23:15:00 [sglang::schedul] <defunct>
+   5186       1 50-23:15:00 [sglang::schedul] <defunct>
+   5187       1 50-23:15:00 [sglang::schedul] <defunct>
+   5188       1 50-23:15:00 [sglang::schedul] <defunct>
+   5189       1 50-23:15:00 [sglang::detoken] <defunct>
+  13661       1 50-23:07:42 [sglang::schedul] <defunct>
+  13663       1 50-23:07:42 [sglang::schedul] <defunct>
+  13665       1 50-23:07:42 [sglang::schedul] <defunct>
+  13667       1 50-23:07:42 [sglang::schedul] <defunct>
+  13668       1 50-23:07:42 [sglang::detoken] <defunct>
+-- 相关环境变量（当前 exec 环境） --
+ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+-- 容器入口 --
+/usr/local/python3.11.15/bin/sglang
+-rw-r--r-- 1 root root 852 Aug 21 19:57 /sgl-workspace/sglang/python/sglang/version.py
++ echo
+
++ echo '== C. 历史运行痕迹（只读） =='
+== C. 历史运行痕迹（只读） ==
++ timeout 60 docker exec sglang-serve-new bash -lc '
+    echo "-- 最近容器日志里的插件/启动痕迹 --"
+    ls -lt /workspace 2>/dev/null | head -10
+    ls -lt /model 2>/dev/null | head -20
+    ls -lt /root 2>/dev/null | head -10
+    find /workspace /model /root -maxdepth 2 -iname "*kunpeng*" 2>/dev/null | head -20
+  '
++ head -120
+-- 最近容器日志里的插件/启动痕迹 --
+total 8
+drwxr-x--- 3 root root 4096 Oct 13 03:04 kernel_meta
+-rw-r--r-- 1 root root 1858 Oct 13 03:04 fusion_result.json
+total 27082892
+drwxr-xr-x 4 root root       12288 Aug 11 01:44 GLM-4.7-W8A8
+drwxr-xr-x 4 root root       12288 Aug  4 02:26 DeepSeek-V4-Flash-0731-w8a8
+drwxr-xr-x 5 root root        4096 Aug  4 02:17 Qwen
+drwxr-xr-x 4 root root        4096 Jul 30 01:20 profiles
+drwxr-xr-x 4 root root       20480 Jun 24 07:24 GLM-5.2-W8A8
+drwxr-xr-x 4 root root       12288 Apr 25  2026 DeepSeek-V4-Flash-w8a8-mtp
+drwxr-xr-x 3 root root        4096 Apr 25  2026 DeepSeek-V4-Flash
+drwxr-xr-x 4 root root       12288 Apr 24  2026 GLM-5.1-w4a8
+-rw-r--r-- 1 root root    57161194 Feb  9  2026 go1.25.1.linux-arm64.tar.gz
+-rw-r--r-- 1 root root  4294303976 Jan 16  2026 quant_model_weight_w8a8_dynamic-00001-of-00085.safetensors
+-rw------- 1 root root 18057665536 Jan 12  2026 vllm13.tar
+-rw-r--r-- 1 root root       30816 Jan 12  2026 glm4_moe.py
+drwxr-xr-x 3 root root        4096 Nov 11  2025 GLM-4.5-Air
+-rw-r--r-- 1 root root         649 Sep 22  2025 test_emb.py
+-rw-r--r-- 1 root root         525 Sep 22  2025 test_emb_local.py
+lrwxrwxrwx 1 root root          62 Sep 22  2025 Qwen3-Embedding-0.6B -> /root/.cache/modelscope/hub/models/Qwen/Qwen3-Embedding-0___6B
+-rw-r--r-- 1 root root        3263 Sep 22  2025 emb.py
+-rw-r--r-- 1 root root         910 Sep 19  2025 qwen3-emb.py
+drwxr-xr-x 3 root root        4096 Sep 17  2025 Qwen2.5-72B-Instruct
+total 16
+drwxr-x--- 4 root root 4096 Oct 13 02:45 ascend
+drwxr-x--- 3 root root 4096 Oct 13 02:41 atc_data
+drwxr-x--- 3 root root 4096 Oct 13 02:40 Ascend
+drwxr-xr-x 3 root root 4096 Aug 21 19:58 log
++ echo '-- docker logs 尾部（只读，最近 30 行） --'
+-- docker logs 尾部（只读，最近 30 行） --
++ timeout 30 docker logs --tail 30 sglang-serve-new
++ tail -30
++ echo '-- 宿主侧 /home 下 kunpeng 相关目录 --'
+-- 宿主侧 /home 下 kunpeng 相关目录 --
++ find /home -maxdepth 3 -iname '*kunpeng*'
++ head -30
+/home/qch/tools/kunpeng-affinity-plugin
+/home/cmm/install/DevKit-CLI-25.0.0-Linux-Kunpeng
+/home/cmm/install/DevKit-CLI-25.0.0-Linux-Kunpeng.tar.gz
++ set +x
+
+### 完成：以上均为只读探测；请 push 回本仓，结果在 /home/qch/tools/remote-env/165/tmp/20261203-095425.log 的相对路径。
