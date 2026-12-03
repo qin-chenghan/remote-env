@@ -159,7 +159,8 @@ PY
 
   echo
   echo "== C. 运行 E2E =="
-  MODEL="$MODEL" FORCE="${FORCE:-0}" KEEP="${KEEP:-0}" bash "$REPO/e2e/run_e2e.sh"
+  MODEL="$MODEL" FORCE="${FORCE:-0}" KEEP="${KEEP:-0}" \
+    SERVE_LOG_COPY="$DIR/tmp/serve-$TS.log" bash "$REPO/e2e/run_e2e.sh"
   rc=$?
 
   set +x
