@@ -1,0 +1,1125 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-03T01:49:32Z
+### script: 165 昇腾环境摸底 第二轮（只读，容器内只读探测）
+
++ echo '== A. 宿主机 sysfs：找 BDF 与 device-id 的映射来源 =='
+== A. 宿主机 sysfs：找 BDF 与 device-id 的映射来源 ==
++ echo '-- /sys/class 下 davinci/devdrv/ascend/npu 条目 --'
+-- /sys/class 下 davinci/devdrv/ascend/npu 条目 --
++ ls -1 /sys/class
++ grep -iE 'davinci|devdrv|ascend|npu'
+devdrv-class
+devdrv_manager
+input
++ ls -l /sys/class/devdrv_manager /sys/class/davinci_manager
+/sys/class/devdrv_manager:
+总用量 0
+lrwxrwxrwx 1 root root 0 12月  3 09:49 davinci_manager -> ../../devices/virtual/devdrv_manager/davinci_manager
++ true
++ echo '-- /sys/class、/sys/devices/virtual 深层查找 --'
+-- /sys/class、/sys/devices/virtual 深层查找 --
++ find /sys/class /sys/devices/virtual -maxdepth 4 '(' -iname '*devdrv*' -o -iname '*davinci*' ')'
++ head -80
+/sys/class/devdrv_manager
+/sys/class/devdrv_manager/davinci_manager
+/sys/class/devdrv-class
+/sys/class/devdrv-class/davinci0
+/sys/class/devdrv-class/davinci7
+/sys/class/devdrv-class/davinci5
+/sys/class/devdrv-class/davinci3
+/sys/class/devdrv-class/davinci1
+/sys/class/devdrv-class/davinci6
+/sys/class/devdrv-class/davinci4
+/sys/class/devdrv-class/davinci2
+/sys/devices/virtual/devdrv_manager
+/sys/devices/virtual/devdrv_manager/davinci_manager
+/sys/devices/virtual/devdrv_manager/davinci_manager/devdrv_manager
+/sys/devices/virtual/devdrv_manager/davinci_manager/devdrv_manager/devdrv_resources
+/sys/devices/virtual/devdrv-class
+/sys/devices/virtual/devdrv-class/davinci0
+/sys/devices/virtual/devdrv-class/davinci7
+/sys/devices/virtual/devdrv-class/davinci5
+/sys/devices/virtual/devdrv-class/davinci3
+/sys/devices/virtual/devdrv-class/davinci1
+/sys/devices/virtual/devdrv-class/davinci6
+/sys/devices/virtual/devdrv-class/davinci4
+/sys/devices/virtual/devdrv-class/davinci2
++ echo '-- /sys/module 与 /proc 中的 devdrv --'
+-- /sys/module 与 /proc 中的 devdrv --
++ ls -1 /sys/module
++ grep -iE 'devdrv|davinci|ascend'
+ascend_dms_dtm
+ascend_dms_smf
+ascend_event_sched_host
+ascend_kernel_adapt
+ascend_kernel_open_adapt
+ascend_logdrv
+ascend_queue
+ascend_soc_platform
+ascend_soc_resmng
+ascend_trs_core
+ascend_trs_id_allocator
+ascend_trs_nvme_chan
+ascend_trs_pm_adapt
+ascend_trs_sec_eh_agent
+ascend_trs_shrid
+ascend_trs_sub_stars
+ascend_uda
+ascend_udis
+ascend_urd
+ascend_xsmem
+drv_davinci_intf_host
+drv_vascend
+drv_vascend_stub
++ ls -1 /proc
++ grep -iE 'devdrv|davinci'
++ true
++ echo '-- 单个 NPU PCI 设备的属性文件名 --'
+-- 单个 NPU PCI 设备的属性文件名 --
++ for bdf in 0000:c1:00.0 0000:01:00.0
++ echo '--- 0000:c1:00.0'
+--- 0000:c1:00.0
++ ls -1 /sys/bus/pci/devices/0000:c1:00.0/
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu|numa|cpulist|local'
+davinci_dev_id
+davinci_dev_num
+devdrv_sysfs_aer_cnt_info
+devdrv_sysfs_bdf_to_devid
+devdrv_sysfs_bios_version
+devdrv_sysfs_link_info
+devdrv_sysfs_rx_para_info
+devdrv_sysfs_tx_para_info
+dev_id
+local_cpulist
+local_cpus
+numa_node
++ for bdf in 0000:c1:00.0 0000:01:00.0
++ echo '--- 0000:01:00.0'
+--- 0000:01:00.0
++ ls -1 /sys/bus/pci/devices/0000:01:00.0/
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu|numa|cpulist|local'
+davinci_dev_id
+davinci_dev_num
+devdrv_sysfs_aer_cnt_info
+devdrv_sysfs_bdf_to_devid
+devdrv_sysfs_bios_version
+devdrv_sysfs_link_info
+devdrv_sysfs_rx_para_info
+devdrv_sysfs_tx_para_info
+dev_id
+local_cpulist
+local_cpus
+numa_node
++ echo '-- 每个 19e5 设备下 2 层内的可疑文件 --'
+-- 每个 19e5 设备下 2 层内的可疑文件 --
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:00:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:08.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:00:08.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:10.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:00:10.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:11.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:11.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:00:11.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:12.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:12.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:00:12.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:01:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:01:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:01:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:02:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:02:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:02:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:03:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:03:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:03:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:04:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:04:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:04:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:05:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:05:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:05:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:34:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:34:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:03.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:34:03.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:04.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:34:04.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3a:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3a:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3a:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3a:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3a:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3a:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3a:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3a:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3a:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3c:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3c:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3c:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3d:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.1/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3d:00.1 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.2/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.2/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3d:00.2 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.3/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.3/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:3d:00.3 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:40:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:40:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:40:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:40:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:40:08.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:40:08.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:40:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:40:10.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:40:10.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:41:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:41:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:41:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:42:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:42:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:42:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:43:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:43:00.0/vendor
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:43:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:43:00.1/vendor
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:74:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:74:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:03.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:74:03.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:04.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:74:04.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7a:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7a:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:7a:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7a:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7a:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:7a:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7a:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7a:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:7a:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7c:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7c:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:7c:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:80:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:08.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:80:08.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:10.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:80:10.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:12.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:12.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:80:12.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:81:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:81:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:81:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:82:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:82:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:82:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:83:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:83:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:83:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:84:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:84:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:84:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:b4:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:b4:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:03.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:b4:03.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:04.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:b4:04.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:ba:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:ba:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:ba:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:ba:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:ba:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:ba:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:ba:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:ba:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:ba:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bc:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bc:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:bc:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:bd:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.1/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:bd:00.1 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.2/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.2/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:bd:00.2 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.3/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.3/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:bd:00.3 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c0:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c0:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:c0:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c0:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c0:08.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:c0:08.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c0:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c0:10.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:c0:10.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c1:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c1:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:c1:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c2:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c2:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:c2:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c3:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c3:00.0/vendor
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c3:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c3:00.1/vendor
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:f4:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:f4:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:03.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:f4:03.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:04.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:f4:04.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fa:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fa:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:fa:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fa:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fa:01.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:fa:01.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fa:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fa:02.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:fa:02.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fc:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fc:00.0/vendor
++ '[' 0x19e5 = 0x19e5 ']'
++ find /sys/bus/pci/devices/0000:fc:00.0 -maxdepth 2 -type f
++ grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu'
++ true
++ echo '-- debugfs 下 devdrv 条目（如已挂载） --'
+-- debugfs 下 devdrv 条目（如已挂载） --
++ ls -l /sys/kernel/debug/devdrv_manager /sys/kernel/debug/davinci
++ true
++ echo '-- npu-smi board 信息（含 PCIe Bus Info 格式） --'
+-- npu-smi board 信息（含 PCIe Bus Info 格式） --
++ for i in 0 4
++ echo '--- npu-smi info -t board -i 0'
+--- npu-smi info -t board -i 0
++ timeout 20 npu-smi info -t board -i 0
++ head -40
+	NPU ID                         : 0
+	Product Name                   : IT21HMDC_Bin4_1
+	Model                          : NA
+	Manufacturer                   : Huawei
+	Serial Number                  : 1024C6723446
+	Software Version               : 25.5.1
+	Firmware Version               : 7.8.0.6.201
+	Compatibility                  : OK
+	Board ID                       : 0x61
+	PCB ID                         : A
+	BOM ID                         : 1
+	PCIe Bus Info                  : 0000:C1:00.0
+	Slot ID                        : 0
+	Class ID                       : NA
+	PCI Vendor ID                  : 0x19E5
+	PCI Device ID                  : 0xD802
+	Subsystem Vendor ID            : 0x19E5
+	Subsystem Device ID            : 0x3005
+	Chip Count                     : 1
++ for i in 0 4
++ echo '--- npu-smi info -t board -i 4'
+--- npu-smi info -t board -i 4
++ timeout 20 npu-smi info -t board -i 4
++ head -40
+	NPU ID                         : 4
+	Product Name                   : IT21HMDC_Bin4_1
+	Model                          : NA
+	Manufacturer                   : Huawei
+	Serial Number                  : 1024C6723422
+	Software Version               : 25.5.1
+	Firmware Version               : 7.8.0.6.201
+	Compatibility                  : OK
+	Board ID                       : 0x61
+	PCB ID                         : A
+	BOM ID                         : 1
+	PCIe Bus Info                  : 0000:01:00.0
+	Slot ID                        : 4
+	Class ID                       : NA
+	PCI Vendor ID                  : 0x19E5
+	PCI Device ID                  : 0xD802
+	Subsystem Vendor ID            : 0x19E5
+	Subsystem Device ID            : 0x3005
+	Chip Count                     : 1
++ echo '-- 驱动 tools 目录 --'
+-- 驱动 tools 目录 --
++ ls -1 /usr/local/Ascend/driver/tools
++ head -40
+ascend_bug_report.sh
+ascend_check.bin
+ascend_upgrade_crl.sh
+device_boot_init.sh
+hccn_tool
+install_npudrv.sh
+kmsagent
+msnpureport
+msnpureport_auto_export.sh
+npu_log_collect.sh
+upgrade-tool
++ echo
+
++ echo '== B. sglang-serve-new 容器事实（docker inspect 只读） =='
+== B. sglang-serve-new 容器事实（docker inspect 只读） ==
++ C=sglang-serve-new
++ docker inspect --format 'Image={{.Config.Image}}' sglang-serve-new
+Image=quay.io/ascend/sglang:v0.5.18-cann9.0.0-910b
++ docker inspect --format 'Cmd={{json .Config.Cmd}}' sglang-serve-new
+Cmd=["-c","source /usr/local/Ascend/ascend-toolkit/set_env.sh && source /usr/local/Ascend/cann-9.0.0/share/info/ascendnpu-ir/bin/set_env.sh && source /usr/local/Ascend/nnal/atb/set_env.sh && exec \"$@\"","--","tail","-f","/dev/null"]
++ docker inspect --format 'Entrypoint={{json .Config.Entrypoint}}' sglang-serve-new
+Entrypoint=["/bin/bash"]
++ docker inspect --format 'Env={{json .Config.Env}}' sglang-serve-new
+Env=["OMP_NUM_THREADS=1","ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7","HCCL_CONNECT_TIMEOUT=600","HCCL_EXEC_TIMEOUT=1800","SOC_VERSION=ascend910b1","TASK_QUEUE_ENABLE=1","PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/show_kernel_debug_data:/usr/local/Ascend/cann-9.0.0/tools/msobjdump:/usr/local/Ascend/cann-9.0.0/bin:/usr/local/Ascend/cann-9.0.0/tools/ccec_compiler/bin:/usr/local/Ascend/cann-9.0.0/tools/profiler/bin:/usr/local/Ascend/cann-9.0.0/tools/ascend_system_advisor/asys:/usr/local/python3.11.15/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","LD_LIBRARY_PATH=/usr/local/Ascend/cann-9.0.0/lib64:/usr/local/Ascend/cann-9.0.0/lib64/plugin/opskernel:/usr/local/Ascend/cann-9.0.0/lib64/plugin/nnengine:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64/common:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/python3.11.15/lib:","ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0","ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest","PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:/usr/local/Ascend/cann-9.0.0/python/site-packages:/usr/local/Ascend/cann-9.0.0/opp/built-in/op_impl/ai_core/tbe:","ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0","ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp","TOOLCHAIN_HOME=/usr/local/Ascend/cann-9.0.0/toolkit","ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0","CMAKE_PREFIX_PATH=/usr/local/Ascend/cann-9.0.0/toolkit/tools/tikicpulib/lib/cmake:/usr/local/Ascend/cann-9.0.0/lib64/cmake","ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_1","ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0","ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0","ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0","ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1","ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5","ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1","ATB_COMPARE_TILING_EVERY_KERNEL=0","ATB_SHARE_MEMORY_NAME_SUFFIX=","ATB_MATMUL_SHUFFLE_K_ENABLE=1","LCCL_DETERMINISTIC=0","LCCL_PARALLEL=0","DEBIAN_FRONTEND=noninteractive","LANG=en_US.UTF-8","LANGUAGE=en_US:en","LC_ALL=en_US.UTF-8"]
++ echo '-- Mounts --'
+-- Mounts --
++ docker inspect --format '{{range .Mounts}}{{.Source}} -> {{.Destination}} rw={{.RW}} type={{.Type}}{{"\n"}}{{end}}' sglang-serve-new
+/usr/local/Ascend/driver -> /usr/local/Ascend/driver rw=false type=bind
+/usr/local/Ascend/add-ons -> /usr/local/Ascend/add-ons rw=false type=bind
+/usr/bin/perf -> /host-bin/perf rw=false type=bind
+/usr/lib64 -> /host-libs rw=false type=bind
+/lib/ld-linux-aarch64.so.1 -> /host-ld.so rw=false type=bind
+/home -> /home rw=true type=bind
+/home/AgentDemo -> /model rw=true type=bind
+/usr/local/sbin -> /usr/local/sbin rw=false type=bind
+
++ echo '-- Devices --'
+-- Devices --
++ docker inspect --format '{{json .HostConfig.Devices}}' sglang-serve-new
+[{"PathOnHost":"/dev/davinci0","PathInContainer":"/dev/davinci0","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci1","PathInContainer":"/dev/davinci1","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci2","PathInContainer":"/dev/davinci2","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci3","PathInContainer":"/dev/davinci3","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci4","PathInContainer":"/dev/davinci4","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci5","PathInContainer":"/dev/davinci5","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci6","PathInContainer":"/dev/davinci6","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci7","PathInContainer":"/dev/davinci7","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/davinci_manager","PathInContainer":"/dev/davinci_manager","CgroupPermissions":"rwm"},{"PathOnHost":"/dev/hisi_hdc","PathInContainer":"/dev/hisi_hdc","CgroupPermissions":"rwm"}]
++ echo '-- RestartPolicy / Privileged / Runtime --'
+-- RestartPolicy / Privileged / Runtime --
++ docker inspect --format 'RestartPolicy={{json .HostConfig.RestartPolicy}} Privileged={{.HostConfig.Privileged}} Runtime={{.HostConfig.Runtime}}' sglang-serve-new
+RestartPolicy={"Name":"unless-stopped","MaximumRetryCount":0} Privileged=true Runtime=runc
++ echo '-- 容器内 Python / 包版本 / SGLang 插件 SPI --'
+-- 容器内 Python / 包版本 / SGLang 插件 SPI --
++ head -400
++ timeout 120 docker exec sglang-serve-new bash -lc '
+    set +e
+    python3 -V
+    python3 - <<'\''PY'\''
+import importlib.metadata as md
+for name in ("sglang","torch","torch-npu","torch_npu","transformers","regex","packaging","numpy"):
+    try:
+        print(f"{name}: {md.version(name)}")
+    except Exception as exc:
+        print(f"{name}: MISSING ({type(exc).__name__})")
+
+import os
+for k in ("ASCEND_RT_VISIBLE_DEVICES","ASCEND_VISIBLE_DEVICES","SGLANG_SET_CPU_AFFINITY"):
+    print(f"env {k}={os.environ.get(k)!r}")
+
+try:
+    import sglang
+    print("sglang.__file__:", getattr(sglang, "__file__", None))
+    print("sglang.__version__:", getattr(sglang, "__version__", None))
+except Exception as exc:
+    print("sglang import failed:", type(exc).__name__, exc)
+
+try:
+    import sglang.srt.plugins as p
+    print("sglang.srt.plugins.__file__:", getattr(p, "__file__", None))
+    import inspect
+    src = inspect.getsource(p)
+    print("---- sglang/srt/plugins/__init__.py (head) ----")
+    print("\n".join(src.splitlines()[:160]))
+    print("---- end plugins/__init__.py ----")
+except Exception as exc:
+    print("sglang.srt.plugins import failed:", type(exc).__name__, exc)
+
+try:
+    from sglang.srt.utils import numa_utils
+    print("numa_utils.__file__:", getattr(numa_utils, "__file__", None))
+    import inspect
+    try:
+        print("get_numa_node_if_available signature:",
+              inspect.signature(numa_utils.get_numa_node_if_available))
+    except Exception as exc:
+        print("signature read failed:", type(exc).__name__, exc)
+    try:
+        print("---- get_numa_node_if_available source ----")
+        print(inspect.getsource(numa_utils.get_numa_node_if_available))
+        print("---- end ----")
+    except Exception as exc:
+        print("source read failed:", type(exc).__name__, exc)
+    print("_can_set_mempolicy present:", callable(getattr(numa_utils, "_can_set_mempolicy", None)))
+except Exception as exc:
+    print("numa_utils import failed:", type(exc).__name__, exc)
+
+try:
+    eps = md.entry_points()
+    try:
+        group = list(eps.select(group="sglang.srt.plugins"))
+    except AttributeError:
+        group = list(eps.get("sglang.srt.plugins", []))
+    print("entry_points[sglang.srt.plugins]:", group)
+    print("all groups count:", len(list(eps.groups)))
+except Exception as exc:
+    print("entry_points read failed:", type(exc).__name__, exc)
+
+try:
+    import torch
+    print("torch.__version__:", torch.__version__)
+    print("torch.cuda.device_count:", torch.cuda.device_count())
+    try:
+        import torch_npu
+        print("torch_npu.__version__:", getattr(torch_npu, "__version__", None))
+        print("torch.npu.device_count:", torch.npu.device_count())
+    except Exception as exc:
+        print("torch_npu import failed:", type(exc).__name__, exc)
+except Exception as exc:
+    print("torch import failed:", type(exc).__name__, exc)
+PY
+    echo "-- 容器内 npu-smi / 驱动 / toolkit --"
+    command -v npu-smi || true
+    ls -l /usr/local/sbin/npu-smi /usr/local/Ascend/driver/tools/npu-smi 2>/dev/null || true
+    cat /usr/local/Ascend/ascend-toolkit/latest/version.cfg 2>/dev/null | head -5 || true
+    echo "-- 容器内 sysfs 映射文件是否可见 --"
+    find /sys/bus/pci/devices -maxdepth 2 -name devdrv_sysfs_bdf_to_devid 2>/dev/null | head -5 || true
+    ls -1 /sys/bus/pci/devices 2>/dev/null | head -5 || true
+    echo "-- 容器内 PCI 19e5 设备可见性（只列 BDF 与 numa_node） --"
+    for d in /sys/bus/pci/devices/*; do
+      [ -r "$d/vendor" ] || continue
+      [ "$(cat "$d/vendor" 2>/dev/null)" = "0x19e5" ] || continue
+      echo "$(basename "$d") numa_node=$(cat "$d/numa_node" 2>/dev/null)"
+    done
+  '
+Python 3.11.15
+sglang: 0.5.18
+torch: 2.10.0+cpu
+torch-npu: 2.10.0
+torch_npu: 2.10.0
+transformers: 5.12.1
+regex: 2026.7.19
+packaging: 26.3
+numpy: 1.26.4
+env ASCEND_RT_VISIBLE_DEVICES='0,1,2,3,4,5,6,7'
+env ASCEND_VISIBLE_DEVICES=None
+env SGLANG_SET_CPU_AFFINITY=None
+sglang.__file__: /sgl-workspace/sglang/python/sglang/__init__.py
+sglang.__version__: 0.5.18
+sglang.srt.plugins.__file__: /sgl-workspace/sglang/python/sglang/srt/plugins/__init__.py
+---- sglang/srt/plugins/__init__.py (head) ----
+"""
+SGLang Unified Plugin Framework.
+
+Supports two types of plugins via setuptools entry_points:
+1. Hardware Platform Plugins (sglang.srt.platforms) - register custom hardware platforms
+2. General Plugins (sglang.srt.plugins) - inject hooks into functions/methods, replace classes, etc.
+
+Plugins are discovered automatically when installed via pip.
+- Platform plugins: use ``SGLANG_PLATFORM`` to select when multiple are installed.
+- General plugins: use ``SGLANG_PLUGINS`` (comma-separated) to restrict which are loaded.
+"""
+
+import logging
+from collections.abc import Callable
+from importlib.metadata import entry_points
+from typing import Any
+
+from sglang.srt.environ import envs
+from sglang.srt.plugins.hook_registry import (
+    HookRegistry,
+    HookSource,
+    _current_plugin_source,
+)
+
+logger = logging.getLogger(__name__)
+
+# Entry point group names
+PLATFORM_PLUGINS_GROUP = "sglang.srt.platforms"
+GENERAL_PLUGINS_GROUP = "sglang.srt.plugins"
+
+# Guard against multiple loads in the same process
+_plugins_loaded = False
+
+
+def load_plugins_by_group(
+    group: str,
+    excluded_dists: set[str] | None = None,
+) -> dict[str, tuple[Callable[[], Any], str | None]]:
+    """
+    Discover and load plugins registered under the given entry point group.
+
+    Args:
+        group: The setuptools entry_point group name.
+        excluded_dists: Distribution names to skip. Plugins from these
+            distributions are never ``ep.load()``-ed (avoids importing
+            their modules and pulling hardware-specific dependencies).
+
+    Returns:
+        Dictionary mapping plugin name to ``(callable, dist_name)``.
+    """
+    # SGLANG_PLUGINS whitelist (comma-separated plugin names)
+    allowed_set: set[str] | None = None
+    allowed_str = envs.SGLANG_PLUGINS.get()
+    if allowed_str:
+        allowed_set = {x.strip() for x in allowed_str.split(",") if x.strip()}
+
+    discovered = entry_points(group=group)
+    if len(discovered) == 0:
+        logger.debug("No plugins found for group %s.", group)
+        return {}
+
+    logger.info("Available plugins for group %s:", group)
+    for ep in discovered:
+        logger.info("  - %s -> %s", ep.name, ep.value)
+
+    plugins: dict[str, tuple[Callable[[], Any], str | None]] = {}
+    for ep in discovered:
+        if allowed_set is not None and ep.name not in allowed_set:
+            logger.info("Skipping plugin %s (not in SGLANG_PLUGINS)", ep.name)
+            continue
+        dist_name = ep.dist.name if ep.dist else None
+        if excluded_dists and dist_name in excluded_dists:
+            logger.info(
+                "Skipping plugin %s (dist %s excluded by SGLANG_PLATFORM)",
+                ep.name,
+                dist_name,
+            )
+            continue
+        try:
+            func = ep.load()
+            plugins[ep.name] = (func, dist_name)
+            logger.info("Loaded plugin %s from group %s", ep.name, group)
+        except Exception:
+            logger.exception("Failed to load plugin %s from group %s", ep.name, group)
+
+    return plugins
+
+
+def _get_excluded_dists() -> set[str]:
+    """Compute dist names to skip when ``SGLANG_PLATFORM`` is set.
+
+    Returns dist names that provide a platform plugin but are NOT the one
+    selected by ``SGLANG_PLATFORM``.  This prevents unselected platform
+    packages from registering hooks that pull their hardware dependencies.
+    """
+    selected = envs.SGLANG_PLATFORM.get()
+    if not selected:
+        return set()
+    platform_eps = entry_points(group=PLATFORM_PLUGINS_GROUP)
+    return {ep.dist.name for ep in platform_eps if ep.dist and ep.name != selected}
+
+
+def load_plugins():
+    """
+    Load and execute all general plugins, then apply registered hooks.
+
+    Idempotent - safe to call multiple times. General plugins are functions
+    whose side effects (registering hooks, replacing classes, etc.) are the
+    desired behavior. Return values are ignored.
+
+    When ``SGLANG_PLATFORM`` is set, general plugins from unselected platform
+    packages are automatically skipped (avoids pulling their dependencies).
+
+    After all plugins execute, ``HookRegistry.apply_hooks()`` is called
+    automatically so callers only need this single function call.
+
+    This should be called early in every process (main, engine core, workers).
+    """
+    global _plugins_loaded
+    if _plugins_loaded:
+        return
+    _plugins_loaded = True
+
+    plugins = load_plugins_by_group(
+        GENERAL_PLUGINS_GROUP,
+        excluded_dists=_get_excluded_dists(),
+    )
+
+    for name, (func, dist_name) in plugins.items():
+        source = HookSource(plugin_name=name, dist_name=dist_name)
+        token = _current_plugin_source.set(source)
+        try:
+            func()
+            logger.info("Executed general plugin: %s", name)
+        except Exception:
+            logger.exception("Failed to execute general plugin: %s", name)
+        finally:
+            _current_plugin_source.reset(token)
+
+    # Apply all registered hooks (idempotent — already-patched targets are skipped).
+    HookRegistry.apply_hooks()
+---- end plugins/__init__.py ----
+numa_utils.__file__: /sgl-workspace/sglang/python/sglang/srt/utils/numa_utils.py
+get_numa_node_if_available signature: (server_args: sglang.srt.server_args.ServerArgs, gpu_id: int) -> Optional[int]
+---- get_numa_node_if_available source ----
+def get_numa_node_if_available(server_args: ServerArgs, gpu_id: int) -> Optional[int]:
+    """
+    Returns the NUMA node for the given GPU id. If it is not set in the server_args, it will try to query the NUMA node for the GPU.
+    If the NUMA node is not available, has already been configured externally, or the user lacks permission to set NUMA affinity, it will return None.
+
+    Args:
+        server_args: The server arguments.
+        gpu_id: The GPU id.
+
+    Returns:
+        The NUMA node for the given GPU id or None if it is not available.
+    """
+    if server_args.numa_node is not None:
+        return server_args.numa_node[gpu_id]
+    if not envs.SGLANG_AUTO_NUMA_BIND.get():
+        return None
+    if _is_numa_available():
+        queried_numa_node = _query_numa_node_for_gpu(gpu_id)
+        if len(queried_numa_node) == 0:
+            return None
+        if len(queried_numa_node) > 1:
+            # get_numa_node_for_gpu could return multiple nodes, we use the first one for now.
+            # I don't think there any hardware configs that would have more than one.
+            logger.warning(
+                f"Multiple NUMA nodes found for GPU {gpu_id}: {queried_numa_node}. Using the first one."
+            )
+        return queried_numa_node[0]
+    return None
+
+---- end ----
+_can_set_mempolicy present: True
+entry_points[sglang.srt.plugins]: [EntryPoint(name='kunpeng_affinity', value='kunpeng_affinity.sglang_plugin:register', group='sglang.srt.plugins')]
+all groups count: 24
+torch.__version__: 2.10.0+cpu
+torch.cuda.device_count: 0
+torch_npu.__version__: 2.10.0
+torch.npu.device_count: 8
+-- 容器内 npu-smi / 驱动 / toolkit --
+/usr/local/sbin/npu-smi
+-r-xr-xr-x 2 root root 1610216 Jul 28 02:57 /usr/local/sbin/npu-smi
+-- 容器内 sysfs 映射文件是否可见 --
+0000:00:00.0
+0000:00:08.0
+0000:00:10.0
+0000:00:11.0
+0000:00:12.0
+-- 容器内 PCI 19e5 设备可见性（只列 BDF 与 numa_node） --
+0000:00:00.0 numa_node=0
+0000:00:08.0 numa_node=0
+0000:00:10.0 numa_node=0
+0000:00:11.0 numa_node=0
+0000:00:12.0 numa_node=0
+0000:01:00.0 numa_node=0
+0000:02:00.0 numa_node=0
+0000:03:00.0 numa_node=0
+0000:04:00.0 numa_node=0
+0000:05:00.0 numa_node=0
+0000:34:01.0 numa_node=0
+0000:34:02.0 numa_node=0
+0000:34:03.0 numa_node=0
+0000:34:04.0 numa_node=0
+0000:3a:00.0 numa_node=0
+0000:3a:01.0 numa_node=0
+0000:3a:02.0 numa_node=0
+0000:3c:00.0 numa_node=0
+0000:3d:00.0 numa_node=0
+0000:3d:00.1 numa_node=0
+0000:3d:00.2 numa_node=0
+0000:3d:00.3 numa_node=0
+0000:40:00.0 numa_node=2
+0000:40:08.0 numa_node=2
+0000:40:10.0 numa_node=2
+0000:41:00.0 numa_node=2
+0000:42:00.0 numa_node=2
+0000:74:01.0 numa_node=2
+0000:74:02.0 numa_node=2
+0000:74:03.0 numa_node=2
+0000:74:04.0 numa_node=2
+0000:7a:00.0 numa_node=2
+0000:7a:01.0 numa_node=2
+0000:7a:02.0 numa_node=2
+0000:7c:00.0 numa_node=2
+0000:80:00.0 numa_node=4
+0000:80:08.0 numa_node=4
+0000:80:10.0 numa_node=4
+0000:80:12.0 numa_node=4
+0000:81:00.0 numa_node=4
+0000:82:00.0 numa_node=4
+0000:83:00.0 numa_node=4
+0000:84:00.0 numa_node=4
+0000:b4:01.0 numa_node=4
+0000:b4:02.0 numa_node=4
+0000:b4:03.0 numa_node=4
+0000:b4:04.0 numa_node=4
+0000:ba:00.0 numa_node=4
+0000:ba:01.0 numa_node=4
+0000:ba:02.0 numa_node=4
+0000:bc:00.0 numa_node=4
+0000:bd:00.0 numa_node=4
+0000:bd:00.1 numa_node=4
+0000:bd:00.2 numa_node=4
+0000:bd:00.3 numa_node=4
+0000:c0:00.0 numa_node=6
+0000:c0:08.0 numa_node=6
+0000:c0:10.0 numa_node=6
+0000:c1:00.0 numa_node=6
+0000:c2:00.0 numa_node=6
+0000:f4:01.0 numa_node=6
+0000:f4:02.0 numa_node=6
+0000:f4:03.0 numa_node=6
+0000:f4:04.0 numa_node=6
+0000:fa:00.0 numa_node=6
+0000:fa:01.0 numa_node=6
+0000:fa:02.0 numa_node=6
+0000:fc:00.0 numa_node=6
++ echo
+
++ echo '== C. 模型与运行方式线索（只读） =='
+== C. 模型与运行方式线索（只读） ==
++ docker inspect --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' sglang-serve-new
+/home
+/home/AgentDemo
+/usr/local/sbin
+/usr/local/Ascend/driver
+/usr/local/Ascend/add-ons
+/usr/bin/perf
+/usr/lib64
+/lib/ld-linux-aarch64.so.1
+
++ echo '-- 常见模型目录 --'
+-- 常见模型目录 --
++ ls -1 /home/models /models /data/models
++ head -40
+/home/models:
+DeepSeek-R1-14B-eagle
+DeepSeek-R1-Distill-Llama-70B-W8A8
+DeepSeek-R1-Distill-Llama-8B
+DeepSeek-R1-Distill-Qwen-14B
+DeepSeek-R1-Distill-Qwen-32B
+DeepSeek-R1-Distill-Qwen-7B
+download.sh
+DS_32B_EAGLE_checkpoint
+DS-R1-14B-eagle
+llama3.1-70b
+Llama-3.2-1B
+Meta-Llama-3.1-70B-Instruct_w8a8FA3
+Meta-Llama-3.1-8B
+www.modelscope.cn
++ true
++ echo '-- 容器启动脚本/工作目录 --'
+-- 容器启动脚本/工作目录 --
++ docker inspect --format 'WorkingDir={{.Config.WorkingDir}}' sglang-serve-new
+WorkingDir=/workspace
++ docker inspect --format '{{json .Config.Labels}}' sglang-serve-new
+{"org.opencontainers.image.created":"2026-08-21T19:52:03.693Z","org.opencontainers.image.description":"SGLang is a high-performance serving framework for large language models and multimodal models.","org.opencontainers.image.licenses":"Apache-2.0","org.opencontainers.image.revision":"71de97b264b04dcd514cf904003028aefe9775c8","org.opencontainers.image.source":"https://github.com/sgl-project/sglang","org.opencontainers.image.title":"sglang","org.opencontainers.image.url":"https://github.com/sgl-project/sglang","org.opencontainers.image.version":""}
++ set +x
+
+### 完成：以上均为只读探测；请 push 回本仓，结果在 /home/qch/tools/remote-env/165/tmp/20261203-094932.log 的相对路径。
