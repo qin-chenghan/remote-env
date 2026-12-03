@@ -3,7 +3,7 @@
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
 # 本次：**写入**。165 上第一次真实 E2E（SGLang 0.5.18 + 昇腾 910B + kunpeng-affinity 补丁）：
 #   1) 在 /home/models、/home/AgentDemo 下发现可运行的因果语言模型（排除 embedding，
-#      优先最小且带 tokenizer），超过 MODEL_LIMIT_GB（默认 55）则要求显式指定；
+#      要求 tokenizer + 权重文件且 ≥0.5GB，优先最小），超过 MODEL_LIMIT_GB（默认 55）则要求显式指定；
 #   2) 更新 /home/qch/tools/sglang_new 的 tmp/kunpeng-affinity-sglang-ascend 分支；
 #   3) 执行 e2e/run_e2e.sh：起一次性容器、打 10 个 patch、装独立 dist、单元测试、
 #      单卡启动 SGLang 并发一次 /v1/completions，核对插件注册与 scheduler 亲和性。
@@ -80,23 +80,27 @@ for root in roots:
             for f in ("tokenizer.json", "tokenizer_config.json", "tokenizer.model")
         )
         total = 0
+        has_weights = False
         try:
             for dp, _, fs in os.walk(model_dir):
                 for f in fs:
+                    if f.endswith((".safetensors", ".bin", ".gguf", ".pt", ".pth")):
+                        has_weights = True
                     fp = os.path.join(dp, f)
                     if os.path.isfile(fp) and not os.path.islink(fp):
                         total += os.path.getsize(fp)
         except OSError:
             total = -1
-        found[model_dir] = (total, has_tok, archs)
+        found[model_dir] = (total, has_tok, has_weights, archs)
 
+min_bytes = 0.5 * 1024 ** 3
 rows = sorted(found.items(), key=lambda kv: (kv[1][0] if kv[1][0] > 0 else 1 << 62))
-print(f"{'size_GB':>9}  {'tokenizer':<9}  path")
+print(f"{'size_GB':>9}  {'tok':<5}  {'weights':<8}  path")
 cands = []
-for path, (total, has_tok, archs) in rows:
+for path, (total, has_tok, has_weights, archs) in rows:
     gb = total / (1024 ** 3) if total > 0 else -1
-    print(f"{gb:9.2f}  {str(has_tok):<9}  {path}  {','.join(archs)}")
-    if has_tok and total > 0:
+    print(f"{gb:9.2f}  {str(has_tok):<5}  {str(has_weights):<8}  {path}  {','.join(archs)}")
+    if has_tok and has_weights and total >= min_bytes:
         cands.append((gb, path))
 
 pick, pick_gb = "", ""
@@ -123,7 +127,7 @@ PY
       exit 2
     fi
   else
-    echo "!! 未发现带 tokenizer 的非 embedding 模型"
+    echo "!! 未发现带 tokenizer 与权重文件（≥0.5GB）的非 embedding 模型"
     echo "!! 请用 MODEL=/path/to/model 指定"
     exit 2
   fi
