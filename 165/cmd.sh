@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读**。摸底 165（昇腾/SGLang 验收机）的主机、NUMA、NPU、CANN、
-#       Python 运行时与容器现状，为鲲鹏亲和性插件 SGLang 线准备环境事实。
-#       不装包、不改配置、不启服务、不留文件（仅本目录 tmp 日志）。
+# 本次：**只读**。第二轮 165 摸底：
+#   1) 找昇腾驱动在本机（25.5.1）上可用的 BDF↔device-id 映射来源
+#      （第一轮确认 devdrv_sysfs_bdf_to_devid 不存在）；
+#   2) 在 sglang-serve-new 容器内取 SGLang 0.5.18 / torch_npu / 插件 SPI 事实；
+#   3) 记录模型/挂载与运行方式，作为 SGLang 昇腾线 E2E 基线。
+#   不装包、不改配置、不起服务、不跑推理；仅 docker inspect/exec 只读命令。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,126 +19,157 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 165 昇腾环境摸底（只读）"
+  echo "### script: 165 昇腾环境摸底 第二轮（只读，容器内只读探测）"
   echo
   set -x
 
-  echo "== 0. 主机与系统 =="
-  uname -a
-  uname -m
-  hostname -I 2>/dev/null || true
-  whoami
-  id
-  uptime
-  cat /etc/os-release 2>/dev/null || true
-  cat /proc/cmdline 2>/dev/null || true
-
-  echo
-  echo "== 1. CPU / NUMA / 内存 =="
-  lscpu 2>/dev/null || true
-  nproc 2>/dev/null || true
-  cat /sys/devices/system/cpu/online 2>/dev/null || true
-  echo "-- node cpulist --"
-  for f in /sys/devices/system/node/node[0-9]*/cpulist; do
-    [ -f "$f" ] && echo "$f: $(cat "$f")"
+  echo "== A. 宿主机 sysfs：找 BDF 与 device-id 的映射来源 =="
+  echo "-- /sys/class 下 davinci/devdrv/ascend/npu 条目 --"
+  ls -1 /sys/class 2>/dev/null | grep -iE 'davinci|devdrv|ascend|npu' || true
+  ls -l /sys/class/devdrv_manager /sys/class/davinci_manager 2>/dev/null || true
+  echo "-- /sys/class、/sys/devices/virtual 深层查找 --"
+  find /sys/class /sys/devices/virtual -maxdepth 4 \
+    \( -iname '*devdrv*' -o -iname '*davinci*' \) 2>/dev/null | head -80 || true
+  echo "-- /sys/module 与 /proc 中的 devdrv --"
+  ls -1 /sys/module 2>/dev/null | grep -iE 'devdrv|davinci|ascend' || true
+  ls -1 /proc 2>/dev/null | grep -iE 'devdrv|davinci' || true
+  echo "-- 单个 NPU PCI 设备的属性文件名 --"
+  for bdf in 0000:c1:00.0 0000:01:00.0; do
+    echo "--- $bdf"
+    ls -1 "/sys/bus/pci/devices/$bdf/" 2>/dev/null \
+      | grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu|numa|cpulist|local' || true
   done
-  echo "-- numactl --hardware --"
-  numactl --hardware 2>/dev/null || echo "numactl 不可用"
-  free -h 2>/dev/null || true
-  grep -i huge /proc/meminfo 2>/dev/null || true
-  echo "-- 当前 shell affinity --"
-  taskset -pc $$ 2>/dev/null || true
-
-  echo
-  echo "== 2. PCIe / NPU 硬件 =="
-  command -v lspci >/dev/null 2>&1 && {
-    echo "-- lspci -nn（华为/昇腾相关） --"
-    lspci -nn 2>/dev/null | grep -iE '19e5|huawei|ascend|d80|d50' || true
-    echo "-- lspci -tv（前 60 行） --"
-    lspci -tv 2>/dev/null | head -60 || true
-  } || echo "lspci 不可用"
-  echo "-- 昇腾 PCI 设备 sysfs（vendor=0x19e5） --"
+  echo "-- 每个 19e5 设备下 2 层内的可疑文件 --"
   for d in /sys/bus/pci/devices/*; do
     [ -r "$d/vendor" ] || continue
-    vendor="$(cat "$d/vendor" 2>/dev/null)"
-    [ "$vendor" = "0x19e5" ] || continue
-    bdf="$(basename "$d")"
-    echo "BDF=$bdf device=$(cat "$d/device" 2>/dev/null) class=$(cat "$d/class" 2>/dev/null)"
-    echo "  numa_node=$(cat "$d/numa_node" 2>/dev/null) local_cpulist=$(cat "$d/local_cpulist" 2>/dev/null)"
-    echo "  realpath=$(readlink -f "$d" 2>/dev/null)"
+    [ "$(cat "$d/vendor" 2>/dev/null)" = "0x19e5" ] || continue
+    find "$d" -maxdepth 2 -type f 2>/dev/null \
+      | grep -iE 'bdf|devid|dev_id|devdrv|davinci|npu' || true
   done
-  echo "-- 驱动 BDF 映射表 devdrv_sysfs_bdf_to_devid --"
-  found=0
-  while IFS= read -r f; do
-    found=1
-    echo "--- $f"
-    cat "$f" 2>/dev/null || true
-  done < <(find /sys/bus/pci/devices -maxdepth 2 -name devdrv_sysfs_bdf_to_devid 2>/dev/null | sort)
-  [ "$found" = "0" ] && echo "(未找到 devdrv_sysfs_bdf_to_devid)"
-  echo "-- 设备节点 --"
-  ls -l /dev/davinci* /dev/davinci_manager /dev/devmm_svm 2>/dev/null || true
+  echo "-- debugfs 下 devdrv 条目（如已挂载） --"
+  ls -l /sys/kernel/debug/devdrv_manager /sys/kernel/debug/davinci 2>/dev/null || true
+  echo "-- npu-smi board 信息（含 PCIe Bus Info 格式） --"
+  for i in 0 4; do
+    echo "--- npu-smi info -t board -i $i"
+    timeout 20 npu-smi info -t board -i "$i" 2>&1 | head -40 || true
+  done
+  echo "-- 驱动 tools 目录 --"
+  ls -1 /usr/local/Ascend/driver/tools 2>/dev/null | head -40 || true
 
   echo
-  echo "== 3. 昇腾驱动 / CANN / npu-smi =="
-  echo "-- 驱动 --"
-  cat /usr/local/Ascend/driver/version.info 2>/dev/null || true
-  cat /etc/ascend_install.info 2>/dev/null || true
-  echo "-- npu-smi 位置 --"
-  command -v npu-smi 2>/dev/null || true
-  ls -l /usr/local/Ascend/driver/tools/npu-smi 2>/dev/null || true
-  echo "-- npu-smi info --"
-  timeout 20 npu-smi info 2>&1 | head -80 || true
-  echo "-- npu-smi info -t topo --"
-  timeout 20 npu-smi info -t topo 2>&1 | head -80 || true
-  echo "-- CANN toolkit --"
-  ls -d /usr/local/Ascend/ascend-toolkit/* 2>/dev/null || true
-  cat /usr/local/Ascend/ascend-toolkit/latest/version.cfg 2>/dev/null || true
-  cat /usr/local/Ascend/ascend-toolkit/latest/ascend_toolkit_install.info 2>/dev/null || true
+  echo "== B. sglang-serve-new 容器事实（docker inspect 只读） =="
+  C=sglang-serve-new
+  docker inspect --format 'Image={{.Config.Image}}' "$C" 2>/dev/null || true
+  docker inspect --format 'Cmd={{json .Config.Cmd}}' "$C" 2>/dev/null || true
+  docker inspect --format 'Entrypoint={{json .Config.Entrypoint}}' "$C" 2>/dev/null || true
+  docker inspect --format 'Env={{json .Config.Env}}' "$C" 2>/dev/null || true
+  echo "-- Mounts --"
+  docker inspect --format '{{range .Mounts}}{{.Source}} -> {{.Destination}} rw={{.RW}} type={{.Type}}{{"\n"}}{{end}}' "$C" 2>/dev/null || true
+  echo "-- Devices --"
+  docker inspect --format '{{json .HostConfig.Devices}}' "$C" 2>/dev/null || true
+  echo "-- RestartPolicy / Privileged / Runtime --"
+  docker inspect --format 'RestartPolicy={{json .HostConfig.RestartPolicy}} Privileged={{.HostConfig.Privileged}} Runtime={{.HostConfig.Runtime}}' "$C" 2>/dev/null || true
 
-  echo
-  echo "== 4. Python / SGLang / torch 运行时 =="
-  command -v python3 2>/dev/null || true
-  python3 -V 2>&1 || true
-  timeout 120 python3 - <<'PY' 2>&1 || true
-import importlib.metadata as m
-for name in ("torch", "torch-npu", "torch_npu", "sglang", "vllm", "transformers", "regex", "packaging"):
+  echo "-- 容器内 Python / 包版本 / SGLang 插件 SPI --"
+  timeout 120 docker exec "$C" bash -lc '
+    set +e
+    python3 -V
+    python3 - <<'"'"'PY'"'"'
+import importlib.metadata as md
+for name in ("sglang","torch","torch-npu","torch_npu","transformers","regex","packaging","numpy"):
     try:
-        print(f"{name}: {m.version(name)}")
+        print(f"{name}: {md.version(name)}")
     except Exception as exc:
         print(f"{name}: MISSING ({type(exc).__name__})")
+
+import os
+for k in ("ASCEND_RT_VISIBLE_DEVICES","ASCEND_VISIBLE_DEVICES","SGLANG_SET_CPU_AFFINITY"):
+    print(f"env {k}={os.environ.get(k)!r}")
+
+try:
+    import sglang
+    print("sglang.__file__:", getattr(sglang, "__file__", None))
+    print("sglang.__version__:", getattr(sglang, "__version__", None))
+except Exception as exc:
+    print("sglang import failed:", type(exc).__name__, exc)
+
+try:
+    import sglang.srt.plugins as p
+    print("sglang.srt.plugins.__file__:", getattr(p, "__file__", None))
+    import inspect
+    src = inspect.getsource(p)
+    print("---- sglang/srt/plugins/__init__.py (head) ----")
+    print("\n".join(src.splitlines()[:160]))
+    print("---- end plugins/__init__.py ----")
+except Exception as exc:
+    print("sglang.srt.plugins import failed:", type(exc).__name__, exc)
+
+try:
+    from sglang.srt.utils import numa_utils
+    print("numa_utils.__file__:", getattr(numa_utils, "__file__", None))
+    import inspect
+    try:
+        print("get_numa_node_if_available signature:",
+              inspect.signature(numa_utils.get_numa_node_if_available))
+    except Exception as exc:
+        print("signature read failed:", type(exc).__name__, exc)
+    try:
+        print("---- get_numa_node_if_available source ----")
+        print(inspect.getsource(numa_utils.get_numa_node_if_available))
+        print("---- end ----")
+    except Exception as exc:
+        print("source read failed:", type(exc).__name__, exc)
+    print("_can_set_mempolicy present:", callable(getattr(numa_utils, "_can_set_mempolicy", None)))
+except Exception as exc:
+    print("numa_utils import failed:", type(exc).__name__, exc)
+
+try:
+    eps = md.entry_points()
+    try:
+        group = list(eps.select(group="sglang.srt.plugins"))
+    except AttributeError:
+        group = list(eps.get("sglang.srt.plugins", []))
+    print("entry_points[sglang.srt.plugins]:", group)
+    print("all groups count:", len(list(eps.groups)))
+except Exception as exc:
+    print("entry_points read failed:", type(exc).__name__, exc)
+
 try:
     import torch
+    print("torch.__version__:", torch.__version__)
     print("torch.cuda.device_count:", torch.cuda.device_count())
     try:
-        import torch_npu  # noqa: F401
-        print("torch_npu import: ok")
+        import torch_npu
+        print("torch_npu.__version__:", getattr(torch_npu, "__version__", None))
+        print("torch.npu.device_count:", torch.npu.device_count())
     except Exception as exc:
         print("torch_npu import failed:", type(exc).__name__, exc)
-    print("npu device_count:", torch.npu.device_count() if hasattr(torch, "npu") else "n/a")
 except Exception as exc:
     print("torch import failed:", type(exc).__name__, exc)
 PY
-  echo "-- SGLang 可执行入口 --"
-  command -v sglang 2>/dev/null || true
-  python3 -m sglang.launch_server --help >/dev/null 2>&1 && echo "sglang.launch_server: ok" || echo "sglang.launch_server: 不可用或非 0.5.18 布局"
+    echo "-- 容器内 npu-smi / 驱动 / toolkit --"
+    command -v npu-smi || true
+    ls -l /usr/local/sbin/npu-smi /usr/local/Ascend/driver/tools/npu-smi 2>/dev/null || true
+    cat /usr/local/Ascend/ascend-toolkit/latest/version.cfg 2>/dev/null | head -5 || true
+    echo "-- 容器内 sysfs 映射文件是否可见 --"
+    find /sys/bus/pci/devices -maxdepth 2 -name devdrv_sysfs_bdf_to_devid 2>/dev/null | head -5 || true
+    ls -1 /sys/bus/pci/devices 2>/dev/null | head -5 || true
+    echo "-- 容器内 PCI 19e5 设备可见性（只列 BDF 与 numa_node） --"
+    for d in /sys/bus/pci/devices/*; do
+      [ -r "$d/vendor" ] || continue
+      [ "$(cat "$d/vendor" 2>/dev/null)" = "0x19e5" ] || continue
+      echo "$(basename "$d") numa_node=$(cat "$d/numa_node" 2>/dev/null)"
+    done
+  ' 2>&1 | head -400 || true
 
   echo
-  echo "== 5. 容器现状 =="
-  command -v docker 2>/dev/null && {
-    docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>/dev/null | head -20 || true
-    docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' 2>/dev/null | head -30 || true
-  } || echo "docker 不可用"
-  command -v crictl >/dev/null 2>&1 && crictl ps 2>/dev/null | head -10 || true
-
-  echo
-  echo "== 6. 相关环境变量 =="
-  env | grep -E '^(ASCEND|SGLANG|KUNPENG|NUMA|LD_LIBRARY_PATH|PYTHONPATH)=' | sort || true
-
-  echo
-  echo "== 7. 其它 =="
-  command -v git 2>/dev/null || true
-  python3 -c 'import regex, packaging; print("regex/packaging: ok")' 2>&1 || true
-  df -h / /home /tmp 2>/dev/null || true
+  echo "== C. 模型与运行方式线索（只读） =="
+  docker inspect --format '{{range .Mounts}}{{.Source}}{{"\n"}}{{end}}' sglang-serve-new 2>/dev/null || true
+  echo "-- 常见模型目录 --"
+  ls -1 /home/models /models /data/models 2>/dev/null | head -40 || true
+  echo "-- 容器启动脚本/工作目录 --"
+  docker inspect --format 'WorkingDir={{.Config.WorkingDir}}' sglang-serve-new 2>/dev/null || true
+  docker inspect --format '{{json .Config.Labels}}' sglang-serve-new 2>/dev/null || true
 
   set +x
   echo
