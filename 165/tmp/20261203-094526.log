@@ -1,0 +1,1842 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-03T01:45:26Z
+### script: 165 昇腾环境摸底（只读）
+
++ echo '== 0. 主机与系统 =='
+== 0. 主机与系统 ==
++ uname -a
+Linux localhost.localdomain 5.10.0-281.0.0.184.oe2203sp4.aarch64 #1 SMP Wed Sep 10 15:34:55 CST 2025 aarch64 aarch64 aarch64 GNU/Linux
++ uname -m
+aarch64
++ hostname -I
+141.61.16.5 192.168.100.2 192.168.122.1 172.17.0.1 
++ whoami
+root
++ id
+用户id=0(root) 组id=0(root) 组=0(root)
++ uptime
+ 09:45:26 up 59 days, 22:57, 17 users,  load average: 12.20, 12.18, 12.34
++ cat /etc/os-release
+NAME="openEuler"
+VERSION="22.03 (LTS-SP4)"
+ID="openEuler"
+VERSION_ID="22.03"
+PRETTY_NAME="openEuler 22.03 (LTS-SP4)"
+ANSI_COLOR="0;31"
+
++ cat /proc/cmdline
+BOOT_IMAGE=/vmlinuz-5.10.0-281.0.0.184.oe2203sp4.aarch64 root=/dev/mapper/openeuler-root ro rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap video=VGA-1:640x480-32@60me cgroup_disable=files apparmor=0 crashkernel=1024M,high smmu.bypassdev=0x1000:0x17 smmu.bypassdev=0x1000:0x15 arm64.nopauth console=tty0 default_hugepagesz=2M hugepagesz=2M iommu.passthrough=1
++ echo
+
++ echo '== 1. CPU / NUMA / 内存 =='
+== 1. CPU / NUMA / 内存 ==
++ lscpu
+架构：                              aarch64
+CPU 运行模式：                      64-bit
+字节序：                            Little Endian
+CPU:                                192
+在线 CPU 列表：                     0-191
+厂商 ID：                           HiSilicon
+BIOS 厂商 ID：                      HiSilicon
+型号名称：                          Kunpeng-920
+BIOS 型号名称：                     HUAWEI Kunpeng 920 5250 To be filled by O.E.M. CPU @ 2.6GHz
+BIOS CPU family:                    280
+型号：                              0
+每个核的线程数：                    1
+每个座的核数：                      48
+座：                                4
+步进：                              0x1
+BogoMIPS：                          200.00
+标记：                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma dcpop asimddp asimdfhm ssbs
+L1d 缓存：                          12 MiB (192 instances)
+L1i 缓存：                          12 MiB (192 instances)
+L2 缓存：                           96 MiB (192 instances)
+L3 缓存：                           192 MiB (8 instances)
+NUMA 节点：                         8
+NUMA 节点0 CPU：                    0-23
+NUMA 节点1 CPU：                    24-47
+NUMA 节点2 CPU：                    48-71
+NUMA 节点3 CPU：                    72-95
+NUMA 节点4 CPU：                    96-119
+NUMA 节点5 CPU：                    120-143
+NUMA 节点6 CPU：                    144-167
+NUMA 节点7 CPU：                    168-191
+Vulnerability Gather data sampling: Not affected
+Vulnerability Itlb multihit:        Not affected
+Vulnerability L1tf:                 Not affected
+Vulnerability Mds:                  Not affected
+Vulnerability Meltdown:             Not affected
+Vulnerability Mmio stale data:      Not affected
+Vulnerability Retbleed:             Not affected
+Vulnerability Spec rstack overflow: Not affected
+Vulnerability Spec store bypass:    Not affected
+Vulnerability Spectre v1:           Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:           Not affected
+Vulnerability Srbds:                Not affected
+Vulnerability Tsx async abort:      Not affected
++ nproc
+192
++ cat /sys/devices/system/cpu/online
+0-191
++ echo '-- node cpulist --'
+-- node cpulist --
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node0/cpulist ']'
+++ cat /sys/devices/system/node/node0/cpulist
++ echo '/sys/devices/system/node/node0/cpulist: 0-23'
+/sys/devices/system/node/node0/cpulist: 0-23
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node1/cpulist ']'
+++ cat /sys/devices/system/node/node1/cpulist
++ echo '/sys/devices/system/node/node1/cpulist: 24-47'
+/sys/devices/system/node/node1/cpulist: 24-47
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node2/cpulist ']'
+++ cat /sys/devices/system/node/node2/cpulist
++ echo '/sys/devices/system/node/node2/cpulist: 48-71'
+/sys/devices/system/node/node2/cpulist: 48-71
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node3/cpulist ']'
+++ cat /sys/devices/system/node/node3/cpulist
++ echo '/sys/devices/system/node/node3/cpulist: 72-95'
+/sys/devices/system/node/node3/cpulist: 72-95
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node4/cpulist ']'
+++ cat /sys/devices/system/node/node4/cpulist
++ echo '/sys/devices/system/node/node4/cpulist: 96-119'
+/sys/devices/system/node/node4/cpulist: 96-119
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node5/cpulist ']'
+++ cat /sys/devices/system/node/node5/cpulist
++ echo '/sys/devices/system/node/node5/cpulist: 120-143'
+/sys/devices/system/node/node5/cpulist: 120-143
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node6/cpulist ']'
+++ cat /sys/devices/system/node/node6/cpulist
++ echo '/sys/devices/system/node/node6/cpulist: 144-167'
+/sys/devices/system/node/node6/cpulist: 144-167
++ for f in /sys/devices/system/node/node[0-9]*/cpulist
++ '[' -f /sys/devices/system/node/node7/cpulist ']'
+++ cat /sys/devices/system/node/node7/cpulist
++ echo '/sys/devices/system/node/node7/cpulist: 168-191'
+/sys/devices/system/node/node7/cpulist: 168-191
++ echo '-- numactl --hardware --'
+-- numactl --hardware --
++ numactl --hardware
+available: 8 nodes (0-7)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+node 0 size: 257446 MB
+node 0 free: 173865 MB
+node 1 cpus: 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47
+node 1 size: 258044 MB
+node 1 free: 182622 MB
+node 2 cpus: 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71
+node 2 size: 193484 MB
+node 2 free: 113564 MB
+node 3 cpus: 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 3 size: 193532 MB
+node 3 free: 100269 MB
+node 4 cpus: 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119
+node 4 size: 193532 MB
+node 4 free: 110923 MB
+node 5 cpus: 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143
+node 5 size: 258044 MB
+node 5 free: 120328 MB
+node 6 cpus: 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167
+node 6 size: 258044 MB
+node 6 free: 5234 MB
+node 7 cpus: 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191
+node 7 size: 257009 MB
+node 7 free: 4311 MB
+node distances:
+node   0   1   2   3   4   5   6   7 
+  0:  10  11  24  25  24  25  24  25 
+  1:  11  10  25  32  25  32  25  32 
+  2:  24  25  10  11  24  25  24  25 
+  3:  25  32  11  10  25  32  25  32 
+  4:  24  25  24  25  10  11  24  25 
+  5:  25  32  25  32  11  10  25  32 
+  6:  24  25  24  25  24  25  10  11 
+  7:  25  32  25  32  25  32  11  10 
++ free -h
+               total        used        free      shared  buff/cache   available
+Mem:           1.8Ti       646Gi       792Gi       4.0Gi       399Gi       1.2Ti
+Swap:          4.0Gi       1.9Gi       2.1Gi
++ grep -i huge /proc/meminfo
+AnonHugePages:  102221824 kB
+ShmemHugePages:        0 kB
+FileHugePages:         0 kB
+HugePages_Total:   160000
+HugePages_Free:    159100
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:        327680000 kB
++ echo '-- 当前 shell affinity --'
+-- 当前 shell affinity --
++ taskset -pc 1253571
+pid 1253571 的当前亲和力列表：0-191
++ echo
+
++ echo '== 2. PCIe / NPU 硬件 =='
+== 2. PCIe / NPU 硬件 ==
++ command -v lspci
++ echo '-- lspci -nn（华为/昇腾相关） --'
+-- lspci -nn（华为/昇腾相关） --
++ lspci -nn
++ grep -iE '19e5|huawei|ascend|d80|d50'
+00:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+00:08.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+00:10.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+00:11.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+00:12.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+01:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+02:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+03:00.0 VGA compatible controller [0300]: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support] [19e5:1711] (rev 01)
+04:00.0 Signal processing controller [1180]: Huawei Technologies Co., Ltd. iBMA Virtual Network Adapter [19e5:1710] (rev 01)
+05:00.0 RAID bus controller [0104]: Huawei Technologies Co., Ltd. Huawei Server SP686C RAID Controller Card [19e5:3758] (rev 21)
+34:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+34:02.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+34:03.0 SATA controller [0106]: Huawei Technologies Co., Ltd. HiSilicon AHCI HBA [19e5:a235] (rev 21)
+34:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+3a:00.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller [19e5:a23b] (rev 21)
+3a:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller [19e5:a239] (rev 21)
+3a:02.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller [19e5:a238] (rev 21)
+3c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+3d:00.0 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller [19e5:a222] (rev 21)
+3d:00.1 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller [19e5:a221] (rev 21)
+3d:00.2 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller [19e5:a222] (rev 21)
+3d:00.3 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller [19e5:a221] (rev 21)
+40:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+40:08.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+40:10.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+41:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+42:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+74:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+74:02.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+74:03.0 SATA controller [0106]: Huawei Technologies Co., Ltd. HiSilicon AHCI HBA [19e5:a235] (rev 21)
+74:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+7a:00.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller [19e5:a23b] (rev 21)
+7a:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller [19e5:a239] (rev 21)
+7a:02.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller [19e5:a238] (rev 21)
+7c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+80:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+80:08.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+80:10.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+80:12.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+81:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+82:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+83:00.0 Non-Volatile memory controller [0108]: Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD [19e5:3754]
+84:00.0 Non-Volatile memory controller [0108]: Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD [19e5:3754]
+b4:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+b4:02.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+b4:03.0 SATA controller [0106]: Huawei Technologies Co., Ltd. HiSilicon AHCI HBA [19e5:a235] (rev 21)
+b4:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+ba:00.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller [19e5:a23b] (rev 21)
+ba:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller [19e5:a239] (rev 21)
+ba:02.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller [19e5:a238] (rev 21)
+bc:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+bd:00.0 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller [19e5:a222] (rev 21)
+bd:00.1 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller [19e5:a221] (rev 21)
+bd:00.2 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller [19e5:a222] (rev 21)
+bd:00.3 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller [19e5:a221] (rev 21)
+c0:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+c0:08.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+c0:10.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 21)
+c1:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+c2:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. Device [19e5:d802] (rev 20)
+f4:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
+f4:02.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+f4:03.0 SATA controller [0106]: Huawei Technologies Co., Ltd. HiSilicon AHCI HBA [19e5:a235] (rev 21)
+f4:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 21)
+fa:00.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller [19e5:a23b] (rev 21)
+fa:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller [19e5:a239] (rev 21)
+fa:02.0 USB controller [0c03]: Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller [19e5:a238] (rev 21)
+fc:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 20)
++ echo '-- lspci -tv（前 60 行） --'
+-- lspci -tv（前 60 行） --
++ lspci -tv
++ head -60
+-+-[0000:00]-+-00.0-[01]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           +-08.0-[02]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           +-10.0-[03]----00.0  Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support]
+ |           +-11.0-[04]----00.0  Huawei Technologies Co., Ltd. iBMA Virtual Network Adapter
+ |           \-12.0-[05]----00.0  Huawei Technologies Co., Ltd. Huawei Server SP686C RAID Controller Card
+ +-[0000:34]-+-01.0-[36]--
+ |           +-02.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ |           +-03.0  Huawei Technologies Co., Ltd. HiSilicon AHCI HBA
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:3a]-+-00.0  Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller
+ |           +-01.0  Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller
+ |           \-02.0  Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller
+ +-[0000:3c]---00.0-[3d]--+-00.0  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller
+ |                        +-00.1  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller
+ |                        +-00.2  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller
+ |                        \-00.3  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller
+ +-[0000:40]-+-00.0-[41]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           +-08.0-[42]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           \-10.0-[43]--+-00.0  Mellanox Technologies MT2892 Family [ConnectX-6 Dx]
+ |                        \-00.1  Mellanox Technologies MT2892 Family [ConnectX-6 Dx]
+ +-[0000:74]-+-01.0-[76]--
+ |           +-02.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ |           +-03.0  Huawei Technologies Co., Ltd. HiSilicon AHCI HBA
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:7a]-+-00.0  Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller
+ |           +-01.0  Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller
+ |           \-02.0  Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller
+ +-[0000:7c]---00.0-[7d]--
+ +-[0000:80]-+-00.0-[81]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           +-08.0-[82]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           +-10.0-[83]----00.0  Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD
+ |           \-12.0-[84]----00.0  Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD
+ +-[0000:b4]-+-01.0-[b6]--
+ |           +-02.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ |           +-03.0  Huawei Technologies Co., Ltd. HiSilicon AHCI HBA
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:ba]-+-00.0  Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller
+ |           +-01.0  Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller
+ |           \-02.0  Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller
+ +-[0000:bc]---00.0-[bd]--+-00.0  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller
+ |                        +-00.1  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller
+ |                        +-00.2  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE RDMA Network Controller
+ |                        \-00.3  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE Network Controller
+ +-[0000:c0]-+-00.0-[c1]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           +-08.0-[c2]----00.0  Huawei Technologies Co., Ltd. Device d802
+ |           \-10.0-[c3]--+-00.0  Mellanox Technologies MT2892 Family [ConnectX-6 Dx]
+ |                        \-00.1  Mellanox Technologies MT2892 Family [ConnectX-6 Dx]
+ +-[0000:f4]-+-01.0-[f6]--
+ |           +-02.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ |           +-03.0  Huawei Technologies Co., Ltd. HiSilicon AHCI HBA
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:fa]-+-00.0  Huawei Technologies Co., Ltd. HiSilicon USB 1.1 Host Controller
+ |           +-01.0  Huawei Technologies Co., Ltd. HiSilicon USB 2.0 2-port Host Controller
+ |           \-02.0  Huawei Technologies Co., Ltd. HiSilicon USB 3.0 Host Controller
+ \-[0000:fc]---00.0-[fd]--
++ echo '-- 昇腾 PCI 设备 sysfs（vendor=0x19e5） --'
+-- 昇腾 PCI 设备 sysfs（vendor=0x19e5） --
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:00:00.0
++ bdf=0000:00:00.0
+++ cat /sys/bus/pci/devices/0000:00:00.0/device
+++ cat /sys/bus/pci/devices/0000:00:00.0/class
++ echo 'BDF=0000:00:00.0 device=0xa120 class=0x060400'
+BDF=0000:00:00.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:00:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:00:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:00:00.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:00.0'
+  realpath=/sys/devices/pci0000:00/0000:00:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:08.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:00:08.0
++ bdf=0000:00:08.0
+++ cat /sys/bus/pci/devices/0000:00:08.0/device
+++ cat /sys/bus/pci/devices/0000:00:08.0/class
++ echo 'BDF=0000:00:08.0 device=0xa120 class=0x060400'
+BDF=0000:00:08.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:00:08.0/numa_node
+++ cat /sys/bus/pci/devices/0000:00:08.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:00:08.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:08.0'
+  realpath=/sys/devices/pci0000:00/0000:00:08.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:10.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:00:10.0
++ bdf=0000:00:10.0
+++ cat /sys/bus/pci/devices/0000:00:10.0/device
+++ cat /sys/bus/pci/devices/0000:00:10.0/class
++ echo 'BDF=0000:00:10.0 device=0xa120 class=0x060400'
+BDF=0000:00:10.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:00:10.0/numa_node
+++ cat /sys/bus/pci/devices/0000:00:10.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:00:10.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:10.0'
+  realpath=/sys/devices/pci0000:00/0000:00:10.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:11.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:11.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:00:11.0
++ bdf=0000:00:11.0
+++ cat /sys/bus/pci/devices/0000:00:11.0/device
+++ cat /sys/bus/pci/devices/0000:00:11.0/class
++ echo 'BDF=0000:00:11.0 device=0xa120 class=0x060400'
+BDF=0000:00:11.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:00:11.0/numa_node
+++ cat /sys/bus/pci/devices/0000:00:11.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:00:11.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:11.0'
+  realpath=/sys/devices/pci0000:00/0000:00:11.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:00:12.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:00:12.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:00:12.0
++ bdf=0000:00:12.0
+++ cat /sys/bus/pci/devices/0000:00:12.0/device
+++ cat /sys/bus/pci/devices/0000:00:12.0/class
++ echo 'BDF=0000:00:12.0 device=0xa120 class=0x060400'
+BDF=0000:00:12.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:00:12.0/numa_node
+++ cat /sys/bus/pci/devices/0000:00:12.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:00:12.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:12.0'
+  realpath=/sys/devices/pci0000:00/0000:00:12.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:01:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:01:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:01:00.0
++ bdf=0000:01:00.0
+++ cat /sys/bus/pci/devices/0000:01:00.0/device
+++ cat /sys/bus/pci/devices/0000:01:00.0/class
++ echo 'BDF=0000:01:00.0 device=0xd802 class=0x120000'
+BDF=0000:01:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:01:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:01:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:01:00.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0'
+  realpath=/sys/devices/pci0000:00/0000:00:00.0/0000:01:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:02:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:02:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:02:00.0
++ bdf=0000:02:00.0
+++ cat /sys/bus/pci/devices/0000:02:00.0/device
+++ cat /sys/bus/pci/devices/0000:02:00.0/class
++ echo 'BDF=0000:02:00.0 device=0xd802 class=0x120000'
+BDF=0000:02:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:02:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:02:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:02:00.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:08.0/0000:02:00.0'
+  realpath=/sys/devices/pci0000:00/0000:00:08.0/0000:02:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:03:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:03:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:03:00.0
++ bdf=0000:03:00.0
+++ cat /sys/bus/pci/devices/0000:03:00.0/device
+++ cat /sys/bus/pci/devices/0000:03:00.0/class
++ echo 'BDF=0000:03:00.0 device=0x1711 class=0x030000'
+BDF=0000:03:00.0 device=0x1711 class=0x030000
+++ cat /sys/bus/pci/devices/0000:03:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:03:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:03:00.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:10.0/0000:03:00.0'
+  realpath=/sys/devices/pci0000:00/0000:00:10.0/0000:03:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:04:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:04:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:04:00.0
++ bdf=0000:04:00.0
+++ cat /sys/bus/pci/devices/0000:04:00.0/device
+++ cat /sys/bus/pci/devices/0000:04:00.0/class
++ echo 'BDF=0000:04:00.0 device=0x1710 class=0x118000'
+BDF=0000:04:00.0 device=0x1710 class=0x118000
+++ cat /sys/bus/pci/devices/0000:04:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:04:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:04:00.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:11.0/0000:04:00.0'
+  realpath=/sys/devices/pci0000:00/0000:00:11.0/0000:04:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:05:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:05:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:05:00.0
++ bdf=0000:05:00.0
+++ cat /sys/bus/pci/devices/0000:05:00.0/device
+++ cat /sys/bus/pci/devices/0000:05:00.0/class
++ echo 'BDF=0000:05:00.0 device=0x3758 class=0x010400'
+BDF=0000:05:00.0 device=0x3758 class=0x010400
+++ cat /sys/bus/pci/devices/0000:05:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:05:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:05:00.0
++ echo '  realpath=/sys/devices/pci0000:00/0000:00:12.0/0000:05:00.0'
+  realpath=/sys/devices/pci0000:00/0000:00:12.0/0000:05:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:34:01.0
++ bdf=0000:34:01.0
+++ cat /sys/bus/pci/devices/0000:34:01.0/device
+++ cat /sys/bus/pci/devices/0000:34:01.0/class
++ echo 'BDF=0000:34:01.0 device=0xa121 class=0x060400'
+BDF=0000:34:01.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:34:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:34:01.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:34:01.0
++ echo '  realpath=/sys/devices/pci0000:34/0000:34:01.0'
+  realpath=/sys/devices/pci0000:34/0000:34:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:34:02.0
++ bdf=0000:34:02.0
+++ cat /sys/bus/pci/devices/0000:34:02.0/device
+++ cat /sys/bus/pci/devices/0000:34:02.0/class
++ echo 'BDF=0000:34:02.0 device=0xa230 class=0x010700'
+BDF=0000:34:02.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:34:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:34:02.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:34:02.0
++ echo '  realpath=/sys/devices/pci0000:34/0000:34:02.0'
+  realpath=/sys/devices/pci0000:34/0000:34:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:03.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:34:03.0
++ bdf=0000:34:03.0
+++ cat /sys/bus/pci/devices/0000:34:03.0/device
+++ cat /sys/bus/pci/devices/0000:34:03.0/class
++ echo 'BDF=0000:34:03.0 device=0xa235 class=0x010601'
+BDF=0000:34:03.0 device=0xa235 class=0x010601
+++ cat /sys/bus/pci/devices/0000:34:03.0/numa_node
+++ cat /sys/bus/pci/devices/0000:34:03.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:34:03.0
++ echo '  realpath=/sys/devices/pci0000:34/0000:34:03.0'
+  realpath=/sys/devices/pci0000:34/0000:34:03.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:34:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:34:04.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:34:04.0
++ bdf=0000:34:04.0
+++ cat /sys/bus/pci/devices/0000:34:04.0/device
+++ cat /sys/bus/pci/devices/0000:34:04.0/class
++ echo 'BDF=0000:34:04.0 device=0xa230 class=0x010700'
+BDF=0000:34:04.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:34:04.0/numa_node
+++ cat /sys/bus/pci/devices/0000:34:04.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:34:04.0
++ echo '  realpath=/sys/devices/pci0000:34/0000:34:04.0'
+  realpath=/sys/devices/pci0000:34/0000:34:04.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3a:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3a:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3a:00.0
++ bdf=0000:3a:00.0
+++ cat /sys/bus/pci/devices/0000:3a:00.0/device
+++ cat /sys/bus/pci/devices/0000:3a:00.0/class
++ echo 'BDF=0000:3a:00.0 device=0xa23b class=0x0c0310'
+BDF=0000:3a:00.0 device=0xa23b class=0x0c0310
+++ cat /sys/bus/pci/devices/0000:3a:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:3a:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3a:00.0
++ echo '  realpath=/sys/devices/pci0000:3a/0000:3a:00.0'
+  realpath=/sys/devices/pci0000:3a/0000:3a:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3a:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3a:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3a:01.0
++ bdf=0000:3a:01.0
+++ cat /sys/bus/pci/devices/0000:3a:01.0/device
+++ cat /sys/bus/pci/devices/0000:3a:01.0/class
++ echo 'BDF=0000:3a:01.0 device=0xa239 class=0x0c0320'
+BDF=0000:3a:01.0 device=0xa239 class=0x0c0320
+++ cat /sys/bus/pci/devices/0000:3a:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:3a:01.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3a:01.0
++ echo '  realpath=/sys/devices/pci0000:3a/0000:3a:01.0'
+  realpath=/sys/devices/pci0000:3a/0000:3a:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3a:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3a:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3a:02.0
++ bdf=0000:3a:02.0
+++ cat /sys/bus/pci/devices/0000:3a:02.0/device
+++ cat /sys/bus/pci/devices/0000:3a:02.0/class
++ echo 'BDF=0000:3a:02.0 device=0xa238 class=0x0c0330'
+BDF=0000:3a:02.0 device=0xa238 class=0x0c0330
+++ cat /sys/bus/pci/devices/0000:3a:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:3a:02.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3a:02.0
++ echo '  realpath=/sys/devices/pci0000:3a/0000:3a:02.0'
+  realpath=/sys/devices/pci0000:3a/0000:3a:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3c:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3c:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3c:00.0
++ bdf=0000:3c:00.0
+++ cat /sys/bus/pci/devices/0000:3c:00.0/device
+++ cat /sys/bus/pci/devices/0000:3c:00.0/class
++ echo 'BDF=0000:3c:00.0 device=0xa121 class=0x060400'
+BDF=0000:3c:00.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:3c:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:3c:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3c:00.0
++ echo '  realpath=/sys/devices/pci0000:3c/0000:3c:00.0'
+  realpath=/sys/devices/pci0000:3c/0000:3c:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3d:00.0
++ bdf=0000:3d:00.0
+++ cat /sys/bus/pci/devices/0000:3d:00.0/device
+++ cat /sys/bus/pci/devices/0000:3d:00.0/class
++ echo 'BDF=0000:3d:00.0 device=0xa222 class=0x020000'
+BDF=0000:3d:00.0 device=0xa222 class=0x020000
+++ cat /sys/bus/pci/devices/0000:3d:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:3d:00.0/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3d:00.0
++ echo '  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.0'
+  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.1/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3d:00.1
++ bdf=0000:3d:00.1
+++ cat /sys/bus/pci/devices/0000:3d:00.1/device
+++ cat /sys/bus/pci/devices/0000:3d:00.1/class
++ echo 'BDF=0000:3d:00.1 device=0xa221 class=0x020000'
+BDF=0000:3d:00.1 device=0xa221 class=0x020000
+++ cat /sys/bus/pci/devices/0000:3d:00.1/numa_node
+++ cat /sys/bus/pci/devices/0000:3d:00.1/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3d:00.1
++ echo '  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.1'
+  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.1
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.2/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.2/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3d:00.2
++ bdf=0000:3d:00.2
+++ cat /sys/bus/pci/devices/0000:3d:00.2/device
+++ cat /sys/bus/pci/devices/0000:3d:00.2/class
++ echo 'BDF=0000:3d:00.2 device=0xa222 class=0x020000'
+BDF=0000:3d:00.2 device=0xa222 class=0x020000
+++ cat /sys/bus/pci/devices/0000:3d:00.2/numa_node
+++ cat /sys/bus/pci/devices/0000:3d:00.2/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3d:00.2
++ echo '  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.2'
+  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.2
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:3d:00.3/vendor ']'
+++ cat /sys/bus/pci/devices/0000:3d:00.3/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:3d:00.3
++ bdf=0000:3d:00.3
+++ cat /sys/bus/pci/devices/0000:3d:00.3/device
+++ cat /sys/bus/pci/devices/0000:3d:00.3/class
++ echo 'BDF=0000:3d:00.3 device=0xa221 class=0x020000'
+BDF=0000:3d:00.3 device=0xa221 class=0x020000
+++ cat /sys/bus/pci/devices/0000:3d:00.3/numa_node
+++ cat /sys/bus/pci/devices/0000:3d:00.3/local_cpulist
++ echo '  numa_node=0 local_cpulist=0-23'
+  numa_node=0 local_cpulist=0-23
+++ readlink -f /sys/bus/pci/devices/0000:3d:00.3
++ echo '  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.3'
+  realpath=/sys/devices/pci0000:3c/0000:3c:00.0/0000:3d:00.3
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:40:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:40:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:40:00.0
++ bdf=0000:40:00.0
+++ cat /sys/bus/pci/devices/0000:40:00.0/device
+++ cat /sys/bus/pci/devices/0000:40:00.0/class
++ echo 'BDF=0000:40:00.0 device=0xa120 class=0x060400'
+BDF=0000:40:00.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:40:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:40:00.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:40:00.0
++ echo '  realpath=/sys/devices/pci0000:40/0000:40:00.0'
+  realpath=/sys/devices/pci0000:40/0000:40:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:40:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:40:08.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:40:08.0
++ bdf=0000:40:08.0
+++ cat /sys/bus/pci/devices/0000:40:08.0/device
+++ cat /sys/bus/pci/devices/0000:40:08.0/class
++ echo 'BDF=0000:40:08.0 device=0xa120 class=0x060400'
+BDF=0000:40:08.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:40:08.0/numa_node
+++ cat /sys/bus/pci/devices/0000:40:08.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:40:08.0
++ echo '  realpath=/sys/devices/pci0000:40/0000:40:08.0'
+  realpath=/sys/devices/pci0000:40/0000:40:08.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:40:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:40:10.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:40:10.0
++ bdf=0000:40:10.0
+++ cat /sys/bus/pci/devices/0000:40:10.0/device
+++ cat /sys/bus/pci/devices/0000:40:10.0/class
++ echo 'BDF=0000:40:10.0 device=0xa120 class=0x060400'
+BDF=0000:40:10.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:40:10.0/numa_node
+++ cat /sys/bus/pci/devices/0000:40:10.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:40:10.0
++ echo '  realpath=/sys/devices/pci0000:40/0000:40:10.0'
+  realpath=/sys/devices/pci0000:40/0000:40:10.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:41:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:41:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:41:00.0
++ bdf=0000:41:00.0
+++ cat /sys/bus/pci/devices/0000:41:00.0/device
+++ cat /sys/bus/pci/devices/0000:41:00.0/class
++ echo 'BDF=0000:41:00.0 device=0xd802 class=0x120000'
+BDF=0000:41:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:41:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:41:00.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:41:00.0
++ echo '  realpath=/sys/devices/pci0000:40/0000:40:00.0/0000:41:00.0'
+  realpath=/sys/devices/pci0000:40/0000:40:00.0/0000:41:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:42:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:42:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:42:00.0
++ bdf=0000:42:00.0
+++ cat /sys/bus/pci/devices/0000:42:00.0/device
+++ cat /sys/bus/pci/devices/0000:42:00.0/class
++ echo 'BDF=0000:42:00.0 device=0xd802 class=0x120000'
+BDF=0000:42:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:42:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:42:00.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:42:00.0
++ echo '  realpath=/sys/devices/pci0000:40/0000:40:08.0/0000:42:00.0'
+  realpath=/sys/devices/pci0000:40/0000:40:08.0/0000:42:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:43:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:43:00.0/vendor
++ vendor=0x15b3
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:43:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:43:00.1/vendor
++ vendor=0x15b3
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:74:01.0
++ bdf=0000:74:01.0
+++ cat /sys/bus/pci/devices/0000:74:01.0/device
+++ cat /sys/bus/pci/devices/0000:74:01.0/class
++ echo 'BDF=0000:74:01.0 device=0xa121 class=0x060400'
+BDF=0000:74:01.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:74:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:74:01.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:74:01.0
++ echo '  realpath=/sys/devices/pci0000:74/0000:74:01.0'
+  realpath=/sys/devices/pci0000:74/0000:74:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:74:02.0
++ bdf=0000:74:02.0
+++ cat /sys/bus/pci/devices/0000:74:02.0/device
+++ cat /sys/bus/pci/devices/0000:74:02.0/class
++ echo 'BDF=0000:74:02.0 device=0xa230 class=0x010700'
+BDF=0000:74:02.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:74:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:74:02.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:74:02.0
++ echo '  realpath=/sys/devices/pci0000:74/0000:74:02.0'
+  realpath=/sys/devices/pci0000:74/0000:74:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:03.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:74:03.0
++ bdf=0000:74:03.0
+++ cat /sys/bus/pci/devices/0000:74:03.0/device
+++ cat /sys/bus/pci/devices/0000:74:03.0/class
++ echo 'BDF=0000:74:03.0 device=0xa235 class=0x010601'
+BDF=0000:74:03.0 device=0xa235 class=0x010601
+++ cat /sys/bus/pci/devices/0000:74:03.0/numa_node
+++ cat /sys/bus/pci/devices/0000:74:03.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:74:03.0
++ echo '  realpath=/sys/devices/pci0000:74/0000:74:03.0'
+  realpath=/sys/devices/pci0000:74/0000:74:03.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:74:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:74:04.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:74:04.0
++ bdf=0000:74:04.0
+++ cat /sys/bus/pci/devices/0000:74:04.0/device
+++ cat /sys/bus/pci/devices/0000:74:04.0/class
++ echo 'BDF=0000:74:04.0 device=0xa230 class=0x010700'
+BDF=0000:74:04.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:74:04.0/numa_node
+++ cat /sys/bus/pci/devices/0000:74:04.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:74:04.0
++ echo '  realpath=/sys/devices/pci0000:74/0000:74:04.0'
+  realpath=/sys/devices/pci0000:74/0000:74:04.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7a:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7a:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:7a:00.0
++ bdf=0000:7a:00.0
+++ cat /sys/bus/pci/devices/0000:7a:00.0/device
+++ cat /sys/bus/pci/devices/0000:7a:00.0/class
++ echo 'BDF=0000:7a:00.0 device=0xa23b class=0x0c0310'
+BDF=0000:7a:00.0 device=0xa23b class=0x0c0310
+++ cat /sys/bus/pci/devices/0000:7a:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:7a:00.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:7a:00.0
++ echo '  realpath=/sys/devices/pci0000:7a/0000:7a:00.0'
+  realpath=/sys/devices/pci0000:7a/0000:7a:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7a:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7a:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:7a:01.0
++ bdf=0000:7a:01.0
+++ cat /sys/bus/pci/devices/0000:7a:01.0/device
+++ cat /sys/bus/pci/devices/0000:7a:01.0/class
++ echo 'BDF=0000:7a:01.0 device=0xa239 class=0x0c0320'
+BDF=0000:7a:01.0 device=0xa239 class=0x0c0320
+++ cat /sys/bus/pci/devices/0000:7a:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:7a:01.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:7a:01.0
++ echo '  realpath=/sys/devices/pci0000:7a/0000:7a:01.0'
+  realpath=/sys/devices/pci0000:7a/0000:7a:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7a:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7a:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:7a:02.0
++ bdf=0000:7a:02.0
+++ cat /sys/bus/pci/devices/0000:7a:02.0/device
+++ cat /sys/bus/pci/devices/0000:7a:02.0/class
++ echo 'BDF=0000:7a:02.0 device=0xa238 class=0x0c0330'
+BDF=0000:7a:02.0 device=0xa238 class=0x0c0330
+++ cat /sys/bus/pci/devices/0000:7a:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:7a:02.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:7a:02.0
++ echo '  realpath=/sys/devices/pci0000:7a/0000:7a:02.0'
+  realpath=/sys/devices/pci0000:7a/0000:7a:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:7c:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:7c:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:7c:00.0
++ bdf=0000:7c:00.0
+++ cat /sys/bus/pci/devices/0000:7c:00.0/device
+++ cat /sys/bus/pci/devices/0000:7c:00.0/class
++ echo 'BDF=0000:7c:00.0 device=0xa121 class=0x060400'
+BDF=0000:7c:00.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:7c:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:7c:00.0/local_cpulist
++ echo '  numa_node=2 local_cpulist=48-71'
+  numa_node=2 local_cpulist=48-71
+++ readlink -f /sys/bus/pci/devices/0000:7c:00.0
++ echo '  realpath=/sys/devices/pci0000:7c/0000:7c:00.0'
+  realpath=/sys/devices/pci0000:7c/0000:7c:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:80:00.0
++ bdf=0000:80:00.0
+++ cat /sys/bus/pci/devices/0000:80:00.0/device
+++ cat /sys/bus/pci/devices/0000:80:00.0/class
++ echo 'BDF=0000:80:00.0 device=0xa120 class=0x060400'
+BDF=0000:80:00.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:80:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:80:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:80:00.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:00.0'
+  realpath=/sys/devices/pci0000:80/0000:80:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:08.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:80:08.0
++ bdf=0000:80:08.0
+++ cat /sys/bus/pci/devices/0000:80:08.0/device
+++ cat /sys/bus/pci/devices/0000:80:08.0/class
++ echo 'BDF=0000:80:08.0 device=0xa120 class=0x060400'
+BDF=0000:80:08.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:80:08.0/numa_node
+++ cat /sys/bus/pci/devices/0000:80:08.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:80:08.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:08.0'
+  realpath=/sys/devices/pci0000:80/0000:80:08.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:10.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:80:10.0
++ bdf=0000:80:10.0
+++ cat /sys/bus/pci/devices/0000:80:10.0/device
+++ cat /sys/bus/pci/devices/0000:80:10.0/class
++ echo 'BDF=0000:80:10.0 device=0xa120 class=0x060400'
+BDF=0000:80:10.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:80:10.0/numa_node
+++ cat /sys/bus/pci/devices/0000:80:10.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:80:10.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:10.0'
+  realpath=/sys/devices/pci0000:80/0000:80:10.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:80:12.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:80:12.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:80:12.0
++ bdf=0000:80:12.0
+++ cat /sys/bus/pci/devices/0000:80:12.0/device
+++ cat /sys/bus/pci/devices/0000:80:12.0/class
++ echo 'BDF=0000:80:12.0 device=0xa120 class=0x060400'
+BDF=0000:80:12.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:80:12.0/numa_node
+++ cat /sys/bus/pci/devices/0000:80:12.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:80:12.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:12.0'
+  realpath=/sys/devices/pci0000:80/0000:80:12.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:81:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:81:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:81:00.0
++ bdf=0000:81:00.0
+++ cat /sys/bus/pci/devices/0000:81:00.0/device
+++ cat /sys/bus/pci/devices/0000:81:00.0/class
++ echo 'BDF=0000:81:00.0 device=0xd802 class=0x120000'
+BDF=0000:81:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:81:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:81:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:81:00.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:00.0/0000:81:00.0'
+  realpath=/sys/devices/pci0000:80/0000:80:00.0/0000:81:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:82:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:82:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:82:00.0
++ bdf=0000:82:00.0
+++ cat /sys/bus/pci/devices/0000:82:00.0/device
+++ cat /sys/bus/pci/devices/0000:82:00.0/class
++ echo 'BDF=0000:82:00.0 device=0xd802 class=0x120000'
+BDF=0000:82:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:82:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:82:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:82:00.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:08.0/0000:82:00.0'
+  realpath=/sys/devices/pci0000:80/0000:80:08.0/0000:82:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:83:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:83:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:83:00.0
++ bdf=0000:83:00.0
+++ cat /sys/bus/pci/devices/0000:83:00.0/device
+++ cat /sys/bus/pci/devices/0000:83:00.0/class
++ echo 'BDF=0000:83:00.0 device=0x3754 class=0x010802'
+BDF=0000:83:00.0 device=0x3754 class=0x010802
+++ cat /sys/bus/pci/devices/0000:83:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:83:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:83:00.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:10.0/0000:83:00.0'
+  realpath=/sys/devices/pci0000:80/0000:80:10.0/0000:83:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:84:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:84:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:84:00.0
++ bdf=0000:84:00.0
+++ cat /sys/bus/pci/devices/0000:84:00.0/device
+++ cat /sys/bus/pci/devices/0000:84:00.0/class
++ echo 'BDF=0000:84:00.0 device=0x3754 class=0x010802'
+BDF=0000:84:00.0 device=0x3754 class=0x010802
+++ cat /sys/bus/pci/devices/0000:84:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:84:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:84:00.0
++ echo '  realpath=/sys/devices/pci0000:80/0000:80:12.0/0000:84:00.0'
+  realpath=/sys/devices/pci0000:80/0000:80:12.0/0000:84:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:b4:01.0
++ bdf=0000:b4:01.0
+++ cat /sys/bus/pci/devices/0000:b4:01.0/device
+++ cat /sys/bus/pci/devices/0000:b4:01.0/class
++ echo 'BDF=0000:b4:01.0 device=0xa121 class=0x060400'
+BDF=0000:b4:01.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:b4:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:b4:01.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:b4:01.0
++ echo '  realpath=/sys/devices/pci0000:b4/0000:b4:01.0'
+  realpath=/sys/devices/pci0000:b4/0000:b4:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:b4:02.0
++ bdf=0000:b4:02.0
+++ cat /sys/bus/pci/devices/0000:b4:02.0/device
+++ cat /sys/bus/pci/devices/0000:b4:02.0/class
++ echo 'BDF=0000:b4:02.0 device=0xa230 class=0x010700'
+BDF=0000:b4:02.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:b4:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:b4:02.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:b4:02.0
++ echo '  realpath=/sys/devices/pci0000:b4/0000:b4:02.0'
+  realpath=/sys/devices/pci0000:b4/0000:b4:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:03.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:b4:03.0
++ bdf=0000:b4:03.0
+++ cat /sys/bus/pci/devices/0000:b4:03.0/device
+++ cat /sys/bus/pci/devices/0000:b4:03.0/class
++ echo 'BDF=0000:b4:03.0 device=0xa235 class=0x010601'
+BDF=0000:b4:03.0 device=0xa235 class=0x010601
+++ cat /sys/bus/pci/devices/0000:b4:03.0/numa_node
+++ cat /sys/bus/pci/devices/0000:b4:03.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:b4:03.0
++ echo '  realpath=/sys/devices/pci0000:b4/0000:b4:03.0'
+  realpath=/sys/devices/pci0000:b4/0000:b4:03.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:b4:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:b4:04.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:b4:04.0
++ bdf=0000:b4:04.0
+++ cat /sys/bus/pci/devices/0000:b4:04.0/device
+++ cat /sys/bus/pci/devices/0000:b4:04.0/class
++ echo 'BDF=0000:b4:04.0 device=0xa230 class=0x010700'
+BDF=0000:b4:04.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:b4:04.0/numa_node
+++ cat /sys/bus/pci/devices/0000:b4:04.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:b4:04.0
++ echo '  realpath=/sys/devices/pci0000:b4/0000:b4:04.0'
+  realpath=/sys/devices/pci0000:b4/0000:b4:04.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:ba:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:ba:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:ba:00.0
++ bdf=0000:ba:00.0
+++ cat /sys/bus/pci/devices/0000:ba:00.0/device
+++ cat /sys/bus/pci/devices/0000:ba:00.0/class
++ echo 'BDF=0000:ba:00.0 device=0xa23b class=0x0c0310'
+BDF=0000:ba:00.0 device=0xa23b class=0x0c0310
+++ cat /sys/bus/pci/devices/0000:ba:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:ba:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:ba:00.0
++ echo '  realpath=/sys/devices/pci0000:ba/0000:ba:00.0'
+  realpath=/sys/devices/pci0000:ba/0000:ba:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:ba:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:ba:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:ba:01.0
++ bdf=0000:ba:01.0
+++ cat /sys/bus/pci/devices/0000:ba:01.0/device
+++ cat /sys/bus/pci/devices/0000:ba:01.0/class
++ echo 'BDF=0000:ba:01.0 device=0xa239 class=0x0c0320'
+BDF=0000:ba:01.0 device=0xa239 class=0x0c0320
+++ cat /sys/bus/pci/devices/0000:ba:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:ba:01.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:ba:01.0
++ echo '  realpath=/sys/devices/pci0000:ba/0000:ba:01.0'
+  realpath=/sys/devices/pci0000:ba/0000:ba:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:ba:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:ba:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:ba:02.0
++ bdf=0000:ba:02.0
+++ cat /sys/bus/pci/devices/0000:ba:02.0/device
+++ cat /sys/bus/pci/devices/0000:ba:02.0/class
++ echo 'BDF=0000:ba:02.0 device=0xa238 class=0x0c0330'
+BDF=0000:ba:02.0 device=0xa238 class=0x0c0330
+++ cat /sys/bus/pci/devices/0000:ba:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:ba:02.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:ba:02.0
++ echo '  realpath=/sys/devices/pci0000:ba/0000:ba:02.0'
+  realpath=/sys/devices/pci0000:ba/0000:ba:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bc:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bc:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:bc:00.0
++ bdf=0000:bc:00.0
+++ cat /sys/bus/pci/devices/0000:bc:00.0/device
+++ cat /sys/bus/pci/devices/0000:bc:00.0/class
++ echo 'BDF=0000:bc:00.0 device=0xa121 class=0x060400'
+BDF=0000:bc:00.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:bc:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:bc:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:bc:00.0
++ echo '  realpath=/sys/devices/pci0000:bc/0000:bc:00.0'
+  realpath=/sys/devices/pci0000:bc/0000:bc:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:bd:00.0
++ bdf=0000:bd:00.0
+++ cat /sys/bus/pci/devices/0000:bd:00.0/device
+++ cat /sys/bus/pci/devices/0000:bd:00.0/class
++ echo 'BDF=0000:bd:00.0 device=0xa222 class=0x020000'
+BDF=0000:bd:00.0 device=0xa222 class=0x020000
+++ cat /sys/bus/pci/devices/0000:bd:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:bd:00.0/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:bd:00.0
++ echo '  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.0'
+  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.1/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:bd:00.1
++ bdf=0000:bd:00.1
+++ cat /sys/bus/pci/devices/0000:bd:00.1/device
+++ cat /sys/bus/pci/devices/0000:bd:00.1/class
++ echo 'BDF=0000:bd:00.1 device=0xa221 class=0x020000'
+BDF=0000:bd:00.1 device=0xa221 class=0x020000
+++ cat /sys/bus/pci/devices/0000:bd:00.1/numa_node
+++ cat /sys/bus/pci/devices/0000:bd:00.1/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:bd:00.1
++ echo '  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.1'
+  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.1
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.2/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.2/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:bd:00.2
++ bdf=0000:bd:00.2
+++ cat /sys/bus/pci/devices/0000:bd:00.2/device
+++ cat /sys/bus/pci/devices/0000:bd:00.2/class
++ echo 'BDF=0000:bd:00.2 device=0xa222 class=0x020000'
+BDF=0000:bd:00.2 device=0xa222 class=0x020000
+++ cat /sys/bus/pci/devices/0000:bd:00.2/numa_node
+++ cat /sys/bus/pci/devices/0000:bd:00.2/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:bd:00.2
++ echo '  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.2'
+  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.2
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:bd:00.3/vendor ']'
+++ cat /sys/bus/pci/devices/0000:bd:00.3/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:bd:00.3
++ bdf=0000:bd:00.3
+++ cat /sys/bus/pci/devices/0000:bd:00.3/device
+++ cat /sys/bus/pci/devices/0000:bd:00.3/class
++ echo 'BDF=0000:bd:00.3 device=0xa221 class=0x020000'
+BDF=0000:bd:00.3 device=0xa221 class=0x020000
+++ cat /sys/bus/pci/devices/0000:bd:00.3/numa_node
+++ cat /sys/bus/pci/devices/0000:bd:00.3/local_cpulist
++ echo '  numa_node=4 local_cpulist=96-119'
+  numa_node=4 local_cpulist=96-119
+++ readlink -f /sys/bus/pci/devices/0000:bd:00.3
++ echo '  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.3'
+  realpath=/sys/devices/pci0000:bc/0000:bc:00.0/0000:bd:00.3
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c0:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c0:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:c0:00.0
++ bdf=0000:c0:00.0
+++ cat /sys/bus/pci/devices/0000:c0:00.0/device
+++ cat /sys/bus/pci/devices/0000:c0:00.0/class
++ echo 'BDF=0000:c0:00.0 device=0xa120 class=0x060400'
+BDF=0000:c0:00.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:c0:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:c0:00.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:c0:00.0
++ echo '  realpath=/sys/devices/pci0000:c0/0000:c0:00.0'
+  realpath=/sys/devices/pci0000:c0/0000:c0:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c0:08.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c0:08.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:c0:08.0
++ bdf=0000:c0:08.0
+++ cat /sys/bus/pci/devices/0000:c0:08.0/device
+++ cat /sys/bus/pci/devices/0000:c0:08.0/class
++ echo 'BDF=0000:c0:08.0 device=0xa120 class=0x060400'
+BDF=0000:c0:08.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:c0:08.0/numa_node
+++ cat /sys/bus/pci/devices/0000:c0:08.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:c0:08.0
++ echo '  realpath=/sys/devices/pci0000:c0/0000:c0:08.0'
+  realpath=/sys/devices/pci0000:c0/0000:c0:08.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c0:10.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c0:10.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:c0:10.0
++ bdf=0000:c0:10.0
+++ cat /sys/bus/pci/devices/0000:c0:10.0/device
+++ cat /sys/bus/pci/devices/0000:c0:10.0/class
++ echo 'BDF=0000:c0:10.0 device=0xa120 class=0x060400'
+BDF=0000:c0:10.0 device=0xa120 class=0x060400
+++ cat /sys/bus/pci/devices/0000:c0:10.0/numa_node
+++ cat /sys/bus/pci/devices/0000:c0:10.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:c0:10.0
++ echo '  realpath=/sys/devices/pci0000:c0/0000:c0:10.0'
+  realpath=/sys/devices/pci0000:c0/0000:c0:10.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c1:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c1:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:c1:00.0
++ bdf=0000:c1:00.0
+++ cat /sys/bus/pci/devices/0000:c1:00.0/device
+++ cat /sys/bus/pci/devices/0000:c1:00.0/class
++ echo 'BDF=0000:c1:00.0 device=0xd802 class=0x120000'
+BDF=0000:c1:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:c1:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:c1:00.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:c1:00.0
++ echo '  realpath=/sys/devices/pci0000:c0/0000:c0:00.0/0000:c1:00.0'
+  realpath=/sys/devices/pci0000:c0/0000:c0:00.0/0000:c1:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c2:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c2:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:c2:00.0
++ bdf=0000:c2:00.0
+++ cat /sys/bus/pci/devices/0000:c2:00.0/device
+++ cat /sys/bus/pci/devices/0000:c2:00.0/class
++ echo 'BDF=0000:c2:00.0 device=0xd802 class=0x120000'
+BDF=0000:c2:00.0 device=0xd802 class=0x120000
+++ cat /sys/bus/pci/devices/0000:c2:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:c2:00.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:c2:00.0
++ echo '  realpath=/sys/devices/pci0000:c0/0000:c0:08.0/0000:c2:00.0'
+  realpath=/sys/devices/pci0000:c0/0000:c0:08.0/0000:c2:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c3:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c3:00.0/vendor
++ vendor=0x15b3
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:c3:00.1/vendor ']'
+++ cat /sys/bus/pci/devices/0000:c3:00.1/vendor
++ vendor=0x15b3
++ '[' 0x15b3 = 0x19e5 ']'
++ continue
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:f4:01.0
++ bdf=0000:f4:01.0
+++ cat /sys/bus/pci/devices/0000:f4:01.0/device
+++ cat /sys/bus/pci/devices/0000:f4:01.0/class
++ echo 'BDF=0000:f4:01.0 device=0xa121 class=0x060400'
+BDF=0000:f4:01.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:f4:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:f4:01.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:f4:01.0
++ echo '  realpath=/sys/devices/pci0000:f4/0000:f4:01.0'
+  realpath=/sys/devices/pci0000:f4/0000:f4:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:f4:02.0
++ bdf=0000:f4:02.0
+++ cat /sys/bus/pci/devices/0000:f4:02.0/device
+++ cat /sys/bus/pci/devices/0000:f4:02.0/class
++ echo 'BDF=0000:f4:02.0 device=0xa230 class=0x010700'
+BDF=0000:f4:02.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:f4:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:f4:02.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:f4:02.0
++ echo '  realpath=/sys/devices/pci0000:f4/0000:f4:02.0'
+  realpath=/sys/devices/pci0000:f4/0000:f4:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:03.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:03.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:f4:03.0
++ bdf=0000:f4:03.0
+++ cat /sys/bus/pci/devices/0000:f4:03.0/device
+++ cat /sys/bus/pci/devices/0000:f4:03.0/class
++ echo 'BDF=0000:f4:03.0 device=0xa235 class=0x010601'
+BDF=0000:f4:03.0 device=0xa235 class=0x010601
+++ cat /sys/bus/pci/devices/0000:f4:03.0/numa_node
+++ cat /sys/bus/pci/devices/0000:f4:03.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:f4:03.0
++ echo '  realpath=/sys/devices/pci0000:f4/0000:f4:03.0'
+  realpath=/sys/devices/pci0000:f4/0000:f4:03.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:f4:04.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:f4:04.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:f4:04.0
++ bdf=0000:f4:04.0
+++ cat /sys/bus/pci/devices/0000:f4:04.0/device
+++ cat /sys/bus/pci/devices/0000:f4:04.0/class
++ echo 'BDF=0000:f4:04.0 device=0xa230 class=0x010700'
+BDF=0000:f4:04.0 device=0xa230 class=0x010700
+++ cat /sys/bus/pci/devices/0000:f4:04.0/numa_node
+++ cat /sys/bus/pci/devices/0000:f4:04.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:f4:04.0
++ echo '  realpath=/sys/devices/pci0000:f4/0000:f4:04.0'
+  realpath=/sys/devices/pci0000:f4/0000:f4:04.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fa:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fa:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:fa:00.0
++ bdf=0000:fa:00.0
+++ cat /sys/bus/pci/devices/0000:fa:00.0/device
+++ cat /sys/bus/pci/devices/0000:fa:00.0/class
++ echo 'BDF=0000:fa:00.0 device=0xa23b class=0x0c0310'
+BDF=0000:fa:00.0 device=0xa23b class=0x0c0310
+++ cat /sys/bus/pci/devices/0000:fa:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:fa:00.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:fa:00.0
++ echo '  realpath=/sys/devices/pci0000:fa/0000:fa:00.0'
+  realpath=/sys/devices/pci0000:fa/0000:fa:00.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fa:01.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fa:01.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:fa:01.0
++ bdf=0000:fa:01.0
+++ cat /sys/bus/pci/devices/0000:fa:01.0/device
+++ cat /sys/bus/pci/devices/0000:fa:01.0/class
++ echo 'BDF=0000:fa:01.0 device=0xa239 class=0x0c0320'
+BDF=0000:fa:01.0 device=0xa239 class=0x0c0320
+++ cat /sys/bus/pci/devices/0000:fa:01.0/numa_node
+++ cat /sys/bus/pci/devices/0000:fa:01.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:fa:01.0
++ echo '  realpath=/sys/devices/pci0000:fa/0000:fa:01.0'
+  realpath=/sys/devices/pci0000:fa/0000:fa:01.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fa:02.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fa:02.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:fa:02.0
++ bdf=0000:fa:02.0
+++ cat /sys/bus/pci/devices/0000:fa:02.0/device
+++ cat /sys/bus/pci/devices/0000:fa:02.0/class
++ echo 'BDF=0000:fa:02.0 device=0xa238 class=0x0c0330'
+BDF=0000:fa:02.0 device=0xa238 class=0x0c0330
+++ cat /sys/bus/pci/devices/0000:fa:02.0/numa_node
+++ cat /sys/bus/pci/devices/0000:fa:02.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:fa:02.0
++ echo '  realpath=/sys/devices/pci0000:fa/0000:fa:02.0'
+  realpath=/sys/devices/pci0000:fa/0000:fa:02.0
++ for d in /sys/bus/pci/devices/*
++ '[' -r /sys/bus/pci/devices/0000:fc:00.0/vendor ']'
+++ cat /sys/bus/pci/devices/0000:fc:00.0/vendor
++ vendor=0x19e5
++ '[' 0x19e5 = 0x19e5 ']'
+++ basename /sys/bus/pci/devices/0000:fc:00.0
++ bdf=0000:fc:00.0
+++ cat /sys/bus/pci/devices/0000:fc:00.0/device
+++ cat /sys/bus/pci/devices/0000:fc:00.0/class
++ echo 'BDF=0000:fc:00.0 device=0xa121 class=0x060400'
+BDF=0000:fc:00.0 device=0xa121 class=0x060400
+++ cat /sys/bus/pci/devices/0000:fc:00.0/numa_node
+++ cat /sys/bus/pci/devices/0000:fc:00.0/local_cpulist
++ echo '  numa_node=6 local_cpulist=144-167'
+  numa_node=6 local_cpulist=144-167
+++ readlink -f /sys/bus/pci/devices/0000:fc:00.0
++ echo '  realpath=/sys/devices/pci0000:fc/0000:fc:00.0'
+  realpath=/sys/devices/pci0000:fc/0000:fc:00.0
++ echo '-- 驱动 BDF 映射表 devdrv_sysfs_bdf_to_devid --'
+-- 驱动 BDF 映射表 devdrv_sysfs_bdf_to_devid --
++ found=0
++ IFS=
++ read -r f
+++ find /sys/bus/pci/devices -maxdepth 2 -name devdrv_sysfs_bdf_to_devid
+++ sort
++ '[' 0 = 0 ']'
++ echo '(未找到 devdrv_sysfs_bdf_to_devid)'
+(未找到 devdrv_sysfs_bdf_to_devid)
++ echo '-- 设备节点 --'
+-- 设备节点 --
++ ls -l /dev/davinci0 /dev/davinci1 /dev/davinci2 /dev/davinci3 /dev/davinci4 /dev/davinci5 /dev/davinci6 /dev/davinci7 /dev/davinci_manager /dev/davinci_manager /dev/devmm_svm
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 0 10月  4 10:48 /dev/davinci0
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 1 10月  4 10:48 /dev/davinci1
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 2 10月  4 10:48 /dev/davinci2
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 3 10月  4 10:48 /dev/davinci3
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 4 10月  4 10:48 /dev/davinci4
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 5 10月  4 10:48 /dev/davinci5
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 6 10月  4 10:48 /dev/davinci6
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 7 10月  4 10:48 /dev/davinci7
+crw-rw---- 1 HwHiAiUser HwHiAiUser 237, 0 10月  4 10:48 /dev/davinci_manager
+crw-rw---- 1 HwHiAiUser HwHiAiUser 237, 0 10月  4 10:48 /dev/davinci_manager
+crw-rw---- 1 HwHiAiUser HwHiAiUser 234, 0 10月  4 10:48 /dev/devmm_svm
++ echo
+
++ echo '== 3. 昇腾驱动 / CANN / npu-smi =='
+== 3. 昇腾驱动 / CANN / npu-smi ==
++ echo '-- 驱动 --'
+-- 驱动 --
++ cat /usr/local/Ascend/driver/version.info
+Version=25.5.1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+Innerversion=V100R001C23SPC006B220
+compatible_version=[V100R001C19],[V100R001C20],[V100R001C21],[V100R001C22],[V100R001C23]
+compatible_version_fw=[7.0.0,8.9.9]
+package_version=25.5.1
++ cat /etc/ascend_install.info
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=no
+Driver_Install_Mode=normal
+Driver_Install_Status=complete
++ echo '-- npu-smi 位置 --'
+-- npu-smi 位置 --
++ command -v npu-smi
+/usr/local/sbin/npu-smi
++ ls -l /usr/local/Ascend/driver/tools/npu-smi
++ true
++ echo '-- npu-smi info --'
+-- npu-smi info --
++ timeout 20 npu-smi info
++ head -80
++------------------------------------------------------------------------------------------------+
+| npu-smi 25.5.1                   Version: 25.5.1                                               |
++---------------------------+---------------+----------------------------------------------------+
+| NPU   Name                | Health        | Power(W)    Temp(C)           Hugepages-Usage(page)|
+| Chip                      | Bus-Id        | AICore(%)   Memory-Usage(MB)  HBM-Usage(MB)        |
++===========================+===============+====================================================+
+| 0     910B4-1             | OK            | 100.9       37                0    / 0             |
+| 0                         | 0000:C1:00.0  | 0           0    / 0          3426 / 65536         |
++===========================+===============+====================================================+
+| 1     910B4-1             | OK            | 86.6        36                0    / 0             |
+| 0                         | 0000:C2:00.0  | 0           0    / 0          3426 / 65536         |
++===========================+===============+====================================================+
+| 2     910B4-1             | OK            | 89.4        38                0    / 0             |
+| 0                         | 0000:81:00.0  | 0           0    / 0          3424 / 65536         |
++===========================+===============+====================================================+
+| 3     910B4-1             | OK            | 95.4        39                0    / 0             |
+| 0                         | 0000:82:00.0  | 0           0    / 0          3424 / 65536         |
++===========================+===============+====================================================+
+| 4     910B4-1             | OK            | 90.5        41                0    / 0             |
+| 0                         | 0000:01:00.0  | 0           0    / 0          3424 / 65536         |
++===========================+===============+====================================================+
+| 5     910B4-1             | OK            | 94.2        40                0    / 0             |
+| 0                         | 0000:02:00.0  | 0           0    / 0          3423 / 65536         |
++===========================+===============+====================================================+
+| 6     910B4-1             | OK            | 93.3        40                0    / 0             |
+| 0                         | 0000:41:00.0  | 0           0    / 0          3424 / 65536         |
++===========================+===============+====================================================+
+| 7     910B4-1             | OK            | 95.6        43                0    / 0             |
+| 0                         | 0000:42:00.0  | 0           0    / 0          3425 / 65536         |
++===========================+===============+====================================================+
++---------------------------+---------------+----------------------------------------------------+
+| NPU     Chip              | Process id    | Process name             | Process memory(MB)      |
++===========================+===============+====================================================+
+| No running processes found in NPU 0                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 1                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 2                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 3                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 4                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 5                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 6                                                            |
++===========================+===============+====================================================+
+| No running processes found in NPU 7                                                            |
++===========================+===============+====================================================+
++ echo '-- npu-smi info -t topo --'
+-- npu-smi info -t topo --
++ timeout 20 npu-smi info -t topo
++ head -80
+	   NPU0       NPU1       NPU2       NPU3       NPU4       NPU5       NPU6       NPU7       CPU Affinity
+NPU0       X          HCCS       HCCS       HCCS       HCCS       HCCS       HCCS       HCCS       144-167
+NPU1       HCCS       X          HCCS       HCCS       HCCS       HCCS       HCCS       HCCS       144-167
+NPU2       HCCS       HCCS       X          HCCS       HCCS       HCCS       HCCS       HCCS       96-119
+NPU3       HCCS       HCCS       HCCS       X          HCCS       HCCS       HCCS       HCCS       96-119
+NPU4       HCCS       HCCS       HCCS       HCCS       X          HCCS       HCCS       HCCS       0-23
+NPU5       HCCS       HCCS       HCCS       HCCS       HCCS       X          HCCS       HCCS       0-23
+NPU6       HCCS       HCCS       HCCS       HCCS       HCCS       HCCS       X          HCCS       48-71
+NPU7       HCCS       HCCS       HCCS       HCCS       HCCS       HCCS       HCCS       X          48-71
+
+Legend:
+
+  X    = Self
+  SYS  = Path traversing PCIe and NUMA nodes. Nodes are connected through SMP, such as QPI, UPI.
+  PHB  = Path traversing PCIe and the PCIe host bridge of a CPU.
+  PIX  = Path traversing a single PCIe switch
+  PXB  = Path traversing multipul PCIe switches
+  HCCS = Connection traversing HCCS.
+  NA   = Unknown relationship.
++ echo '-- CANN toolkit --'
+-- CANN toolkit --
++ ls -d /usr/local/Ascend/ascend-toolkit/8.0 /usr/local/Ascend/ascend-toolkit/8.0.RC3 /usr/local/Ascend/ascend-toolkit/8.1 /usr/local/Ascend/ascend-toolkit/8.1.RC1 /usr/local/Ascend/ascend-toolkit/kernel_meta /usr/local/Ascend/ascend-toolkit/latest /usr/local/Ascend/ascend-toolkit/set_env.sh
+/usr/local/Ascend/ascend-toolkit/8.0
+/usr/local/Ascend/ascend-toolkit/8.0.RC3
+/usr/local/Ascend/ascend-toolkit/8.1
+/usr/local/Ascend/ascend-toolkit/8.1.RC1
+/usr/local/Ascend/ascend-toolkit/kernel_meta
+/usr/local/Ascend/ascend-toolkit/latest
+/usr/local/Ascend/ascend-toolkit/set_env.sh
++ cat /usr/local/Ascend/ascend-toolkit/latest/version.cfg
+# version: 1.0
+runtime_running_version=[7.5.0.1.129:8.0.RC3]
+compiler_running_version=[7.5.0.1.129:8.0.RC3]
+hccl_running_version=[7.5.0.1.129:8.0.RC3]
+opp_running_version=[7.5.0.1.129:8.0.RC3]
+toolkit_running_version=[7.5.0.1.129:8.0.RC3]
+aoe_running_version=[7.5.0.1.129:8.0.RC3]
+ncs_running_version=[7.5.0.1.129:8.0.RC3]
+opp_kernel_running_version=[7.5.0.1.129:8.0.RC3]
+runtime_upgrade_version=[7.5.0.1.129:8.0.RC3]
+compiler_upgrade_version=[7.5.0.1.129:8.0.RC3]
+hccl_upgrade_version=[7.5.0.1.129:8.0.RC3]
+opp_upgrade_version=[7.5.0.1.129:8.0.RC3]
+toolkit_upgrade_version=[7.5.0.1.129:8.0.RC3]
+aoe_upgrade_version=[7.5.0.1.129:8.0.RC3]
+ncs_upgrade_version=[7.5.0.1.129:8.0.RC3]
+opp_kernel_upgrade_version=[7.5.0.1.129:8.0.RC3]
+runtime_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+compiler_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+hccl_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+opp_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+toolkit_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+aoe_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+ncs_installed_version=[7.6.T13.0.B094:8.0.T63][7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
+opp_kernel_installed_version=[7.7.T11.0.B071:8.1.RC1][7.5.0.1.129:8.0.RC3]
++ cat /usr/local/Ascend/ascend-toolkit/latest/ascend_toolkit_install.info
++ true
++ echo
+
++ echo '== 4. Python / SGLang / torch 运行时 =='
+== 4. Python / SGLang / torch 运行时 ==
++ command -v python3
+/usr/local/bin/python3
++ python3 -V
+Python 3.10.16
++ timeout 120 python3 -
+torch: MISSING (PackageNotFoundError)
+torch-npu: MISSING (PackageNotFoundError)
+torch_npu: MISSING (PackageNotFoundError)
+sglang: MISSING (PackageNotFoundError)
+vllm: MISSING (PackageNotFoundError)
+transformers: MISSING (PackageNotFoundError)
+regex: MISSING (PackageNotFoundError)
+packaging: MISSING (PackageNotFoundError)
+torch import failed: ModuleNotFoundError No module named 'torch'
++ echo '-- SGLang 可执行入口 --'
+-- SGLang 可执行入口 --
++ command -v sglang
++ true
++ python3 -m sglang.launch_server --help
++ echo 'sglang.launch_server: 不可用或非 0.5.18 布局'
+sglang.launch_server: 不可用或非 0.5.18 布局
++ echo
+
++ echo '== 5. 容器现状 =='
+== 5. 容器现状 ==
++ command -v docker
+/usr/bin/docker
++ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
++ head -20
+mooncake-ddr-v0251rc-rdma	mooncake-ddr-local:v0251rc-rdma	Up 39 hours
+mooncake-ddr-v0251rc	11d0e9373aed	Up 43 hours
+copy-mindspeed-llm	ascendhub/mindspeed-llm:v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-openeuler24.03-py3.12	Up 4 weeks
+mindspeed-llm	ascendhub/mindspeed-llm:v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-openeuler24.03-py3.12	Up 3 weeks
+mindformer	mindspore/mindspore:2.10.0-cann9.1.0-910b-openeuler24.03-py3.12	Up 4 weeks
+llama_factory_npu	ascend/llamafactory:latest-910b-openeuler	Up 6 weeks
+sglang-serve-new	quay.io/ascend/sglang:v0.5.18-cann9.0.0-910b	Up 7 weeks
+ndr-test-b	vllm-ascend-local:ndr-tested-20261010	Up 7 weeks
+sglang-serve	quay.io/ascend/sglang:cann9.0.0-910b-v0.5.16	Up 7 weeks
+vllm-deepseek	quay.io/ascend/vllm-ascend:nightly-releases-v0.25.1rc	Up 3 weeks
++ docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}'
++ head -30
+mooncake-ddr-local:v0251rc-rdma	17.7GB
+ascend/llamafactory:latest-910b-openeuler	15.2GB
+vllm-ascend-local:ndr-tested-20261010	18.6GB
+ascendhub/mindspeed-llm:v26.1.0-cann9.1.0-torch_npu2.7.1.post8-910b-openeuler24.03-py3.12	16.7GB
+quay.io/ascend/sglang:v0.5.18-cann9.0.0-910b	16.2GB
+mindspore/mindspore:2.10.0-cann9.1.0-910b-openeuler24.03-py3.12	13.5GB
+quay.io/ascend/vllm-ascend:nightly-releases-v0.25.1rc	17GB
+quay.io/ascend/sglang:cann9.0.0-910b-v0.5.16	16.2GB
+aura-a2:26.1.0	28.2GB
+ascendhub/mindformers:1.9.0-910b-openeuler24.03-py3.11	13.5GB
+swr.cn-south-1.myhuaweicloud.com/ascendhub/cann:9.0.0-910b-openeuler24.03-py3.11	11.7GB
+ascend/vllm-ascend:v0.13.0rc3	15.7GB
+quay.io/ascend/vllm-ascend:v0.13.0rc3	15.7GB
+quay.nju.edu.cn/ascend/vllm-ascend:v0.13.0rc3	15.7GB
+vllm-ascend:v0.18.0rc1	16GB
+quay.nju.edu.cn/ascend/vllm-ascend:v0.18.0rc1	16GB
+cr.rnd.huawei.com/ascend/vllm-ascend:v0.13.0	15.5GB
+quay.io/ascend/vllm-ascend:v0.14.0rc1	15.7GB
+cr.rnd.huawei.com/ascend/vllm-ascend:v0.13.0rc1	17.9GB
+registry-cbu.huawei.com/com-huaweicloud-lmstudio/pangu-llm-chat-inference-api:pytorch_2.1.0-cann_8.0.rc3-py_3.9-vllm_6.3.910-Inference_2.0.9SPC500.compile.20250928145344.118811888	18.2GB
+quay.io/ascend/vllm-ascend:v0.10.1rc1-openeuler	16GB
+m.daocloud.io/quay.io/ascend/vllm-ascend:v0.10.1rc1	15.5GB
+quay.io/ascend/vllm-ascend:v0.9.1	15.6GB
+swr.cn-south-1.myhuaweicloud.com/ascendhub/mindie:2.1.RC1-800I-A2-py311-openeuler24.03-lts	16.2GB
+mindie:2.0.RC2.B080-800I-A2-py3.11-openeuler24.03-lts-aarch64	14.2GB
+mindie:800I-A2-verify	35.5GB
+swr.cn-south-1.myhuaweicloud.com/ascendhub/mindspeed-llm:2025.rc1-arm	24.2GB
+swr.cn-north-4.myhuaweicloud.com/kunpeng-ai/nginx:latest	198MB
+swr.cn-north-4.myhuaweicloud.com/kunpeng-ai/squid:latest	244MB
+swr.cn-north-4.myhuaweicloud.com/kunpeng-ai/dify-api:1.1.3	2.02GB
++ command -v crictl
++ true
++ echo
+
++ echo '== 6. 相关环境变量 =='
+== 6. 相关环境变量 ==
++ env
++ grep -E '^(ASCEND|SGLANG|KUNPENG|NUMA|LD_LIBRARY_PATH|PYTHONPATH)='
++ sort
+LD_LIBRARY_PATH=/usr/lib64:
++ echo
+
++ echo '== 7. 其它 =='
+== 7. 其它 ==
++ command -v git
+/usr/bin/git
++ python3 -c 'import regex, packaging; print("regex/packaging: ok")'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'regex'
++ true
++ df -h / /home /tmp
+文件系统                    容量  已用  可用 已用% 挂载点
+/dev/mapper/openeuler-root   69G   54G   11G   84% /
+/dev/mapper/openeuler-home  6.9T  5.7T  932G   87% /home
+tmpfs                       913G  256K  913G    1% /tmp
++ set +x
+
+### 完成：以上均为只读探测；请 push 回本仓，结果在 /home/qch/tools/remote-env/165/tmp/20261203-094526.log 的相对路径。
