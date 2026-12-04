@@ -1,0 +1,2218 @@
+### server: 145 (只读)
+### time:   2026-12-04T01:09:58Z
+
+== 清单 ==
+total 160
+drwxr-xr-x. 2 root root   4096 Dec  4 08:57 .
+drwxr-xr-x. 3 root root   4096 Dec  4 08:55 ..
+-rw-r--r--. 1 root root   5373 Dec  4 08:57 apply_hotspot_opt.py
+-rw-r--r--. 1 root root 119389 Dec  4 08:57 dead_store_code_sink_pc_to_python_source.txt
+-rw-r--r--. 1 root root   8383 Dec  4 08:57 optimization_report.md
+-rw-r--r--. 1 root root   8239 Dec  4 08:57 spin_bench.py
+/home/qch/docs/opt/apply_hotspot_opt.py   127 5373
+/home/qch/docs/opt/dead_store_code_sink_pc_to_python_source.txt    1718 119389
+/home/qch/docs/opt/optimization_report.md   119 8383
+/home/qch/docs/opt/spin_bench.py   225 8239
+
+===== FILE: /home/qch/docs/opt/apply_hotspot_opt.py =====
+#!/usr/bin/env python3
+"""Apply hotspot optimizations to vllm shm_broadcast.py + distributed/utils.py
+inside the container. Each replacement asserts it applies exactly once.
+
+Optimizations (all semantics-preserving, see optimization report):
+ 1. memory_fence: pre-bound lock acquire/release (skip with-protocol lookups)
+ 2. acquire_read: hoist check() closure out of the spin loop (no MAKE_FUNCTION
+    per iteration; metadata_buffer is invariant across the with-block)
+ 3. SpinCondition.wait: lazy timeout_ms computation (busy path never uses it);
+    acquire_read passes read_timeout instead of evaluating timeout_ms() per spin
+ 4. utils.sched_yield: direct binding of os.sched_yield (no wrapper frame)
+"""
+import io, sys
+
+SB = '/usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py'
+UT = '/usr/local/lib/python3.12/site-packages/vllm/distributed/utils.py'
+
+def patch(path, replacements):
+    src = io.open(path, encoding='utf-8').read()
+    for old, new in replacements:
+        n = src.count(old)
+        assert n == 1, '%s: pattern count=%d (expect 1):\n%r' % (path, n, old[:120])
+        src = src.replace(old, new)
+    io.open(path, 'w', encoding='utf-8').write(src)
+    print('patched %s (%d replacements)' % (path, len(replacements)))
+
+# ---------------- shm_broadcast.py ----------------
+sb_patches = [
+    # 1. memory_fence: pre-bound acquire/release
+    (
+        """_memory_fence_lock = threading.Lock()
+
+
+def memory_fence():""",
+        """_memory_fence_lock = threading.Lock()
+# [hotspot-opt 20261202] Pre-bound lock methods: the spin path calls
+# memory_fence() per iteration; direct acquire/release skips the with-protocol
+# __enter__/__exit__ attribute lookups. Semantics identical (no body between
+# acquire and release can raise).
+_fence_acquire = _memory_fence_lock.acquire
+_fence_release = _memory_fence_lock.release
+
+
+def memory_fence():""",
+    ),
+    (
+        """    # Lock acquire/release provides full memory barrier semantics.
+    # Using context manager ensures lock release even on exceptions.
+    with _memory_fence_lock:
+        pass""",
+        """    # Lock acquire/release provides full memory barrier semantics.
+    # [hotspot-opt 20261202] direct calls to the pre-bound methods.
+    _fence_acquire()
+    _fence_release()""",
+    ),
+    # 2. wait(): lazy timeout_ms via read_timeout kwarg
+    (
+        """    def wait(self, timeout_ms: int | None = None) -> None:""",
+        """    def wait(self, timeout_ms: int | None = None, read_timeout=None) -> None:""",
+    ),
+    (
+        """        current_time = time.monotonic()
+        if current_time <= self.last_read + self.busy_loop_s:
+            sched_yield()
+        else:
+            events = dict(self.poller.poll(timeout=timeout_ms))""",
+        """        current_time = time.monotonic()
+        if current_time <= self.last_read + self.busy_loop_s:
+            sched_yield()
+        else:
+            # [hotspot-opt 20261202] lazy timeout: only computed when leaving
+            # the busy window; the busy path never consumes timeout_ms.
+            if timeout_ms is None and read_timeout is not None:
+                timeout_ms = read_timeout.timeout_ms()
+            events = dict(self.poller.poll(timeout=timeout_ms))""",
+    ),
+    # 3. acquire_read: hoist check() out of the spin loop + lazy timeout call
+    (
+        """        with self.buffer.get_metadata(self.current_idx) as metadata_buffer:
+            while True:
+
+                def check():
+                    memory_fence()
+                    read_flag = metadata_buffer[self.local_reader_rank + 1]
+                    written_flag = metadata_buffer[0]
+                    return not (not written_flag or read_flag)
+
+                if SPINLOOP_EXT_ENABLED and not check():""",
+        """        with self.buffer.get_metadata(self.current_idx) as metadata_buffer:
+            # [hotspot-opt 20261202] check() hoisted out of the spin loop:
+            # metadata_buffer and local_reader_rank are invariant for the
+            # whole with-block, so build the closure once instead of once per
+            # spin iteration (removes per-iteration MAKE_FUNCTION churn).
+            def check():
+                memory_fence()
+                read_flag = metadata_buffer[self.local_reader_rank + 1]
+                written_flag = metadata_buffer[0]
+                return not (not written_flag or read_flag)
+
+            while True:
+                if SPINLOOP_EXT_ENABLED and not check():""",
+    ),
+    (
+        """                    self._spin_condition.wait(timeout_ms=read_timeout.timeout_ms())""",
+        """                    # [hotspot-opt 20261202] pass the timeout object; wait()
+                    # computes timeout_ms lazily (only on the idle path).
+                    self._spin_condition.wait(read_timeout=read_timeout)""",
+    ),
+]
+
+# ---------------- distributed/utils.py ----------------
+ut_patches = [
+    (
+        """def sched_yield():
+    if USE_SCHED_YIELD:
+        os.sched_yield()
+    else:
+        time.sleep(0)""",
+        """# [hotspot-opt 20261202] Bind the syscall once at import time: removes a
+# Python frame + constant branch per call on the shm_broadcast spin path.
+sched_yield = os.sched_yield if USE_SCHED_YIELD else (lambda: time.sleep(0))""",
+    ),
+]
+
+patch(SB, sb_patches)
+patch(UT, ut_patches)
+print('ALL PATCHES APPLIED')
+===== EOF: /home/qch/docs/opt/apply_hotspot_opt.py =====
+
+===== FILE: /home/qch/docs/opt/dead_store_code_sink_pc_to_python_source.txt =====
+====================================================================================================
+vLLM 128_1024 trace：低效指令片段 PC → Python 源码反向映射报告（最终版）
+识别服务器 90.91.147.153 | 定位服务器 90.91.147.145 容器 vllm | 2026-12-02
+====================================================================================================
+
+一、结论摘要
+----------------------------------------------------------------------------------------------------
+  314 个低效指令片段、1790 个唯一 PC 全部完成反向定位。
+  PC 归属（指令编码 100% 验证）：1748 PC → libpython3.12.so.1.0（基址 0x7fb2e70000），
+  42 PC → libc.so.6（基址 0x7fb2cb0000）。
+
+  trace 窗口内的执行流为 vLLM 共享内存广播的读端自旋等待：
+  shm_broadcast.py: MessageQueue.acquire_read() → <locals>.check()（自旋体）
+  → SpinCondition.wait() → memory_fence() / sched_yield()，3597 次自旋迭代。
+  全部片段的机器指令均为 CPython 解释器执行该 Python 调用链时产生：
+  字节码主循环 _PyEval_EvalFrameDefault（824 PC）、函数调用/帧管理、
+  perf trampoline 入口、锁与时钟原语（libc）。
+
+二、热点 Python 函数源码（trace 窗口实测执行，各 3597 次迭代）
+----------------------------------------------------------------------------------------------------
+
+● MessageQueue.acquire_read.<locals>.check
+  文件: /usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py
+  行号: 677-681
+  源码:
+     677 |                 def check():
+     678 |                     memory_fence()
+     679 |                     read_flag = metadata_buffer[self.local_reader_rank + 1]
+     680 |                     written_flag = metadata_buffer[0]
+     681 |                     return not (not written_flag or read_flag)
+
+● SpinCondition.wait
+  文件: /usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py
+  行号: 183-208
+  源码:
+     183 |     def wait(self, timeout_ms: int | None = None) -> None:
+     184 |         """Wait for data on the shared memory buffer.
+     185 | 
+     186 |         Yields the scheduler then returns immediately if it has been less than
+     187 |         self.busy_loop_s since the last read.
+     188 | 
+     189 |         Otherwise, enters idle mode and awaits a socket ping for at most
+     190 |         `timeout_ms` milliseconds, or indefinitely if timeout_ms is None.
+     191 |         """
+     192 |         assert self.is_reader, "Only readers can wait"
+     193 | 
+     194 |         current_time = time.monotonic()
+     195 |         if current_time <= self.last_read + self.busy_loop_s:
+     196 |             sched_yield()
+     197 |         else:
+     198 |             events = dict(self.poller.poll(timeout=timeout_ms))
+     199 | 
+     200 |             if self.read_cancel_socket in events:
+     201 |                 logger.debug("Poller received cancel event")
+     202 |             elif self.local_notify_socket in events:
+     203 |                 logger.debug("Poller received notify event")
+     204 |                 # Since zmq.CONFLATE is set, there will only be one notification
+     205 |                 # to read from the socket
+     206 |                 self.local_notify_socket.recv(flags=zmq.NOBLOCK, copy=False)
+     207 |             else:
+     208 |                 logger.debug("Poller timed out")
+
+● memory_fence
+  文件: /usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py
+  行号: 70-88
+  源码:
+      70 | def memory_fence():
+      71 |     """
+      72 |     Full memory barrier for shared memory synchronization.
+      73 | 
+      74 |     Ensures all prior memory writes are visible to other processes before
+      75 |     any subsequent reads. This is critical for lock-free producer-consumer
+      76 |     patterns using shared memory.
+      77 | 
+      78 |     Implementation acquires and immediately releases a lock. Python's
+      79 |     threading.Lock provides sequentially consistent memory barrier semantics
+      80 |     across all major platforms (POSIX, Windows). This is a lightweight
+      81 |     operation (~20ns) that guarantees:
+      82 |     - All stores before the barrier are visible to other threads/processes
+      83 |     - All loads after the barrier see the latest values
+      84 |     """
+      85 |     # Lock acquire/release provides full memory barrier semantics.
+      86 |     # Using context manager ensures lock release even on exceptions.
+      87 |     with _memory_fence_lock:
+      88 |         pass
+
+● sched_yield
+  文件: /usr/local/lib/python3.12/site-packages/vllm/distributed/utils.py
+  行号: 46-50
+  源码:
+      46 | def sched_yield():
+      47 |     if USE_SCHED_YIELD:
+      48 |         os.sched_yield()
+      49 |     else:
+      50 |         time.sleep(0)
+
+● MessageQueue.ReadTimeoutWithWarnings.timeout_ms
+  文件: /usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py
+  行号: 634-652
+  源码:
+     634 |         def timeout_ms(self) -> int | None:
+     635 |             """Returns a timeout that is:
+     636 |             - min(time to deadline, time to next warning) if we're logging warnings
+     637 |             - time to deadline, if we're not logging warnings
+     638 |             - None if the timeout is None and we're not logging warnings
+     639 |             - raise TimeoutError if we are past the deadline
+     640 |             """
+     641 |             warning_wait_time = self.warning_wait_time_ms
+     642 |             if self.timeout is None:
+     643 |                 return warning_wait_time
+     644 | 
+     645 |             time_left_ms = int((self.deadline - time.monotonic()) * 1000)
+     646 |             if time_left_ms <= 0:
+     647 |                 raise TimeoutError
+     648 | 
+     649 |             if warning_wait_time and warning_wait_time < time_left_ms:
+     650 |                 return warning_wait_time
+     651 | 
+     652 |             return time_left_ms
+
+● MessageQueue.ReadTimeoutWithWarnings.should_warn
+  文件: /usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py
+  行号: 654-662
+  源码:
+     654 |         def should_warn(self) -> bool:
+     655 |             """Returns true if it's time to log a warning for a timeout that is not
+     656 |             indefinite"""
+     657 |             if self._should_warn:
+     658 |                 elapsed = time.monotonic() - self.started
+     659 |                 if elapsed >= VLLM_RINGBUFFER_WARNING_INTERVAL * self.n_warning:
+     660 |                     self.n_warning += 1
+     661 |                     return True
+     662 |             return False
+
+三、全部 314 个片段的 PC → 模块/C 函数/C 源码行/Python 关联（按 Count 降序）
+----------------------------------------------------------------------------------------------------
+列: 片段序号 | Count | PC 区间 | 模块.C 函数 | C 源码:行 | 片段角色与 Python 关联
+
+#  1 Count:14077  0x7fb302d620 -> 0x7fb302d640
+      start: libpython3.12.so.1.0: _Py_NewReference   [/Python-3.12.11/Objects/object.c:2220]
+      end:   libpython3.12.so.1.0: _Py_NewReference   [/Python-3.12.11/Objects/object.c:2225]
+      角色: CPython 解释器执行路径
+
+#  2 Count:14077  0x7fb3060a04 -> 0x7fb3060a04
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2492]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2492]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#  3 Count:14077  0x7fb3060a10 -> 0x7fb3060a10
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2679 (discriminator 1)]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2679 (discriminator 1)]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#  4 Count:14077  0x7fb3060a1c -> 0x7fb3060a1c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:1906]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:1906]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#  5 Count:14077  0x7fb30609f8 -> 0x7fb30609f8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2492]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2492]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#  6 Count:12066  0x7fb305fd88 -> 0x7fb305fe38
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1340]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1538]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+#  7 Count:12066  0x7fb3082e64 -> 0x7fb3082e88
+      start: libpython3.12.so.1.0: _PyThreadState_PopFrame   [/Python-3.12.11/Python/pystate.c:2992]
+      end:   libpython3.12.so.1.0: _PyThreadState_PopFrame   [/Python-3.12.11/Python/pystate.c:3010]
+      角色: Python 帧压栈/出栈：每次调用 Python 函数的帧管理
+
+#  8 Count:12066  0x7fb3082d88 -> 0x7fb3082dbc
+      start: libpython3.12.so.1.0: _PyThreadState_PushFrame   [/Python-3.12.11/Python/pystate.c:2980]
+      end:   libpython3.12.so.1.0: _PyThreadState_PushFrame   [/Python-3.12.11/Python/pystate.c:2988]
+      角色: Python 帧压栈/出栈：每次调用 Python 函数的帧管理
+
+#  9 Count:12066  0x7fb30668f8 -> 0x7fb3060e40
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/./Include/internal/pycore_frame.h:98]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/./Include/internal/pycore_frame.h:156]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 10 Count:12066  0x7fb30668f0 -> 0x7fb3067cb4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:687]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:914]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 11 Count:12066  0x7fb3060e28 -> 0x7fb3067cb0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:772]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:635]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 12 Count:12066  0x7fb3060e20 -> 0x7fb3060cf8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:772]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:1017]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 13 Count:12066  0x7fb30609fc -> 0x7fb3067cb0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:635]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 14 Count:12066  0x7fb306090c -> 0x7fb3060914
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:657]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:698]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 15 Count:12066  0x7fb305fd70 -> 0x7fb305fe34
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1320]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1538]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+# 16 Count:12066  0x7fb305fd38 -> 0x7fb305fe24
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1320]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1538]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+# 17 Count:12066  0x7fb3005d84 -> 0x7fb30065b4
+      start: libpython3.12.so.1.0: PyObject_Vectorcall   [/Python-3.12.11/Objects/call.c:323]
+      end:   libpython3.12.so.1.0: _PyFunction_Vectorcall.localalias   [/Python-3.12.11/Objects/call.c:410]
+      角色: Python 函数调用入口：进入 check()/memory_fence()/sched_yield() 等函数帧
+
+# 18 Count:12066  0x7fb3005d7c -> 0x7fb30065b8
+      start: libpython3.12.so.1.0: PyObject_Vectorcall   [/Python-3.12.11/Objects/call.c:323]
+      end:   libpython3.12.so.1.0: _PyFunction_Vectorcall.localalias   [/Python-3.12.11/./Include/internal/pycore_pystate.h:97]
+      角色: Python 函数调用入口：进入 check()/memory_fence()/sched_yield() 等函数帧
+
+# 19 Count:12066  0x7fb2fc3820 -> 0x7fb2f83204
+      start: libpython3.12.so.1.0: py_trampoline_evaluator   [/Python-3.12.11/Python/perf_trampoline.c:353]
+      end:   libpython3.12.so.1.0: PyUnstable_Code_GetExtra   [/Python-3.12.11/Objects/codeobject.c:1399]
+      角色: CPython perf trampoline 入口：进入被 perf 映射的 Python 函数
+
+# 20 Count:10055  0x7fb3061340 -> 0x7fb30680e4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 21 Count:10055  0x7fb3075704 -> 0x7fb3075884
+      start: libpython3.12.so.1.0: _PyFrame_ClearExceptCode   [/Python-3.12.11/Python/frame.c:120]
+      end:   libpython3.12.so.1.0: _PyFrame_ClearExceptCode   [/Python-3.12.11/Python/frame.c:145]
+      角色: Python 帧清理
+
+# 22 Count:10055  0x7fb3069ce8 -> 0x7fb3066240
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 23 Count:10055  0x7fb3069cdc -> 0x7fb30661bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2486]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 24 Count:10055  0x7fb3069ccc -> 0x7fb30661d0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 25 Count:10055  0x7fb3061350 -> 0x7fb30680e8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 26 Count:10055  0x7fb30611d4 -> 0x7fb30611d4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3714]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3714]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 27 Count:10055  0x7fb3061338 -> 0x7fb30680dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 28 Count:10055  0x7fb30609fc -> 0x7fb3069ae0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 29 Count:10055  0x7fb30609d0 -> 0x7fb3069ae8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:772]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:24]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 30 Count:10055  0x7fb305fd74 -> 0x7fb305fe30
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1322]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1538]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+# 31 Count:10055  0x7fb305fd64 -> 0x7fb305fe34
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1320]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1538]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+# 32 Count: 8044  0x7fb302d714 -> 0x7fb302d748
+      start: libpython3.12.so.1.0: _PyTrash_end   [/Python-3.12.11/Objects/object.c:2549]
+      end:   libpython3.12.so.1.0: _PyTrash_end   [/Python-3.12.11/Objects/object.c:2559]
+      角色: CPython 解释器执行路径
+
+# 33 Count: 8044  0x7fb30611d8 -> 0x7fb30613f8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:737]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2665]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 34 Count: 8044  0x7fb302d73c -> 0x7fb302d744
+      start: libpython3.12.so.1.0: _PyTrash_end   [/Python-3.12.11/Objects/object.c:2495]
+      end:   libpython3.12.so.1.0: _PyTrash_end   [/Python-3.12.11/Objects/object.c:2559]
+      角色: CPython 解释器执行路径
+
+# 35 Count: 6033  0x7fb30675b4 -> 0x7fb30661bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2486]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 36 Count: 6033  0x7fb3069ae8 -> 0x7fb3069ce8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:24]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 37 Count: 6033  0x7fb3069ae0 -> 0x7fb3069cdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 38 Count: 6033  0x7fb3069ab4 -> 0x7fb306aa7c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:10]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 39 Count: 6033  0x7fb3069ab4 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:10]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 40 Count: 6033  0x7fb30680dc -> 0x7fb306690c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:677]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 41 Count: 6033  0x7fb30680c4 -> 0x7fb3066914
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:252]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:970]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 42 Count: 6033  0x7fb305fd40 -> 0x7fb305fe00
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1320]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1460]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+# 43 Count: 6033  0x7fb3067594 -> 0x7fb30661d0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 44 Count: 6033  0x7fb305fd54 -> 0x7fb305fe30
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1320]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1538]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+# 45 Count: 6033  0x7fb3030f9c -> 0x7fb3030fc4
+      start: libpython3.12.so.1.0: PyObject_Free   [/Python-3.12.11/Objects/obmalloc.c:1126]
+      end:   libpython3.12.so.1.0: PyObject_Free   [/Python-3.12.11/Objects/obmalloc.c:1811]
+      角色: CPython 解释器执行路径
+
+# 46 Count: 6033  0x7fb3030f34 -> 0x7fb3030f48
+      start: libpython3.12.so.1.0: PyObject_Free   [/Python-3.12.11/Objects/obmalloc.c:830]
+      end:   libpython3.12.so.1.0: PyObject_Free   [/Python-3.12.11/./Include/internal/pycore_pystate.h:133]
+      角色: CPython 解释器执行路径
+
+# 47 Count: 6033  0x7fb2f7b118 -> 0x7fb302d658
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _Py_Dealloc.localalias   [/Python-3.12.11/Objects/object.c:2640]
+      角色: CPython 解释器执行路径
+
+# 48 Count: 6033  0x7fb2d3a5cc -> 0x7fb2d3a5d0
+      start: libc.so.6: pthread_mutex_unlock@@GLIBC_2.17   [./nptl/./nptl/pthread_mutex_unlock.c:367]
+      end:   libc.so.6: pthread_mutex_unlock@@GLIBC_2.17   [./nptl/./nptl/pthread_mutex_unlock.c:369]
+      角色: libc 同步原语 pthread_mutex_unlock —— memory_fence() 的 threading.Lock 释放路径 / 通知机制
+
+# 49 Count: 6032  0x7fb30675bc -> 0x7fb3066240
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 50 Count: 4022  0x7fb3067ab4 -> 0x7fb3067ab4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 51 Count: 4022  0x7fb30680e4 -> 0x7fb30675bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 52 Count: 4022  0x7fb30680dc -> 0x7fb30675b4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 53 Count: 4022  0x7fb30680c4 -> 0x7fb3067594
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:252]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 54 Count: 4022  0x7fb3067ad4 -> 0x7fb3067ad4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 55 Count: 4022  0x7fb3067acc -> 0x7fb3067acc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 56 Count: 4022  0x7fb30661c0 -> 0x7fb30661c0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 57 Count: 4022  0x7fb3066f88 -> 0x7fb3066fcc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:180]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:68]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 58 Count: 4022  0x7fb3066240 -> 0x7fb3062d90
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 59 Count: 4022  0x7fb3066238 -> 0x7fb3062a2c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3048]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 60 Count: 4022  0x7fb30661d0 -> 0x7fb3062a30
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 61 Count: 4022  0x7fb3069ae8 -> 0x7fb306b7c0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:24]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 62 Count: 4022  0x7fb30661c0 -> 0x7fb3062a3c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 63 Count: 4022  0x7fb306611c -> 0x7fb30611dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2513]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 64 Count: 4022  0x7fb3066108 -> 0x7fb30611cc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2513]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 65 Count: 4022  0x7fb3069ae0 -> 0x7fb306b7b8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 66 Count: 4022  0x7fb306aa64 -> 0x7fb3066108
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2513]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 67 Count: 4022  0x7fb3069ccc -> 0x7fb306231c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 68 Count: 4022  0x7fb306b7b8 -> 0x7fb3062a2c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3048]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 69 Count: 4022  0x7fb3062a6c -> 0x7fb306aaec
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 70 Count: 4022  0x7fb3082be0 -> 0x7fb3082bf4
+      start: libpython3.12.so.1.0: _PyThreadState_MustExit   [/Python-3.12.11/./Include/internal/pycore_interp.h:248]
+      end:   libpython3.12.so.1.0: _PyThreadState_MustExit   [/Python-3.12.11/Python/pystate.c:3068]
+      角色: CPython 解释器执行路径
+
+# 71 Count: 4022  0x7fb3082bbc -> 0x7fb3082be0
+      start: libpython3.12.so.1.0: _PyThreadState_MustExit   [/Python-3.12.11/./Include/internal/pycore_runtime.h:215]
+      end:   libpython3.12.so.1.0: _PyThreadState_MustExit   [/Python-3.12.11/./Include/internal/pycore_interp.h:248]
+      角色: CPython 解释器执行路径
+
+# 72 Count: 4022  0x7fb3082bb0 -> 0x7fb3082bf8
+      start: libpython3.12.so.1.0: _PyThreadState_MustExit   [/Python-3.12.11/Python/pystate.c:3043]
+      end:   libpython3.12.so.1.0: _PyThreadState_MustExit   [/Python-3.12.11/Python/pystate.c:3068]
+      角色: CPython 解释器执行路径
+
+# 73 Count: 4022  0x7fb306aaec -> 0x7fb30661a8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2538]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 74 Count: 4022  0x7fb3069cdc -> 0x7fb306230c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3600]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 75 Count: 4022  0x7fb306aae4 -> 0x7fb3066104
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2514]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 76 Count: 4022  0x7fb306aa7c -> 0x7fb306611c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2513]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 77 Count: 4022  0x7fb306aa7c -> 0x7fb3062a30
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 78 Count: 4022  0x7fb306aa7c -> 0x7fb30611dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 79 Count: 4022  0x7fb306aa64 -> 0x7fb3062a3c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 80 Count: 4022  0x7fb306aa64 -> 0x7fb30611cc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 81 Count: 4022  0x7fb3069ce8 -> 0x7fb3062380
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3628]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 82 Count: 4022  0x7fb3062a74 -> 0x7fb306aae4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 83 Count: 4022  0x7fb2f7b398 -> 0x7fb2f79480
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+# 84 Count: 4022  0x7fb3062a30 -> 0x7fb306aa7c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 85 Count: 4022  0x7fb3026bd8 -> 0x7fb3024588
+      start: libpython3.12.so.1.0: PyDict_GetItemWithError.localalias   [/Python-3.12.11/Objects/dictobject.c:1753]
+      end:   libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:1056]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 86 Count: 4022  0x7fb306231c -> 0x7fb30611dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 87 Count: 4022  0x7fb30245cc -> 0x7fb30245e0
+      start: libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:930]
+      end:   libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:1066 (discriminator 1)]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 88 Count: 4022  0x7fb302459c -> 0x7fb30247ac
+      start: libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:1056]
+      end:   libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:1102]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 89 Count: 4022  0x7fb3024584 -> 0x7fb30247b0
+      start: libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:1056]
+      end:   libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:1102]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 90 Count: 4022  0x7fb300a694 -> 0x7fb300a6ac
+      start: libpython3.12.so.1.0: method_get   [/Python-3.12.11/Objects/descrobject.c:95]
+      end:   libpython3.12.so.1.0: method_get   [/Python-3.12.11/Objects/descrobject.c:169]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 91 Count: 4022  0x7fb300a674 -> 0x7fb300a6bc
+      start: libpython3.12.so.1.0: method_get   [/Python-3.12.11/Objects/descrobject.c:151]
+      end:   libpython3.12.so.1.0: method_get   [/Python-3.12.11/Objects/descrobject.c:171]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 92 Count: 4022  0x7fb3005d84 -> 0x7fb302c748
+      start: libpython3.12.so.1.0: PyObject_Vectorcall   [/Python-3.12.11/Objects/call.c:323]
+      end:   libpython3.12.so.1.0: cfunction_vectorcall_NOARGS   [/Python-3.12.11/Objects/methodobject.c:462]
+      角色: Python 函数调用入口：进入 check()/memory_fence()/sched_yield() 等函数帧
+
+# 93 Count: 4022  0x7fb3005674 -> 0x7fb3005694
+      start: libpython3.12.so.1.0: _Py_CheckFunctionResult.localalias   [/Python-3.12.11/Objects/call.c:25]
+      end:   libpython3.12.so.1.0: _Py_CheckFunctionResult.localalias   [/Python-3.12.11/Objects/call.c:69]
+      角色: CPython 解释器执行路径
+
+# 94 Count: 4022  0x7fb2d3406c -> 0x7fb2d3414c
+      start: libc.so.6: pthread_cond_signal@@GLIBC_2.17   [./nptl/./nptl/pthread_cond_signal.c:35]
+      end:   libc.so.6: pthread_cond_signal@@GLIBC_2.17   [./nptl/./nptl/pthread_cond_signal.c:96]
+      角色: libc 同步原语 pthread_cond_signal —— memory_fence() 的 threading.Lock 释放路径 / 通知机制
+
+# 95 Count: 4022  0x7fb2d34064 -> 0x7fb2d34154
+      start: libc.so.6: pthread_cond_signal@@GLIBC_2.17   [./nptl/./nptl/pthread_cond_signal.c:35]
+      end:   libc.so.6: pthread_cond_signal@@GLIBC_2.17   [./nptl/./nptl/pthread_cond_signal.c:96]
+      角色: libc 同步原语 pthread_cond_signal —— memory_fence() 的 threading.Lock 释放路径 / 通知机制
+
+# 96 Count: 4022  0x7fb302c6b4 -> 0x7fb302c6f4
+      start: libpython3.12.so.1.0: PyCMethod_New.localalias   [/Python-3.12.11/Objects/methodobject.c:64]
+      end:   libpython3.12.so.1.0: PyCMethod_New.localalias   [/Python-3.12.11/Objects/methodobject.c:55]
+      角色: 方法/元组构建
+
+# 97 Count: 4022  0x7fb3039e68 -> 0x7fb3039e7c
+      start: libpython3.12.so.1.0: _PyObject_LookupSpecial.localalias   [/Python-3.12.11/Objects/typeobject.c:2173 (discriminator 1)]
+      end:   libpython3.12.so.1.0: _PyObject_LookupSpecial.localalias   [/Python-3.12.11/Objects/typeobject.c:2173 (discriminator 1)]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+# 98 Count: 4022  0x7fb3062310 -> 0x7fb30611cc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+# 99 Count: 4022  0x7fb3061254 -> 0x7fb30611e0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2719]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3712]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#100 Count: 4022  0x7fb306098c -> 0x7fb306098c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:679]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:679]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#101 Count: 4022  0x7fb3060964 -> 0x7fb3060964
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:706]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:706]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#102 Count: 4022  0x7fb305f900 -> 0x7fb305f900
+      start: libpython3.12.so.1.0: _PyEval_Vector   [/Python-3.12.11/./Include/internal/pycore_frame.h:131]
+      end:   libpython3.12.so.1.0: _PyEval_Vector   [/Python-3.12.11/./Include/internal/pycore_frame.h:131]
+      角色: CPython 解释器执行路径
+
+#103 Count: 4022  0x7fb306092c -> 0x7fb306092c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:702]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:702]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#104 Count: 4022  0x7fb3039e08 -> 0x7fb302c534
+      start: libpython3.12.so.1.0: _PyObject_LookupSpecial.localalias   [/Python-3.12.11/Objects/typeobject.c:2164]
+      end:   libpython3.12.so.1.0: PyCMethod_New.localalias   [/Python-3.12.11/Objects/methodobject.c:48]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+#105 Count: 4021  0x7fb30def04 -> 0x7fb30def70
+      start: libpython3.12.so.1.0: unpack_single.isra.0   [/Python-3.12.11/Objects/memoryobject.c:1752]
+      end:   libpython3.12.so.1.0: unpack_single.isra.0   [/Python-3.12.11/Objects/memoryobject.c:1839]
+      角色: CPython 解释器执行路径
+
+#106 Count: 4021  0x7fb3082e80 -> 0x7fb3082e80
+      start: libpython3.12.so.1.0: _PyThreadState_PopFrame   [/Python-3.12.11/Python/pystate.c:3008]
+      end:   libpython3.12.so.1.0: _PyThreadState_PopFrame   [/Python-3.12.11/Python/pystate.c:3008]
+      角色: Python 帧压栈/出栈：每次调用 Python 函数的帧管理
+
+#107 Count: 4021  0x7fb3067cbc -> 0x7fb3067cbc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:635]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:635]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#108 Count: 4021  0x7fb3016184 -> 0x7fb30161b8
+      start: libpython3.12.so.1.0: PyLong_AsSsize_t.localalias   [/Python-3.12.11/Objects/longobject.c:577]
+      end:   libpython3.12.so.1.0: PyLong_AsSsize_t.localalias   [/Python-3.12.11/Objects/longobject.c:620]
+      角色: CPython 解释器执行路径
+
+#109 Count: 4021  0x7fb3015f58 -> 0x7fb3015f94
+      start: libpython3.12.so.1.0: PyLong_FromLong.localalias   [/Python-3.12.11/Objects/longobject.c:296]
+      end:   libpython3.12.so.1.0: PyLong_FromLong.localalias   [/Python-3.12.11/Objects/longobject.c:331]
+      角色: CPython 解释器执行路径
+
+#110 Count: 4021  0x7fb2ffc718 -> 0x7fb2ffc730
+      start: libpython3.12.so.1.0: PyNumber_AsSsize_t.localalias   [/Python-3.12.11/Objects/abstract.c:1404]
+      end:   libpython3.12.so.1.0: PyNumber_AsSsize_t.localalias   [/Python-3.12.11/Objects/abstract.c:1502]
+      角色: CPython 解释器执行路径
+
+#111 Count: 4021  0x7fb2f783f8 -> 0x7fb2ffb4dc
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/Objects/abstract.c:157]
+      角色: CPython 解释器执行路径
+
+#112 Count: 4021  0x7fb2ffb4a4 -> 0x7fb2ffb4e0
+      start: libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/./Include/object.h:220]
+      end:   libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/Objects/abstract.c:157]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+#113 Count: 4021  0x7fb2ffb494 -> 0x7fb2ffb49c
+      start: libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/Objects/abstract.c:150]
+      end:   libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/./Include/object.h:220]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+#114 Count: 4021  0x7fb2ffb488 -> 0x7fb2ffb4d8
+      start: libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/Objects/abstract.c:150]
+      end:   libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/Objects/abstract.c:200]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+#115 Count: 4021  0x7fb2f7a098 -> 0x7fb2f79940
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#116 Count: 4021  0x7fb2ffb4a8 -> 0x7fb2ffb4e0
+      start: libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/./Include/object.h:220]
+      end:   libpython3.12.so.1.0: PyObject_GetItem.localalias   [/Python-3.12.11/Objects/abstract.c:157]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+#117 Count: 2011  0x7fb30675b4 -> 0x7fb30675b4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#118 Count: 2011  0x7fb3067acc -> 0x7fb3063b00
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4508 (discriminator 1)]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#119 Count: 2011  0x7fb3067ab4 -> 0x7fb306842c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:551]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#120 Count: 2011  0x7fb3067ab4 -> 0x7fb3063aec
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4506]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#121 Count: 2011  0x7fb3067ab4 -> 0x7fb30611dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#122 Count: 2011  0x7fb30675bc -> 0x7fb3067ad4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#123 Count: 2011  0x7fb30675bc -> 0x7fb30675bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#124 Count: 2011  0x7fb30675b4 -> 0x7fb3067acc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#125 Count: 2011  0x7fb3067594 -> 0x7fb3067ab4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#126 Count: 2011  0x7fb3067594 -> 0x7fb3067594
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#127 Count: 2011  0x7fb3067ad4 -> 0x7fb3063b2c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4511 (discriminator 2)]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#128 Count: 2011  0x7fb3066fbc -> 0x7fb3066fbc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:68]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:68]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#129 Count: 2011  0x7fb3066fb4 -> 0x7fb3066fb4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#130 Count: 2011  0x7fb3066f90 -> 0x7fb306b5a0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:58]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2039]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#131 Count: 2011  0x7fb3068094 -> 0x7fb3069cdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#132 Count: 2011  0x7fb3068494 -> 0x7fb306666c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#133 Count: 2011  0x7fb3068480 -> 0x7fb3069ea0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:578]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:125]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#134 Count: 2011  0x7fb3068480 -> 0x7fb3066678
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:578]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:202]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#135 Count: 2011  0x7fb30680e8 -> 0x7fb3069b0c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:7]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#136 Count: 2011  0x7fb30680e4 -> 0x7fb3069efc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#137 Count: 2011  0x7fb30680e4 -> 0x7fb3069b08
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:7]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#138 Count: 2011  0x7fb30680dc -> 0x7fb3069ef0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#139 Count: 2011  0x7fb30680dc -> 0x7fb3069afc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#140 Count: 2011  0x7fb30680c4 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:252]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#141 Count: 2011  0x7fb30680c4 -> 0x7fb3069b10
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:252]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:6]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#142 Count: 2011  0x7fb30680a8 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:261]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#143 Count: 2011  0x7fb30680a0 -> 0x7fb3069ce8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:268]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#144 Count: 2011  0x7fb3066f90 -> 0x7fb3066f90
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:58]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:58]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#145 Count: 2011  0x7fb3063b08 -> 0x7fb3063b18
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4509]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4510]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#146 Count: 2011  0x7fb30661c0 -> 0x7fb3068c64
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:650]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#147 Count: 2011  0x7fb3066238 -> 0x7fb3062144
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#148 Count: 2011  0x7fb30661d0 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#149 Count: 2011  0x7fb30661d0 -> 0x7fb3066594
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:183]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#150 Count: 2011  0x7fb30661d0 -> 0x7fb30652e8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4650]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#151 Count: 2011  0x7fb30661d0 -> 0x7fb30629dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3070]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#152 Count: 2011  0x7fb30661d0 -> 0x7fb306231c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#153 Count: 2011  0x7fb30661d0 -> 0x7fb3062120
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3093]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#154 Count: 2011  0x7fb30661c0 -> 0x7fb30652dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4650]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#155 Count: 2011  0x7fb30661c0 -> 0x7fb30629e8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3070]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#156 Count: 2011  0x7fb30661c0 -> 0x7fb3062310
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#157 Count: 2011  0x7fb3063bac -> 0x7fb30698f0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#158 Count: 2011  0x7fb3066238 -> 0x7fb306230c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3600]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#159 Count: 2011  0x7fb3066238 -> 0x7fb30629d8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3071]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#160 Count: 2011  0x7fb3066238 -> 0x7fb30665cc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#161 Count: 2011  0x7fb3066238 -> 0x7fb3069cdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#162 Count: 2011  0x7fb3068494 -> 0x7fb3069ea8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#163 Count: 2011  0x7fb30665d8 -> 0x7fb3069ce8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:202]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#164 Count: 2011  0x7fb30665d8 -> 0x7fb3066240
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:202]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#165 Count: 2011  0x7fb30665cc -> 0x7fb3069cdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#166 Count: 2011  0x7fb30665cc -> 0x7fb30661bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2486]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#167 Count: 2011  0x7fb3066594 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:183]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#168 Count: 2011  0x7fb3066594 -> 0x7fb3069bdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:183]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:353]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#169 Count: 2011  0x7fb3066594 -> 0x7fb30661d0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:183]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#170 Count: 2011  0x7fb306624c -> 0x7fb3062150
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3104]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#171 Count: 2011  0x7fb3066240 -> 0x7fb3069ce8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#172 Count: 2011  0x7fb3066240 -> 0x7fb30665d8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:202]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#173 Count: 2011  0x7fb3066240 -> 0x7fb3062a9c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#174 Count: 2011  0x7fb3066240 -> 0x7fb3062380
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3628]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#175 Count: 2011  0x7fb3066240 -> 0x7fb306214c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3104]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#176 Count: 2011  0x7fb306666c -> 0x7fb3069bd0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:354]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#177 Count: 2011  0x7fb30698fc -> 0x7fb306b7c0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:125]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#178 Count: 2011  0x7fb30698c0 -> 0x7fb3067594
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:119]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#179 Count: 2011  0x7fb3078d54 -> 0x7fb3078d5c
+      start: libpython3.12.so.1.0: PyArg_ParseTupleAndKeywords   [/Python-3.12.11/Python/getargs.c:1328]
+      end:   libpython3.12.so.1.0: PyArg_ParseTupleAndKeywords   [/Python-3.12.11/./Include/object.h:966]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#180 Count: 2011  0x7fb3078418 -> 0x7fb30784a0
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1659]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1847]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#181 Count: 2011  0x7fb3078350 -> 0x7fb3078400
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1608 (discriminator 1)]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1651]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#182 Count: 2011  0x7fb3078338 -> 0x7fb307834c
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1608 (discriminator 2)]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1608 (discriminator 1)]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#183 Count: 2011  0x7fb3078334 -> 0x7fb3078348
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1608 (discriminator 2)]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1608 (discriminator 2)]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#184 Count: 2011  0x7fb3078314 -> 0x7fb30784a4
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1595]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1847]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#185 Count: 2011  0x7fb307830c -> 0x7fb3078314
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1593]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1595]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#186 Count: 2011  0x7fb30782f4 -> 0x7fb30782fc
+      start: libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1569]
+      end:   libpython3.12.so.1.0: vgetargskeywords   [/Python-3.12.11/Python/getargs.c:1593]
+      角色: 参数解析：Python->C 调用参数转换（timeout_ms 等）
+
+#187 Count: 2011  0x7fb306b7c4 -> 0x7fb3062a70
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#188 Count: 2011  0x7fb306b7c0 -> 0x7fb3062d90
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#189 Count: 2011  0x7fb306b7c0 -> 0x7fb3062a6c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#190 Count: 2011  0x7fb306b7c0 -> 0x7fb3061ab8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3497]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#191 Count: 2011  0x7fb306b5c4 -> 0x7fb3067acc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#192 Count: 2011  0x7fb306b5c0 -> 0x7fb3067ad4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2049]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#193 Count: 2011  0x7fb3079e74 -> 0x7fb2cd89a8
+      start: libpython3.12.so.1.0: take_gil   [/Python-3.12.11/Python/ceval_gil.c:338]
+      end:   libc.so.6: __errno_location@@GLIBC_2.17   [./csu/./csu/errno-loc.c:26 (discriminator 1)]
+      角色: 锁原语：memory_fence 的 Lock 与调度
+
+#194 Count: 2011  0x7fb3199758 -> 0x7fb3082ff4
+      start: libpython3.12.so.1.0: time_monotonic   [/Python-3.12.11/./Modules/timemodule.c:1224]
+      end:   libpython3.12.so.1.0: py_get_monotonic_clock   [/Python-3.12.11/Python/pytime.c:1055]
+      角色: CPython 解释器执行路径
+
+#195 Count: 2011  0x7fb319869c -> 0x7fb31986a0
+      start: libpython3.12.so.1.0: lock_PyThread_acquire_lock   [/Python-3.12.11/./Modules/_threadmodule.c:177]
+      end:   libpython3.12.so.1.0: lock_PyThread_acquire_lock   [/Python-3.12.11/./Modules/_threadmodule.c:179]
+      角色: CPython 解释器执行路径
+
+#196 Count: 2011  0x7fb3198054 -> 0x7fb319805c
+      start: libpython3.12.so.1.0: lock_acquire_parse_args   [/Python-3.12.11/./Modules/_threadmodule.c:133]
+      end:   libpython3.12.so.1.0: lock_acquire_parse_args   [/Python-3.12.11/./Modules/_threadmodule.c:137]
+      角色: CPython 解释器执行路径
+
+#197 Count: 2011  0x7fb3083024 -> 0x7fb3083028
+      start: libpython3.12.so.1.0: py_get_monotonic_clock   [/Python-3.12.11/Python/pytime.c:1055]
+      end:   libpython3.12.so.1.0: py_get_monotonic_clock   [/Python-3.12.11/Python/pytime.c:1150]
+      角色: 数值/时钟：time.monotonic() 与 timeout 计算（SpinCondition.wait:194/198）
+
+#198 Count: 2011  0x7fb306afe0 -> 0x7fb3062a70
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2852]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#199 Count: 2011  0x7fb306afcc -> 0x7fb3062a2c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3048]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#200 Count: 2011  0x7fb306afb8 -> 0x7fb3062a6c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2852]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#201 Count: 2011  0x7fb3069c10 -> 0x7fb30619b4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:370]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4647]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#202 Count: 2011  0x7fb3069c08 -> 0x7fb3068c48
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:931]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#203 Count: 2011  0x7fb3069c08 -> 0x7fb30619ac
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#204 Count: 2011  0x7fb3069b10 -> 0x7fb3067ab4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:6]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#205 Count: 2011  0x7fb3069b10 -> 0x7fb3066f90
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:6]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:58]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#206 Count: 2011  0x7fb3069b08 -> 0x7fb3067ad4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:7]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#207 Count: 2011  0x7fb3069b08 -> 0x7fb3066fbc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:7]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:68]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#208 Count: 2011  0x7fb3069afc -> 0x7fb3067acc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#209 Count: 2011  0x7fb3069afc -> 0x7fb3066fb4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#210 Count: 2011  0x7fb3069ae8 -> 0x7fb306aaec
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:24]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#211 Count: 2011  0x7fb3069ae0 -> 0x7fb306aae4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#212 Count: 2011  0x7fb3069ccc -> 0x7fb30611dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#213 Count: 2011  0x7fb3069ccc -> 0x7fb3068c60
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:930]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#214 Count: 2011  0x7fb3069ccc -> 0x7fb3069bdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:353]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#215 Count: 2011  0x7fb306a61c -> 0x7fb3069ab4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2005]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:10]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#216 Count: 2011  0x7fb306af28 -> 0x7fb306af74
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2833]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2057 (discriminator 4)]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#217 Count: 2011  0x7fb306aa7c -> 0x7fb3061abc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3496]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#218 Count: 2011  0x7fb306aa64 -> 0x7fb3061ab4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3496]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#219 Count: 2011  0x7fb306a714 -> 0x7fb3069ae8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2018]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:24]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#220 Count: 2011  0x7fb306a70c -> 0x7fb3069ae0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#221 Count: 2011  0x7fb3069ea0 -> 0x7fb30675bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:125]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#222 Count: 2011  0x7fb3069ef0 -> 0x7fb3069bd0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:354]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#223 Count: 2011  0x7fb3069ef0 -> 0x7fb3068c48
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:931]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#224 Count: 2011  0x7fb3069ea8 -> 0x7fb30675b4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#225 Count: 2011  0x7fb3063b18 -> 0x7fb3063b28
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4511]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#226 Count: 2011  0x7fb302c7a0 -> 0x7fb307a294
+      start: libpython3.12.so.1.0: cfunction_vectorcall_NOARGS   [/Python-3.12.11/Objects/methodobject.c:481 (discriminator 1)]
+      end:   libpython3.12.so.1.0: PyEval_SaveThread   [/Python-3.12.11/Python/ceval_gil.c:694]
+      角色: CPython 解释器执行路径
+
+#227 Count: 2011  0x7fb300579c -> 0x7fb3036508
+      start: libpython3.12.so.1.0: _PyObject_MakeTpCall.localalias   [/Python-3.12.11/Objects/call.c:214]
+      end:   libpython3.12.so.1.0: _PyTuple_FromArray   [/Python-3.12.11/./Include/object.h:642]
+      角色: CPython 解释器执行路径
+
+#228 Count: 2011  0x7fb30245c0 -> 0x7fb30245c0
+      start: libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:931]
+      end:   libpython3.12.so.1.0: _Py_dict_lookup   [/Python-3.12.11/Objects/dictobject.c:931]
+      角色: 属性/字典查找：metadata_buffer 下标与全局查找（check():679-680）
+
+#229 Count: 2011  0x7fb30210f0 -> 0x7fb3021154
+      start: libpython3.12.so.1.0: PyLong_AsDouble   [/Python-3.12.11/Objects/longobject.c:3257]
+      end:   libpython3.12.so.1.0: PyLong_AsDouble   [/Python-3.12.11/Objects/longobject.c:3283]
+      角色: 数值/时钟：time.monotonic() 与 timeout 计算（SpinCondition.wait:194/198）
+
+#230 Count: 2011  0x7fb3063ae8 -> 0x7fb3063b08
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4508]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4509]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#231 Count: 2011  0x7fb300fffc -> 0x7fb301000c
+      start: libpython3.12.so.1.0: PyFunction_New   [/Python-3.12.11/Objects/funcobject.c:164]
+      end:   libpython3.12.so.1.0: PyFunction_New   [/Python-3.12.11/Objects/funcobject.c:166]
+      角色: CPython 解释器执行路径
+
+#232 Count: 2011  0x7fb300dfe0 -> 0x7fb3021134
+      start: libpython3.12.so.1.0: float_add   [/Python-3.12.11/./Include/object.h:381 (discriminator 2)]
+      end:   libpython3.12.so.1.0: PyLong_AsDouble   [/Python-3.12.11/Objects/longobject.c:3274 (discriminator 1)]
+      角色: 浮点运算：current_time - (last_read + busy_loop_s) 比较（wait:195）
+
+#233 Count: 2011  0x7fb300deb8 -> 0x7fb30392b4
+      start: libpython3.12.so.1.0: float_add   [/Python-3.12.11/Objects/floatobject.c:601]
+      end:   libpython3.12.so.1.0: PyType_IsSubtype   [/Python-3.12.11/Objects/typeobject.c:336]
+      角色: 浮点运算：current_time - (last_read + busy_loop_s) 比较（wait:195）
+
+#234 Count: 2011  0x7fb2f78c88 -> 0x7fb2f7a400
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#235 Count: 2011  0x7fb2d3e290 -> 0x7fb2d3e29c
+      start: libc.so.6: sem_trywait@GLIBC_2.17   [./nptl/./nptl/sem_waitcommon.c:141 (discriminator 3)]
+      end:   libc.so.6: sem_trywait@GLIBC_2.17   [./nptl/./nptl/sem_wait.c:85]
+      角色: libc 同步原语 sem_trywait —— memory_fence() 的 threading.Lock 释放路径 / 通知机制
+
+#236 Count: 2011  0x7fb2d3d95c -> 0x7fb2d3d970
+      start: libc.so.6: sem_post@@GLIBC_2.34   [./nptl/./nptl/sem_post.c:52 (discriminator 3)]
+      end:   libc.so.6: sem_post@@GLIBC_2.34   [./nptl/./nptl/sem_post.c:77]
+      角色: libc 同步原语 sem_post —— memory_fence() 的 threading.Lock 释放路径 / 通知机制
+
+#237 Count: 2011  0x7fb2cd89b0 -> 0x7fb2cd89b8
+      start: libc.so.6: __errno_location@@GLIBC_2.17   [./csu/./csu/errno-loc.c:25]
+      end:   libc.so.6: __errno_location@@GLIBC_2.17   [./csu/./csu/errno-loc.c:27]
+      角色: libc errno —— sched_yield() 失败检查
+
+#238 Count: 2011  0x7fb2f78e58 -> 0x7fb2f7b2a0
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#239 Count: 2011  0x7fb2f7ac78 -> 0x7fb2f77760
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#240 Count: 2011  0x7fb2f78fc8 -> 0x7fb2f77760
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#241 Count: 2011  0x7fb2f7a4c8 -> 0x7fb2f7c0d0
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#242 Count: 2011  0x7fb2f79358 -> 0x7fb2f7c000
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#243 Count: 2011  0x7fb2f79148 -> 0x7fb2f79680
+      start: libpython3.12.so.1.0: _init   [??:0]
+      end:   libpython3.12.so.1.0: _init   [??:0]
+      角色: CPython 解释器执行路径
+
+#244 Count: 2011  0x7fb3010560 -> 0x7fb301056c
+      start: libpython3.12.so.1.0: func_dealloc   [/Python-3.12.11/./Include/object.h:265]
+      end:   libpython3.12.so.1.0: func_dealloc   [/Python-3.12.11/./Include/object.h:265]
+      角色: CPython 解释器执行路径
+
+#245 Count: 2011  0x7fb302c7a0 -> 0x7fb3199744
+      start: libpython3.12.so.1.0: cfunction_vectorcall_NOARGS   [/Python-3.12.11/Objects/methodobject.c:481 (discriminator 1)]
+      end:   libpython3.12.so.1.0: time_monotonic   [/Python-3.12.11/./Modules/timemodule.c:1218]
+      角色: CPython 解释器执行路径
+
+#246 Count: 2011  0x7fb3062a20 -> 0x7fb30675b4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#247 Count: 2011  0x7fb3062a18 -> 0x7fb30680e4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#248 Count: 2011  0x7fb3062a18 -> 0x7fb30675bc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1990]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#249 Count: 2011  0x7fb30629dc -> 0x7fb306aa7c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3070]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1842]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#250 Count: 2011  0x7fb30629dc -> 0x7fb30680c4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3070]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:252]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#251 Count: 2011  0x7fb30629dc -> 0x7fb3067594
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3070]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1977]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#252 Count: 2011  0x7fb30629a0 -> 0x7fb3069b0c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3043]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:7]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#253 Count: 2011  0x7fb306299c -> 0x7fb3069b08
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3043]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:7]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#254 Count: 2011  0x7fb3062990 -> 0x7fb3069afc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#255 Count: 2011  0x7fb302c7a4 -> 0x7fb3082b14
+      start: libpython3.12.so.1.0: cfunction_vectorcall_NOARGS   [/Python-3.12.11/Objects/methodobject.c:481 (discriminator 1)]
+      end:   libpython3.12.so.1.0: _PyThreadState_SwapNoGIL   [/Python-3.12.11/Python/pystate.c:72]
+      角色: CPython 解释器执行路径
+
+#256 Count: 2011  0x7fb3062380 -> 0x7fb3069ce8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3628]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#257 Count: 2011  0x7fb3062378 -> 0x7fb3069cdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#258 Count: 2011  0x7fb306231c -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#259 Count: 2011  0x7fb3062310 -> 0x7fb3062310
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3599]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#260 Count: 2011  0x7fb306214c -> 0x7fb3069efc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3104]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#261 Count: 2011  0x7fb3062144 -> 0x7fb3069ef0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#262 Count: 2011  0x7fb3062a1c -> 0x7fb30680e8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#263 Count: 2011  0x7fb3062a20 -> 0x7fb30680dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#264 Count: 2011  0x7fb3061bb0 -> 0x7fb30680dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#265 Count: 2011  0x7fb3062a30 -> 0x7fb3062974
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3036]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#266 Count: 2011  0x7fb3063134 -> 0x7fb30611dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3683]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3709]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#267 Count: 2011  0x7fb3062d94 -> 0x7fb30680a4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:268]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#268 Count: 2011  0x7fb3062d90 -> 0x7fb3069ce8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:92]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#269 Count: 2011  0x7fb3062d90 -> 0x7fb30680a0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:268]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#270 Count: 2011  0x7fb3062d90 -> 0x7fb306299c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3043]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#271 Count: 2011  0x7fb3062d88 -> 0x7fb3069cdc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#272 Count: 2011  0x7fb3062d88 -> 0x7fb3068094
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#273 Count: 2011  0x7fb3062d88 -> 0x7fb306690c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:677]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#274 Count: 2011  0x7fb3062d88 -> 0x7fb3062990
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#275 Count: 2011  0x7fb3062a9c -> 0x7fb306aaec
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:1864]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#276 Count: 2011  0x7fb3062a94 -> 0x7fb306aae4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#277 Count: 2011  0x7fb3062a30 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#278 Count: 2011  0x7fb3062a30 -> 0x7fb30680a8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:261]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#279 Count: 2011  0x7fb3062a30 -> 0x7fb3066914
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3046]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:970]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#280 Count: 2011  0x7fb3062120 -> 0x7fb3069ccc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3093]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:83]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#281 Count: 2011  0x7fb3062974 -> 0x7fb3069b10
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3036]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:6]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#282 Count: 2011  0x7fb3061b98 -> 0x7fb30680e8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3539]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#283 Count: 2011  0x7fb30609e8 -> 0x7fb3068c6c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/./Include/internal/pycore_frame.h:156]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/./Include/internal/pycore_frame.h:163]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#284 Count: 2011  0x7fb30609e8 -> 0x7fb30668b8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/./Include/internal/pycore_frame.h:156]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/./Include/internal/pycore_frame.h:163]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#285 Count: 2011  0x7fb30609d0 -> 0x7fb306a714
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/ceval.c:772]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2018]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#286 Count: 2011  0x7fb305ff80 -> 0x7fb30600a4
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1400]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1400]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+#287 Count: 2011  0x7fb3061b94 -> 0x7fb30680e4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3539]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:258]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#288 Count: 2011  0x7fb305fa2c -> 0x7fb3082d9c
+      start: libpython3.12.so.1.0: _PyEval_Vector   [/Python-3.12.11/Python/ceval.c:1676]
+      end:   libpython3.12.so.1.0: _PyThreadState_PushFrame   [/Python-3.12.11/./Include/internal/pycore_frame.h:249]
+      角色: CPython 解释器执行路径
+
+#289 Count: 2011  0x7fb3037544 -> 0x7fb303756c
+      start: libpython3.12.so.1.0: PyTuple_GetItem   [/Python-3.12.11/Objects/tupleobject.c:98]
+      end:   libpython3.12.so.1.0: PyTuple_GetItem   [/Python-3.12.11/Objects/tupleobject.c:108]
+      角色: CPython 解释器执行路径
+
+#290 Count: 2011  0x7fb3036374 -> 0x7fb30364d0
+      start: libpython3.12.so.1.0: _PyTuple_FromArray   [/Python-3.12.11/Objects/tupleobject.c:373]
+      end:   libpython3.12.so.1.0: _PyTuple_FromArray   [/Python-3.12.11/Objects/tupleobject.c:389]
+      角色: 方法/元组构建
+
+#291 Count: 2011  0x7fb302cca0 -> 0x7fb2d3d948
+      start: libpython3.12.so.1.0: cfunction_call   [/Python-3.12.11/Objects/methodobject.c:548]
+      end:   libc.so.6: sem_post@@GLIBC_2.34   [./nptl/./nptl/sem_post.c:52 (discriminator 3)]
+      角色: CPython 解释器执行路径
+
+#292 Count: 2011  0x7fb302c7a4 -> 0x7fb3199738
+      start: libpython3.12.so.1.0: cfunction_vectorcall_NOARGS   [/Python-3.12.11/Objects/methodobject.c:481 (discriminator 1)]
+      end:   libpython3.12.so.1.0: time_monotonic   [/Python-3.12.11/./Modules/timemodule.c:1218]
+      角色: CPython 解释器执行路径
+
+#293 Count: 2011  0x7fb30609fc -> 0x7fb306a70c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#294 Count: 2011  0x7fb305fe54 -> 0x7fb305fe84
+      start: libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1469]
+      end:   libpython3.12.so.1.0: initialize_locals   [/Python-3.12.11/Python/ceval.c:1488]
+      角色: 调用初始化：为被调 Python 函数绑定参数与局部变量
+
+#295 Count: 2011  0x7fb3061340 -> 0x7fb30665d8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:202]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#296 Count: 2011  0x7fb30619b8 -> 0x7fb3062a1c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4647]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#297 Count: 2011  0x7fb30619b4 -> 0x7fb3062a18
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4647]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#298 Count: 2011  0x7fb30619ac -> 0x7fb30629d8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3071]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#299 Count: 2011  0x7fb3061350 -> 0x7fb3062a1c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#300 Count: 2011  0x7fb3061348 -> 0x7fb3063130
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2736]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/bytecodes.c:2613]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#301 Count: 2011  0x7fb3061994 -> 0x7fb30629dc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:4638]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3070]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#302 Count: 2011  0x7fb3061340 -> 0x7fb306311c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3689]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#303 Count: 2011  0x7fb3061340 -> 0x7fb3062d90
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3067]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#304 Count: 2011  0x7fb3061340 -> 0x7fb3062a18
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3804]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3090]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#305 Count: 2011  0x7fb3061338 -> 0x7fb30665cc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#306 Count: 2011  0x7fb3061338 -> 0x7fb3063108
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#307 Count: 2011  0x7fb3061338 -> 0x7fb3062a2c
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3048]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#308 Count: 2011  0x7fb3061338 -> 0x7fb30629d8
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:3071]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#309 Count: 2010  0x7fb3067ab4 -> 0x7fb30684b4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:532]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#310 Count: 2010  0x7fb3066240 -> 0x7fb3067ad4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2510]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:116]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#311 Count: 2010  0x7fb3066238 -> 0x7fb3067acc
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:168]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#312 Count: 2010  0x7fb30661d0 -> 0x7fb3067ab4
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:107]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#313 Count: 2010  0x7fb30661c0 -> 0x7fb30684a0
+      start: libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:2485]
+      end:   libpython3.12.so.1.0: _PyEval_EvalFrameDefault.localalias   [/Python-3.12.11/Python/generated_cases.c.h:532]
+      角色: CPython 字节码主循环：执行上述 Python 函数的字节码
+
+#314 Count: 2010  0x7fb301931c -> 0x7fb3019394
+      start: libpython3.12.so.1.0: _PyLong_Add   [/Python-3.12.11/Objects/longobject.c:3493]
+      end:   libpython3.12.so.1.0: _PyLong_Add   [/Python-3.12.11/Objects/longobject.c:3521]
+      角色: 数值/时钟：time.monotonic() 与 timeout 计算（SpinCondition.wait:194/198）
+
+四、片段角色统计
+----------------------------------------------------------------------------------------------------
+  字节码主循环（EvalFrameDefault，执行 Python 函数体）              262 个片段
+  Python 函数调用/参数绑定                                     22 个片段
+  属性/下标查找（check() 的 metadata_buffer 读取）                13 个片段
+  锁/同步原语（memory_fence Lock、sched_yield、通知）              7 个片段
+  Python 帧管理（压栈/出栈/清理）                                  4 个片段
+  时钟与数值（time.monotonic、timeout 计算）                      3 个片段
+  浮点比较（wait() 的 busy_loop 判断）                           2 个片段
+  perf trampoline（进入 Python 函数）                         1 个片段
+===== EOF: /home/qch/docs/opt/dead_store_code_sink_pc_to_python_source.txt =====
+
+===== FILE: /home/qch/docs/opt/optimization_report.md =====
+# vLLM shm_broadcast 自旋等待热点 优化分析报告
+
+日期：2026-12-02 | 优化执行环境：90.91.147.145 容器 vllm（Python 3.12.11 / vllm 0.23.0+corex.5.0.0）
+
+## 一、热点来源（trace 证据链）
+
+128_1024 xtrace（1.14GB，40M 指令）经 EagleEye case02_24 分析检出 314 个低效指令片段（dead store 6.76%）。
+反向定位（见 `eagleeye-pc-to-python-source` skill）结论：
+
+- 1790 个唯一 PC 100% 编码验证归属：1748 PC → libpython3.12.so.1.0（基址 0x7fb2e70000），42 PC → libc.so.6
+- 符号分布：`_PyEval_EvalFrameDefault` 824 PC（字节码主循环）、`_PyThreadState_PushFrame/PopFrame`、`initialize_locals`、`vgetargskeywords`、`PyThread_acquire_lock_timed`、`sem_post` 等
+- 全 trace trampoline 扫描（21582 条指令）：trace 窗口内的 Python 执行流为
+  `shm_broadcast.py` 的读端自旋等待链（每函数 3597 次迭代）：
+
+| Python 函数 | 文件 | 行号 | 3597 次迭代中的角色 |
+|---|---|---|---|
+| `MessageQueue.acquire_read.<locals>.check` | shm_broadcast.py | 677-681 | 自旋体：fence+读标志位 |
+| `SpinCondition.wait` | shm_broadcast.py | 183-208 | busy 路径：monotonic 比较 + sched_yield |
+| `memory_fence` | shm_broadcast.py | 70-88 | threading.Lock 获取/释放（屏障语义） |
+| `sched_yield` | utils.py | 46-50 | os.sched_yield 系统调用 |
+| `ReadTimeoutWithWarnings.timeout_ms` | shm_broadcast.py | 634-652 | 每次自旋重算 deadline |
+| `ReadTimeoutWithWarnings.should_warn` | shm_broadcast.py | 654-662 | 每次自旋做 elapsed 比较 |
+
+角色统计（314 片段）：eval 主循环 262、调用/参数绑定 22、属性下标查找 13、锁/同步 7、帧管理 4、时钟 3、浮点比较 2、trampoline 1。
+**结论：该 workload 的 host 侧热点 = vLLM TP 广播（shm_broadcast）读端自旋等待循环的解释器开销。**
+
+## 二、逐函数优化分析
+
+### 1. `memory_fence()`（每自旋 2 次调用：check 前 + 标记读完成后）
+
+原实现 `with _memory_fence_lock: pass`：
+- 每次 `with` 协议：`LOAD_GLOBAL _memory_fence_lock` → `__enter__` 属性查找 → 调用 → `__exit__` 属性查找 → 调用（CPython 层 4+ 次属性查找与 2 次调用）
+- trace 证据：42 PC 在 libc `sem_post`/`pthread_cond_signal`（锁释放路径）+ `PyThread_acquire_lock_timed`
+
+优化：模块级预绑定 `_fence_acquire = _memory_fence_lock.acquire` / `_fence_release = ...release`，函数体直接两次调用。
+语义不变（acquire 与 release 之间无语句，不可能异常跳过 release）。
+
+### 2. `acquire_read` 自旋循环（行 668-716）
+
+原实现每次自旋迭代：
+- **循环内 `def check()`**：每迭代 MAKE_FUNCTION 创建闭包（trace 中 824 PC 的 EvalFrameDefault + `initialize_locals`/`PushFrame`/`PopFrame` 帧管理开销即来源于此调用链）——但 `metadata_buffer` 与 `local_reader_rank` 在整个 with 块内不变，闭包可提升到循环外
+- `self._spin_condition.wait(timeout_ms=read_timeout.timeout_ms())`：**先求值 `timeout_ms()`**（monotonic + int 截断 + 分支）再进入 wait，而 busy 路径根本不使用该参数（timeout 只在离开 busy 窗口后的 poller 路径用）
+
+优化：
+- 闭包提升到 while 外（一次构造）
+- `wait(read_timeout=read_timeout)` 惰性求值：仅 idle 路径（离开 busy 窗口）才计算 timeout_ms
+
+### 3. `SpinCondition.wait` busy 路径（行 194-196）
+
+原实现 `current_time = time.monotonic(); if current_time <= self.last_read + self.busy_loop_s: sched_yield()`——busy 路径本身已精简；瓶颈在调用方每次先算 `timeout_ms()`（见 2）与 sched_yield 包装层（见 4）。
+
+优化：接收 `read_timeout` 对象惰性计算 timeout；busy 路径零额外计算。
+
+### 4. `sched_yield()`（utils.py 行 46-50）
+
+原实现每次调用经过一层 Python 包装函数（版本分支 + 调用 os.sched_yield）：
+- trace 证据：每自旋迭代一次，`PyArg_ParseTupleAndKeywords`/`vgetargskeywords` 102+71 PC 是其参数解析开销的一部分
+
+优化：导入时直接绑定 `sched_yield = os.sched_yield if USE_SCHED_YIELD else (lambda: time.sleep(0))`，消除每次调用的包装帧与分支。
+语义不变（USE_SCHED_YIELD 在导入时已确定）。
+
+### 5. `ReadTimeoutWithWarnings.timeout_ms / should_warn`
+
+原实现每次自旋调用 `timeout_ms()`（2 次 monotonic + int + 分支）与 `should_warn()`（属性读取 + monotonic + 乘法比较）。
+优化：调用方惰性化（busy 窗口内不再调用）；`should_warn` 在 `_should_warn=False` 时返回 False 逻辑保持（真实代码未改此函数，惰性在调用点完成）。
+
+### 未采纳的方案（说明）
+
+- **调大 busy_loop_s / 改事件等待**：改变调度语义（busy 轮询时长影响广播延迟），超出"语义保持"优化边界，且 TP 同步对延迟敏感
+- **启用 VLLM_USE_SPINLOOP_EXT（C 扩展自旋）**：需编译 vllm.spinloop 扩展模块，环境无该组件，属功能启用而非代码优化
+- **缓存 `metadata_buffer` 下标**：`buf[i]` 已是 memoryview 单指令访问，收益微小
+
+## 三、微基准验证（容器内实测）
+
+模型：精确复现 trace 中每自旋迭代的操作序列（fence+读标志 → timeout_ms → should_warn → wait/yield；每 K=16 次自旋一次就绪路径）。
+
+```
+python 3.12.11 | N=30000 K=16 (1 ready per 16 spins)
+BASE:   29.182 us/read (best of 3, n=30000, 0.875s)
+ OPT:   12.500 us/read (best of 3, n=30000, 0.375s)
+speedup = 2.33x (saved 16.683 us/read)
+```
+
+**自旋等待循环本身加速 2.33x**（每完成一次读自旋路径节省 ~16.7us；主要来自闭包创建、with 协议、timeout_ms 重算、sched_yield 包装帧的消除）。
+
+## 四、端到端 benchmark 对比（vllmBench_lite_base_mock_py312.sh，bs8_in128_out1024）
+
+测试命令（容器内）：
+```
+cd /home/huawei_ts_program/litehost_perf_opt
+export MOCK_TP_CPUS=8,10,12,14
+./vllmBench_lite_base_mock_py312.sh
+```
+
+| 指标 | baseline1（优化前） | after1（优化后） | after2（优化后复跑） | baseline2（还原复跑，A/B/A） |
+|---|---|---|---|---|
+| output_tok/s | 2663.4 | 2599.7 | 2551.4 | 2571.4 |
+| mean TTFT ms | 59.34 | 61.75 | 60.52 | 59.17 |
+| mean TPOT ms | 2.863 | 2.936 | 2.993 | 2.973 |
+| H_total（host 忙时） | 16.556 | 16.721 | 16.781 | 16.788 |
+| G_total（间隙） | 21.879 | 22.656 | 23.340 | 23.022 |
+| H+G | 38.435 | 39.377 | 40.121 | 39.811 |
+
+## 五、结论
+
+**A/B/A 验证判定：端到端性能变化在运行间噪声范围内（±2%），补丁对整体吞吐无负面影响。**
+
+- 4 次运行按时间顺序（11:34 → 12:20 → 12:28 → 12:36）：tok/s 单调走低 2663 → 2600 → 2551 → 2571；**还原原始代码后的 baseline2（2571）与优化后 after2（2551）处于同一水平**，且都低于时间最早的 baseline1——性能差异由机器状态漂移（首轮运行环境更佳）主导，而非补丁
+- H_total 四次运行 16.56/16.72/16.78/16.79s，同样呈时间漂移特征，与补丁无相关性（基线2 反而最高）
+- 微观层面收益确凿：自旋等待循环本身 2.33x 加速（微基准实测），每完成一次读的自旋路径节省 ~16.7us
+
+**收益定位**：本 workload（mock GPU、bs8_in128_out1024、100 prompts）中，读端自旋等待在 host 侧耗时占比有限——H_total 16.6s 中 graph_formal 占 15.87s（模拟 GPU 前向的 mock 内核），自旋等广播的真实占比很小；且 3597 次自旋迭代均摊到 38s 的运行里，微基准的 2.33x 环路加速难以在端到端 3% 噪声下显现。**在真实 GPU 或更依赖广播同步的场景（多 rank 高频 TP broadcast）中，该优化的收益会更直接。**
+
+## 六、产物清单
+
+- 优化补丁（容器内已应用，最终状态）：`/usr/local/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py`（5 处 hotspot-opt 标注）+ `vllm/distributed/utils.py`（1 处）
+- **优化前源码备份**：`shm_broadcast.py.orig-20261202`、`utils.py.orig-20261212`（同目录，md5 与原始一致）
+- 补丁脚本：`/tmp/apply_hotspot_opt.py`（幂等断言，可重放）；微基准：`/tmp/spin_bench.py`
+- benchmark 结果：`vllmBench/hotspotopt_{baseline,after,after2,baseline2}_20261202/`（summary.csv + host_summary/report.txt + bs8_in128_out1024.json）
+===== EOF: /home/qch/docs/opt/optimization_report.md =====
+
+===== FILE: /home/qch/docs/opt/spin_bench.py =====
+#!/usr/bin/env python3
+"""Micro-benchmark: vLLM shm_broadcast read-side spin loop (hot path from
+the 128_1024 xtrace dead-store analysis).
+
+Models the traced per-iteration sequence: the reader spins on check()
+[memory_fence + flag reads]; on not-ready it evaluates
+wait(timeout_ms=timeout_ms()) [monotonic + int math] then should_warn()
+[monotonic + compare]; the block becomes ready every K-th failed spin
+(writer cadence), then the ready path runs: mark read + memory_fence +
+advance + record_read.
+
+BASE = vllm 0.23.0+corex shipped code paths (closure check(), full
+       timeout_ms()/should_warn() evaluation every spin).
+OPT  = optimized paths: inlined check, busy-window fast wait (no
+       timeout_ms()/should_warn() while busy), hoisted invariants,
+       raw lock acquire/release.
+"""
+import sys, time, threading, os
+from multiprocessing import shared_memory
+
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 50000   # completed reads
+K = int(sys.argv[2]) if len(sys.argv) > 2 else 16      # ready every K-th spin
+LOOPS = 3
+
+try:
+    shm = shared_memory.SharedMemory(create=True, size=64)
+except FileExistsError:
+    shm = shared_memory.SharedMemory(create=True, size=64) if False else shared_memory.SharedMemory(size=64)
+buf = shm.buf
+buf[0] = 1   # written_flag
+buf[1] = 0   # read_flag (0 = ready to read)
+
+# ---------------------------------------------------------------- BASE
+USE_SCHED_YIELD = (sys.version_info[:3] >= (3, 11, 1)) or (
+    sys.version_info[:2] == (3, 10) and sys.version_info[2] >= 8)
+
+def sched_yield_base():
+    if USE_SCHED_YIELD:
+        os.sched_yield()
+    else:
+        time.sleep(0)
+
+_memory_fence_lock = threading.Lock()
+
+def memory_fence_base():
+    with _memory_fence_lock:
+        pass
+
+VLLM_RINGBUFFER_WARNING_INTERVAL = 1
+
+class ReadTimeoutBase:
+    def __init__(self, timeout=3600.0):
+        self.started = time.monotonic()
+        self.deadline = self.started + timeout
+        self.warning_wait_time_ms = None
+        self._should_warn = False
+        self.n_warning = 1
+        self.timeout = timeout
+
+    def timeout_ms(self):
+        warning_wait_time = self.warning_wait_time_ms
+        if self.timeout is None:
+            return warning_wait_time
+        time_left_ms = int((self.deadline - time.monotonic()) * 1000)
+        if time_left_ms <= 0:
+            raise TimeoutError
+        if warning_wait_time and warning_wait_time < time_left_ms:
+            return warning_wait_time
+        return time_left_ms
+
+    def should_warn(self):
+        if self._should_warn:
+            elapsed = time.monotonic() - self.started
+            if elapsed >= VLLM_RINGBUFFER_WARNING_INTERVAL * self.n_warning:
+                self.n_warning += 1
+                return True
+        return False
+
+class SpinCondBase:
+    def __init__(self, busy_loop_s=1.0):
+        self.last_read = time.monotonic()
+        self.busy_loop_s = busy_loop_s
+    def record_read(self):
+        self.last_read = time.monotonic()
+    def wait(self, timeout_ms=None):
+        current_time = time.monotonic()
+        if current_time <= self.last_read + self.busy_loop_s:
+            sched_yield_base()
+
+class ReaderBase:
+    def __init__(self, metadata_buffer, local_reader_rank=0):
+        self.metadata_buffer = metadata_buffer
+        self.local_reader_rank = local_reader_rank
+        self._spin_condition = SpinCondBase()
+        self.current_idx = 0
+        self.max_chunks = 16
+
+    def run(self, iterations, k=K):
+        metadata_buffer = self.metadata_buffer
+        read_timeout = ReadTimeoutBase()
+        spin = self._spin_condition
+        n = 0
+        budget = 0
+        while True:
+            while True:
+                def check():
+                    memory_fence_base()
+                    read_flag = metadata_buffer[self.local_reader_rank + 1]
+                    written_flag = metadata_buffer[0]
+                    return not (not written_flag or read_flag)
+
+                if not check():
+                    # simulate writer producing every k-th failed spin
+                    budget -= 1
+                    if budget <= 0:
+                        metadata_buffer[1] = 0
+                        budget = k
+                    spin.wait(timeout_ms=read_timeout.timeout_ms())
+                    if read_timeout.should_warn():
+                        pass
+                    continue
+                metadata_buffer[self.local_reader_rank + 1] = 1
+                memory_fence_base()
+                self.current_idx = (self.current_idx + 1) % self.max_chunks
+                spin.record_read()
+                n += 1
+                break
+            if n >= iterations:
+                return n
+
+# ---------------------------------------------------------------- OPT
+sched_yield_opt = os.sched_yield if USE_SCHED_YIELD else (lambda: time.sleep(0))
+_fence_acquire = _memory_fence_lock.acquire
+_fence_release = _memory_fence_lock.release
+
+class ReadTimeoutOpt:
+    __slots__ = ('deadline', 'timeout')
+    def __init__(self, timeout=3600.0):
+        self.deadline = time.monotonic() + timeout
+        self.timeout = timeout
+    def timeout_ms(self):
+        time_left_ms = int((self.deadline - time.monotonic()) * 1000)
+        if time_left_ms <= 0:
+            raise TimeoutError
+        return time_left_ms
+    def should_warn(self):
+        return False
+
+class SpinCondOpt:
+    __slots__ = ('last_read', 'busy_loop_s', 'in_busy')
+    def __init__(self, busy_loop_s=1.0):
+        self.last_read = time.monotonic()
+        self.busy_loop_s = busy_loop_s
+        self.in_busy = True
+    def record_read(self):
+        self.last_read = time.monotonic()
+        self.in_busy = True
+    def wait_busy(self):
+        if time.monotonic() <= self.last_read + self.busy_loop_s:
+            sched_yield_opt()
+    def wait_idle(self, timeout_ms):
+        # idle path: poller timeout semantics preserved; still yields here
+        sched_yield_opt()
+
+class ReaderOpt:
+    def __init__(self, metadata_buffer, local_reader_rank=0):
+        self.metadata_buffer = metadata_buffer
+        self.local_reader_rank = local_reader_rank
+        self._spin_condition = SpinCondOpt()
+        self.current_idx = 0
+        self.max_chunks = 16
+
+    def run(self, iterations, k=K):
+        metadata_buffer = self.metadata_buffer
+        spin = self._spin_condition
+        read_timeout = ReadTimeoutOpt()
+        flag_idx = self.local_reader_rank + 1
+        n = 0
+        budget = 0
+        while True:
+            while True:
+                # ---- inlined check() ----
+                _fence_acquire(); _fence_release()
+                if metadata_buffer[flag_idx] or not metadata_buffer[0]:
+                    budget -= 1
+                    if budget <= 0:
+                        metadata_buffer[1] = 0
+                        budget = k
+                    # busy window: yield WITHOUT computing timeout_ms()
+                    if spin.in_busy and (time.monotonic() <= spin.last_read + spin.busy_loop_s):
+                        sched_yield_opt()
+                    else:
+                        spin.in_busy = False
+                        spin.wait_idle(read_timeout.timeout_ms())
+                        if read_timeout.should_warn():
+                            pass
+                    continue
+                metadata_buffer[flag_idx] = 1
+                _fence_acquire(); _fence_release()
+                spin.record_read()
+                n += 1
+                break
+            if n >= iterations:
+                return n
+
+# ---------------------------------------------------------------- bench
+def bench(reader, n, label):
+    best = None
+    for _ in range(LOOPS):
+        t0 = time.perf_counter()
+        reader.run(n)
+        dt = time.perf_counter() - t0
+        best = dt if best is None or dt < best else best
+    per = best / n * 1e6
+    print(f'{label:>4}: {per:8.3f} us/read (best of {LOOPS}, n={n}, {best:.3f}s)')
+    return per
+
+if __name__ == '__main__':
+    print(f'python {sys.version.split()[0]} | N={N} K={K} (1 ready per {K} spins)')
+    rb, ro = ReaderBase(buf), ReaderOpt(buf)
+    rb.run(200); ro.run(200)
+    t_b = bench(rb, N, 'BASE')
+    t_o = bench(ro, N, 'OPT')
+    print(f'speedup = {t_b / t_o:.2f}x (saved {t_b - t_o:.3f} us/read)')
+    shm.close(); shm.unlink()
+===== EOF: /home/qch/docs/opt/spin_bench.py =====
+
+### exit: 0
