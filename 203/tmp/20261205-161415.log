@@ -1,0 +1,250 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-05T08:14:15Z
+
+### 本轮只读：host + 容器环境检查。不启服务、不写文件、不装包、不删。
+
+== 0. 身份 / OS / CPU / 内存 ==
+uid=0(root) gid=0(root) groups=0(root) context=unconfined_u:unconfined_r:unconfined_t:s0-s0:c0.c1023
+Linux localhost.localdomain 6.6.0-159.4.21.175.oe2403sp4.x86_64 #1 SMP Mon Nov  9 19:32:10 CST 2026 x86_64 x86_64 x86_64 GNU/Linux
+os: openEuler 24.03 (LTS-SP4)
+cpus: 255
+               total        used        free      shared  buff/cache   available
+Mem:             720          10         707           0           5         709
+ 16:14:15 up 2 min,  1 user,  load average: 1.37, 0.80, 0.32
+--- cpu numa ---
+Model name:                           Hygon C86 7490 64-core Processor
+BIOS Model name:                      Hygon C86 7490 64-core Processor  CPU @ 2.7GHz
+Thread(s) per core:                   2
+Core(s) per socket:                   64
+Socket(s):                            2
+NUMA node(s):                         8
+NUMA node0 CPU(s):                    0-15,128-143
+NUMA node1 CPU(s):                    16-31,144-159
+NUMA node2 CPU(s):                    32-47,160-175
+NUMA node3 CPU(s):                    48-63,176-191
+node0: 0-15,128-143
+node1: 16-31,144-159
+node2: 32-47,160-175
+node3: 48-63,176-191
+node4: 64-79,192-207
+node5: 80-95,208-223
+node6: 96-111,224-239
+node7: 112-127,240-254
+
+== 1. GPU / 驱动 ==
+crw-rw-rw-. 1 root root 240, 0 Dec  5 16:12 /dev/iluvatar0
+crw-rw-rw-. 1 root root 240, 1 Dec  5 16:12 /dev/iluvatar1
+crw-rw-rw-. 1 root root 240, 2 Dec  5 16:12 /dev/iluvatar2
+crw-rw-rw-. 1 root root 240, 3 Dec  5 16:12 /dev/iluvatar3
+iluvatar             1802240  0
+iluvatar version: 5.0.0
+itr_multi_compute_engine: 1
+--- ixsmi -L ---
+GPU  0: Iluvatar BI-V150 (UUID: GPU-d028879f-d41e-573f-99b8-1a76419497f8)
+GPU  1: Iluvatar BI-V150 (UUID: GPU-894d8137-74ca-5f88-98d6-27e7841e6883)
+GPU  2: Iluvatar BI-V150 (UUID: GPU-27c628fc-ac13-5d4b-9f38-deea4da0ff01)
+GPU  3: Iluvatar BI-V150 (UUID: GPU-bb686c3a-c862-5329-875c-6ce17f092021)
+--- ixsmi query ---
+0, Iluvatar BI-V150, 32768 MiB, 66 MiB, 0 %
+1, Iluvatar BI-V150, 32768 MiB, 66 MiB, 0 %
+2, Iluvatar BI-V150, 32768 MiB, 66 MiB, 0 %
+3, Iluvatar BI-V150, 32768 MiB, 66 MiB, 0 %
+--- ixsmi -q（前 25 行） ---
+
+==============IXSMI LOG==============
+Timestamp                                       : Sat Dec  5 16:14:15 2026
+Driver Version                                  : 5.0.0
+CUDA Version                                    : 10.2
+
+Attached GPU device count                       : 4
+GPU 00000000:10:00.0
+    Product Name                                : Iluvatar BI-V150
+    Serial Number                               : 24080024944896
+    GPU UUID                                    : GPU-d028879f-d41e-573f-99b8-1a76419497f8
+    Minor Number                                : 0
+    VBIOS Version                               : 2.0.6
+    MultiGPU Board                              : Yes
+    Board ID                                    : 0xc00
+    Board Part Number                           : BI-V150-00
+    GPU Position                                : 1
+    GPU Virtualization Mode
+        Virtualization Mode                     : None
+        Host VGPU Mode                          : N/A
+    PCI
+        Bus                                     : 0x10
+        Device                                  : 0x00
+        Domain                                  : 0x0000
+        Device Id                               : 0x00031E3E
+--- PCI / NUMA ---
+0000:10:00.0 Processing accelerators [1200]: Shanghai Iluvatar CoreX Semiconductor Co., Ltd. Device [1e3e:0003] (rev 01)
+0000:13:00.0 Processing accelerators [1200]: Shanghai Iluvatar CoreX Semiconductor Co., Ltd. Device [1e3e:0003] (rev 01)
+0000:19:00.0 Processing accelerators [1200]: Shanghai Iluvatar CoreX Semiconductor Co., Ltd. Device [1e3e:0003] (rev 01)
+0000:1c:00.0 Processing accelerators [1200]: Shanghai Iluvatar CoreX Semiconductor Co., Ltd. Device [1e3e:0003] (rev 01)
+0000:10:00.0 numa_node=0
+0000:13:00.0 numa_node=0
+0000:19:00.0 numa_node=0
+0000:1c:00.0 numa_node=0
+
+== 2. 进程 / 端口 / 负载 ==
+8848 未监听
+（无 vLLM）
+（无 ixsys）
+（无采集残留）
+root     pts/0        2026-12-05 16:13 (141.1.61.31)
+USER         PID %CPU %MEM     ELAPSED COMMAND
+root       11023 2200  0.0       00:00 ps
+root        9429 31.8  0.0       01:57 rngd
+root       10514 13.4  0.0       01:45 node_exporter
+root           1  2.9  0.0       02:34 systemd
+root        9539  1.4  0.0       01:56 python3
+root        9550  0.9  0.0       01:56 tuned
+root        3676  0.7  0.0       02:07 systemd-udevd
+root        1522  0.5  0.0       02:34 migration/251
+root        1528  0.5  0.0       02:34 migration/252
+root        1534  0.5  0.0       02:34 migration/253
+root        1540  0.5  0.0       02:34 migration/254
+
+== 3. docker / 容器 ==
+client 25.0.5 server 25.0.5
+root=/home/docker images=72 containers=17 running=0
+ov-perf	Exited (0) 2 weeks ago	ov-kp-hg:51ba2f244e0887f1672229ffbacff12a2f996aa4
+ov-perf-retained-e2b8dc3bbb	Exited (0) 2 weeks ago	ov-kp-hg:51ba2f244e0887f1672229ffbacff12a2f996aa4
+ov-perf-minio	Exited (0) 2 weeks ago	ov-perf-minio:RELEASE.2025-10-15T17-29-55Z
+corex5-py311	Exited (137) 10 minutes ago	438486a0cac3
+nvbw-build	Exited (255) 5 weeks ago	nvidia/cuda:13.0.2-devel-ubuntu22.04
+corex5-v0.23.0	Exited (137) 2 weeks ago	corex:5.0.0
+local-registry	Exited (255) 2 months ago	registry:2
+vllm026_qwen	Exited (255) 5 weeks ago	vllm0.26_fj:latest
+vllm011_qwen	Exited (137) 3 months ago	vllm0.11_fj:latest
+vllm011_kperf	Exited (137) 3 months ago	vllm0.11_fj:latest
+status=exited image=sha256:438486a0cac34c0f6802d9af065b2e9ca67b7ef1ec9504f0b2432d108e1c9fb1 started=2026-12-03T06:14:51.571887585Z
+--- mounts ---
+bind /lib/modules -> /lib/modules
+bind /home/z30059427/corex5-py311-x86_64-20261105 -> /mnt/corex311-bundle
+bind /usr/local/corex-5.0.0/lib64 -> /opt/corex-host
+bind /data/output -> /output
+bind /usr/src -> /usr/src
+bind /dev -> /dev
+bind /home -> /home
+
+--- 容器内看到的路径 ---
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+
+== 4. 容器 env（污染面） ==
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+
+== 5. venv / 版本 / 插件链路（容器内 Python） ==
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+
+== 6. 编译器 / JIT 工具链（容器内） ==
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+--- venv 路径与是否 PGO ---
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+
+== 7. 模型 ==
+total 33539060
+-rw-r--r--. 1 root root        707 Apr 18  2026 added_tokens.json
+-rw-r--r--. 1 root root       1744 Apr 18  2026 config.json
+-rw-r--r--. 1 root root        214 Apr 18  2026 generation_config.json
+-rw-r--r--. 1 root root       4713 Apr 18  2026 index.html
+-rw-r--r--. 1 root root    1671853 Apr 18  2026 merges.txt
+-rw-r--r--. 1 root root 4970104688 Apr 18  2026 model-00001-of-00007.safetensors
+-rw-r--r--. 1 root root 4971946272 Apr 18  2026 model-00002-of-00007.safetensors
+-rw-r--r--. 1 root root 4877542136 Apr 18  2026 model-00003-of-00007.safetensors
+-rw-r--r--. 1 root root 4877542136 Apr 18  2026 model-00004-of-00007.safetensors
+-rw-r--r--. 1 root root 4877542136 Apr 18  2026 model-00005-of-00007.safetensors
+-rw-r--r--. 1 root root 4877542136 Apr 18  2026 model-00006-of-00007.safetensors
+-rw-r--r--. 1 root root 4875710896 Apr 18  2026 model-00007-of-00007.safetensors
+-rw-r--r--. 1 root root      97428 Apr 18  2026 model.safetensors.index.json
+-rw-r--r--. 1 root root       1362 Apr 18  2026 README.md
+-rw-r--r--. 1 root root        613 Apr 18  2026 special_tokens_map.json
+-rw-r--r--. 1 root root       9706 Apr 18  2026 tokenizer_config.json
+-rw-r--r--. 1 root root   11422753 Apr 18  2026 tokenizer.json
+-rw-r--r--. 1 root root    2776833 Apr 18  2026 vocab.json
+32G	/home/hc/modules/Qwen3-32B-W8A8
+Error response from daemon: container ff15d2242dd4e0700606d8b9b704309dcef8a9e62e6b5410e627b8b01122b86b is not running
+
+== 8. bench harness / 脚本默认值 ==
+total 336
+-rw-r--r--.  1 root root 12719 Oct 27 11:46 analyze_litehost.py
+-rw-r--r--.  1 root root  6332 Oct 27 11:46 bench_driver.py
+-rw-r--r--.  1 root root  9147 Oct 27 11:46 build_corex.py
+-rw-r--r--.  1 root root    84 Nov 25 17:31 cases_9.txt
+-rw-r--r--.  1 root root  1682 Oct 27 11:46 collect_results.py
+drwxr-xr-x.  2 root root  4096 Oct 13 18:24 docs
+-rw-r--r--.  1 root root  2764 Oct 27 11:46 lh_common.py
+-rw-r--r--.  1 root root  7600 Oct 27 11:46 lhctl.py
+-rw-r--r--.  1 root root  7525 Oct 27 11:46 lh_diagnostics.py
+-rw-r--r--.  1 root root 10404 Oct 27 11:46 lh_runtime.py
+-rw-------.  1 root root   743 Oct 27 11:46 liblitehost.build.json
+-rw-r--r--.  1 root root 43580 Oct 13 18:52 liblitehost.build.log
+-rw-r--r--.  1 root root   978 Oct 27 11:46 liblitehost.exports.txt
+-rwxr-xr-x.  1 root root 22440 Oct 27 11:46 liblitehost.so
+-rw-r--r--.  1 root root  4598 Oct 27 11:46 liblitehost.wrappers.cpp
+-rw-r--r--.  1 root root  3047 Oct 27 11:46 light_host_worker.py
+-rw-r--r--.  1 root root  3288 Oct 13 08:27 litehost.c
+-rw-r--r--.  1 root root   407 Oct 13 08:27 litehost_internal.h
+-rw-r--r--.  1 root root   344 Oct 13 08:27 Makefile
+-rw-r--r--.  1 root root  1696 Oct 27 11:46 procutil.py
+drwxr-xr-x.  2 root root  4096 Nov 25 12:38 __pycache__
+-rw-r--r--.  1 root root  9625 Oct 13 18:25 README.md
+-rw-r--r--.  1 root root  1559 Oct 13 08:45 SHA256SUMS
+drwxr-xr-x.  2 root root  4096 Oct 13 18:24 tests
+-rwxr-xr-x.  1 root root 21991 Nov 25 19:10 timeline_ixsys_base.sh
+-rw-r--r--.  1 root root  4595 Oct 13 08:27 verify_torch.py
+drwxr-xr-x. 13 root root  4096 Nov 26 15:08 vllmBench
+-rwxr-xr-x.  1 root root 19689 Nov 26 15:07 vllmBench_lite_base.sh
+-rwxr-xr-x.  1 root root 13017 Nov 10 09:27 vllmBench_lite_base.sh.bak-20261125-123710
+-rwxr-xr-x.  1 root root 18955 Nov 25 19:10 vllmBench_lite_base_timeline.sh
+-rwxr-xr-x.  1 root root 18192 Nov 19 11:40 vllmBench_lite_base_timeline.sh.bak-20261125-123710
+-rwxr-xr-x.  1 root root 12826 Oct 28 14:28 vllmBench_lite.sh
+OK   procutil.py
+OK   lhctl.py
+OK   bench_driver.py
+OK   light_host_worker.py
+OK   analyze_litehost.py
+OK   liblitehost.so
+OK   vllmBench_lite_base.sh
+MISS run_1125_203.sh
+ELF 64-bit LSB shared object, x86-64, version 1 (SYSV)
+--- 关键默认值 ---
+12:#     COMPILATION_CONFIG_EXTRA={}   不带 compact / 采样小图
+17:MODEL_PATH="${MODEL_PATH:-/home/hc/modules/Qwen3-32B-W8A8}"
+19:PREFIX="${PREFIX:-/opt/corex311}"
+28:CPU_RANGE="${CPU_RANGE-0-15,128-143}"
+29:HOST_MEASURE="${HOST_MEASURE:-lite}"         # lite | off (never enable Torch Profiler here)
+42:HOST_PATH="${HOST_PATH:-off}"
+43:MIMALLOC="${MIMALLOC:-off}"
+93:[[ "$HOST_MEASURE" == lite || "$HOST_MEASURE" == off ]] || { echo 'ERROR: HOST_MEASURE=lite|off' >&2; exit 2; }
+122:if [[ -n "${CASES_FILE:-}" ]]; then
+123:    [[ -f "$CASES_FILE" ]] || { echo "ERROR: 找不到 CASES_FILE=$CASES_FILE" >&2; exit 2; }
+124:    mapfile -t CASES < <(grep -Ev '^[[:space:]]*(#|$)' "$CASES_FILE")
+144:#   compact    COMPILATION_CONFIG_EXTRA='{"compact_greedy":true}'
+145:#   采样小图   COMPILATION_CONFIG_EXTRA='{"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}'
+147:COMPILATION_CONFIG='{"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0}'
+148:DEFAULT_COMPILATION_CONFIG_EXTRA='{}'
+149:COMPILATION_CONFIG_EXTRA="${COMPILATION_CONFIG_EXTRA:-$DEFAULT_COMPILATION_CONFIG_EXTRA}"
+151:    COMPILATION_CONFIG=$("$PYTHON_BIN" - "$COMPILATION_CONFIG" \
+176:[[ "$HOST_MEASURE" == lite ]] && SERVER_ARGS+=(--worker-cls light_host_worker.LightHostWorker)
+236:    if [[ "$HOST_MEASURE" == lite ]]; then
+272:    if [[ "$HOST_MEASURE" == lite ]]; then
+--- 是否已存在插件目录 ---
+（无插件目录）
+
+== 9. 磁盘 / 可写 ==
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   63G  2.4G  97% /
+/dev/mapper/openeuler-home  804G  759G  4.1G 100% /home
+tmpfs                       361G  2.0M  361G   1% /tmp
+/dev/mapper/openeuler-home 53592064 2771775 50820289    6% /home
+3.7G	/home/qch
+writable: /home/qch
+writable: /home/qch/scripts
+writable: /tmp
+
+== 10. 结论速览 ==
+（人工看上面的 GPU 空闲、/home 空间、插件 entry point、clang++、ixformer 算子是否存在）
+
+### exit: 0
