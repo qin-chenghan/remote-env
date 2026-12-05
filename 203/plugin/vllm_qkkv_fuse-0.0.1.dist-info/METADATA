@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: vllm-qkkv-fuse
+Version: 0.0.1
+Summary: Env-gated qk RMSNorm+RoPE+KVCache-store fusion plugin for Qwen3 on Iluvatar

@@ -1,0 +1,4 @@
+Metadata-Version: 2.1
+Name: vllm-prefill-fuse
+Version: 0.0.1
+Summary: Env-gated prefill fusion plugin for Qwen3 W8A8 on Iluvatar

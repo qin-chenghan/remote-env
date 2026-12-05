@@ -1,0 +1,2 @@
+[vllm.general_plugins]
+prefill_fuse = vllm_prefill_fuse:register
