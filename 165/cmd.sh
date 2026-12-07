@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入**。165 上第一次真实 E2E（SGLang 0.5.18 + 昇腾 910B + kunpeng-affinity 补丁）：
-#   1) 在 /home/models、/home/AgentDemo 下发现可运行的因果语言模型（排除 embedding，
-#      要求 tokenizer + 权重文件且 ≥0.5GB，优先最小），超过 MODEL_LIMIT_GB（默认 55）则要求显式指定；
+# 本次：**写入**。165 上 SGLang 多卡 TP=4 真实 E2E（SGLang 0.5.18 + 昇腾 910B + kunpeng-affinity 补丁）：
+#   1) 优先使用最小可运行模型 /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct；
 #   2) 更新 /home/qch/tools/sglang_new 的 tmp/kunpeng-affinity-sglang-ascend 分支；
-#   3) 执行 e2e/run_e2e.sh：起一次性容器、打 10 个 patch、装独立 dist、单元测试、
-#      单卡启动 SGLang 并发一次 /v1/completions，核对插件注册与 scheduler 亲和性。
-#   只占 NPU 0；容器退出即删除（KEEP=1 保留）。模型可用 MODEL=/path 覆盖。
-#   若确认 NPU 0 空闲但前置检查误报，可 FORCE=1 重跑。
+#   3) 执行 e2e/run_e2e.sh（NPUS="0 1 2 3" TP=4）：起一次性容器、打 10 个 patch、
+#      装独立 dist、单元测试、TP4 启动 SGLang 并发一次 /v1/completions，
+#      逐个 scheduler 进程核对亲和性（rank0/1→node6 144-167，rank2/3→node4 96-119）。
+#   只占 NPU 0-3；容器退出即删除（KEEP=1 保留）。模型可用 MODEL=/path 覆盖。
+#   若确认 NPU 空闲但前置检查误报，可 FORCE=1 重跑。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,12 +22,17 @@ BRANCH="tmp/kunpeng-affinity-sglang-ascend"
 GIT_URL="https://gitcode.com/qinchenghan/sglang_new.git"
 MODEL_LIMIT_GB="${MODEL_LIMIT_GB:-55}"
 MODEL_PICK="$DIR/tmp/model.pick"
+E2E_NPUS="${E2E_NPUS:-0 1 2 3}"
+E2E_TP="${E2E_TP:-4}"
+if [ -z "${MODEL:-}" ] && [ -f /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct/config.json ]; then
+  MODEL=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
+fi
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 165 昇腾 SGLang kunpeng-affinity 首次真实 E2E（写入；仅 NPU 0）"
+  echo "### script: 165 昇腾 SGLang kunpeng-affinity TP4 多卡 E2E（写入；NPU 0-3）"
   echo
   set -x
 
@@ -158,8 +163,8 @@ PY
   ls "$REPO/patch"/*.patch | wc -l
 
   echo
-  echo "== C. 运行 E2E =="
-  MODEL="$MODEL" FORCE="${FORCE:-0}" KEEP="${KEEP:-0}" \
+  echo "== C. 运行 E2E（NPUS=$E2E_NPUS TP=$E2E_TP）=="
+  MODEL="$MODEL" NPUS="$E2E_NPUS" TP="$E2E_TP" FORCE="${FORCE:-0}" KEEP="${KEEP:-0}" \
     SERVE_LOG_COPY="$DIR/tmp/serve-$TS.log" bash "$REPO/e2e/run_e2e.sh"
   rc=$?
 
