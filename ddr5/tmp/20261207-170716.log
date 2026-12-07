@@ -1,0 +1,382 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T09:07:16Z
+### script: 空槽根端口链路复查（只读）
+
++ echo '== 0. 基本 =='
+== 0. 基本 ==
++ date -Is
+2026-12-07T17:07:16+08:00
++ uptime
+ 17:07:16 up 50 min,  1 user,  load average: 0.00, 0.01, 0.03
++ echo
+
++ echo '== 1. 完整 PCI 列表 =='
+== 1. 完整 PCI 列表 ==
++ lspci -nn
+01:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+01:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+01:02.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+01:03.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+02:00.0 VGA compatible controller [0300]: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support] [19e5:1711] (rev 01)
+03:00.0 Signal processing controller [1180]: Huawei Technologies Co., Ltd. iBMA Virtual Network Adapter [19e5:1710] (rev 01)
+16:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+16:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+17:00.0 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]
+17:00.1 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]
+2e:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2e:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2e:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2e:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2e:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+2f:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2f:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2f:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2f:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2f:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+30:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+30:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+30:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+30:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+30:05.0 Memory controller [0580]: Huawei Technologies Co., Ltd. Device [19e5:a12f] (rev 30)
+31:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+32:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+32:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+32:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+32:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+33:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+34:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+34:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a22b] (rev 30)
+35:00.0 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+35:00.1 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+35:00.2 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+35:00.3 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+36:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+38:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+38:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+38:05.0 SATA controller [0106]: Huawei Technologies Co., Ltd. HiSilicon AHCI HBA [19e5:a235] (rev 30)
+38:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+38:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+39:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+3a:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+3c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+3c:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+3c:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+3c:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+3d:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+3e:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+6e:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6e:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6e:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6e:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6e:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+6f:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6f:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6f:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6f:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6f:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+70:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+70:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+70:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+70:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+71:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+72:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+72:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+72:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+72:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+73:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+74:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+76:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+78:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+78:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+78:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+78:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+79:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+7a:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+7c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+7c:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+7c:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+7c:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+7d:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+7e:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+95:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+95:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+aa:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:02.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:06.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c1:00.0 Non-Volatile memory controller [0108]: Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD [19e5:3754]
+c2:00.0 Non-Volatile memory controller [0108]: Huawei Technologies Co., Ltd. ES3000 V5 NVMe PCIe SSD [19e5:3714] (rev 20)
++ echo
+
++ echo '== 2. 空槽跟端口 =='
+== 2. 空槽跟端口 ==
++ for b in aa:00.0 95:00.0 95:04.0
++ echo '-- aa:00.0'
+-- aa:00.0
++ lspci -vv -s aa:00.0
++ grep -E 'Subsystem|Physical Slot|Bus #|LnkCap:|LnkSta:|DevSta:|Kernel driver in use'
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr+ TransPend-
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM L1, Exit Latency L1 <8us
+		LnkSta:	Speed 2.5GT/s, Width x1
+	Capabilities: [d0] Subsystem: Illegal Vendor ID Device 1630
+	Kernel driver in use: pcieport
++ for b in aa:00.0 95:00.0 95:04.0
++ echo '-- 95:00.0'
+-- 95:00.0
++ lspci -vv -s 95:00.0
++ grep -E 'Subsystem|Physical Slot|Bus #|LnkCap:|LnkSta:|DevSta:|Kernel driver in use'
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr+ TransPend-
+		LnkCap:	Port #0, Speed 16GT/s, Width x8, ASPM L1, Exit Latency L1 <8us
+		LnkSta:	Speed 2.5GT/s, Width x1
+	Capabilities: [d0] Subsystem: Illegal Vendor ID Device 1630
+	Kernel driver in use: pcieport
++ for b in aa:00.0 95:00.0 95:04.0
++ echo '-- 95:04.0'
+-- 95:04.0
++ lspci -vv -s 95:04.0
++ grep -E 'Subsystem|Physical Slot|Bus #|LnkCap:|LnkSta:|DevSta:|Kernel driver in use'
+		DevSta:	CorrErr- NonFatalErr- FatalErr- UnsupReq- AuxPwr+ TransPend-
+		LnkCap:	Port #0, Speed 16GT/s, Width x8, ASPM L1, Exit Latency L1 <8us
+		LnkSta:	Speed 2.5GT/s, Width x1
+	Capabilities: [d0] Subsystem: Illegal Vendor ID Device 1630
+	Kernel driver in use: pcieport
++ echo
+
++ echo '== 3. 槽位完整 SMBIOS 记录 =='
+== 3. 槽位完整 SMBIOS 记录 ==
++ dmidecode -t slot
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 3.3.0 present.
+
+Handle 0x0035, DMI type 9, 24 bytes
+System Slot Information
+	Designation: PCIe SLOT4
+	Type: x16 PCI Express x16
+	Current Usage: Available
+	Length: Other
+	ID: 4
+	Characteristics: None
+	Bus Address: 0000:aa:00.0
+	Data Bus Width: 16
+	Peer Devices: 0
+	Height: Not applicable
+
+Handle 0x0036, DMI type 9, 24 bytes
+System Slot Information
+	Designation: PCIe SLOT5
+	Type: x8 PCI Express x16
+	Current Usage: Available
+	Length: Other
+	ID: 5
+	Characteristics: None
+	Bus Address: 0000:95:00.0
+	Data Bus Width: 8
+	Peer Devices: 0
+	Height: Not applicable
+
+Handle 0x0037, DMI type 9, 24 bytes
+System Slot Information
+	Designation: PCIe SLOT6
+	Type: x8 PCI Express x16
+	Current Usage: Available
+	Length: Other
+	ID: 6
+	Characteristics: None
+	Bus Address: 0000:95:04.0
+	Data Bus Width: 8
+	Peer Devices: 0
+	Height: Not applicable
+
+Handle 0x0038, DMI type 9, 24 bytes
+System Slot Information
+	Designation: DISK44
+	Type: x4 PCI Express x4
+	Current Usage: Available
+	Length: Other
+	ID: 172
+	Characteristics: None
+	Bus Address: 0000:c0:04.0
+	Data Bus Width: 4
+	Peer Devices: 0
+	Height: Not applicable
+
+Handle 0x0039, DMI type 9, 24 bytes
+System Slot Information
+	Designation: DISK45
+	Type: x4 PCI Express x4
+	Current Usage: In Use
+	Length: Other
+	ID: 173
+	Characteristics: None
+	Bus Address: 0000:c1:00.0
+	Data Bus Width: 4
+	Peer Devices: 0
+	Height: Not applicable
+
+Handle 0x003A, DMI type 9, 24 bytes
+System Slot Information
+	Designation: DISK46
+	Type: x4 PCI Express x4
+	Current Usage: Available
+	Length: Other
+	ID: 174
+	Characteristics: None
+	Bus Address: 0000:c0:06.0
+	Data Bus Width: 4
+	Peer Devices: 0
+	Height: Not applicable
+
+Handle 0x003B, DMI type 9, 24 bytes
+System Slot Information
+	Designation: DISK47
+	Type: x4 PCI Express x4
+	Current Usage: In Use
+	Length: Other
+	ID: 175
+	Characteristics: None
+	Bus Address: 0000:c2:00.0
+	Data Bus Width: 4
+	Peer Devices: 0
+	Height: Not applicable
+
++ echo
+
++ echo '== 4. sysfs 链路与父设备 =='
+== 4. sysfs 链路与父设备 ==
++ for d in 0000:aa:00.0 0000:95:00.0 0000:95:04.0
++ echo '-- 0000:aa:00.0'
+-- 0000:aa:00.0
++ '[' -d /sys/bus/pci/devices/0000:aa:00.0 ']'
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:aa:00.0/current_link_speed ']'
+++ cat /sys/bus/pci/devices/0000:aa:00.0/current_link_speed
++ echo '   current_link_speed: 2.5 GT/s PCIe'
+   current_link_speed: 2.5 GT/s PCIe
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:aa:00.0/current_link_width ']'
+++ cat /sys/bus/pci/devices/0000:aa:00.0/current_link_width
++ echo '   current_link_width: 1'
+   current_link_width: 1
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:aa:00.0/max_link_speed ']'
+++ cat /sys/bus/pci/devices/0000:aa:00.0/max_link_speed
++ echo '   max_link_speed: 32.0 GT/s PCIe'
+   max_link_speed: 32.0 GT/s PCIe
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:aa:00.0/max_link_width ']'
+++ cat /sys/bus/pci/devices/0000:aa:00.0/max_link_width
++ echo '   max_link_width: 16'
+   max_link_width: 16
++++ readlink -f /sys/bus/pci/devices/0000:aa:00.0/..
+++ basename /sys/devices/pci0000:aa
++ echo '   parent: pci0000:aa'
+   parent: pci0000:aa
++ for d in 0000:aa:00.0 0000:95:00.0 0000:95:04.0
++ echo '-- 0000:95:00.0'
+-- 0000:95:00.0
++ '[' -d /sys/bus/pci/devices/0000:95:00.0 ']'
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:00.0/current_link_speed ']'
+++ cat /sys/bus/pci/devices/0000:95:00.0/current_link_speed
++ echo '   current_link_speed: 2.5 GT/s PCIe'
+   current_link_speed: 2.5 GT/s PCIe
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:00.0/current_link_width ']'
+++ cat /sys/bus/pci/devices/0000:95:00.0/current_link_width
++ echo '   current_link_width: 1'
+   current_link_width: 1
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:00.0/max_link_speed ']'
+++ cat /sys/bus/pci/devices/0000:95:00.0/max_link_speed
++ echo '   max_link_speed: 32.0 GT/s PCIe'
+   max_link_speed: 32.0 GT/s PCIe
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:00.0/max_link_width ']'
+++ cat /sys/bus/pci/devices/0000:95:00.0/max_link_width
++ echo '   max_link_width: 8'
+   max_link_width: 8
++++ readlink -f /sys/bus/pci/devices/0000:95:00.0/..
+++ basename /sys/devices/pci0000:95
++ echo '   parent: pci0000:95'
+   parent: pci0000:95
++ for d in 0000:aa:00.0 0000:95:00.0 0000:95:04.0
++ echo '-- 0000:95:04.0'
+-- 0000:95:04.0
++ '[' -d /sys/bus/pci/devices/0000:95:04.0 ']'
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:04.0/current_link_speed ']'
+++ cat /sys/bus/pci/devices/0000:95:04.0/current_link_speed
++ echo '   current_link_speed: 2.5 GT/s PCIe'
+   current_link_speed: 2.5 GT/s PCIe
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:04.0/current_link_width ']'
+++ cat /sys/bus/pci/devices/0000:95:04.0/current_link_width
++ echo '   current_link_width: 1'
+   current_link_width: 1
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:04.0/max_link_speed ']'
+++ cat /sys/bus/pci/devices/0000:95:04.0/max_link_speed
++ echo '   max_link_speed: 32.0 GT/s PCIe'
+   max_link_speed: 32.0 GT/s PCIe
++ for f in current_link_speed current_link_width max_link_speed max_link_width
++ '[' -r /sys/bus/pci/devices/0000:95:04.0/max_link_width ']'
+++ cat /sys/bus/pci/devices/0000:95:04.0/max_link_width
++ echo '   max_link_width: 8'
+   max_link_width: 8
++++ readlink -f /sys/bus/pci/devices/0000:95:04.0/..
+++ basename /sys/devices/pci0000:95
++ echo '   parent: pci0000:95'
+   parent: pci0000:95
++ echo
+
++ echo '== 5. 内核日志（对应 bus） =='
+== 5. 内核日志（对应 bus） ==
++ dmesg
++ grep -Ei '0000:(aa|95|40):|link (up|down)|LnkSta'
++ tail -40
+[    0.584789] pci_bus 0000:95: root bus resource [mem 0xa8000000-0xafffffff window]
+[    0.584791] pci_bus 0000:95: root bus resource [io  0x60000-0x6ffff window] (bus address [0xb7f10000-0xb7f1ffff])
+[    0.584793] pci_bus 0000:95: root bus resource [bus 95-a9]
+[    0.584814] pci 0000:95:00.0: [19e5:a120] type 01 class 0x060400
+[    0.584884] pci 0000:95:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    0.585040] pci 0000:95:04.0: [19e5:a120] type 01 class 0x060400
+[    0.585107] pci 0000:95:04.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    0.585297] pci_bus 0000:95: on NUMA node 3
+[    0.585298] pci 0000:95:00.0: PCI bridge to [bus 96]
+[    0.585303] pci 0000:95:04.0: PCI bridge to [bus 97]
+[    0.585307] pci_bus 0000:95: max bus depth: 1 pci_try_num: 2
+[    0.585309] pci 0000:95:00.0: PCI bridge to [bus 96]
+[    0.585320] pci 0000:95:04.0: PCI bridge to [bus 97]
+[    0.585330] pci_bus 0000:95: resource 4 [mem 0x30a000000000-0x313fffffffff pref window]
+[    0.585332] pci_bus 0000:95: resource 5 [mem 0xa8000000-0xafffffff window]
+[    0.585333] pci_bus 0000:95: resource 6 [io  0x60000-0x6ffff window]
+[    0.588048] pci_bus 0000:aa: root bus resource [mem 0x314000000000-0x31dfffffffff pref window]
+[    0.588050] pci_bus 0000:aa: root bus resource [mem 0xb0000000-0xb7dfffff window]
+[    0.588051] pci_bus 0000:aa: root bus resource [io  0x70000-0x7ffff window] (bus address [0xb7f20000-0xb7f2ffff])
+[    0.588053] pci_bus 0000:aa: root bus resource [bus aa-bd]
+[    0.588078] pci 0000:aa:00.0: [19e5:a120] type 01 class 0x060400
+[    0.588150] pci 0000:aa:00.0: PME# supported from D0 D1 D2 D3hot D3cold
+[    0.588331] pci_bus 0000:aa: on NUMA node 3
+[    0.588333] pci 0000:aa:00.0: PCI bridge to [bus ab]
+[    0.588337] pci_bus 0000:aa: max bus depth: 1 pci_try_num: 2
+[    0.588339] pci 0000:aa:00.0: PCI bridge to [bus ab]
+[    0.588350] pci_bus 0000:aa: resource 4 [mem 0x314000000000-0x31dfffffffff pref window]
+[    0.588352] pci_bus 0000:aa: resource 5 [mem 0xb0000000-0xb7dfffff window]
+[    0.588353] pci_bus 0000:aa: resource 6 [io  0x70000-0x7ffff window]
+[    1.204289] pcieport 0000:95:00.0: Adding to iommu group 22
+[    1.205330] pcieport 0000:95:00.0: PME: Signaling with IRQ 79
+[    1.205430] pcieport 0000:95:04.0: Adding to iommu group 23
+[    1.206200] pcieport 0000:95:04.0: PME: Signaling with IRQ 80
+[    1.206302] pcieport 0000:aa:00.0: Adding to iommu group 24
+[    1.207108] pcieport 0000:aa:00.0: PME: Signaling with IRQ 81
+[    3.389067] ata1: SATA link down (SStatus 0 SControl 300)
+[    3.701093] ata2: SATA link down (SStatus 0 SControl 300)
+[   16.206113] mlx5_core 0000:17:00.0 enp23s0f0np0: Link up
+[   16.673089] mlx5_core 0000:17:00.1 enp23s0f1np1: Link down
+[   18.645421] hns3 0000:35:00.0 eno1: link up
++ set +x
+
+### exit: 0
