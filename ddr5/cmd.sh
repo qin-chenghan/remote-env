@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读。ddr5（鲲鹏 920 DDR5）首次检查：L20 是否在 PCI 上、驱动/模块/NVML 是否就绪。
-#       不安装任何软件，不改内核参数，不动文件。
+# 本次：只读。ddr5 第二轮：PCI 上完全没有 10de 设备，确认是槽位未插卡/未供电/BIOS 未枚举，
+#       还是主板没有可用插槽。不安装软件，不改内核参数，不动文件。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,76 +15,69 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: ddr5 显卡与驱动只读检查"
+  echo "### script: ddr5 PCI 插槽与 BMC 只读检查"
   echo
 
   set -x
 
   # ---- 命令开始 ----
 
-  echo "== 1. 主机与系统 =="
-  uname -a
-  uname -m
-  head -6 /etc/os-release 2>/dev/null
-  echo "kernel: $(uname -r)"
-  nproc
-  free -g | head -2
-  lscpu 2>/dev/null | grep -E 'Model name|Architecture|Socket|NUMA node|Core|Thread' | head -10
+  echo "== 1. PCI 设备全量清单 =="
+  echo "设备总数: $(lspci -nn 2>/dev/null | wc -l)"
+  lspci -nn 2>/dev/null
+  echo "-- 拓扑 --"
+  lspci -t 2>/dev/null
 
-  echo "== 2. PCI 上是否有 NVIDIA 设备 =="
-  command -v lspci || echo "lspci 不存在"
-  lspci -nn 2>/dev/null | grep -iE 'nvidia|10de|3d controller|display' || echo "lspci 未发现 NVIDIA/10de 设备"
-  echo "-- 10de 设备数量 --"
-  lspci -nn 2>/dev/null | grep -ic '10de'
-  echo "-- sysfs 枚举（lspci 不可用时的兜底）--"
+  echo "== 2. 按 class 统计（含非 GPU 的 3D controller） =="
+  for c in /sys/bus/pci/devices/*/class; do cat "$c" 2>/dev/null; done | sort | uniq -c
+  echo "-- class 0300/0302/0380（VGA/3D/其他显示） --"
   for d in /sys/bus/pci/devices/*; do
-    v=$(cat "$d/vendor" 2>/dev/null)
-    if [ "$v" = "0x10de" ]; then
-      echo "$(basename "$d") vendor=$v device=$(cat "$d/device" 2>/dev/null) class=$(cat "$d/class" 2>/dev/null) driver=$(basename "$(readlink -f "$d/driver" 2>/dev/null)" 2>/dev/null)"
-    fi
+    c=$(cat "$d/class" 2>/dev/null)
+    case "$c" in
+      0x0300*|0x0302*|0x0380*)
+        echo "$(basename "$d") class=$c vendor=$(cat "$d/vendor") device=$(cat "$d/device") driver=$(basename "$(readlink -f "$d/driver" 2>/dev/null)" 2>/dev/null)"
+        ;;
+    esac
   done
 
-  echo "== 3. 每张卡的 PCI 详情（驱动绑定与链路） =="
-  for bdf in $(lspci -Dn 2>/dev/null | grep -i '10de:' | awk '{print $1}'); do
-    echo "--- $bdf"
-    lspci -s "$bdf" -vv 2>/dev/null | grep -E 'Subsystem|Kernel driver in use|Kernel modules|LnkSta|LnkCap' | head -8
+  echo "== 3. PCIe 槽位状态（sysfs） =="
+  ls -l /sys/bus/pci/slots/ 2>/dev/null || echo "无 /sys/bus/pci/slots"
+  for s in /sys/bus/pci/slots/*; do
+    [ -e "$s" ] || continue
+    echo "--- $s"
+    for f in power attention adapter address; do
+      [ -e "$s/$f" ] && echo "$f=$(cat "$s/$f" 2>/dev/null)"
+    done
   done
 
-  echo "== 4. 内核模块与驱动节点 =="
-  lsmod | grep -iE 'nvidia|nouveau' || echo "无 nvidia/nouveau 模块"
-  ls -l /dev/nvidia* 2>/dev/null || echo "无 /dev/nvidia* 设备节点"
-  cat /proc/driver/nvidia/version 2>/dev/null || echo "无 /proc/driver/nvidia/version"
-  cat /sys/module/nvidia/version 2>/dev/null || echo "无 /sys/module/nvidia/version"
-  modinfo nvidia 2>/dev/null | head -5 || echo "modinfo nvidia 不可用"
-  find "/lib/modules/$(uname -r)" -name 'nvidia*.ko*' 2>/dev/null | head -5 || true
+  echo "== 4. 链路状态（找降速/未训练的端口） =="
+  lspci -vv 2>/dev/null | awk '/^[0-9a-f]/{dev=$0} /LnkSta:/{print dev; print "   "$0}'
 
-  echo "== 5. nvidia-smi 与用户态库 =="
-  command -v nvidia-smi || echo "nvidia-smi 不存在"
-  nvidia-smi 2>&1 | head -15
-  ldconfig -p 2>/dev/null | grep -i nvidia | head -10 || echo "ldconfig 无 nvidia 条目"
-  for f in /usr/lib/aarch64-linux-gnu/libnvidia-ml.so* /usr/lib64/libnvidia-ml.so* /usr/lib/aarch64-linux-gnu/libcuda.so* /usr/lib64/libcuda.so*; do
-    [ -e "$f" ] && ls -l "$f"
-  done
+  echo "== 5. SMBIOS：整机与插槽 =="
+  command -v dmidecode >/dev/null || echo "dmidecode 不存在"
+  dmidecode -t system 2>&1 | head -20
+  dmidecode -t baseboard 2>&1 | head -15
+  dmidecode -t bios 2>&1 | head -12
+  echo "-- 插槽 --"
+  dmidecode -t slot 2>&1 | grep -E 'Designation|Type:|Current Usage|Bus Address|ID' | head -120
 
-  echo "== 6. 已安装的驱动/CUDA 包（只列名） =="
-  if command -v rpm >/dev/null; then
-    rpm -qa 2>/dev/null | grep -iE 'nvidia|cuda' | sort | head -30
-  fi
-  if command -v dpkg >/dev/null; then
-    dpkg -l 2>/dev/null | grep -iE 'nvidia|cuda' | awk '{print $2, $3}' | sort | head -30
-  fi
-  command -v dkms >/dev/null && dkms status 2>/dev/null || echo "dkms 不可用"
+  echo "== 6. BMC/IPMI 资产与传感器（可能需 root） =="
+  command -v ipmitool >/dev/null || echo "ipmitool 不存在"
+  ipmitool fru 2>&1 | head -60
+  ipmitool sdr 2>&1 | grep -iE 'gpu|psu|power|fan' | head -40
+  ipmitool sel elist 2>&1 | tail -20
 
-  echo "== 7. 后续装驱动所需的内核构建环境 =="
-  ls -ld "/lib/modules/$(uname -r)/build" 2>/dev/null || echo "无内核 build 目录"
-  command -v gcc make 2>&1 | head -3
+  echo "== 7. 内核日志里的 PCIe 训练/枚举异常 =="
+  dmesg 2>/dev/null | grep -iE 'pcie.*(down|error|fail|train)|aer.*(error|corrected)|BAR [0-9]+.*(fail|no space)|not enough bus' | tail -40 || echo "dmesg 读取失败（可能需要 root）"
+  journalctl -k -b 2>/dev/null | grep -iE 'pcie|nvidia|gpu' | tail -30 || echo "journalctl 读取失败"
 
-  echo "== 8. 内核日志中的显卡/驱动信息（可能需 root） =="
-  dmesg 2>/dev/null | grep -iE 'nvidia|nvrm|nouveau|pcie|aer' | tail -30 || echo "dmesg 读取失败（可能需要 root）"
+  echo "== 8. 设备节点与其他加速器 =="
+  ls /dev 2>/dev/null | grep -iE 'nvidia|dri|davinci|ascend|npu|iluvatar' || echo "/dev 下无加速器节点"
+  ls -l /sys/class/drm 2>/dev/null || echo "无 /sys/class/drm"
 
-  echo "== 9. 模块黑名单与安全启动 =="
-  grep -R -iE 'blacklist (nouveau|nvidia)' /etc/modprobe.d 2>/dev/null || echo "modprobe.d 无相关黑名单"
-  command -v mokutil >/dev/null && mokutil --sb-state 2>&1 | head -3 || echo "mokutil 不可用"
+  echo "== 9. 内存与电源余量 =="
+  free -h | head -2
+  cat /sys/class/power_supply/*/online 2>/dev/null || echo "无 power_supply"
 
   # ---- 命令结束 ----
 
