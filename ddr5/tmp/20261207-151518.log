@@ -1,0 +1,154 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T07:15:18Z
+### script: 三模型下载
+
++ echo '== 1. 环境 =='
+== 1. 环境 ==
++ set +x
++ echo 'http_proxy=已设置 https_proxy=已设置 no_proxy=已设置'
+http_proxy=已设置 https_proxy=已设置 no_proxy=已设置
++ df -h /home
++ tail -1
+/dev/mapper/openeuler00-root  2.9T  2.2T  566G  80% /
++ mkdir -p /home/qch/models
++ ls -ld /home/qch/models
+drwxr-xr-x 2 root root 4096 Dec  7 15:15 /home/qch/models
++ echo '== 2. Qwen3-0.6B + bert-base-uncased（ModelScope，逐文件 sha256） =='
+== 2. Qwen3-0.6B + bert-base-uncased（ModelScope，逐文件 sha256） ==
++ MODELS_ROOT=/home/qch/models
++ python3 /home/qch/tools/remote-env/ddr5/fetch_modelscope.py
+Traceback (most recent call last):
+  File "/usr/lib64/python3.11/urllib/request.py", line 1348, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/lib64/python3.11/http/client.py", line 1306, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib64/python3.11/http/client.py", line 1352, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib64/python3.11/http/client.py", line 1301, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib64/python3.11/http/client.py", line 1061, in _send_output
+    self.send(msg)
+  File "/usr/lib64/python3.11/http/client.py", line 999, in send
+    self.connect()
+  File "/usr/lib64/python3.11/http/client.py", line 1478, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/ssl.py", line 517, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/ssl.py", line 1108, in _create
+    self.do_handshake()
+  File "/usr/lib64/python3.11/ssl.py", line 1379, in do_handshake
+    self._sslobj.do_handshake()
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/qch/tools/remote-env/ddr5/fetch_modelscope.py", line 137, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/qch/tools/remote-env/ddr5/fetch_modelscope.py", line 115, in main
+    files = list_files(repo)
+            ^^^^^^^^^^^^^^^^
+  File "/home/qch/tools/remote-env/ddr5/fetch_modelscope.py", line 38, in list_files
+    data = get_json(url)
+           ^^^^^^^^^^^^^
+  File "/home/qch/tools/remote-env/ddr5/fetch_modelscope.py", line 32, in get_json
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 1391, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 1351, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>
++ RC_MS=1
++ echo 'modelscope rc=1'
+modelscope rc=1
++ echo '== 3. din_mmoe（GitCode LFS，逐片 sha256，拼接解压） =='
+== 3. din_mmoe（GitCode LFS，逐片 sha256，拼接解压） ==
++ DEST=/home/qch/models/din_mmoe
++ python3 /home/qch/tools/remote-env/ddr5/din_lfs_fetch.py
+Traceback (most recent call last):
+  File "/usr/lib64/python3.11/urllib/request.py", line 1348, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/lib64/python3.11/http/client.py", line 1306, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib64/python3.11/http/client.py", line 1352, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib64/python3.11/http/client.py", line 1301, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib64/python3.11/http/client.py", line 1061, in _send_output
+    self.send(msg)
+  File "/usr/lib64/python3.11/http/client.py", line 999, in send
+    self.connect()
+  File "/usr/lib64/python3.11/http/client.py", line 1478, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/ssl.py", line 517, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/ssl.py", line 1108, in _create
+    self.do_handshake()
+  File "/usr/lib64/python3.11/ssl.py", line 1379, in do_handshake
+    self._sslobj.do_handshake()
+ssl.SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/qch/tools/remote-env/ddr5/din_lfs_fetch.py", line 165, in <module>
+    main()
+  File "/home/qch/tools/remote-env/ddr5/din_lfs_fetch.py", line 118, in main
+    m = load_manifest()
+        ^^^^^^^^^^^^^^^
+  File "/home/qch/tools/remote-env/ddr5/din_lfs_fetch.py", line 33, in load_manifest
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 1391, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 1351, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>
++ RC_MMOE=1
++ echo 'mmoe rc=1'
+mmoe rc=1
++ echo '== 4. 结果 =='
+== 4. 结果 ==
++ du -sh /home/qch/models/din_mmoe
+8.0K	/home/qch/models/din_mmoe
++ ls -l /home/qch/models/din_mmoe/saved_model/1
++ echo 'modelscope=1 mmoe=1'
+modelscope=1 mmoe=1
++ '[' 1 -ne 0 ']'
++ false
++ set +x
+
+### exit: 0
