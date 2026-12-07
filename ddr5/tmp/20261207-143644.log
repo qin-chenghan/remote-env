@@ -1,0 +1,1266 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T06:36:44Z
+### script: ddr5 PCI 插槽与 BMC 只读检查
+
++ echo '== 1. PCI 设备全量清单 =='
+== 1. PCI 设备全量清单 ==
+++ lspci -nn
+++ wc -l
++ echo '设备总数: 96'
+设备总数: 96
++ lspci -nn
+01:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+01:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+01:02.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+01:03.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+02:00.0 VGA compatible controller [0300]: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support] [19e5:1711] (rev 01)
+03:00.0 Signal processing controller [1180]: Huawei Technologies Co., Ltd. iBMA Virtual Network Adapter [19e5:1710] (rev 01)
+16:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+16:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+17:00.0 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]
+17:00.1 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]
+2e:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2e:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2e:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2e:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2e:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+2f:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2f:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2f:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+2f:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+2f:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+30:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+30:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+30:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+30:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+30:05.0 Memory controller [0580]: Huawei Technologies Co., Ltd. Device [19e5:a12f] (rev 30)
+31:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+32:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+32:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+32:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+32:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+33:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+34:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+34:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a22b] (rev 30)
+35:00.0 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+35:00.1 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+35:00.2 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+35:00.3 Ethernet controller [0200]: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller [19e5:a224] (rev 30)
+36:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+38:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+38:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+38:05.0 SATA controller [0106]: Huawei Technologies Co., Ltd. HiSilicon AHCI HBA [19e5:a235] (rev 30)
+38:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+38:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+39:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+3a:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+3c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+3c:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+3c:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+3c:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+3d:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+3e:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+40:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+6e:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6e:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6e:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6e:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6e:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+6f:00.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6f:01.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6f:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+6f:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+6f:0b.0 System peripheral [0880]: Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine [19e5:a122] (rev 30)
+70:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+70:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+70:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+70:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+71:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+72:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+72:01.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23c] (rev 30)
+72:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+72:04.0 Serial Attached SCSI controller [0107]: Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA [19e5:a230] (rev 30)
+73:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+74:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+76:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+78:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+78:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+78:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+78:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+79:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+7a:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+7c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+7c:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+7c:08.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12d] (rev 30)
+7c:09.0 System peripheral [0880]: Huawei Technologies Co., Ltd. Device [19e5:a12e] (rev 30)
+7d:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+7e:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine [19e5:a258] (rev 30)
+95:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+95:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+97:00.0 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]
+97:00.1 Ethernet controller [0200]: Mellanox Technologies MT27800 Family [ConnectX-5] [15b3:1017]
+c0:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:02.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c0:06.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 30)
+c1:00.0 Non-Volatile memory controller [0108]: Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD [19e5:3754]
+c2:00.0 Non-Volatile memory controller [0108]: Huawei Technologies Co., Ltd. ES3000 V5 NVMe PCIe SSD [19e5:3714] (rev 20)
++ echo '-- 拓扑 --'
+-- 拓扑 --
++ lspci -t
+-+-[0000:01]-+-00.0-[02]----00.0
+ |           +-01.0-[03]----00.0
+ |           +-02.0-[04]--
+ |           \-03.0-[05]--
+ +-[0000:16]-+-00.0-[17]--+-00.0
+ |           |            \-00.1
+ |           \-04.0-[18]--
+ +-[0000:2e]-+-00.0
+ |           +-01.0
+ |           +-08.0
+ |           +-09.0
+ |           \-0b.0
+ +-[0000:2f]-+-00.0
+ |           +-01.0
+ |           +-08.0
+ |           +-09.0
+ |           \-0b.0
+ +-[0000:30]-+-00.0-[31]----00.0
+ |           +-01.0
+ |           +-03.0
+ |           +-04.0
+ |           \-05.0
+ +-[0000:32]-+-00.0-[33]----00.0
+ |           +-01.0
+ |           +-03.0
+ |           \-04.0
+ +-[0000:34]-+-00.0-[35]--+-00.0
+ |           |            +-00.1
+ |           |            +-00.2
+ |           |            \-00.3
+ |           \-01.0
+ +-[0000:36]---00.0-[37]--
+ +-[0000:38]-+-00.0-[39]----00.0
+ |           +-01.0-[3a]----00.0
+ |           +-05.0
+ |           +-08.0
+ |           \-09.0
+ +-[0000:3c]-+-00.0-[3d]----00.0
+ |           +-01.0-[3e]----00.0
+ |           +-08.0
+ |           \-09.0
+ +-[0000:40]---00.0-[41]--
+ +-[0000:6e]-+-00.0
+ |           +-01.0
+ |           +-08.0
+ |           +-09.0
+ |           \-0b.0
+ +-[0000:6f]-+-00.0
+ |           +-01.0
+ |           +-08.0
+ |           +-09.0
+ |           \-0b.0
+ +-[0000:70]-+-00.0-[71]----00.0
+ |           +-01.0
+ |           +-03.0
+ |           \-04.0
+ +-[0000:72]-+-00.0-[73]----00.0
+ |           +-01.0
+ |           +-03.0
+ |           \-04.0
+ +-[0000:74]---00.0-[75]--
+ +-[0000:76]---00.0-[77]--
+ +-[0000:78]-+-00.0-[79]----00.0
+ |           +-01.0-[7a]----00.0
+ |           +-08.0
+ |           \-09.0
+ +-[0000:7c]-+-00.0-[7d]----00.0
+ |           +-01.0-[7e]----00.0
+ |           +-08.0
+ |           \-09.0
+ +-[0000:95]-+-00.0-[96]--
+ |           \-04.0-[97]--+-00.0
+ |                        \-00.1
+ \-[0000:c0]-+-00.0-[c1]----00.0
+             +-02.0-[c2]----00.0
+             +-04.0-[c3]--
+             \-06.0-[c4]--
++ echo '== 2. 按 class 统计（含非 GPU 的 3D controller） =='
+== 2. 按 class 统计（含非 GPU 的 3D controller） ==
++ sort
++ uniq -c
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:01:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:01:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:01:02.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:01:03.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:02:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:03:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:16:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:16:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:17:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:17:00.1/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2e:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2e:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2e:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2e:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2e:0b.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2f:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2f:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2f:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2f:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:2f:0b.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:30:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:30:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:30:03.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:30:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:30:05.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:31:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:32:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:32:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:32:03.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:32:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:33:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:34:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:34:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:35:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:35:00.1/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:35:00.2/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:35:00.3/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:36:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:38:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:38:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:38:05.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:38:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:38:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:39:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3a:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3c:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3c:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3c:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3c:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3d:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:3e:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:40:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6e:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6e:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6e:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6e:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6e:0b.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6f:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6f:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6f:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6f:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:6f:0b.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:70:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:70:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:70:03.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:70:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:71:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:72:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:72:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:72:03.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:72:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:73:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:74:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:76:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:78:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:78:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:78:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:78:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:79:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7a:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7c:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7c:01.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7c:08.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7c:09.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7d:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:7e:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:95:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:95:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:97:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:97:00.1/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:c0:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:c0:02.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:c0:04.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:c0:06.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:c1:00.0/class
++ for c in /sys/bus/pci/devices/*/class
++ cat /sys/bus/pci/devices/0000:c2:00.0/class
+      1 0x010601
+      4 0x010700
+      2 0x010802
+      8 0x020000
+      1 0x030000
+      1 0x058000
+     29 0x060400
+     29 0x088000
+      8 0x0c0330
+      8 0x100000
+      1 0x118000
+      4 0x120000
++ echo '-- class 0300/0302/0380（VGA/3D/其他显示） --'
+-- class 0300/0302/0380（VGA/3D/其他显示） --
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:01.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:02.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:03.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:02:00.0/class
++ c=0x030000
++ case "$c" in
+++ basename /sys/bus/pci/devices/0000:02:00.0
+++ cat /sys/bus/pci/devices/0000:02:00.0/vendor
+++ cat /sys/bus/pci/devices/0000:02:00.0/device
++++ readlink -f /sys/bus/pci/devices/0000:02:00.0/driver
+++ basename /sys/bus/pci/drivers/hibmc-drm
++ echo '0000:02:00.0 class=0x030000 vendor=0x19e5 device=0x1711 driver=hibmc-drm'
+0000:02:00.0 class=0x030000 vendor=0x19e5 device=0x1711 driver=hibmc-drm
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:03:00.0/class
++ c=0x118000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:16:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:16:04.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:17:00.0/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:17:00.1/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:00.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:01.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:0b.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:00.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:01.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:0b.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:01.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:03.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:04.0/class
++ c=0x010700
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:05.0/class
++ c=0x058000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:31:00.0/class
++ c=0x120000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:01.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:03.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:04.0/class
++ c=0x010700
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:33:00.0/class
++ c=0x120000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:34:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:34:01.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.0/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.1/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.2/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.3/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:36:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:01.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:05.0/class
++ c=0x010601
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:39:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3a:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:01.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3d:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3e:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:40:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:00.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:01.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:0b.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:00.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:01.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:0b.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:01.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:03.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:04.0/class
++ c=0x010700
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:71:00.0/class
++ c=0x120000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:01.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:03.0/class
++ c=0x0c0330
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:04.0/class
++ c=0x010700
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:73:00.0/class
++ c=0x120000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:74:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:76:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:01.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:79:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7a:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:01.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:08.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:09.0/class
++ c=0x088000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7d:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7e:00.0/class
++ c=0x100000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:95:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:95:04.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:97:00.0/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:97:00.1/class
++ c=0x020000
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:00.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:02.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:04.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:06.0/class
++ c=0x060400
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c1:00.0/class
++ c=0x010802
++ case "$c" in
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c2:00.0/class
++ c=0x010802
++ case "$c" in
++ echo '== 3. PCIe 槽位状态（sysfs） =='
+== 3. PCIe 槽位状态（sysfs） ==
++ ls -l /sys/bus/pci/slots/
+total 0
+drwxr-xr-x 2 root root 0 Dec  7 11:15 172
+drwxr-xr-x 2 root root 0 Dec  7 11:15 173
+drwxr-xr-x 2 root root 0 Dec  7 11:15 174
+drwxr-xr-x 2 root root 0 Dec  7 11:15 175
++ for s in /sys/bus/pci/slots/*
++ '[' -e /sys/bus/pci/slots/172 ']'
++ echo '--- /sys/bus/pci/slots/172'
+--- /sys/bus/pci/slots/172
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/172/power ']'
+++ cat /sys/bus/pci/slots/172/power
++ echo power=0
+power=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/172/attention ']'
+++ cat /sys/bus/pci/slots/172/attention
++ echo attention=0
+attention=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/172/adapter ']'
+++ cat /sys/bus/pci/slots/172/adapter
++ echo adapter=0
+adapter=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/172/address ']'
+++ cat /sys/bus/pci/slots/172/address
++ echo address=0000:c3:00
+address=0000:c3:00
++ for s in /sys/bus/pci/slots/*
++ '[' -e /sys/bus/pci/slots/173 ']'
++ echo '--- /sys/bus/pci/slots/173'
+--- /sys/bus/pci/slots/173
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/173/power ']'
+++ cat /sys/bus/pci/slots/173/power
++ echo power=1
+power=1
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/173/attention ']'
+++ cat /sys/bus/pci/slots/173/attention
++ echo attention=0
+attention=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/173/adapter ']'
+++ cat /sys/bus/pci/slots/173/adapter
++ echo adapter=1
+adapter=1
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/173/address ']'
+++ cat /sys/bus/pci/slots/173/address
++ echo address=0000:c1:00
+address=0000:c1:00
++ for s in /sys/bus/pci/slots/*
++ '[' -e /sys/bus/pci/slots/174 ']'
++ echo '--- /sys/bus/pci/slots/174'
+--- /sys/bus/pci/slots/174
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/174/power ']'
+++ cat /sys/bus/pci/slots/174/power
++ echo power=0
+power=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/174/attention ']'
+++ cat /sys/bus/pci/slots/174/attention
++ echo attention=0
+attention=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/174/adapter ']'
+++ cat /sys/bus/pci/slots/174/adapter
++ echo adapter=0
+adapter=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/174/address ']'
+++ cat /sys/bus/pci/slots/174/address
++ echo address=0000:c4:00
+address=0000:c4:00
++ for s in /sys/bus/pci/slots/*
++ '[' -e /sys/bus/pci/slots/175 ']'
++ echo '--- /sys/bus/pci/slots/175'
+--- /sys/bus/pci/slots/175
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/175/power ']'
+++ cat /sys/bus/pci/slots/175/power
++ echo power=1
+power=1
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/175/attention ']'
+++ cat /sys/bus/pci/slots/175/attention
++ echo attention=0
+attention=0
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/175/adapter ']'
+++ cat /sys/bus/pci/slots/175/adapter
++ echo adapter=1
+adapter=1
++ for f in power attention adapter address
++ '[' -e /sys/bus/pci/slots/175/address ']'
+++ cat /sys/bus/pci/slots/175/address
++ echo address=0000:c2:00
+address=0000:c2:00
++ echo '== 4. 链路状态（找降速/未训练的端口） =='
+== 4. 链路状态（找降速/未训练的端口） ==
++ lspci -vv
++ awk '/^[0-9a-f]/{dev=$0} /LnkSta:/{print dev; print "   "$0}'
+01:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 5GT/s, Width x1
+01:01.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 5GT/s, Width x1
+01:02.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+01:03.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+02:00.0 VGA compatible controller: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support] (rev 01) (prog-if 00 [VGA controller])
+   		LnkSta:	Speed 5GT/s, Width x1
+03:00.0 Signal processing controller: Huawei Technologies Co., Ltd. iBMA Virtual Network Adapter (rev 01)
+   		LnkSta:	Speed 5GT/s, Width x1
+16:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 8GT/s, Width x8
+16:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+17:00.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]
+   		LnkSta:	Speed 8GT/s, Width x8
+17:00.1 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]
+   		LnkSta:	Speed 8GT/s, Width x8
+30:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+31:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+32:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+33:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+34:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+35:00.0 Ethernet controller: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+35:00.1 Ethernet controller: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+35:00.2 Ethernet controller: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+35:00.3 Ethernet controller: Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+36:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+38:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+38:01.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+39:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon SEC Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+3a:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+3c:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+3c:01.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+3d:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon SEC Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+3e:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+40:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+70:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+71:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+72:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+73:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+74:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+76:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+78:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+78:01.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+79:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon SEC Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+7a:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+7c:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+7c:01.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+7d:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon SEC Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+7e:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine (rev 30)
+   		LnkSta:	Speed 2.5GT/s, Width x1
+95:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+95:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 8GT/s, Width x8
+97:00.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]
+   		LnkSta:	Speed 8GT/s, Width x8
+97:00.1 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]
+   		LnkSta:	Speed 8GT/s, Width x8
+c0:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 16GT/s, Width x4
+c0:02.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 8GT/s, Width x4
+c0:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+c0:06.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30) (prog-if 00 [Normal decode])
+   		LnkSta:	Speed 2.5GT/s, Width x1
+c1:00.0 Non-Volatile memory controller: Huawei Technologies Co., Ltd. ES3000 V6 NVMe PCIe SSD (prog-if 02 [NVM Express])
+   		LnkSta:	Speed 16GT/s, Width x4
+c2:00.0 Non-Volatile memory controller: Huawei Technologies Co., Ltd. ES3000 V5 NVMe PCIe SSD (rev 20) (prog-if 02 [NVM Express])
+   		LnkSta:	Speed 8GT/s, Width x4
++ echo '== 5. SMBIOS：整机与插槽 =='
+== 5. SMBIOS：整机与插槽 ==
++ command -v dmidecode
++ dmidecode -t system
++ head -20
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 3.3.0 present.
+
+Handle 0x0030, DMI type 1, 27 bytes
+System Information
+	Manufacturer: To be filled by O.E.M.
+	Product Name: S920X20
+	Version: To be filled by O.E.M.
+	Serial Number: 2102314YCY10Q6100249
+	UUID: e0f3ab5b-6881-9260-11ef-33a39e03cb30
+	Wake-up Type: Power Switch
+	SKU Number: To be filled by O.E.M.
+	Family: To be filled by O.E.M.
+
+Handle 0x0034, DMI type 32, 11 bytes
+System Boot Information
+	Status: No errors detected
+
++ dmidecode -t baseboard
++ head -15
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 3.3.0 present.
+
+Handle 0x0032, DMI type 2, 17 bytes
+Base Board Information
+	Manufacturer: Huawei
+	Product Name: BC83AMDAA01-7270Z
+	Version: V200R023C10
+	Serial Number: 10245A683773
+	Asset Tag: To be filled by O.E.M.
+	Features:
+		Board is a hosting board
+		Board is replaceable
+	Location In Chassis: 0
++ dmidecode -t bios
++ head -12
+# dmidecode 3.5
+Getting SMBIOS data from sysfs.
+SMBIOS 3.3.0 present.
+
+Handle 0x002F, DMI type 0, 26 bytes
+BIOS Information
+	Vendor: Huawei Corp.
+	Version: 32.70
+	Release Date: 02/05/2026
+	Address: 0x10000
+	Runtime Size: 960 kB
+	ROM Size: 7936 kB
++ echo '-- 插槽 --'
+-- 插槽 --
++ dmidecode -t slot
++ grep -E 'Designation|Type:|Current Usage|Bus Address|ID'
++ head -120
+	Designation: PCIe SLOT1
+	Type: x16 PCI Express x16
+	Current Usage: Available
+	ID: 1
+	Bus Address: 0000:40:00.0
+	Designation: PCIe SLOT2
+	Type: x8 PCI Express x16
+	Current Usage: Available
+	ID: 2
+	Bus Address: 0000:16:04.0
+	Designation: PCIe SLOT3
+	Type: x8 PCI Express x16
+	Current Usage: In Use
+	ID: 3
+	Bus Address: 0000:17:00.0
+	Designation: DISK44
+	Type: x4 PCI Express x4
+	Current Usage: Available
+	ID: 172
+	Bus Address: 0000:c0:04.0
+	Designation: DISK45
+	Type: x4 PCI Express x4
+	Current Usage: In Use
+	ID: 173
+	Bus Address: 0000:c1:00.0
+	Designation: DISK46
+	Type: x4 PCI Express x4
+	Current Usage: Available
+	ID: 174
+	Bus Address: 0000:c0:06.0
+	Designation: DISK47
+	Type: x4 PCI Express x4
+	Current Usage: In Use
+	ID: 175
+	Bus Address: 0000:c2:00.0
++ echo '== 6. BMC/IPMI 资产与传感器（可能需 root） =='
+== 6. BMC/IPMI 资产与传感器（可能需 root） ==
++ command -v ipmitool
++ ipmitool fru
++ head -60
+FRU Device Description : Builtin FRU Device (ID 0)
+ Board Mfg Date        : Tue Jun 18 16:58:00 2024
+ Board Mfg             : Huawei
+ Board Product         : BC83RCIA
+ Board Serial          : 10245A683773
+ Board Part Number     : 0302023953
+ Board Extra           : Description=PC Server,kJV505.0.0.8,2*7280Z CPU,
+ Board Extra           : 16*32G DDR5,2*480GB SATA SSD,4*GE Interface Car
+ Board Extra           : d,Rack Server 2.5 inch Pass-Through HDD 2U Chas
+ Board Extra           : sis,K22R-
+ Board Extra           : IssueNumber=00
+ Board Extra           : CLEICode=Null
+ Board Extra           : BOM=Null
+ Board Extra           : Model=S920X20
+ Product Manufacturer  : Huawei
+ Product Name          : S920X20
+ Product Part Number   : 5005-01245
+ Product Serial        : 2102314YCY10Q6100249
+
+FRU Device Description : ExpBoard1 (ID 1)
+ Board Mfg Date        : Mon Jan  1 08:00:00 1996
+ Board Mfg             : Huawei
+ Product Manufacturer  : Huawei
+
+FRU Device Description : CpuBoard1 (ID 3)
+ Board Mfg Date        : Sat May 18 20:27:00 2024
+ Board Mfg             : Huawei
+ Board Product         : BC83AMDAA01
+ Board Serial          : 2106411792FSQ5002127
+ Board Part Number     : 5104-00800
+ Board Extra           : Description=Other Server Accessories,Main Board
+ Board Extra           : ,BC83AMDAA01,Chinese doc
+ Board Extra           : IssueNumber=00
+ Board Extra           : CLEICode=Null
+ Board Extra           : BOM=Null
+ Board Extra           : Model=BC83AMDAA01
+ Product Manufacturer  : Ramaxel
+
+FRU Device Description : PCIe Riser1 (ID 10)
+ Board Mfg Date        : Mon Jun 10 03:04:00 2024
+ Board Mfg             : Huawei
+ Board Product         : BC83PRUO
+ Board Serial          : DU2467400160
+ Board Part Number     : 0302044498
+ Board Extra           : Description=Manufactured Board,S920X20,BC83PRUO
+ Board Extra           : ,PCIe Riser IO1/IO2 1*CEM x16(Slot1)+1x8(Slot2)
+ Board Extra           : +1x8(Slot3),1*5
+ Board Extra           : IssueNumber=00
+ Board Extra           : CLEICode=
+ Board Extra           : BOM=
+ Board Extra           : Model=BC83PRUO
+ Product Manufacturer  : Huawei
+
+FRU Device Description : DiskBP1 (ID 5)
+ Board Mfg Date        : Wed May 15 17:36:00 2024
+ Board Mfg             : Huawei
+ Board Product         : BC83HBBA
+ Board Serial          : DU2457900544
+ Board Part Number     : 0302023925
+ Board Extra           : Description=Manufactured Board,TS200-2280,BC83H
++ ipmitool sdr
++ grep -iE 'gpu|psu|power|fan'
++ head -40
+Power Button     | 0x00              | ok
+EXU1 PSU Temp    | 36 degrees C      | ok
+FAN Power        | 165 Watts         | ok
+FAN2 Presence    | 0x00              | ok
+FAN1 Presence    | 0x00              | ok
+FAN4 Presence    | 0x00              | ok
+FAN3 Presence    | 0x00              | ok
+Power1           | 624 Watts         | ok
+Power            | 627 Watts         | ok
+Power2           | 0 Watts           | ok
+FAN2 R Speed     | 13650 RPM         | ok
+FAN1 R Speed     | 13500 RPM         | ok
+FAN4 R Speed     | 14550 RPM         | ok
+FAN3 R Speed     | 14325 RPM         | ok
++ ipmitool sel elist
++ tail -20
+ 4f9 | 12/07/2026 | 03:13:50 | Power Supply PS2 Status | Presence detected | Asserted
+ 4fa | 12/07/2026 | 03:13:50 | Power Supply PS2 Status | Power Supply AC lost | Asserted
+ 4fb | 12/07/2026 | 03:13:50 | Drive Slot / Bay DISK45 | Drive Present | Asserted
+ 4fc | 12/07/2026 | 03:13:50 | Drive Slot / Bay DISK47 | Drive Present | Asserted
+ 4fd | 12/07/2026 | 03:14:42 | Memory DIMM060 | Presence Detected | Asserted
+ 4fe | 12/07/2026 | 03:14:42 | Memory DIMM150 | Presence Detected | Asserted
+ 4ff | 12/07/2026 | 03:14:42 | Memory DIMM100 | Presence Detected | Asserted
+ 500 | 12/07/2026 | 03:14:42 | Memory DIMM040 | Presence Detected | Asserted
+ 501 | 12/07/2026 | 03:14:42 | Memory DIMM140 | Presence Detected | Asserted
+ 502 | 12/07/2026 | 03:14:43 | Memory DIMM000 | Presence Detected | Asserted
+ 503 | 12/07/2026 | 03:14:43 | Memory DIMM110 | Presence Detected | Asserted
+ 504 | 12/07/2026 | 03:14:43 | Memory DIMM070 | Presence Detected | Asserted
+ 505 | 12/07/2026 | 03:14:43 | Memory DIMM160 | Presence Detected | Asserted
+ 506 | 12/07/2026 | 03:14:43 | Memory DIMM170 | Presence Detected | Asserted
+ 507 | 12/07/2026 | 03:14:43 | Memory DIMM050 | Presence Detected | Asserted
+ 508 | 12/07/2026 | 03:14:43 | Memory DIMM120 | Presence Detected | Asserted
+ 509 | 12/07/2026 | 03:14:44 | Memory DIMM030 | Presence Detected | Asserted
+ 50a | 12/07/2026 | 03:14:44 | Memory DIMM010 | Presence Detected | Asserted
+ 50b | 12/07/2026 | 03:14:44 | Memory DIMM020 | Presence Detected | Asserted
+ 50c | 12/07/2026 | 03:14:44 | Memory DIMM130 | Presence Detected | Asserted
++ echo '== 7. 内核日志里的 PCIe 训练/枚举异常 =='
+== 7. 内核日志里的 PCIe 训练/枚举异常 ==
++ dmesg
++ grep -iE 'pcie.*(down|error|fail|train)|aer.*(error|corrected)|BAR [0-9]+.*(fail|no space)|not enough bus'
++ tail -40
++ echo 'dmesg 读取失败（可能需要 root）'
+dmesg 读取失败（可能需要 root）
++ journalctl -k -b
++ grep -iE 'pcie|nvidia|gpu'
++ tail -30
+Dec 07 11:15:11 localhost kernel: pcieport 0000:7c:00.0: Adding to iommu group 35
+Dec 07 11:15:11 localhost kernel: pcieport 0000:7c:01.0: Adding to iommu group 36
+Dec 07 11:15:12 localhost kernel: mlx5_core 0000:17:00.0: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+Dec 07 11:15:14 localhost kernel: mlx5_core 0000:17:00.1: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+Dec 07 11:15:14 localhost kernel: mlx5_core 0000:97:00.0: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+Dec 07 11:15:15 localhost kernel: mlx5_core 0000:97:00.1: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+Dec 07 11:15:25 localhost kernel: hisi_pcie_pmu 0000:2e:00.0: Adding to iommu group 66
+Dec 07 11:15:25 localhost kernel: hisi_pcie_pmu 0000:2e:00.0: enabling device (0000 -> 0002)
+Dec 07 11:15:25 localhost kernel: hisi_pcie_pmu 0000:2e:08.0: Adding to iommu group 69
+Dec 07 11:15:25 localhost kernel: hisi_pcie_pmu 0000:2e:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:25 localhost kernel: hisi_pcie_pmu 0000:2f:00.0: Adding to iommu group 71
+Dec 07 11:15:25 localhost kernel: hisi_pcie_pmu 0000:2f:00.0: enabling device (0000 -> 0002)
+Dec 07 11:15:29 localhost.localdomain kernel: hisi_pcie_pmu 0000:2f:08.0: Adding to iommu group 73
+Dec 07 11:15:29 localhost.localdomain kernel: hisi_pcie_pmu 0000:2f:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:31 localhost.localdomain kernel: hisi_pcie_pmu 0000:38:08.0: Adding to iommu group 75
+Dec 07 11:15:31 localhost.localdomain kernel: hisi_pcie_pmu 0000:38:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:31 localhost.localdomain kernel: hisi_pcie_pmu 0000:3c:08.0: Adding to iommu group 77
+Dec 07 11:15:31 localhost.localdomain kernel: hisi_pcie_pmu 0000:3c:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6e:00.0: Adding to iommu group 79
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6e:00.0: enabling device (0000 -> 0002)
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6e:08.0: Adding to iommu group 81
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6e:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6f:00.0: Adding to iommu group 83
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6f:00.0: enabling device (0000 -> 0002)
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6f:08.0: Adding to iommu group 85
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:6f:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:78:08.0: Adding to iommu group 87
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:78:08.0: enabling device (0000 -> 0002)
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:7c:08.0: Adding to iommu group 89
+Dec 07 11:15:32 localhost.localdomain kernel: hisi_pcie_pmu 0000:7c:08.0: enabling device (0000 -> 0002)
++ echo '== 8. 设备节点与其他加速器 =='
+== 8. 设备节点与其他加速器 ==
++ ls /dev
++ grep -iE 'nvidia|dri|davinci|ascend|npu|iluvatar'
+dri
+input
+uinput
++ ls -l /sys/class/drm
+total 0
+lrwxrwxrwx 1 root root    0 Dec  7 11:15 card0 -> ../../devices/pci0000:01/0000:01:00.0/0000:02:00.0/drm/card0
+lrwxrwxrwx 1 root root    0 Dec  7 11:15 card0-VGA-1 -> ../../devices/pci0000:01/0000:01:00.0/0000:02:00.0/drm/card0/card0-VGA-1
+-r--r--r-- 1 root root 4096 Dec  7 14:37 version
++ echo '== 9. 内存与电源余量 =='
+== 9. 内存与电源余量 ==
++ free -h
++ head -2
+               total        used        free      shared  buff/cache   available
+Mem:           502Gi       6.4Gi       497Gi        21Mi       853Mi       495Gi
++ cat '/sys/class/power_supply/*/online'
++ echo '无 power_supply'
+无 power_supply
++ set +x
+
+### exit: 0
