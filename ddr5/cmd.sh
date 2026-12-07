@@ -29,18 +29,37 @@ MODELS_ROOT="/home/qch/models"
   . /home/qch/env/set_proxy.sh >/dev/null 2>&1 || echo "source set_proxy.sh 失败"
   set -x
   echo "http_proxy=${http_proxy:+已设置} https_proxy=${https_proxy:+已设置} no_proxy=${no_proxy:+已设置}"
-  CA=""
-  for f in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
-           /etc/pki/tls/certs/ca-bundle.crt \
+  echo "curl_ca=${CURL_CA_BUNDLE:-未设置} ssl_ca=${SSL_CERT_FILE:-未设置}"
+  echo "-- 候选 CA bundle --"
+  for f in /etc/pki/tls/certs/ca-bundle.crt \
+           /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
            /etc/ssl/certs/ca-certificates.crt; do
-    if [ -f "$f" ]; then CA="$f"; break; fi
+    [ -f "$f" ] || continue
+    echo "$f -> $(readlink -f "$f") | $(stat -c%s "$f") B | $(grep -c 'BEGIN CERTIFICATE' "$f") certs"
   done
-  if [ -n "$CA" ]; then
-    export SSL_CERT_FILE="$CA" REQUESTS_CA_BUNDLE="$CA" CURL_CA_BUNDLE="$CA"
-    echo "CA bundle: $CA"
-  else
-    echo "未找到系统 CA bundle"
+  echo "-- curlrc 是否跳过校验 --"
+  ls -l /root/.curlrc /etc/curlrc 2>/dev/null || echo "无 curlrc"
+  grep -i insecure /root/.curlrc /etc/curlrc 2>/dev/null || echo "curlrc 无 insecure"
+  echo "-- 逐个试 CA --"
+  CA=""
+  for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" \
+           /etc/pki/tls/certs/ca-bundle.crt \
+           /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+           /etc/ssl/certs/ca-certificates.crt; do
+    [ -n "$f" ] && [ -f "$f" ] || continue
+    if SSL_CERT_FILE="$f" python3 -c "import urllib.request; urllib.request.urlopen('https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B', timeout=20).read(16)" 2>/tmp/ca_probe_err; then
+      CA="$f"
+      echo "可用: $f"
+      break
+    else
+      echo "不可用: $f ($(tail -1 /tmp/ca_probe_err))"
+    fi
+  done
+  if [ -z "$CA" ]; then
+    echo "没有可用的 CA bundle，停止下载"
+    exit 2
   fi
+  export SSL_CERT_FILE="$CA" REQUESTS_CA_BUNDLE="$CA" CURL_CA_BUNDLE="$CA"
   df -h /home | tail -1
   mkdir -p "$MODELS_ROOT"
   ls -ld "$MODELS_ROOT"
