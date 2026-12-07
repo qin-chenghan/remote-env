@@ -1,0 +1,164 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T08:19:17Z
+### script: 三模型下载
+
++ echo '== 1. 环境 =='
+== 1. 环境 ==
++ set +x
++ echo 'http_proxy=已设置 https_proxy=已设置 no_proxy=已设置'
+http_proxy=已设置 https_proxy=已设置 no_proxy=已设置
++ echo 'curl_ca=未设置 ssl_ca=未设置'
+curl_ca=未设置 ssl_ca=未设置
++ echo '-- 候选 CA bundle --'
+-- 候选 CA bundle --
++ for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -f /etc/pki/tls/certs/ca-bundle.crt ']'
+++ readlink -f /etc/pki/tls/certs/ca-bundle.crt
+++ stat -c%s /etc/pki/tls/certs/ca-bundle.crt
+++ grep -c 'BEGIN CERTIFICATE' /etc/pki/tls/certs/ca-bundle.crt
++ echo '/etc/pki/tls/certs/ca-bundle.crt -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 49 B | 164 certs'
+/etc/pki/tls/certs/ca-bundle.crt -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 49 B | 164 certs
++ for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -f /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem ']'
+++ readlink -f /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+++ stat -c%s /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+++ grep -c 'BEGIN CERTIFICATE' /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
++ echo '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 251904 B | 164 certs'
+/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 251904 B | 164 certs
++ for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -f /etc/ssl/certs/ca-certificates.crt ']'
++ continue
++ echo '-- 逐个试 CA --'
+-- 逐个试 CA --
++ CA=
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n '' ']'
++ continue
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n '' ']'
++ continue
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n '' ']'
++ continue
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n /etc/pki/tls/certs/ca-bundle.crt ']'
++ '[' -f /etc/pki/tls/certs/ca-bundle.crt ']'
++ SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt
++ python3 -c 'import urllib.request; urllib.request.urlopen('\''https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B'\'', timeout=20).read(16)'
+++ tail -1 /tmp/ca_probe_err
++ echo '不可用: /etc/pki/tls/certs/ca-bundle.crt (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)'
+不可用: /etc/pki/tls/certs/ca-bundle.crt (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem ']'
++ '[' -f /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem ']'
++ SSL_CERT_FILE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
++ python3 -c 'import urllib.request; urllib.request.urlopen('\''https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B'\'', timeout=20).read(16)'
+++ tail -1 /tmp/ca_probe_err
++ echo '不可用: /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)'
+不可用: /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n /etc/ssl/certs/ca-certificates.crt ']'
++ '[' -f /etc/ssl/certs/ca-certificates.crt ']'
++ continue
++ '[' -z '' ']'
++ echo '-- 系统 CA 不含代理 CA，尝试从代理取回证书链 --'
+-- 系统 CA 不含代理 CA，尝试从代理取回证书链 --
++ proxy_url=http://90.253.76.236:3129
++ hostport=90.253.76.236:3129
++ hostport=90.253.76.236:3129
++ hostport=90.253.76.236:3129
++ '[' -n 90.253.76.236:3129 ']'
++ command -v openssl
++ echo '代理: 已从环境变量取得'
+代理: 已从环境变量取得
++ set +x
+++ grep -c 'BEGIN CERTIFICATE' /tmp/proxy_chain.pem
++ echo '取回证书链 2 张'
+取回证书链 2 张
++ '[' -s /tmp/proxy_chain.pem ']'
++ SSL_CERT_FILE=/tmp/proxy_chain.pem
++ python3 -c 'import urllib.request; urllib.request.urlopen('\''https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B'\'', timeout=20).read(16)'
++ CA=/tmp/proxy_chain.pem
++ echo '可用: /tmp/proxy_chain.pem（代理证书链）'
+可用: /tmp/proxy_chain.pem（代理证书链）
++ '[' -n /tmp/proxy_chain.pem ']'
++ export SSL_CERT_FILE=/tmp/proxy_chain.pem REQUESTS_CA_BUNDLE=/tmp/proxy_chain.pem CURL_CA_BUNDLE=/tmp/proxy_chain.pem
++ SSL_CERT_FILE=/tmp/proxy_chain.pem
++ REQUESTS_CA_BUNDLE=/tmp/proxy_chain.pem
++ CURL_CA_BUNDLE=/tmp/proxy_chain.pem
++ echo 'TLS: 使用 /tmp/proxy_chain.pem 校验'
+TLS: 使用 /tmp/proxy_chain.pem 校验
++ df -h /home
++ tail -1
+/dev/mapper/openeuler00-root  2.9T  2.2T  561G  80% /
++ mkdir -p /home/qch/models
++ ls -ld /home/qch/models
+drwxr-xr-x 5 root root 4096 Dec  7 15:39 /home/qch/models
++ echo '== 2. Qwen3-0.6B + bert-base-uncased（ModelScope，逐文件 sha256） =='
+== 2. Qwen3-0.6B + bert-base-uncased（ModelScope，逐文件 sha256） ==
++ MODELS_ROOT=/home/qch/models
++ python3 /home/qch/tools/remote-env/ddr5/fetch_modelscope.py
+== Qwen/Qwen3-0.6B: 11 files, 1.41 GiB
+skip /home/qch/models/Qwen3-0.6B/.gitattributes (2127 B)
+skip /home/qch/models/Qwen3-0.6B/LICENSE (11343 B)
+skip /home/qch/models/Qwen3-0.6B/README.md (13965 B)
+skip /home/qch/models/Qwen3-0.6B/config.json (726 B)
+skip /home/qch/models/Qwen3-0.6B/configuration.json (73 B)
+skip /home/qch/models/Qwen3-0.6B/generation_config.json (239 B)
+skip /home/qch/models/Qwen3-0.6B/merges.txt (1671853 B)
+skip /home/qch/models/Qwen3-0.6B/model.safetensors (1503300328 B)
+skip /home/qch/models/Qwen3-0.6B/tokenizer.json (11422654 B)
+skip /home/qch/models/Qwen3-0.6B/tokenizer_config.json (9732 B)
+skip /home/qch/models/Qwen3-0.6B/vocab.json (2776833 B)
+== google-bert/bert-base-uncased: 10 files, 0.91 GiB
+skip /home/qch/models/bert-base-uncased/.gitattributes (2075 B)
+skip /home/qch/models/bert-base-uncased/LICENSE (11356 B)
+skip /home/qch/models/bert-base-uncased/README.md (10517 B)
+skip /home/qch/models/bert-base-uncased/config.json (570 B)
+skip /home/qch/models/bert-base-uncased/configuration.json (67 B)
+skip /home/qch/models/bert-base-uncased/model.safetensors (440449768 B)
+skip /home/qch/models/bert-base-uncased/rust_model.ot (534240408 B)
+skip /home/qch/models/bert-base-uncased/tokenizer.json (466062 B)
+skip /home/qch/models/bert-base-uncased/tokenizer_config.json (48 B)
+skip /home/qch/models/bert-base-uncased/vocab.txt (231508 B)
+== done: 0 failure(s)
++ RC_MS=0
++ echo 'modelscope rc=0'
+modelscope rc=0
++ echo '== 3. din_mmoe（GitCode LFS，逐片 sha256，拼接解压） =='
+== 3. din_mmoe（GitCode LFS，逐片 sha256，拼接解压） ==
++ DEST=/home/qch/models/din_mmoe
++ python3 /home/qch/tools/remote-env/ddr5/din_lfs_fetch.py
+[16:19:22] 37 parts, 9.18 GiB -> /home/qch/models/din_mmoe/parts
+[16:19:23] progress 16.3% (1.50 GiB)
+[16:22:21] progress 32.7% (3.00 GiB)
+[16:27:43] progress 49.0% (4.50 GiB)
+[16:33:02] progress 65.3% (6.00 GiB)
+[16:38:14] progress 81.7% (7.50 GiB)
+[16:43:49] progress 98.0% (9.00 GiB)
+[16:45:43] progress 100.0% (9.18 GiB)
+[16:45:43] concatenating parts
+[16:45:44] archive /home/qch/models/din_mmoe/saved_model.tar.gz 9861470090 bytes
+[16:46:47] tar ok: 6 entries, e.g. ['saved_model/', 'saved_model/1/', 'saved_model/1/saved_model.pb', 'saved_model/1/variables/', 'saved_model/1/variables/variables.data-00000-of-00001']
+[16:46:47] extracting
+[16:47:49] extracted: ['parts', 'saved_model', 'saved_model.tar.gz']
++ RC_MMOE=0
++ echo 'mmoe rc=0'
+mmoe rc=0
++ echo '== 4. 结果 =='
+== 4. 结果 ==
++ du -sh /home/qch/models/bert-base-uncased /home/qch/models/din_mmoe /home/qch/models/fetch_modelscope.jsonl /home/qch/models/Qwen3-0.6B
+931M	/home/qch/models/bert-base-uncased
+20G	/home/qch/models/din_mmoe
+4.0K	/home/qch/models/fetch_modelscope.jsonl
+1.5G	/home/qch/models/Qwen3-0.6B
++ ls -l /home/qch/models/din_mmoe/saved_model/1
+total 1328
+-rw-r--r-- 1 computinglab_collector_monitor computinglab_collector_monitor 1352734 Jun 16 11:34 saved_model.pb
+drwxr-xr-x 2 computinglab_collector_monitor computinglab_collector_monitor    4096 Jun 16 11:33 variables
++ echo 'modelscope=0 mmoe=0'
+modelscope=0 mmoe=0
++ set +x
+
+### exit: 0
