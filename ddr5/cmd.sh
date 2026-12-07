@@ -29,6 +29,18 @@ MODELS_ROOT="/home/qch/models"
   . /home/qch/env/set_proxy.sh >/dev/null 2>&1 || echo "source set_proxy.sh 失败"
   set -x
   echo "http_proxy=${http_proxy:+已设置} https_proxy=${https_proxy:+已设置} no_proxy=${no_proxy:+已设置}"
+  CA=""
+  for f in /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
+           /etc/pki/tls/certs/ca-bundle.crt \
+           /etc/ssl/certs/ca-certificates.crt; do
+    if [ -f "$f" ]; then CA="$f"; break; fi
+  done
+  if [ -n "$CA" ]; then
+    export SSL_CERT_FILE="$CA" REQUESTS_CA_BUNDLE="$CA" CURL_CA_BUNDLE="$CA"
+    echo "CA bundle: $CA"
+  else
+    echo "未找到系统 CA bundle"
+  fi
   df -h /home | tail -1
   mkdir -p "$MODELS_ROOT"
   ls -ld "$MODELS_ROOT"
@@ -47,11 +59,11 @@ MODELS_ROOT="/home/qch/models"
   du -sh "$MODELS_ROOT"/* 2>/dev/null
   ls -l "$MODELS_ROOT/din_mmoe/saved_model/1" 2>/dev/null
   echo "modelscope=$RC_MS mmoe=$RC_MMOE"
-  if [ "$RC_MS" -ne 0 ] || [ "$RC_MMOE" -ne 0 ]; then false; fi
 
   # ---- 命令结束 ----
 
   set +x
+  [ "$RC_MS" -eq 0 ] && [ "$RC_MMOE" -eq 0 ]
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
