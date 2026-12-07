@@ -1,0 +1,99 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T07:12:46Z
+### script: 三模型部署只读预检
+
++ echo '== 1. 磁盘与现有目录 =='
+== 1. 磁盘与现有目录 ==
++ df -h / /home /home/model
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler00-root  2.9T  2.2T  566G  80% /
+/dev/mapper/openeuler00-root  2.9T  2.2T  566G  80% /
++ ls -ld /home/model /home/model/ts /home/qch
+drwxr-xr-x 4 root root 4096 Dec  7 11:18 /home/qch
++ echo 部分目录不存在
+部分目录不存在
++ echo '-- /home 下已有模型目录 --'
+-- /home 下已有模型目录 --
++ find /home -maxdepth 4 '(' -name Qwen3-0.6B -o -name bert-base-uncased -o -name din_mmoe ')' -type d
++ head -20
++ echo '== 2. 代理与下载源连通性 =='
+== 2. 代理与下载源连通性 ==
++ ls -l /home/qch/env/set_proxy.sh
+-rwxr-xr-x 1 root root 1051 Dec  7 11:20 /home/qch/env/set_proxy.sh
++ echo '-- 只列变量名，不打印值 --'
+-- 只列变量名，不打印值 --
++ grep -oE '^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=' /home/qch/env/set_proxy.sh
++ tr -d ' ='
++ head -20
+exporthttp_proxy
+exporthttps_proxy
+exportno_proxy
+exportno_proxy
+exportNO_PROXY
++ set +x
++ echo 'http_proxy=已设置 https_proxy=已设置 no_proxy=已设置 HF_ENDPOINT=未设置'
+http_proxy=已设置 https_proxy=已设置 no_proxy=已设置 HF_ENDPOINT=未设置
++ for url in https://modelscope.cn https://gitcode.com https://hf-mirror.com https://pypi.org/simple/
+++ curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://modelscope.cn
++ code=302
++ echo 'via-env https://modelscope.cn -> 302'
+via-env https://modelscope.cn -> 302
++ for url in https://modelscope.cn https://gitcode.com https://hf-mirror.com https://pypi.org/simple/
+++ curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://gitcode.com
++ code=200
++ echo 'via-env https://gitcode.com -> 200'
+via-env https://gitcode.com -> 200
++ for url in https://modelscope.cn https://gitcode.com https://hf-mirror.com https://pypi.org/simple/
+++ curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://hf-mirror.com
++ code=200
++ echo 'via-env https://hf-mirror.com -> 200'
+via-env https://hf-mirror.com -> 200
++ for url in https://modelscope.cn https://gitcode.com https://hf-mirror.com https://pypi.org/simple/
+++ curl -sS -o /dev/null -w '%{http_code}' --max-time 15 https://pypi.org/simple/
++ code=200
++ echo 'via-env https://pypi.org/simple/ -> 200'
+via-env https://pypi.org/simple/ -> 200
++ for url in https://modelscope.cn https://gitcode.com
+++ curl -sS -o /dev/null -w '%{http_code}' --max-time 8 --noproxy '*' https://modelscope.cn
++ code=000
++ echo 'direct https://modelscope.cn -> 000'
+direct https://modelscope.cn -> 000
++ for url in https://modelscope.cn https://gitcode.com
+++ curl -sS -o /dev/null -w '%{http_code}' --max-time 8 --noproxy '*' https://gitcode.com
++ code=000
++ echo 'direct https://gitcode.com -> 000'
+direct https://gitcode.com -> 000
++ echo '== 3. 下载工具与 Python =='
+== 3. 下载工具与 Python ==
++ command -v python3 curl wget git git-lfs
++ head -6
+/usr/bin/python3
+/usr/bin/curl
+/usr/bin/wget
+/usr/bin/git
++ python3 -c 'import sys; print(sys.version)'
+3.11.6 (main, Dec 25 2025, 19:36:20) [GCC 12.3.1 (openEuler 12.3.1-105.oe2403sp3)]
++ python3 -c 'import huggingface_hub as h; print("huggingface_hub", h.__version__)'
++ echo 'huggingface_hub 未安装'
+huggingface_hub 未安装
++ command -v hf
++ echo 'hf CLI 不存在'
+hf CLI 不存在
++ echo '== 4. 到 32 的连通性 =='
+== 4. 到 32 的连通性 ==
++ timeout 5 bash -c '</dev/tcp/47.114.79.32/2224'
++ echo '32:2224 TCP 不可达'
+32:2224 TCP 不可达
++ command -v ssh rsync
++ head -2
+/usr/bin/ssh
+/usr/bin/rsync
++ echo '== 5. 宿主是否已有模型缓存 =='
+== 5. 宿主是否已有模型缓存 ==
++ ls -ld /root/.cache/huggingface '/home/*/.cache/huggingface'
++ echo '无 HF 缓存目录'
+无 HF 缓存目录
++ set +x
+
+### exit: 0
