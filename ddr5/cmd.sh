@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读。重启后重新检查 GPU 枚举（PCIe、槽位、驱动、设备节点、内核日志），
-#       不做任何修改。
+# 本次：只读。查空槽（aa:00.0 / 95:00.0 / 95:04.0）的根端口链路状态、
+#       完整 SMBIOS 槽位记录与对应内核日志，不做任何修改。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,66 +15,49 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 重启后 GPU 枚举复查（只读）"
+  echo "### script: 空槽根端口链路复查（只读）"
   echo
 
   set -x
 
   # ---- 命令开始 ----
 
-  echo "== 0. 基本信息 =="
+  echo "== 0. 基本 =="
   date -Is
   uptime
-  echo "boot: $(who -b 2>/dev/null)"
-  uname -r
 
   echo
-  echo "== 1. 显示/加速类设备 =="
-  lspci -nn | grep -Ei 'vga|3d|display|accel' || echo "无显示/加速类设备"
-  echo "-- 厂商 ID 分布 --"
-  lspci -nn | grep -oE '\[[0-9a-f]{4}:[0-9a-f]{4}\]' | cut -d: -f1 | tr -d '[' | sort | uniq -c | sort -rn
-  echo "-- 常见 GPU 厂商计数 --"
-  for v in 10de:NVIDIA 1e3e:Iluvatar 1f4b:MetaX; do
-    id=${v%%:*}
-    name=${v#*:}
-    echo "$name($id): $(lspci -nn -d "$id::" 2>/dev/null | wc -l)"
+  echo "== 1. 完整 PCI 列表 =="
+  lspci -nn
+
+  echo
+  echo "== 2. 空槽跟端口 =="
+  for b in aa:00.0 95:00.0 95:04.0; do
+    echo "-- $b"
+    lspci -vv -s "$b" 2>/dev/null | grep -E 'Subsystem|Physical Slot|Bus #|LnkCap:|LnkSta:|DevSta:|Kernel driver in use' || echo "无此设备"
   done
 
   echo
-  echo "== 2. PCI 拓扑 =="
-  lspci -tv 2>/dev/null | head -60
+  echo "== 3. 槽位完整 SMBIOS 记录 =="
+  dmidecode -t slot 2>/dev/null || echo "dmidecode slot 不可用"
 
   echo
-  echo "== 3. 槽位 =="
-  dmidecode -t slot 2>/dev/null | grep -E 'Designation|Type:|Current Usage|Bus Address' || echo "dmidecode slot 不可用"
-  for b in 40:00.0 16:04.0 17:00.0; do
-    f="$(lspci -s "$b" 2>/dev/null)"
-    echo "-- $b: ${f:-无设备}"
-    if [ -n "$f" ]; then
-      lspci -vv -s "$b" 2>/dev/null | grep -E 'LnkCap:|LnkSta:|Kernel driver in use'
+  echo "== 4. sysfs 链路与父设备 =="
+  for d in 0000:aa:00.0 0000:95:00.0 0000:95:04.0; do
+    echo "-- $d"
+    if [ -d "/sys/bus/pci/devices/$d" ]; then
+      for f in current_link_speed current_link_width max_link_speed max_link_width; do
+        [ -r "/sys/bus/pci/devices/$d/$f" ] && echo "   $f: $(cat "/sys/bus/pci/devices/$d/$f")"
+      done
+      echo "   parent: $(basename "$(readlink -f "/sys/bus/pci/devices/$d/..")")"
+    else
+      echo "   不存在"
     fi
   done
 
   echo
-  echo "== 4. 驱动与设备节点 =="
-  lsmod 2>/dev/null | grep -Ei 'nvidia|nouveau|iluvatar|ixcore|metax|mx' || echo "无 GPU 相关模块"
-  ls -l /dev/nvidia* /dev/iluvatar* /dev/dri /dev/mxcd 2>/dev/null || echo "无 GPU 设备节点"
-  for t in nvidia-smi ixsmi mx-smi; do
-    if command -v "$t" >/dev/null 2>&1; then
-      echo "-- $t"
-      timeout 15 "$t" 2>&1 | head -25
-    fi
-  done
-
-  echo
-  echo "== 5. 内核日志 =="
-  dmesg 2>/dev/null | grep -Ei 'nvidia|iluvatar|nouveau|pcie.*(error|fail)|AER|BAR [0-9]' | tail -40 || true
-
-  echo
-  echo "== 6. 电源 =="
-  if command -v ipmitool >/dev/null 2>&1; then
-    timeout 20 ipmitool sensor list 2>/dev/null | grep -Ei 'PSU|Power' | head -10
-  fi
+  echo "== 5. 内核日志（对应 bus） =="
+  dmesg 2>/dev/null | grep -Ei '0000:(aa|95|40):|link (up|down)|LnkSta' | tail -40 || true
 
   # ---- 命令结束 ----
 
