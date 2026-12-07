@@ -1,0 +1,554 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T06:34:29Z
+### script: ddr5 显卡与驱动只读检查
+
++ echo '== 1. 主机与系统 =='
+== 1. 主机与系统 ==
++ uname -a
+Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.aarch64 #1 SMP Mon Dec 29 23:09:17 CST 2025 aarch64 aarch64 aarch64 GNU/Linux
++ uname -m
+aarch64
++ head -6 /etc/os-release
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+++ uname -r
++ echo 'kernel: 6.6.0-132.0.0.111.oe2403sp3.aarch64'
+kernel: 6.6.0-132.0.0.111.oe2403sp3.aarch64
++ nproc
+256
++ free -g
++ head -2
+               total        used        free      shared  buff/cache   available
+Mem:             502           6         497           0           0         495
++ lscpu
++ grep -E 'Model name|Architecture|Socket|NUMA node|Core|Thread'
++ head -10
+Architecture:                         aarch64
+Model name:                           Kunpeng 920 7270Z To be filled by O.E.M. CPU @ 2.9GHz
+BIOS Model name:                      Kunpeng 920 7270Z To be filled by O.E.M. CPU @ 2.9GHz
+Thread(s) per core:                   2
+Core(s) per socket:                   64
+Socket(s):                            2
+NUMA node(s):                         4
+NUMA node0 CPU(s):                    0-63
+NUMA node1 CPU(s):                    64-127
+NUMA node2 CPU(s):                    128-191
++ echo '== 2. PCI 上是否有 NVIDIA 设备 =='
+== 2. PCI 上是否有 NVIDIA 设备 ==
++ command -v lspci
+/usr/bin/lspci
++ lspci -nn
++ grep -iE 'nvidia|10de|3d controller|display'
++ echo 'lspci 未发现 NVIDIA/10de 设备'
+lspci 未发现 NVIDIA/10de 设备
++ echo '-- 10de 设备数量 --'
+-- 10de 设备数量 --
++ lspci -nn
++ grep -ic 10de
+0
++ echo '-- sysfs 枚举（lspci 不可用时的兜底）--'
+-- sysfs 枚举（lspci 不可用时的兜底）--
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:02.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:01:03.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:02:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:03:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:16:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:16:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:17:00.0/vendor
++ v=0x15b3
++ '[' 0x15b3 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:17:00.1/vendor
++ v=0x15b3
++ '[' 0x15b3 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2e:0b.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:2f:0b.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:03.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:30:05.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:31:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:03.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:32:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:33:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:34:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:34:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.1/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.2/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:35:00.3/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:36:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:05.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:38:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:39:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3a:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3c:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3d:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:3e:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:40:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6e:0b.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:6f:0b.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:03.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:70:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:71:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:03.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:72:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:73:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:74:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:76:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:78:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:79:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7a:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:01.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:08.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7c:09.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7d:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:7e:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:95:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:95:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:97:00.0/vendor
++ v=0x15b3
++ '[' 0x15b3 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:97:00.1/vendor
++ v=0x15b3
++ '[' 0x15b3 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:02.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:04.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c0:06.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c1:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ for d in /sys/bus/pci/devices/*
+++ cat /sys/bus/pci/devices/0000:c2:00.0/vendor
++ v=0x19e5
++ '[' 0x19e5 = 0x10de ']'
++ echo '== 3. 每张卡的 PCI 详情（驱动绑定与链路） =='
+== 3. 每张卡的 PCI 详情（驱动绑定与链路） ==
+++ lspci -Dn
+++ grep -i 10de:
+++ awk '{print $1}'
++ echo '== 4. 内核模块与驱动节点 =='
+== 4. 内核模块与驱动节点 ==
++ lsmod
++ grep -iE 'nvidia|nouveau'
++ echo '无 nvidia/nouveau 模块'
+无 nvidia/nouveau 模块
++ ls -l '/dev/nvidia*'
++ echo '无 /dev/nvidia* 设备节点'
+无 /dev/nvidia* 设备节点
++ cat /proc/driver/nvidia/version
++ echo '无 /proc/driver/nvidia/version'
+无 /proc/driver/nvidia/version
++ cat /sys/module/nvidia/version
++ echo '无 /sys/module/nvidia/version'
+无 /sys/module/nvidia/version
++ modinfo nvidia
++ head -5
++ echo 'modinfo nvidia 不可用'
+modinfo nvidia 不可用
++ head -5
+++ uname -r
++ find /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64 -name 'nvidia*.ko*'
++ echo '== 5. nvidia-smi 与用户态库 =='
+== 5. nvidia-smi 与用户态库 ==
++ command -v nvidia-smi
++ echo 'nvidia-smi 不存在'
+nvidia-smi 不存在
++ nvidia-smi
++ head -15
+./cmd.sh: line 63: nvidia-smi: command not found
++ ldconfig -p
++ grep -i nvidia
++ head -10
++ echo 'ldconfig 无 nvidia 条目'
+ldconfig 无 nvidia 条目
++ for f in /usr/lib/aarch64-linux-gnu/libnvidia-ml.so* /usr/lib64/libnvidia-ml.so* /usr/lib/aarch64-linux-gnu/libcuda.so* /usr/lib64/libcuda.so*
++ '[' -e '/usr/lib/aarch64-linux-gnu/libnvidia-ml.so*' ']'
++ for f in /usr/lib/aarch64-linux-gnu/libnvidia-ml.so* /usr/lib64/libnvidia-ml.so* /usr/lib/aarch64-linux-gnu/libcuda.so* /usr/lib64/libcuda.so*
++ '[' -e '/usr/lib64/libnvidia-ml.so*' ']'
++ for f in /usr/lib/aarch64-linux-gnu/libnvidia-ml.so* /usr/lib64/libnvidia-ml.so* /usr/lib/aarch64-linux-gnu/libcuda.so* /usr/lib64/libcuda.so*
++ '[' -e '/usr/lib/aarch64-linux-gnu/libcuda.so*' ']'
++ for f in /usr/lib/aarch64-linux-gnu/libnvidia-ml.so* /usr/lib64/libnvidia-ml.so* /usr/lib/aarch64-linux-gnu/libcuda.so* /usr/lib64/libcuda.so*
++ '[' -e '/usr/lib64/libcuda.so*' ']'
++ echo '== 6. 已安装的驱动/CUDA 包（只列名） =='
+== 6. 已安装的驱动/CUDA 包（只列名） ==
++ command -v rpm
++ rpm -qa
++ grep -iE 'nvidia|cuda'
++ sort
++ head -30
++ command -v dpkg
++ command -v dkms
++ echo 'dkms 不可用'
+dkms 不可用
++ echo '== 7. 后续装驱动所需的内核构建环境 =='
+== 7. 后续装驱动所需的内核构建环境 ==
+++ uname -r
++ ls -ld /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64/build
+lrwxrwxrwx 1 root root 52 Dec 29  2025 /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64/build -> /usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64
++ command -v gcc make
++ head -3
+/usr/bin/gcc
+/usr/bin/make
++ echo '== 8. 内核日志中的显卡/驱动信息（可能需 root） =='
+== 8. 内核日志中的显卡/驱动信息（可能需 root） ==
++ dmesg
++ grep -iE 'nvidia|nvrm|nouveau|pcie|aer'
++ tail -30
+[    1.217871] pcieport 0000:7c:00.0: Adding to iommu group 35
+[    1.217937] pcieport 0000:7c:01.0: Adding to iommu group 36
+[    3.077681] mlx5_core 0000:17:00.0: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+[    4.501663] mlx5_core 0000:17:00.1: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+[    5.098229] mlx5_core 0000:97:00.0: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+[    5.641479] mlx5_core 0000:97:00.1: 63.008 Gb/s available PCIe bandwidth (8.0 GT/s PCIe x8 link)
+[   15.589982] hisi_pcie_pmu 0000:2e:00.0: Adding to iommu group 66
+[   15.590047] hisi_pcie_pmu 0000:2e:00.0: enabling device (0000 -> 0002)
+[   15.654909] hisi_pcie_pmu 0000:2e:08.0: Adding to iommu group 69
+[   15.654938] hisi_pcie_pmu 0000:2e:08.0: enabling device (0000 -> 0002)
+[   15.755222] hisi_pcie_pmu 0000:2f:00.0: Adding to iommu group 71
+[   15.755250] hisi_pcie_pmu 0000:2f:00.0: enabling device (0000 -> 0002)
+[   19.480695] hisi_pcie_pmu 0000:2f:08.0: Adding to iommu group 73
+[   19.484440] hisi_pcie_pmu 0000:2f:08.0: enabling device (0000 -> 0002)
+[   21.436763] hisi_pcie_pmu 0000:38:08.0: Adding to iommu group 75
+[   21.436803] hisi_pcie_pmu 0000:38:08.0: enabling device (0000 -> 0002)
+[   21.487006] hisi_pcie_pmu 0000:3c:08.0: Adding to iommu group 77
+[   21.492439] hisi_pcie_pmu 0000:3c:08.0: enabling device (0000 -> 0002)
+[   22.624677] hisi_pcie_pmu 0000:6e:00.0: Adding to iommu group 79
+[   22.624710] hisi_pcie_pmu 0000:6e:00.0: enabling device (0000 -> 0002)
+[   22.639082] hisi_pcie_pmu 0000:6e:08.0: Adding to iommu group 81
+[   22.639098] hisi_pcie_pmu 0000:6e:08.0: enabling device (0000 -> 0002)
+[   22.675095] hisi_pcie_pmu 0000:6f:00.0: Adding to iommu group 83
+[   22.675120] hisi_pcie_pmu 0000:6f:00.0: enabling device (0000 -> 0002)
+[   22.714945] hisi_pcie_pmu 0000:6f:08.0: Adding to iommu group 85
+[   22.714959] hisi_pcie_pmu 0000:6f:08.0: enabling device (0000 -> 0002)
+[   22.754904] hisi_pcie_pmu 0000:78:08.0: Adding to iommu group 87
+[   22.754921] hisi_pcie_pmu 0000:78:08.0: enabling device (0000 -> 0002)
+[   22.799044] hisi_pcie_pmu 0000:7c:08.0: Adding to iommu group 89
+[   22.799058] hisi_pcie_pmu 0000:7c:08.0: enabling device (0000 -> 0002)
++ echo '== 9. 模块黑名单与安全启动 =='
+== 9. 模块黑名单与安全启动 ==
++ grep -R -iE 'blacklist (nouveau|nvidia)' /etc/modprobe.d
++ echo 'modprobe.d 无相关黑名单'
+modprobe.d 无相关黑名单
++ command -v mokutil
++ mokutil --sb-state
++ head -3
+SecureBoot disabled
++ set +x
+
+### exit: 0
