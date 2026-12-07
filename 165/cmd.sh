@@ -2,7 +2,8 @@
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
 # 本次：**写入**。165 上 SGLang 多卡 TP=4 真实 E2E（SGLang 0.5.18 + 昇腾 910B + kunpeng-affinity 补丁）：
-#   1) 优先使用最小可运行模型 /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct；
+#   1) 使用 /home/AgentDemo/Qwen/Qwen3-32B-W8A8（64 heads / 8 KV heads，可整除 TP4；
+#      量化走 Ascend modelslim W8A8，SGLang 自动识别）；
 #   2) 更新 /home/qch/tools/sglang_new 的 tmp/kunpeng-affinity-sglang-ascend 分支；
 #   3) 执行 e2e/run_e2e.sh（NPUS="0 1 2 3" TP=4）：起一次性容器、打 10 个 patch、
 #      装独立 dist、单元测试、TP4 启动 SGLang 并发一次 /v1/completions，
@@ -24,8 +25,8 @@ MODEL_LIMIT_GB="${MODEL_LIMIT_GB:-55}"
 MODEL_PICK="$DIR/tmp/model.pick"
 E2E_NPUS="${E2E_NPUS:-0 1 2 3}"
 E2E_TP="${E2E_TP:-4}"
-if [ -z "${MODEL:-}" ] && [ -f /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct/config.json ]; then
-  MODEL=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
+if [ -z "${MODEL:-}" ] && [ -f /home/AgentDemo/Qwen/Qwen3-32B-W8A8/config.json ]; then
+  MODEL=/home/AgentDemo/Qwen/Qwen3-32B-W8A8
 fi
 
 {
