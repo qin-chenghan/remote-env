@@ -1,0 +1,279 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T08:58:09Z
+### script: 重启后 GPU 枚举复查（只读）
+
++ echo '== 0. 基本信息 =='
+== 0. 基本信息 ==
++ date -Is
+2026-12-07T16:58:09+08:00
++ uptime
+ 16:58:09 up 41 min,  1 user,  load average: 0.02, 0.06, 0.08
+++ who -b
++ echo 'boot:          system boot  2026-12-07 16:16'
+boot:          system boot  2026-12-07 16:16
++ uname -r
+6.6.0-132.0.0.111.oe2403sp3.aarch64
++ echo
+
++ echo '== 1. 显示/加速类设备 =='
+== 1. 显示/加速类设备 ==
++ lspci -nn
++ grep -Ei 'vga|3d|display|accel'
+02:00.0 VGA compatible controller [0300]: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support] [19e5:1711] (rev 01)
+30:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+31:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+32:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+33:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+3d:00.0 Network and computing encryption device [1000]: Huawei Technologies Co., Ltd. HiSilicon SEC Engine [19e5:a255] (rev 30)
+70:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+71:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+72:03.0 USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:a23d] (rev 30)
+73:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
++ echo '-- 厂商 ID 分布 --'
+-- 厂商 ID 分布 --
++ lspci -nn
++ grep -oE '\[[0-9a-f]{4}:[0-9a-f]{4}\]'
++ cut -d: -f1
++ tr -d '['
++ sort
++ uniq -c
++ sort -rn
+     92 19e5
+      2 15b3
++ echo '-- 常见 GPU 厂商计数 --'
+-- 常见 GPU 厂商计数 --
++ for v in 10de:NVIDIA 1e3e:Iluvatar 1f4b:MetaX
++ id=10de
++ name=NVIDIA
+++ lspci -nn -d 10de::
+++ wc -l
++ echo 'NVIDIA(10de): 0'
+NVIDIA(10de): 0
++ for v in 10de:NVIDIA 1e3e:Iluvatar 1f4b:MetaX
++ id=1e3e
++ name=Iluvatar
+++ lspci -nn -d 1e3e::
+++ wc -l
++ echo 'Iluvatar(1e3e): 0'
+Iluvatar(1e3e): 0
++ for v in 10de:NVIDIA 1e3e:Iluvatar 1f4b:MetaX
++ id=1f4b
++ name=MetaX
+++ lspci -nn -d 1f4b::
+++ wc -l
++ echo 'MetaX(1f4b): 0'
+MetaX(1f4b): 0
++ echo
+
++ echo '== 2. PCI 拓扑 =='
+== 2. PCI 拓扑 ==
++ lspci -tv
++ head -60
+-+-[0000:01]-+-00.0-[02]----00.0  Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support]
+ |           +-01.0-[03]----00.0  Huawei Technologies Co., Ltd. iBMA Virtual Network Adapter
+ |           +-02.0-[04]--
+ |           \-03.0-[05]--
+ +-[0000:16]-+-00.0-[17]--+-00.0  Mellanox Technologies MT27800 Family [ConnectX-5]
+ |           |            \-00.1  Mellanox Technologies MT27800 Family [ConnectX-5]
+ |           \-04.0-[18]--
+ +-[0000:2e]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0b.0  Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine
+ +-[0000:2f]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0b.0  Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine
+ +-[0000:30]-+-00.0-[31]----00.0  Huawei Technologies Co., Ltd. HiSilicon ZIP Engine
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a23c
+ |           +-03.0  Huawei Technologies Co., Ltd. Device a23d
+ |           +-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ |           \-05.0  Huawei Technologies Co., Ltd. Device a12f
+ +-[0000:32]-+-00.0-[33]----00.0  Huawei Technologies Co., Ltd. HiSilicon ZIP Engine
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a23c
+ |           +-03.0  Huawei Technologies Co., Ltd. Device a23d
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:34]-+-00.0-[35]--+-00.0  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller
+ |           |            +-00.1  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller
+ |           |            +-00.2  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller
+ |           |            \-00.3  Huawei Technologies Co., Ltd. HNS GE/10GE/25GE/50GE RDMA Network Controller
+ |           \-01.0  Huawei Technologies Co., Ltd. Device a22b
+ +-[0000:36]---00.0-[37]--
+ +-[0000:38]-+-00.0-[39]----00.0  Huawei Technologies Co., Ltd. HiSilicon SEC Engine
+ |           +-01.0-[3a]----00.0  Huawei Technologies Co., Ltd. HiSilicon HPRE Engine
+ |           +-05.0  Huawei Technologies Co., Ltd. HiSilicon AHCI HBA
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           \-09.0  Huawei Technologies Co., Ltd. Device a12e
+ +-[0000:3c]-+-00.0-[3d]----00.0  Huawei Technologies Co., Ltd. HiSilicon SEC Engine
+ |           +-01.0-[3e]----00.0  Huawei Technologies Co., Ltd. HiSilicon HPRE Engine
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           \-09.0  Huawei Technologies Co., Ltd. Device a12e
+ +-[0000:6e]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0b.0  Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine
+ +-[0000:6f]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0b.0  Huawei Technologies Co., Ltd. HiSilicon Embedded DMA Engine
+ +-[0000:70]-+-00.0-[71]----00.0  Huawei Technologies Co., Ltd. HiSilicon ZIP Engine
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a23c
+ |           +-03.0  Huawei Technologies Co., Ltd. Device a23d
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:72]-+-00.0-[73]----00.0  Huawei Technologies Co., Ltd. HiSilicon ZIP Engine
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a23c
+ |           +-03.0  Huawei Technologies Co., Ltd. Device a23d
+ |           \-04.0  Huawei Technologies Co., Ltd. HiSilicon SAS 3.0 HBA
+ +-[0000:74]---00.0-[75]--
++ echo
+
++ echo '== 3. 槽位 =='
+== 3. 槽位 ==
++ dmidecode -t slot
++ grep -E 'Designation|Type:|Current Usage|Bus Address'
+	Designation: PCIe SLOT4
+	Type: x16 PCI Express x16
+	Current Usage: Available
+	Bus Address: 0000:aa:00.0
+	Designation: PCIe SLOT5
+	Type: x8 PCI Express x16
+	Current Usage: Available
+	Bus Address: 0000:95:00.0
+	Designation: PCIe SLOT6
+	Type: x8 PCI Express x16
+	Current Usage: Available
+	Bus Address: 0000:95:04.0
+	Designation: DISK44
+	Type: x4 PCI Express x4
+	Current Usage: Available
+	Bus Address: 0000:c0:04.0
+	Designation: DISK45
+	Type: x4 PCI Express x4
+	Current Usage: In Use
+	Bus Address: 0000:c1:00.0
+	Designation: DISK46
+	Type: x4 PCI Express x4
+	Current Usage: Available
+	Bus Address: 0000:c0:06.0
+	Designation: DISK47
+	Type: x4 PCI Express x4
+	Current Usage: In Use
+	Bus Address: 0000:c2:00.0
++ for b in 40:00.0 16:04.0 17:00.0
+++ lspci -s 40:00.0
++ f=
++ echo '-- 40:00.0: 无设备'
+-- 40:00.0: 无设备
++ '[' -n '' ']'
++ for b in 40:00.0 16:04.0 17:00.0
+++ lspci -s 16:04.0
++ f='16:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30)'
++ echo '-- 16:04.0: 16:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30)'
+-- 16:04.0: 16:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30)
++ '[' -n '16:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 30)' ']'
++ lspci -vv -s 16:04.0
++ grep -E 'LnkCap:|LnkSta:|Kernel driver in use'
+		LnkCap:	Port #0, Speed 16GT/s, Width x8, ASPM L1, Exit Latency L1 <8us
+		LnkSta:	Speed 2.5GT/s, Width x1
+	Kernel driver in use: pcieport
++ for b in 40:00.0 16:04.0 17:00.0
+++ lspci -s 17:00.0
++ f='17:00.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]'
++ echo '-- 17:00.0: 17:00.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]'
+-- 17:00.0: 17:00.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]
++ '[' -n '17:00.0 Ethernet controller: Mellanox Technologies MT27800 Family [ConnectX-5]' ']'
++ lspci -vv -s 17:00.0
++ grep -E 'LnkCap:|LnkSta:|Kernel driver in use'
+		LnkCap:	Port #0, Speed 8GT/s, Width x8, ASPM not supported
+		LnkSta:	Speed 8GT/s, Width x8
+	Kernel driver in use: mlx5_core
++ echo
+
++ echo '== 4. 驱动与设备节点 =='
+== 4. 驱动与设备节点 ==
++ lsmod
++ grep -Ei 'nvidia|nouveau|iluvatar|ixcore|metax|mx'
++ echo '无 GPU 相关模块'
+无 GPU 相关模块
++ ls -l '/dev/nvidia*' '/dev/iluvatar*' /dev/dri /dev/mxcd
+/dev/dri:
+total 0
+drwxr-xr-x 2 root root      60 Dec  7 16:16 by-path
+crw-rw---- 1 root video 226, 0 Dec  7 16:16 card0
++ echo '无 GPU 设备节点'
+无 GPU 设备节点
++ for t in nvidia-smi ixsmi mx-smi
++ command -v nvidia-smi
++ for t in nvidia-smi ixsmi mx-smi
++ command -v ixsmi
++ for t in nvidia-smi ixsmi mx-smi
++ command -v mx-smi
++ echo
+
++ echo '== 5. 内核日志 =='
+== 5. 内核日志 ==
++ dmesg
++ grep -Ei 'nvidia|iluvatar|nouveau|pcie.*(error|fail)|AER|BAR [0-9]'
++ tail -40
+[    0.612597] pci 0000:71:00.0: BAR 4: assigned [mem 0x200420400000-0x2004205fffff 64bit pref]
+[    0.612601] pci 0000:71:00.0: BAR 11: assigned [mem 0x200420600000-0x2004283fffff 64bit pref]
+[    0.612603] pci 0000:71:00.0: BAR 9: assigned [mem 0x200428400000-0x2004287effff 64bit pref]
+[    0.612697] acpi PNP0A08:17: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    0.615491] pci 0000:72:00.0: BAR 15: assigned [mem 0x208420000000-0x2084287fffff 64bit pref]
+[    0.615492] pci 0000:72:01.0: BAR 0: assigned [mem 0x208428800000-0x20842887ffff 64bit pref]
+[    0.615496] pci 0000:72:03.0: BAR 0: assigned [mem 0x208428880000-0x2084288fffff 64bit pref]
+[    0.615499] pci 0000:72:04.0: BAR 5: assigned [mem 0xe1300000-0xe1307fff]
+[    0.615501] pci 0000:73:00.0: BAR 2: assigned [mem 0x208420000000-0x2084203fffff 64bit pref]
+[    0.615504] pci 0000:73:00.0: BAR 4: assigned [mem 0x208420400000-0x2084205fffff 64bit pref]
+[    0.615508] pci 0000:73:00.0: BAR 11: assigned [mem 0x208420600000-0x2084283fffff 64bit pref]
+[    0.615510] pci 0000:73:00.0: BAR 9: assigned [mem 0x208428400000-0x2084287effff 64bit pref]
+[    0.615602] acpi PNP0A08:18: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    0.618052] acpi PNP0A08:19: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    0.620481] acpi PNP0A08:1a: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    0.623566] pci 0000:78:00.0: BAR 15: assigned [mem 0x20014e000000-0x2001567fffff 64bit pref]
+[    0.623568] pci 0000:78:01.0: BAR 15: assigned [mem 0x200156800000-0x20015effffff 64bit pref]
+[    0.623569] pci 0000:78:08.0: BAR 2: assigned [mem 0x20015f000000-0x20015f000fff 64bit pref]
+[    0.623574] pci 0000:78:09.0: BAR 2: assigned [mem 0x20015f001000-0x20015f001fff 64bit pref]
+[    0.623578] pci 0000:79:00.0: BAR 2: assigned [mem 0x20014e000000-0x20014e3fffff 64bit pref]
+[    0.623582] pci 0000:79:00.0: BAR 4: assigned [mem 0x20014e400000-0x20014e5fffff 64bit pref]
+[    0.623586] pci 0000:79:00.0: BAR 11: assigned [mem 0x20014e600000-0x2001563fffff 64bit pref]
+[    0.623588] pci 0000:79:00.0: BAR 9: assigned [mem 0x200156400000-0x2001567effff 64bit pref]
+[    0.623598] pci 0000:7a:00.0: BAR 2: assigned [mem 0x200156800000-0x200156bfffff 64bit pref]
+[    0.623602] pci 0000:7a:00.0: BAR 4: assigned [mem 0x200156c00000-0x200156dfffff 64bit pref]
+[    0.623605] pci 0000:7a:00.0: BAR 11: assigned [mem 0x200156e00000-0x20015ebfffff 64bit pref]
+[    0.623608] pci 0000:7a:00.0: BAR 9: assigned [mem 0x20015ec00000-0x20015efeffff 64bit pref]
+[    0.623724] acpi PNP0A08:1b: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    0.626691] pci 0000:7c:00.0: BAR 15: assigned [mem 0x20814e000000-0x2081567fffff 64bit pref]
+[    0.626693] pci 0000:7c:01.0: BAR 15: assigned [mem 0x208156800000-0x20815effffff 64bit pref]
+[    0.626694] pci 0000:7c:08.0: BAR 2: assigned [mem 0x20815f000000-0x20815f000fff 64bit pref]
+[    0.626698] pci 0000:7c:09.0: BAR 2: assigned [mem 0x20815f001000-0x20815f001fff 64bit pref]
+[    0.626701] pci 0000:7d:00.0: BAR 2: assigned [mem 0x20814e000000-0x20814e3fffff 64bit pref]
+[    0.626704] pci 0000:7d:00.0: BAR 4: assigned [mem 0x20814e400000-0x20814e5fffff 64bit pref]
+[    0.626707] pci 0000:7d:00.0: BAR 11: assigned [mem 0x20814e600000-0x2081563fffff 64bit pref]
+[    0.626710] pci 0000:7d:00.0: BAR 9: assigned [mem 0x208156400000-0x2081567effff 64bit pref]
+[    0.626717] pci 0000:7e:00.0: BAR 2: assigned [mem 0x208156800000-0x208156bfffff 64bit pref]
+[    0.626720] pci 0000:7e:00.0: BAR 4: assigned [mem 0x208156c00000-0x208156dfffff 64bit pref]
+[    0.626723] pci 0000:7e:00.0: BAR 11: assigned [mem 0x208156e00000-0x20815ebfffff 64bit pref]
+[    0.626726] pci 0000:7e:00.0: BAR 9: assigned [mem 0x20815ec00000-0x20815efeffff 64bit pref]
++ echo
+
++ echo '== 6. 电源 =='
+== 6. 电源 ==
++ command -v ipmitool
++ timeout 20 ipmitool sensor list
++ grep -Ei 'PSU|Power'
++ head -10
+Power Button     | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+EXU1 PSU Temp    | 36.000     | degrees C  | ok    | na        | na        | na        | na        | na        | na        
+FAN Power        | 165.000    | Watts      | ok    | na        | na        | na        | na        | na        | na        
+Power1           | 612.000    | Watts      | ok    | na        | na        | na        | na        | na        | na        
+Power            | 616.000    | Watts      | ok    | na        | na        | na        | na        | na        | na        
+Power2           | 0.000      | Watts      | ok    | na        | na        | na        | na        | na        | na        
++ set +x
+
+### exit: 0
