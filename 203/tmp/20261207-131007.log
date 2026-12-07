@@ -1,0 +1,176 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-07T05:10:07Z
+
+### 本轮只读：取 1205 海光 base（opt203_base）的 litehost 汇总与配置。
+### 不启服务、不写 run 目录、不跑 GPU、不装包。
+
+== 1. 目录结构 ==
+total 80
+drwxr-xr-x.  6 root root 4096 Dec  5 17:35 .
+drwxr-xr-x.  4 root root 4096 Dec  5 18:44 ..
+-rw-------.  1 root root   77 Dec  5 17:21 bench.process.json
+-rw-r--r--.  1 root root 1045 Dec  5 16:56 bs8_in1024_out1024.json
+-rw-r--r--.  1 root root 1043 Dec  5 16:48 bs8_in1024_out128.json
+-rw-r--r--.  1 root root 1042 Dec  5 17:09 bs8_in1024_out2048.json
+-rw-r--r--.  1 root root 1045 Dec  5 16:33 bs8_in128_out1024.json
+-rw-r--r--.  1 root root 1040 Dec  5 16:26 bs8_in128_out128.json
+-rw-r--r--.  1 root root 1042 Dec  5 16:46 bs8_in128_out2048.json
+-rw-r--r--.  1 root root 1047 Dec  5 17:20 bs8_in2048_out1024.json
+-rw-r--r--.  1 root root 1039 Dec  5 17:12 bs8_in2048_out128.json
+-rw-r--r--.  1 root root 1046 Dec  5 17:34 bs8_in2048_out2048.json
+-rw-r--r--.  1 root root  431 Dec  5 16:23 config.txt
+drwxr-xr-x.  2 root root 4096 Dec  5 16:24 control
+drwxr-xr-x.  2 root root 4096 Dec  5 17:35 host_summary
+drwxr-xr-x. 11 root root 4096 Dec  5 17:21 litehost
+drwxr-xr-x.  2 root root 4096 Dec  5 17:35 logs
+-rw-------.  1 root root   76 Dec  5 16:23 server.process.json
+-rw-------.  1 root root  847 Dec  5 16:23 session.json
+-rw-r--r--.  1 root root 2734 Dec  5 17:35 summary.csv
+
+== 2. config.txt ==
+test_id=opt203_base
+started=2026-12-05T16:23:37+08:00
+prefix=/opt/corex311
+multi_engine=1
+cpu_range=0-15,128-143
+hotspot_opt=unset
+model_path=/home/hc/modules/Qwen3-32B-W8A8
+gpus=0,1,2,3 tp=4
+prompts=100 concurrency=8 warmups=16
+host_path=off host_measure=lite mimalloc=off
+host_opt=off inputs=off arena=off bookkeeping=off positions=off metadata=off diagnostics=0
+compilation_config={"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+
+== 3. summary.csv 完整性 ==
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+opt203_base,bs8_in1024_out1024,100,321.2889001909998,0.3112463578435234,318.71627043176795,637.4325408635359,639.7930738499917,617.1397320001688,1562.0181914903833,23.633399486930628,23.724081059139767,24.08287619694986,23.633399718113406,22.801517500056434,23.34536469987597
+opt203_base,bs8_in1024_out128,100,56.08371078500022,1.7830489209844749,228.23026188601278,2054.072356974115,636.7159825900126,616.5198329997565,1560.735701579938,29.404283329685082,29.680749342519196,32.556862862520894,29.404285071417522,22.44984300023134,208.0164376996754
+opt203_base,bs8_in1024_out2048,100,632.7859073340001,0.158031332305284,323.6481685612216,485.4722528418324,640.212785460003,617.3217579998891,1565.6326206999938,23.54770063054714,23.622399472887093,23.800391883991246,23.54770074691256,23.132533000080002,23.967662099903464
+opt203_base,bs8_in128_out1024,100,296.3862393919999,0.3373975802828693,345.4951222096582,388.6820124858654,218.3117144299854,239.32772399996338,260.34460229998217,22.114989310811346,22.14179933822092,22.295198382385166,22.114989447663735,22.11080299986179,22.622043399956056
+opt203_base,bs8_in128_out128,100,38.980161603000056,2.565407527512755,328.3721635216326,656.7443270432652,218.5604557299996,239.62791349998724,261.5342287000226,21.951573655433084,21.843803818897623,23.078685828267474,21.951574735748,21.839178499988066,22.97309438998241
+opt203_base,bs8_in128_out2048,100,600.0486212060002,0.16665316187047685,341.3056755107366,362.6372802301576,212.7560327799938,251.03973949990177,290.4212869999651,22.49204421985345,22.524103394235468,22.61153075684914,22.49204432190523,22.48780800005079,23.29960200995174
+opt203_base,bs8_in2048_out1024,100,350.16214894399945,0.28558198052409356,292.4359480566718,877.3078441700154,1309.0489782099758,1396.4865474999897,3156.290786219979,25.215010949687198,25.04768603470179,26.10478655183795,25.215011219090893,23.535847500170348,24.144036589746058
+opt203_base,bs8_in2048_out128,100,76.81058924600029,1.3019038257828133,166.6436897002001,2832.942724903402,1304.4801561499844,1403.3482825000192,3134.838294210063,37.12784563842526,35.36547696850409,43.80404788700967,37.12784737385835,23.221652499842094,395.38933749990065
+opt203_base,bs8_in2048_out2048,100,671.9668680049999,0.14881686101115318,304.7769313508417,609.5538627016834,1312.4195729699932,1402.9999379999936,3147.855644629535,24.73139068292621,24.694486219100913,25.225021733981194,24.731390799140204,23.90723100006653,24.734092589569627
+-- 非 100 成功的 case --
+case 行数: 9
+
+== 4. litehost 明细 ==
+bs8_in1024_out1024
+bs8_in1024_out128
+bs8_in1024_out2048
+bs8_in128_out1024
+bs8_in128_out128
+bs8_in128_out2048
+bs8_in2048_out1024
+bs8_in2048_out128
+bs8_in2048_out2048
+
+== 5. host_summary/report.txt ==
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in1024_out1024  run_id=1f3d5e5fa55749b8bf3393c1f12fc050
+  rank0 pid=13380 formal=13342 warmup_excluded=2058 T_total=313.804260s S_total=288.385325s H_total=25.418935s G_total=7.470854s H+G=32.889789s
+  rank1 pid=13381 formal=13342 warmup_excluded=2058 T_total=315.592276s S_total=293.598790s H_total=21.993485s G_total=5.682809s H+G=27.676294s
+  rank2 pid=13382 formal=13342 warmup_excluded=2058 T_total=314.836645s S_total=291.331716s H_total=23.504929s G_total=6.438406s H+G=29.943334s
+  rank3 pid=13383 formal=13342 warmup_excluded=2058 T_total=314.973802s S_total=290.513112s H_total=24.460689s G_total=6.301329s H+G=30.762019s
+  all_formal       four_rank_mean_total_H_s=23.844510
+  graph_formal     four_rank_mean_total_H_s=19.176538
+  no_graph_formal  four_rank_mean_total_H_s=4.667972
+FINAL [bs8_in1024_out1024]: four_rank_mean_total_H_s = 23.844510 s G_total=6.473349s H+G=30.317859s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out128  run_id=d2ff9a9200574e64b9e617f12ab9a8cd
+  rank0 pid=13380 formal=1694 warmup_excluded=266 T_total=55.157766s S_total=48.310921s H_total=6.846845s G_total=0.912251s H+G=7.759096s
+  rank1 pid=13381 formal=1694 warmup_excluded=266 T_total=55.280498s S_total=48.484301s H_total=6.796197s G_total=0.789450s H+G=7.585648s
+  rank2 pid=13382 formal=1694 warmup_excluded=266 T_total=55.278912s S_total=48.513927s H_total=6.764985s G_total=0.791098s H+G=7.556083s
+  rank3 pid=13383 formal=1694 warmup_excluded=266 T_total=55.277204s S_total=48.402733s H_total=6.874471s G_total=0.792832s H+G=7.667303s
+  all_formal       four_rank_mean_total_H_s=6.820625
+  graph_formal     four_rank_mean_total_H_s=2.265712
+  no_graph_formal  four_rank_mean_total_H_s=4.554913
+FINAL [bs8_in1024_out128]: four_rank_mean_total_H_s = 6.820625 s G_total=0.821408s H+G=7.642033s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out2048  run_id=2ceb451d2ff94ee6ac4d45495b08c12c
+  rank0 pid=13380 formal=26654 warmup_excluded=4106 T_total=618.490311s S_total=574.893820s H_total=43.596491s G_total=14.279962s H+G=57.876453s
+  rank1 pid=13381 formal=26654 warmup_excluded=4106 T_total=621.414481s S_total=581.186643s H_total=40.227838s G_total=11.355957s H+G=51.583795s
+  rank2 pid=13382 formal=26654 warmup_excluded=4106 T_total=619.270147s S_total=576.299242s H_total=42.970905s G_total=13.500163s H+G=56.471068s
+  rank3 pid=13383 formal=26654 warmup_excluded=4106 T_total=620.906893s S_total=578.887210s H_total=42.019683s G_total=11.863501s H+G=53.883184s
+  all_formal       four_rank_mean_total_H_s=42.203729
+  graph_formal     four_rank_mean_total_H_s=37.552379
+  no_graph_formal  four_rank_mean_total_H_s=4.651350
+FINAL [bs8_in1024_out2048]: four_rank_mean_total_H_s = 42.203729 s G_total=12.749896s H+G=54.953625s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out1024  run_id=1e0d7559509040cab52bde95eb6e95c0
+  rank0 pid=13380 formal=13340 warmup_excluded=2054 T_total=289.265648s S_total=268.636850s H_total=20.628798s G_total=7.109183s H+G=27.737981s
+  rank1 pid=13381 formal=13340 warmup_excluded=2054 T_total=290.287795s S_total=269.548158s H_total=20.739637s G_total=6.087000s H+G=26.826637s
+  rank2 pid=13382 formal=13340 warmup_excluded=2054 T_total=290.533012s S_total=271.163389s H_total=19.369623s G_total=5.841787s H+G=25.211410s
+  rank3 pid=13383 formal=13340 warmup_excluded=2054 T_total=290.265589s S_total=269.501773s H_total=20.763816s G_total=6.109180s H+G=26.872996s
+  all_formal       four_rank_mean_total_H_s=20.375468
+  graph_formal     four_rank_mean_total_H_s=19.082533
+  no_graph_formal  four_rank_mean_total_H_s=1.292936
+FINAL [bs8_in128_out1024]: four_rank_mean_total_H_s = 20.375468 s G_total=6.286788s H+G=26.662256s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out128  run_id=317d32e2097247ad80391d58e94d1a3b
+  rank0 pid=13380 formal=1692 warmup_excluded=262 T_total=38.036470s S_total=34.240765s H_total=3.795704s G_total=0.931858s H+G=4.727562s
+  rank1 pid=13381 formal=1692 warmup_excluded=262 T_total=38.194092s S_total=34.540539s H_total=3.653553s G_total=0.774334s H+G=4.427887s
+  rank2 pid=13382 formal=1692 warmup_excluded=262 T_total=38.205982s S_total=34.679228s H_total=3.526754s G_total=0.762464s H+G=4.289218s
+  rank3 pid=13383 formal=1692 warmup_excluded=262 T_total=38.166176s S_total=34.438010s H_total=3.728166s G_total=0.802130s H+G=4.530297s
+  all_formal       four_rank_mean_total_H_s=3.676044
+  graph_formal     four_rank_mean_total_H_s=2.403100
+  no_graph_formal  four_rank_mean_total_H_s=1.272944
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 3.676044 s G_total=0.817697s H+G=4.493741s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out2048  run_id=24ceda603d2a4cebb742abf942c0fe7e
+  rank0 pid=13380 formal=26652 warmup_excluded=4102 T_total=586.046373s S_total=545.781446s H_total=40.264927s G_total=13.990126s H+G=54.255053s
+  rank1 pid=13381 formal=26652 warmup_excluded=4102 T_total=588.024882s S_total=548.553174s H_total=39.471708s G_total=12.011308s H+G=51.483016s
+  rank2 pid=13382 formal=26652 warmup_excluded=4102 T_total=588.126918s S_total=548.923318s H_total=39.203600s G_total=11.909565s H+G=51.113165s
+  rank3 pid=13383 formal=26652 warmup_excluded=4102 T_total=587.908615s S_total=547.241771s H_total=40.666845s G_total=12.127875s H+G=52.794720s
+  all_formal       four_rank_mean_total_H_s=39.901770
+  graph_formal     four_rank_mean_total_H_s=37.944403
+  no_graph_formal  four_rank_mean_total_H_s=1.957367
+FINAL [bs8_in128_out2048]: four_rank_mean_total_H_s = 39.901770 s G_total=12.509718s H+G=52.411488s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out1024  run_id=52ee716ae7ea458cae55996d66a2c11e
+  rank0 pid=13380 formal=13355 warmup_excluded=2062 T_total=343.322140s S_total=318.624901s H_total=24.697239s G_total=6.821981s H+G=31.519220s
+  rank1 pid=13381 formal=13355 warmup_excluded=2062 T_total=344.411748s S_total=320.311722s H_total=24.100026s G_total=5.732412s H+G=29.832438s
+  rank2 pid=13382 formal=13355 warmup_excluded=2062 T_total=344.400852s S_total=320.792281s H_total=23.608571s G_total=5.743220s H+G=29.351791s
+  rank3 pid=13383 formal=13355 warmup_excluded=2062 T_total=344.072461s S_total=318.784768s H_total=25.287694s G_total=6.071584s H+G=31.359278s
+  all_formal       four_rank_mean_total_H_s=24.423383
+  graph_formal     four_rank_mean_total_H_s=18.329986
+  no_graph_formal  four_rank_mean_total_H_s=6.093396
+FINAL [bs8_in2048_out1024]: four_rank_mean_total_H_s = 24.423383 s G_total=6.092299s H+G=30.515682s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out128  run_id=34d434c6cfbb4857a25d6422bbc602dc
+  rank0 pid=13380 formal=1707 warmup_excluded=270 T_total=75.900159s S_total=67.760178s H_total=8.139982s G_total=0.891937s H+G=9.031919s
+  rank1 pid=13381 formal=1707 warmup_excluded=270 T_total=76.029602s S_total=67.882266s H_total=8.147335s G_total=0.762493s H+G=8.909829s
+  rank2 pid=13382 formal=1707 warmup_excluded=270 T_total=75.989594s S_total=67.760529s H_total=8.229065s G_total=0.802369s H+G=9.031434s
+  rank3 pid=13383 formal=1707 warmup_excluded=270 T_total=75.917510s S_total=66.880650s H_total=9.036859s G_total=0.874514s H+G=9.911373s
+  all_formal       four_rank_mean_total_H_s=8.388310
+  graph_formal     four_rank_mean_total_H_s=2.224916
+  no_graph_formal  four_rank_mean_total_H_s=6.163394
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 8.388310 s G_total=0.832828s H+G=9.221139s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=5c4cd540c95f415cb67a57206f0dcc01
+  rank0 pid=13380 formal=26667 warmup_excluded=4110 T_total=657.680130s S_total=614.225393s H_total=43.454736s G_total=14.265987s H+G=57.720724s
+  rank1 pid=13381 formal=26667 warmup_excluded=4110 T_total=660.551502s S_total=618.745039s H_total=41.806463s G_total=11.394673s H+G=53.201137s
+  rank2 pid=13382 formal=26667 warmup_excluded=4110 T_total=660.566642s S_total=618.744446s H_total=41.822196s G_total=11.379494s H+G=53.201691s
+  rank3 pid=13383 formal=26667 warmup_excluded=4110 T_total=659.532566s S_total=614.173696s H_total=45.358870s G_total=12.413683s H+G=57.772553s
+  all_formal       four_rank_mean_total_H_s=43.110566
+  graph_formal     four_rank_mean_total_H_s=36.983375
+  no_graph_formal  four_rank_mean_total_H_s=6.127192
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 43.110566 s G_total=12.363460s H+G=55.474026s (all_formal, no warmup, gap sync NOT subtracted)
+
+
+== 6. server.log 中的测量/优化标记 ==
+(无匹配)
+-- server.log 尾部 --
+(APIServer pid=13218) sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+/opt/python-3.11.6/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/opt/python-3.11.6/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+### 完成：只读检查 1205 海光 base
