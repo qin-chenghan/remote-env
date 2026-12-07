@@ -1,0 +1,80 @@
+### server: ddr5
+### host:   localhost.localdomain
+### time:   2026-12-07T07:19:05Z
+### script: 三模型下载
+
++ echo '== 1. 环境 =='
+== 1. 环境 ==
++ set +x
++ echo 'http_proxy=已设置 https_proxy=已设置 no_proxy=已设置'
+http_proxy=已设置 https_proxy=已设置 no_proxy=已设置
++ echo 'curl_ca=未设置 ssl_ca=未设置'
+curl_ca=未设置 ssl_ca=未设置
++ echo '-- 候选 CA bundle --'
+-- 候选 CA bundle --
++ for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -f /etc/pki/tls/certs/ca-bundle.crt ']'
+++ readlink -f /etc/pki/tls/certs/ca-bundle.crt
+++ stat -c%s /etc/pki/tls/certs/ca-bundle.crt
+++ grep -c 'BEGIN CERTIFICATE' /etc/pki/tls/certs/ca-bundle.crt
++ echo '/etc/pki/tls/certs/ca-bundle.crt -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 49 B | 164 certs'
+/etc/pki/tls/certs/ca-bundle.crt -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 49 B | 164 certs
++ for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -f /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem ']'
+++ readlink -f /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+++ stat -c%s /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
+++ grep -c 'BEGIN CERTIFICATE' /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
++ echo '/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 251904 B | 164 certs'
+/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem -> /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem | 251904 B | 164 certs
++ for f in /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -f /etc/ssl/certs/ca-certificates.crt ']'
++ continue
++ echo '-- curlrc 是否跳过校验 --'
+-- curlrc 是否跳过校验 --
++ ls -l /root/.curlrc /etc/curlrc
+-rw-r--r-- 1 root root 18 Nov 18 23:13 /root/.curlrc
++ echo '无 curlrc'
+无 curlrc
++ grep -i insecure /root/.curlrc /etc/curlrc
+/root/.curlrc:insecure
+/root/.curlrc:insecure
++ echo 'curlrc 无 insecure'
+curlrc 无 insecure
++ echo '-- 逐个试 CA --'
+-- 逐个试 CA --
++ CA=
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n '' ']'
++ continue
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n '' ']'
++ continue
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n '' ']'
++ continue
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n /etc/pki/tls/certs/ca-bundle.crt ']'
++ '[' -f /etc/pki/tls/certs/ca-bundle.crt ']'
++ SSL_CERT_FILE=/etc/pki/tls/certs/ca-bundle.crt
++ python3 -c 'import urllib.request; urllib.request.urlopen('\''https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B'\'', timeout=20).read(16)'
+++ tail -1 /tmp/ca_probe_err
++ echo '不可用: /etc/pki/tls/certs/ca-bundle.crt (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)'
+不可用: /etc/pki/tls/certs/ca-bundle.crt (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem ']'
++ '[' -f /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem ']'
++ SSL_CERT_FILE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
++ python3 -c 'import urllib.request; urllib.request.urlopen('\''https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B'\'', timeout=20).read(16)'
+++ tail -1 /tmp/ca_probe_err
++ echo '不可用: /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)'
+不可用: /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem (urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>)
++ for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" /etc/pki/tls/certs/ca-bundle.crt /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem /etc/ssl/certs/ca-certificates.crt
++ '[' -n /etc/ssl/certs/ca-certificates.crt ']'
++ '[' -f /etc/ssl/certs/ca-certificates.crt ']'
++ continue
++ '[' -z '' ']'
++ echo '没有可用的 CA bundle，停止下载'
+没有可用的 CA bundle，停止下载
++ exit 2
+
+### exit: 2
