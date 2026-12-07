@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：写入。从 ModelScope / GitCode 下载三个模型到 /home/qch/models。
-#       只创建模型目录和文件，不改系统配置。
+# 本次：只读。重启后重新检查 GPU 枚举（PCIe、槽位、驱动、设备节点、内核日志），
+#       不做任何修改。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,110 +11,75 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-MODELS_ROOT="/home/qch/models"
-
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 三模型下载"
+  echo "### script: 重启后 GPU 枚举复查（只读）"
   echo
 
   set -x
 
   # ---- 命令开始 ----
 
-  echo "== 1. 环境 =="
-  set +x
-  . /home/qch/env/set_proxy.sh >/dev/null 2>&1 || echo "source set_proxy.sh 失败"
-  set -x
-  echo "http_proxy=${http_proxy:+已设置} https_proxy=${https_proxy:+已设置} no_proxy=${no_proxy:+已设置}"
-  echo "curl_ca=${CURL_CA_BUNDLE:-未设置} ssl_ca=${SSL_CERT_FILE:-未设置}"
-  echo "-- 候选 CA bundle --"
-  for f in /etc/pki/tls/certs/ca-bundle.crt \
-           /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
-           /etc/ssl/certs/ca-certificates.crt; do
-    [ -f "$f" ] || continue
-    echo "$f -> $(readlink -f "$f") | $(stat -c%s "$f") B | $(grep -c 'BEGIN CERTIFICATE' "$f") certs"
+  echo "== 0. 基本信息 =="
+  date -Is
+  uptime
+  echo "boot: $(who -b 2>/dev/null)"
+  uname -r
+
+  echo
+  echo "== 1. 显示/加速类设备 =="
+  lspci -nn | grep -Ei 'vga|3d|display|accel' || echo "无显示/加速类设备"
+  echo "-- 厂商 ID 分布 --"
+  lspci -nn | grep -oE '\[[0-9a-f]{4}:[0-9a-f]{4}\]' | cut -d: -f1 | tr -d '[' | sort | uniq -c | sort -rn
+  echo "-- 常见 GPU 厂商计数 --"
+  for v in 10de:NVIDIA 1e3e:Iluvatar 1f4b:MetaX; do
+    id=${v%%:*}
+    name=${v#*:}
+    echo "$name($id): $(lspci -nn -d "$id::" 2>/dev/null | wc -l)"
   done
-  echo "-- 逐个试 CA --"
-  CA=""
-  for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" \
-           /etc/pki/tls/certs/ca-bundle.crt \
-           /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem \
-           /etc/ssl/certs/ca-certificates.crt; do
-    [ -n "$f" ] && [ -f "$f" ] || continue
-    if SSL_CERT_FILE="$f" python3 -c "import urllib.request; urllib.request.urlopen('https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B', timeout=20).read(16)" 2>/tmp/ca_probe_err; then
-      CA="$f"
-      echo "可用: $f"
-      break
-    else
-      echo "不可用: $f ($(tail -1 /tmp/ca_probe_err))"
+
+  echo
+  echo "== 2. PCI 拓扑 =="
+  lspci -tv 2>/dev/null | head -60
+
+  echo
+  echo "== 3. 槽位 =="
+  dmidecode -t slot 2>/dev/null | grep -E 'Designation|Type:|Current Usage|Bus Address' || echo "dmidecode slot 不可用"
+  for b in 40:00.0 16:04.0 17:00.0; do
+    f="$(lspci -s "$b" 2>/dev/null)"
+    echo "-- $b: ${f:-无设备}"
+    if [ -n "$f" ]; then
+      lspci -vv -s "$b" 2>/dev/null | grep -E 'LnkCap:|LnkSta:|Kernel driver in use'
     fi
   done
-  if [ -z "$CA" ]; then
-    echo "-- 系统 CA 不含代理 CA，尝试从代理取回证书链 --"
-    # 代理地址仅在本地变量里用，不回显、不进 xtrace
-    set +x
-    proxy_url="${https_proxy:-${http_proxy:-${HTTPS_PROXY:-${HTTP_PROXY:-}}}}"
-    hostport="${proxy_url#*://}"
-    hostport="${hostport%%/*}"
-    hostport="${hostport##*@}"
-    echo "代理: 已从环境变量取得"
-    HAVE_PROXY=0
-    if [ -n "$hostport" ] && command -v openssl >/dev/null 2>&1; then
-      HAVE_PROXY=1
-      openssl s_client -proxy "$hostport" -connect modelscope.cn:443 \
-        -servername modelscope.cn -showcerts </dev/null \
-        >/tmp/ms_chain.txt 2>/tmp/ms_chain.err || true
-      awk '/BEGIN CERTIFICATE/{f=1} f{print} /END CERTIFICATE/{f=0; print ""}' \
-        /tmp/ms_chain.txt > /tmp/proxy_chain.pem
+
+  echo
+  echo "== 4. 驱动与设备节点 =="
+  lsmod 2>/dev/null | grep -Ei 'nvidia|nouveau|iluvatar|ixcore|metax|mx' || echo "无 GPU 相关模块"
+  ls -l /dev/nvidia* /dev/iluvatar* /dev/dri /dev/mxcd 2>/dev/null || echo "无 GPU 设备节点"
+  for t in nvidia-smi ixsmi mx-smi; do
+    if command -v "$t" >/dev/null 2>&1; then
+      echo "-- $t"
+      timeout 15 "$t" 2>&1 | head -25
     fi
-    set -x
-    if [ "$HAVE_PROXY" -eq 1 ]; then
-      echo "取回证书链 $(grep -c 'BEGIN CERTIFICATE' /tmp/proxy_chain.pem 2>/dev/null || echo 0) 张"
-      if [ -s /tmp/proxy_chain.pem ] && \
-         SSL_CERT_FILE=/tmp/proxy_chain.pem python3 -c "import urllib.request; urllib.request.urlopen('https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B', timeout=20).read(16)" 2>/tmp/ca_probe_err; then
-        CA=/tmp/proxy_chain.pem
-        echo "可用: $CA（代理证书链）"
-      else
-        echo "代理证书链校验失败: $(tail -1 /tmp/ca_probe_err 2>/dev/null)"
-        echo "openssl: $(tail -1 /tmp/ms_chain.err 2>/dev/null)"
-      fi
-    else
-      echo "取不到代理地址或没有 openssl"
-    fi
+  done
+
+  echo
+  echo "== 5. 内核日志 =="
+  dmesg 2>/dev/null | grep -Ei 'nvidia|iluvatar|nouveau|pcie.*(error|fail)|AER|BAR [0-9]' | tail -40 || true
+
+  echo
+  echo "== 6. 电源 =="
+  if command -v ipmitool >/dev/null 2>&1; then
+    timeout 20 ipmitool sensor list 2>/dev/null | grep -Ei 'PSU|Power' | head -10
   fi
-  if [ -n "$CA" ]; then
-    export SSL_CERT_FILE="$CA" REQUESTS_CA_BUNDLE="$CA" CURL_CA_BUNDLE="$CA"
-    echo "TLS: 使用 $CA 校验"
-  else
-    echo "没有可用的 CA bundle，停止下载"
-    exit 2
-  fi
-  df -h /home | tail -1
-  mkdir -p "$MODELS_ROOT"
-  ls -ld "$MODELS_ROOT"
-
-  echo "== 2. Qwen3-0.6B + bert-base-uncased（ModelScope，逐文件 sha256） =="
-  MODELS_ROOT="$MODELS_ROOT" python3 "$DIR/fetch_modelscope.py"
-  RC_MS=$?
-  echo "modelscope rc=$RC_MS"
-
-  echo "== 3. din_mmoe（GitCode LFS，逐片 sha256，拼接解压） =="
-  DEST="$MODELS_ROOT/din_mmoe" python3 "$DIR/din_lfs_fetch.py"
-  RC_MMOE=$?
-  echo "mmoe rc=$RC_MMOE"
-
-  echo "== 4. 结果 =="
-  du -sh "$MODELS_ROOT"/* 2>/dev/null
-  ls -l "$MODELS_ROOT/din_mmoe/saved_model/1" 2>/dev/null
-  echo "modelscope=$RC_MS mmoe=$RC_MMOE"
 
   # ---- 命令结束 ----
 
   set +x
-  [ "$RC_MS" -eq 0 ] && [ "$RC_MMOE" -eq 0 ]
+  true
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
