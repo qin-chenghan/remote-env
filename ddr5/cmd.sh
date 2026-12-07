@@ -31,14 +31,22 @@ NO_PROXY="localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
   echo "-- /home 下已有模型目录 --"
   find /home -maxdepth 4 \( -name 'Qwen3-0.6B' -o -name 'bert-base-uncased' -o -name 'din_mmoe' \) -type d 2>/dev/null | head -20
 
-  echo "== 2. 代理连通性 =="
-  echo "proxy=$PROXY"
-  for url in https://hf-mirror.com https://huggingface.co https://pypi.org/simple/; do
-    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -x "$PROXY" "$url" 2>/dev/null)
-    echo "via-proxy $url -> ${code:-ERR}"
+  echo "== 2. 代理与下载源连通性 =="
+  ls -l /home/qch/env/set_proxy.sh 2>/dev/null || echo "set_proxy.sh 不存在"
+  echo "-- 只列变量名，不打印值 --"
+  grep -oE '^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=' /home/qch/env/set_proxy.sh 2>/dev/null | tr -d ' =' | head -20
+  set +x
+  . /home/qch/env/set_proxy.sh >/dev/null 2>&1 || echo "source set_proxy.sh 失败"
+  set -x
+  echo "http_proxy=${http_proxy:+已设置} https_proxy=${https_proxy:+已设置} no_proxy=${no_proxy:+已设置} HF_ENDPOINT=${HF_ENDPOINT:-未设置}"
+  for url in https://modelscope.cn https://gitcode.com https://hf-mirror.com https://pypi.org/simple/; do
+    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$url" 2>/dev/null)
+    echo "via-env $url -> ${code:-ERR}"
   done
-  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 https://hf-mirror.com 2>/dev/null)
-  echo "direct https://hf-mirror.com -> ${code:-ERR}"
+  for url in https://modelscope.cn https://gitcode.com; do
+    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 --noproxy '*' "$url" 2>/dev/null)
+    echo "direct $url -> ${code:-ERR}"
+  done
 
   echo "== 3. 下载工具与 Python =="
   command -v python3 curl wget git git-lfs 2>&1 | head -6
