@@ -37,9 +37,6 @@ MODELS_ROOT="/home/qch/models"
     [ -f "$f" ] || continue
     echo "$f -> $(readlink -f "$f") | $(stat -c%s "$f") B | $(grep -c 'BEGIN CERTIFICATE' "$f") certs"
   done
-  echo "-- curlrc 是否跳过校验 --"
-  ls -l /root/.curlrc /etc/curlrc 2>/dev/null || echo "无 curlrc"
-  grep -i insecure /root/.curlrc /etc/curlrc 2>/dev/null || echo "curlrc 无 insecure"
   echo "-- 逐个试 CA --"
   CA=""
   for f in "${CURL_CA_BUNDLE:-}" "${REQUESTS_CA_BUNDLE:-}" "${SSL_CERT_FILE:-}" \
@@ -56,10 +53,41 @@ MODELS_ROOT="/home/qch/models"
     fi
   done
   if [ -z "$CA" ]; then
+    echo "-- 系统 CA 不含代理 CA，尝试从代理取回证书链 --"
+    proxy_url="${https_proxy:-${http_proxy:-${HTTPS_PROXY:-${HTTP_PROXY:-}}}}"
+    hostport="${proxy_url#*://}"
+    hostport="${hostport%%/*}"
+    hostport="${hostport##*@}"
+    if [ -n "$hostport" ] && command -v openssl >/dev/null 2>&1; then
+      echo "代理: 已从环境变量取得"
+      # -x 关闭，避免把命令细节刷进日志
+      set +x
+      openssl s_client -proxy "$hostport" -connect modelscope.cn:443 \
+        -servername modelscope.cn -showcerts </dev/null \
+        >/tmp/ms_chain.txt 2>/tmp/ms_chain.err || true
+      awk '/BEGIN CERTIFICATE/{f=1} f{print} /END CERTIFICATE/{f=0; print ""}' \
+        /tmp/ms_chain.txt > /tmp/proxy_chain.pem
+      set -x
+      echo "取回证书链 $(grep -c 'BEGIN CERTIFICATE' /tmp/proxy_chain.pem 2>/dev/null || echo 0) 张"
+      if [ -s /tmp/proxy_chain.pem ] && \
+         SSL_CERT_FILE=/tmp/proxy_chain.pem python3 -c "import urllib.request; urllib.request.urlopen('https://modelscope.cn/api/v1/models/Qwen/Qwen3-0.6B', timeout=20).read(16)" 2>/tmp/ca_probe_err; then
+        CA=/tmp/proxy_chain.pem
+        echo "可用: $CA（代理证书链）"
+      else
+        echo "代理证书链校验失败: $(tail -1 /tmp/ca_probe_err 2>/dev/null)"
+        echo "openssl: $(tail -1 /tmp/ms_chain.err 2>/dev/null)"
+      fi
+    else
+      echo "取不到代理地址或没有 openssl"
+    fi
+  fi
+  if [ -n "$CA" ]; then
+    export SSL_CERT_FILE="$CA" REQUESTS_CA_BUNDLE="$CA" CURL_CA_BUNDLE="$CA"
+    echo "TLS: 使用 $CA 校验"
+  else
     echo "没有可用的 CA bundle，停止下载"
     exit 2
   fi
-  export SSL_CERT_FILE="$CA" REQUESTS_CA_BUNDLE="$CA" CURL_CA_BUNDLE="$CA"
   df -h /home | tail -1
   mkdir -p "$MODELS_ROOT"
   ls -ld "$MODELS_ROOT"
