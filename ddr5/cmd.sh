@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读。ddr5 第二轮：PCI 上完全没有 10de 设备，确认是槽位未插卡/未供电/BIOS 未枚举，
-#       还是主板没有可用插槽。不安装软件，不改内核参数，不动文件。
+# 本次：只读。模型部署预检：目录/磁盘/代理连通性/hf 工具/到 32 的连通性。
+#       不下载、不创建模型目录、不改任何配置。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,73 +11,47 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+PROXY="http://141.1.61.31:3129"
+NO_PROXY="localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com,141.61.16.5,141.61.0.0/16"
+
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: ddr5 PCI 插槽与 BMC 只读检查"
+  echo "### script: 三模型部署只读预检"
   echo
 
   set -x
 
   # ---- 命令开始 ----
 
-  echo "== 1. PCI 设备全量清单 =="
-  echo "设备总数: $(lspci -nn 2>/dev/null | wc -l)"
-  lspci -nn 2>/dev/null
-  echo "-- 拓扑 --"
-  lspci -t 2>/dev/null
+  echo "== 1. 磁盘与现有目录 =="
+  df -h / /home /home/model 2>/dev/null
+  ls -ld /home/model /home/model/ts /home/qch 2>/dev/null || echo "部分目录不存在"
+  echo "-- /home 下已有模型目录 --"
+  find /home -maxdepth 4 \( -name 'Qwen3-0.6B' -o -name 'bert-base-uncased' -o -name 'din_mmoe' \) -type d 2>/dev/null | head -20
 
-  echo "== 2. 按 class 统计（含非 GPU 的 3D controller） =="
-  for c in /sys/bus/pci/devices/*/class; do cat "$c" 2>/dev/null; done | sort | uniq -c
-  echo "-- class 0300/0302/0380（VGA/3D/其他显示） --"
-  for d in /sys/bus/pci/devices/*; do
-    c=$(cat "$d/class" 2>/dev/null)
-    case "$c" in
-      0x0300*|0x0302*|0x0380*)
-        echo "$(basename "$d") class=$c vendor=$(cat "$d/vendor") device=$(cat "$d/device") driver=$(basename "$(readlink -f "$d/driver" 2>/dev/null)" 2>/dev/null)"
-        ;;
-    esac
+  echo "== 2. 代理连通性 =="
+  echo "proxy=$PROXY"
+  for url in https://hf-mirror.com https://huggingface.co https://pypi.org/simple/; do
+    code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 -x "$PROXY" "$url" 2>/dev/null)
+    echo "via-proxy $url -> ${code:-ERR}"
   done
+  code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 https://hf-mirror.com 2>/dev/null)
+  echo "direct https://hf-mirror.com -> ${code:-ERR}"
 
-  echo "== 3. PCIe 槽位状态（sysfs） =="
-  ls -l /sys/bus/pci/slots/ 2>/dev/null || echo "无 /sys/bus/pci/slots"
-  for s in /sys/bus/pci/slots/*; do
-    [ -e "$s" ] || continue
-    echo "--- $s"
-    for f in power attention adapter address; do
-      [ -e "$s/$f" ] && echo "$f=$(cat "$s/$f" 2>/dev/null)"
-    done
-  done
+  echo "== 3. 下载工具与 Python =="
+  command -v python3 curl wget git git-lfs 2>&1 | head -6
+  python3 -c 'import sys; print(sys.version)' 2>/dev/null
+  python3 -c 'import huggingface_hub as h; print("huggingface_hub", h.__version__)' 2>/dev/null || echo "huggingface_hub 未安装"
+  command -v hf 2>/dev/null || echo "hf CLI 不存在"
 
-  echo "== 4. 链路状态（找降速/未训练的端口） =="
-  lspci -vv 2>/dev/null | awk '/^[0-9a-f]/{dev=$0} /LnkSta:/{print dev; print "   "$0}'
+  echo "== 4. 到 32 的连通性 =="
+  timeout 5 bash -c '</dev/tcp/47.114.79.32/2224' 2>/dev/null && echo "32:2224 TCP 可达" || echo "32:2224 TCP 不可达"
+  command -v ssh rsync 2>&1 | head -2
 
-  echo "== 5. SMBIOS：整机与插槽 =="
-  command -v dmidecode >/dev/null || echo "dmidecode 不存在"
-  dmidecode -t system 2>&1 | head -20
-  dmidecode -t baseboard 2>&1 | head -15
-  dmidecode -t bios 2>&1 | head -12
-  echo "-- 插槽 --"
-  dmidecode -t slot 2>&1 | grep -E 'Designation|Type:|Current Usage|Bus Address|ID' | head -120
-
-  echo "== 6. BMC/IPMI 资产与传感器（可能需 root） =="
-  command -v ipmitool >/dev/null || echo "ipmitool 不存在"
-  ipmitool fru 2>&1 | head -60
-  ipmitool sdr 2>&1 | grep -iE 'gpu|psu|power|fan' | head -40
-  ipmitool sel elist 2>&1 | tail -20
-
-  echo "== 7. 内核日志里的 PCIe 训练/枚举异常 =="
-  dmesg 2>/dev/null | grep -iE 'pcie.*(down|error|fail|train)|aer.*(error|corrected)|BAR [0-9]+.*(fail|no space)|not enough bus' | tail -40 || echo "dmesg 读取失败（可能需要 root）"
-  journalctl -k -b 2>/dev/null | grep -iE 'pcie|nvidia|gpu' | tail -30 || echo "journalctl 读取失败"
-
-  echo "== 8. 设备节点与其他加速器 =="
-  ls /dev 2>/dev/null | grep -iE 'nvidia|dri|davinci|ascend|npu|iluvatar' || echo "/dev 下无加速器节点"
-  ls -l /sys/class/drm 2>/dev/null || echo "无 /sys/class/drm"
-
-  echo "== 9. 内存与电源余量 =="
-  free -h | head -2
-  cat /sys/class/power_supply/*/online 2>/dev/null || echo "无 power_supply"
+  echo "== 5. 宿主是否已有模型缓存 =="
+  ls -ld /root/.cache/huggingface /home/*/.cache/huggingface 2>/dev/null || echo "无 HF 缓存目录"
 
   # ---- 命令结束 ----
 
