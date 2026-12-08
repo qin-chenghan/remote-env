@@ -72,13 +72,26 @@ def get(op, url: str, headers=None, retries: int = 5) -> tuple[bytes, dict]:
 
 
 def get_token(op, registry: str, repo: str) -> str:
+    """Anonymous pull token; mirrors without an auth endpoint (404) need no token."""
     url = f"https://{registry}/v2/auth?service={registry}&scope=repository:{repo}:pull"
-    body, _ = get(op, url)
-    return json.loads(body)["token"]
+    try:
+        body, _ = get(op, url)
+    except urllib.error.HTTPError as e:
+        if e.code in (404, 405):
+            log(f"registry {registry} has no auth endpoint; pulling anonymously")
+            return ""
+        raise
+    try:
+        return json.loads(body).get("token", "")
+    except ValueError:
+        return ""
 
 
 def fetch_json(op, url: str, token: str) -> tuple[dict, str]:
-    body, hdr = get(op, url, {"Authorization": f"Bearer {token}", "Accept": ACCEPT})
+    headers = {"Accept": ACCEPT}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    body, hdr = get(op, url, headers)
     return json.loads(body), hdr.get("Docker-Content-Digest", "")
 
 
@@ -102,7 +115,8 @@ def download_blob(op, repo: str, digest: str, dest: Path, token: str) -> None:
     url = f"https://{REGISTRY}/v2/{repo}/blobs/{digest}"
     for attempt in range(6):
         try:
-            req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+            headers = {"Authorization": f"Bearer {token}"} if token else {}
+            req = urllib.request.Request(url, headers=headers)
             h = hashlib.sha256()
             done = 0
             with op.open(req, timeout=120) as r, tmp.open("wb") as f:
