@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。第二轮：展开 npu_fx_compiler inference 的子调用、步结构、
-#       队列等待延迟、分配器开销。只回传统计。
+# 本次：**只读**。第三轮：拆 vllm::moe_forward_shared / mla_forward 的排队等待，
+#       量化 enqueue->dequeue 延迟、sync 拷贝、动态量化开销。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,7 +18,6 @@ TRACE=/home/qch/docs/trace/trace_view.json
   python3 - "$TRACE" <<'PY'
 import collections
 import json
-import statistics
 import sys
 
 with open(sys.argv[1]) as f:
@@ -39,101 +38,100 @@ for e in xs:
     e["_s"] = num(e.get("ts"))
     e["_e"] = e["_s"] + num(e.get("dur"))
 
+# flow 事件的 id 映射：s=开始 f=结束
+flow = collections.defaultdict(dict)
+for e in ev:
+    if e.get("ph") in ("s", "f") and e.get("id") is not None:
+        flow[e["id"]][e["ph"]] = e
+durs = []
+for fid, d in flow.items():
+    if "s" in d and "f" in d:
+        durs.append(num(d["f"].get("ts")) - num(d["s"].get("ts")))
+durs = [x for x in durs if x > 0]
+durs.sort()
+print("== enqueue->dequeue (flow s/f 配对) ==")
+print("  配对数 %d" % len(durs))
+if durs:
+    print("  中位 %.1f us  p90 %.1f  p99 %.1f  max %.1f  合计 %.3f s"
+          % (durs[len(durs) // 2], durs[int(len(durs) * 0.9)], durs[int(len(durs) * 0.99)],
+             durs[-1], sum(durs) / 1e6))
+
 by_tid = collections.defaultdict(list)
 for e in xs:
     by_tid[e.get("tid")].append(e)
 for t in by_tid:
     by_tid[t].sort(key=lambda e: (e["_s"], -e["_e"]))
 
-# ---- 1. 每个名字的 inclusive ----
-incl = collections.defaultdict(float)
-cnt = collections.Counter()
+INCL = collections.defaultdict(float)
+CNT = collections.Counter()
 for e in xs:
-    incl[e["name"]] += e["_e"] - e["_s"]
-    cnt[e["name"]] += 1
-print("== inclusive Top15 ==")
-for n, d in sorted(incl.items(), key=lambda x: -x[1])[:15]:
-    print("  %9.3f s %6.1f%% %7d 次 avg %8.1f us  %s"
-          % (d / 1e6, 100 * d / sum(incl.values()), cnt[n], d / cnt[n], str(n)[:80]))
+    INCL[e["name"]] += e["_e"] - e["_s"]
+    CNT[e["name"]] += 1
 
-# ---- 2. npu_fx_compiler inference 的直接子调用 ----
-TARGET = "npu_fx_compiler inference"
-print("\n== %s 的直接子调用 ==" % TARGET)
-for tid, lst in by_tid.items():
-    for i, e in enumerate(lst):
-        if e["name"] != TARGET:
+
+def children(lst, e):
+    kids = [c for c in lst if c["_s"] >= e["_s"] and c["_e"] <= e["_e"] and c is not e]
+    kids.sort(key=lambda c: (c["_s"], -c["_e"]))
+    out, cur = [], -1e30
+    for c in kids:
+        if c["_s"] >= cur:
+            out.append(c)
+            cur = c["_e"]
+    return out
+
+
+# 以样本步为窗口统计：某个算子的“inclusive 里有主线程 CPU 子事件覆盖多少，剩余即设备等待”
+print("\n== 关键算子的设备等待占比（样本步内）==")
+targets = ["vllm::moe_forward_shared", "vllm::mla_forward"]
+lst = by_tid.get(50929, [])
+sample = [e for e in lst if e["name"] == "npu_fx_compiler inference"]
+if len(sample) > 380:
+    step = sample[380]
+    win = [e for e in lst if e["_s"] >= step["_s"] and e["_e"] <= step["_e"]]
+    for name in targets:
+        hits = [e for e in win if e["name"] == name]
+        if not hits:
             continue
-        kids = [c for c in lst if c["_s"] >= e["_s"] and c["_e"] <= e["_e"] and c is not e]
-        # 只取最外层孩子
-        kids.sort(key=lambda c: (c["_s"], -c["_e"]))
-        outer = []
-        cur_end = -1
-        for c in kids:
-            if c["_s"] >= cur_end:
-                outer.append(c)
-                cur_end = c["_e"]
-        agg = collections.defaultdict(lambda: [0, 0.0])
-        for c in outer:
+        tot = sum(e["_e"] - e["_s"] for e in hits)
+        cov = 0.0
+        for e in hits:
+            cov += sum(c["_e"] - c["_s"] for c in children(win, e))
+        print("  %-28s 合计 %8.3f ms, 子事件覆盖 %8.3f ms (%.1f%%), 等待 %8.3f ms (%.1f%%)"
+              % (name, tot / 1e3, cov / 1e3, 100 * cov / tot if tot else 0,
+                 (tot - cov) / 1e3, 100 * (tot - cov) / tot if tot else 0))
+
+print("\n== vllm::moe_forward_shared 内部 Top ==")
+hits = [e for e in xs if e["name"] == "vllm::moe_forward_shared"]
+if hits:
+    agg = collections.defaultdict(lambda: [0, 0.0])
+    for e in hits[:50]:
+        t = e.get("tid")
+        l = by_tid[t]
+        for c in children(l, e):
             agg[c["name"]][0] += 1
             agg[c["name"]][1] += c["_e"] - c["_s"]
-        cov = sum(v[1] for v in agg.values())
-        dur = e["_e"] - e["_s"]
-        print("\n  [样本 tid=%s idx=%d] 总 %.3f ms, 直接子调用覆盖 %.3f ms (%.1f%%), 自身 %.3f ms"
-              % (tid, i, dur / 1e3, cov / 1e3, 100 * cov / dur if dur else 0, (dur - cov) / 1e3))
-        for n, (c, d) in sorted(agg.items(), key=lambda x: -x[1][1])[:12]:
-            print("      %8.3f ms  %5d 次  avg %8.1f us  %s" % (d / 1e3, c, d / c, str(n)[:80]))
-        break
-    else:
-        continue
-    break
+    for n, (c, d) in sorted(agg.items(), key=lambda x: -x[1][1])[:12]:
+        print("  %8.3f ms %6d 次 avg %8.1f us  %s" % (d / 1e3, c, d / c, str(n)[:80]))
 
-# ---- 3. 步结构：相邻 npu_fx_compiler inference 起点间隔 ----
-starts = collections.defaultdict(list)
-for tid, lst in by_tid.items():
-    for e in lst:
-        if e["name"] == TARGET:
-            starts[tid].append(e["_s"])
-for tid, s in starts.items():
-    s.sort()
-    periods = [(s[i + 1] - s[i]) / 1e3 for i in range(len(s) - 1)]
-    if not periods:
-        continue
-    periods_sorted = sorted(periods)
-    med = periods_sorted[len(periods_sorted) // 2]
-    print("\n== 步结构 tid=%s: %d 个 %s，中位间隔 %.3f ms，min %.3f，max %.3f"
-          % (tid, len(s), TARGET, med, periods_sorted[0], periods_sorted[-1]))
-    buckets = collections.Counter()
-    for p in periods:
-        buckets[int(p // 5) * 5] += 1
-    for b in sorted(buckets):
-        print("   %3d-%3d ms: %d" % (b, b + 5, buckets[b]))
+print("\n== 同步/device 拷贝相关 ==")
+for n in ("Event::synchronize", "aten::copy_", "aten::_to_copy", "aten::to",
+          "npu::npu_dynamic_mx_quant", "Dequeue@aclnnDynamicMxQuantV3",
+          "npu::npu_quant_matmul", "npu::npu_rms_norm", "npu::npu_add_rms_norm_bias"):
+    if CNT[n]:
+        print("  %-32s %7d 次  incl %8.3f s" % (n, CNT[n], INCL[n] / 1e6))
 
-# ---- 4. 一步内的 CPU 工作量（取中位步）----
-print("\n== 一步内的 CPU 算子（取一个中位步）==")
+print("\n== aten::copy_ 的 device 推断（用同名 X 事件的 fwd/tid）==")
+cp = [e for e in xs if e["name"] == "aten::copy_"]
+d = collections.Counter((e.get("tid"), (e.get("args") or {}).get("Fwd thread id")) for e in cp)
+print("  (tid, Fwd thread id) 分布 Top8: %s" % d.most_common(8))
 
-# ---- 5. 队列等待 enqueue_to_dequeue ----
-flows = [e for e in ev if e.get("name") == "enqueue_to_dequeue"]
-fdur = [num(e.get("dur")) for e in flows if e.get("ph") == "X"]
-print("\n== enqueue_to_dequeue ==")
-print("  事件 %d（X 形态 %d）" % (len(flows), len(fdur)))
-if fdur:
-    fdur.sort()
-    print("  中位 %.1f us, p90 %.1f us, p99 %.1f us, max %.1f us, 合计 %.3f s"
-          % (fdur[len(fdur) // 2], fdur[int(len(fdur) * 0.9)], fdur[int(len(fdur) * 0.99)],
-             fdur[-1], sum(fdur) / 1e6))
-
-# ---- 6. 分配器 ----
-print("\n== 分配器/空张量 ==")
-for n in ("empty_tensor", "aten::empty", "aten::empty_strided", "aten::as_strided"):
-    if cnt[n]:
-        print("  %-22s %7d 次  self 口径见上一轮" % (n, cnt[n]))
-
-# ---- 7. copy 方向 ----
-print("\n== aten::copy_ 的 args 抽样 ==")
-c = [e for e in xs if e["name"] == "aten::copy_"][:3]
-for e in c:
-    print("  dur %.1f us args %s" % ((e["_e"] - e["_s"]) / 1e3,
-                                     {k: v for k, v in (e.get("args") or {}).items()}))
+print("\n== 每步（中位 4.7ms）里耗时 >100us 的算子 ==")
+if len(sample) > 380:
+    step = sample[381]
+    rows = [e for e in lst if e["_s"] >= step["_s"] and e["_e"] <= step["_e"]]
+    rows.sort(key=lambda e: -(e["_e"] - e["_s"]))
+    for e in rows[:25]:
+        print("  %8.3f ms  %s" % ((e["_e"] - e["_s"]) / 1e3, str(e["name"])[:90]))
 PY
 } 2>&1 | tee "$OUT"
 
