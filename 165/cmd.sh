@@ -39,7 +39,8 @@ TAR="$IMGDIR/vllm-ascend-${NAME}.tar"
     # shellcheck disable=SC1090
     source /home/qch/env/set_proxy.sh
     echo "proxy vars: $(env | grep -iE '^(http|https)_proxy=' | sed -E 's#(://)[^@/]*@#\1<cred>@#' | cut -d= -f1 | tr '\n' ' ')"
-    python3 "$DIR/pmu/image_pull.py" --image "$IMAGE" --out "$TAR" --arch arm64
+    # 代理返回自签名证书；层数据仍逐个按 sha256 校验。
+    PULL_INSECURE_PROXY=1 python3 "$DIR/pmu/image_pull.py" --image "$IMAGE" --out "$TAR" --arch arm64
   )
   rc=$?
   echo "download rc=$rc"

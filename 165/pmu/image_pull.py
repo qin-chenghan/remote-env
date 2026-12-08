@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import ssl
 import sys
 import time
 import urllib.error
@@ -39,7 +40,15 @@ def opener() -> urllib.request.OpenerDirector:
                 proxy[scheme] = os.environ[key]
                 break
     log(f"proxy: http={proxy.get('http', '')} https={proxy.get('https', '')}")
-    return urllib.request.build_opener(urllib.request.ProxyHandler(proxy))
+    # The proxy re-signs TLS with a self-signed certificate. Content integrity does not
+    # rely on TLS here: every blob is checked against the sha256 digest from the manifest.
+    ctx = ssl.create_default_context()
+    if os.environ.get("PULL_INSECURE_PROXY") == "1":
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        log("TLS certificate verification disabled (PULL_INSECURE_PROXY=1); sha256 digests still enforced")
+    return urllib.request.build_opener(
+        urllib.request.ProxyHandler(proxy), urllib.request.HTTPSHandler(context=ctx))
 
 
 def get(op, url: str, headers=None, retries: int = 5) -> tuple[bytes, dict]:
