@@ -32,7 +32,13 @@ def log(msg: str) -> None:
 
 
 def opener() -> urllib.request.OpenerDirector:
-    proxy = {k: os.environ[k] for k in ("http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY") if k in os.environ}
+    proxy = {}
+    for scheme in ("http", "https"):
+        for key in (scheme + "_proxy", scheme.upper() + "_PROXY"):
+            if os.environ.get(key):
+                proxy[scheme] = os.environ[key]
+                break
+    log(f"proxy: http={proxy.get('http', '')} https={proxy.get('https', '')}")
     return urllib.request.build_opener(urllib.request.ProxyHandler(proxy))
 
 
