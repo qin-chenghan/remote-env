@@ -1,0 +1,31 @@
+### server: 145 (只读)
+### time:   2026-12-08T13:43:38Z
+
+== 文件 ==
+-rw-r--r--. 1 root root 123008100 Dec  8 21:25 /home/qch/docs/trace/trace_view.json
+/dev/mapper/openeuler-home  6.9T  6.6T  267G  97% /home
+
+== python ==
+Python 3.11.6
+file_bytes 123008100 (0.11 GiB)
+head b'[{"ph": "X", "name": "Event::synchronize'
+tail b': 51348, "args": {"sort_index": 51348}}]'
+events 710212
+
+== ph 分布 ==
+  X          565683
+  f          72260
+  s          72260
+  M          9
+
+== cat 分布 (top 20) ==
+  cpu_op                   421163
+  async_task_queue         144520
+  dequeue                  72260
+  enqueue                  72260
+  None                     9
+Traceback (most recent call last):
+  File "<stdin>", line 41, in <module>
+TypeError: unsupported operand type(s) for -: 'str' and 'str'
+
+### exit: 1
