@@ -26,6 +26,7 @@ ACCEPT = ", ".join([
     "application/vnd.docker.distribution.manifest.v2+json",
 ])
 CHUNK = 8 << 20
+REGISTRY = "quay.io"
 
 
 def log(msg: str) -> None:
@@ -70,8 +71,8 @@ def get(op, url: str, headers=None, retries: int = 5) -> tuple[bytes, dict]:
     raise last
 
 
-def get_token(op, repo: str) -> str:
-    url = f"https://quay.io/v2/auth?service=quay.io&scope=repository:{repo}:pull"
+def get_token(op, registry: str, repo: str) -> str:
+    url = f"https://{registry}/v2/auth?service={registry}&scope=repository:{repo}:pull"
     body, _ = get(op, url)
     return json.loads(body)["token"]
 
@@ -82,12 +83,12 @@ def fetch_json(op, url: str, token: str) -> tuple[dict, str]:
 
 
 def pick_manifest(op, repo: str, ref: str, arch: str, token: str) -> tuple[dict, str]:
-    m, digest = fetch_json(op, f"https://quay.io/v2/{repo}/manifests/{ref}", token)
+    m, digest = fetch_json(op, f"https://{REGISTRY}/v2/{repo}/manifests/{ref}", token)
     if "manifests" in m:
         for e in m["manifests"]:
             p = e.get("platform", {})
             if p.get("architecture") == arch and p.get("os") == "linux":
-                sub, d = fetch_json(op, f"https://quay.io/v2/{repo}/manifests/{e['digest']}", token)
+                sub, d = fetch_json(op, f"https://{REGISTRY}/v2/{repo}/manifests/{e['digest']}", token)
                 return sub, d or e["digest"]
         raise SystemExit(f"no {arch} manifest for {repo}:{ref}")
     return m, digest
@@ -98,7 +99,7 @@ def download_blob(op, repo: str, digest: str, dest: Path, token: str) -> None:
         log(f"  cached {digest[7:19]}")
         return
     tmp = dest.with_suffix(".part")
-    url = f"https://quay.io/v2/{repo}/blobs/{digest}"
+    url = f"https://{REGISTRY}/v2/{repo}/blobs/{digest}"
     for attempt in range(6):
         try:
             req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
@@ -141,20 +142,22 @@ def main() -> int:
     ap.add_argument("--image", required=True, help="repo:tag, e.g. quay.io/ascend/vllm-ascend:v0.23.0-openeuler")
     ap.add_argument("--out", required=True, help="path of the tar to write")
     ap.add_argument("--arch", default="arm64")
+    ap.add_argument("--registry", default="quay.io", help="registry to download from; may differ from the image name")
     ap.add_argument("--work", help="dir for downloaded blobs; default: <out>.blobs")
     args = ap.parse_args()
 
+    global REGISTRY
+    REGISTRY = args.registry
+    # args.image is the name the image should carry after import (usually quay.io/<repo>:<tag>)
     host, rest = args.image.split("/", 1)
     repo, tag = rest.rsplit(":", 1)
-    if host != "quay.io":
-        raise SystemExit("only quay.io is wired up")
     out = Path(args.out)
     work = Path(args.work) if args.work else out.with_suffix(".blobs")
     work.mkdir(parents=True, exist_ok=True)
     out.parent.mkdir(parents=True, exist_ok=True)
 
     op = opener()
-    token = get_token(op, repo)
+    token = get_token(op, REGISTRY, repo)
     manifest, manifest_digest = pick_manifest(op, repo, tag, args.arch, token)
     cfg = manifest["config"]
     layers = manifest["layers"]
