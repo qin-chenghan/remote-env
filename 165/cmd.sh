@@ -2,11 +2,13 @@
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
 # 本次：**写入（最多新增一个镜像）**。
-#   quay.io 走代理只能取到清单、取不到层数据（层数据被 302 跳到别的主机）。
-#   改用国内镜像站 quay.nju.edu.cn（165 本地的 vllm-ascend:v0.13.0rc3 / v0.18.0rc1 就来自这里）。
+#   165 没有直连外网，所有访问都走 /home/qch/env/set_proxy.sh（cntlm 转到 Windows 机器再出去）。
+#   quay.io 走代理时层数据会被 302 跳到别的主机并卡住；改走镜像站 quay.nju.edu.cn，
+#   它直接给层数据、不跳转（165 本地的 vllm-ascend:v0.13.0rc3 / v0.18.0rc1 就来自这里）。
 #   1) 查镜像站有无 v0.23.0-openeuler；有则限时试下载一个 ~64MB 的层，量实际速度；
-#   2) 速度可用就用 image_pull.py 全量下载（REGISTRY 可配）、打包、docker load；
+#   2) 速度可用就用 image_pull.py 全量下载、打包、docker load；
 #   3) 不改 Docker 配置、不重启守护进程、不碰任何现有容器。
+#   代理返回自签名证书，脚本跳过证书校验；每一层仍按 sha256 与清单比对。
 #   速度不可用就停止并报告，不做其他尝试。
 set -uo pipefail
 
@@ -28,7 +30,13 @@ PROBE="$IMGDIR/.probe"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 165 从镜像站 ${REGISTRY} 下载并导入 ${IMAGE}（写入，仅新增镜像）"
+  echo "### script: 165 经代理从镜像站 ${REGISTRY} 下载并导入 ${IMAGE}（写入，仅新增镜像）"
+  # 全程走代理：165 无直连外网
+  set +x
+  # shellcheck disable=SC1090
+  source /home/qch/env/set_proxy.sh
+  set -x
+  export PULL_INSECURE_PROXY=1
 
   echo
   echo "== 0. 前置 =="
@@ -39,8 +47,7 @@ PROBE="$IMGDIR/.probe"
   fi
 
   echo
-  echo "== 1. 镜像站是否有该标签（直连，不走代理）=="
-  unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY || true
+  echo "== 1. 镜像站是否有该标签（走代理）=="
   BASE="https://${REGISTRY}/v2/${REPO}"
   code=$(curl -s -o "$PROBE/token.json" -w '%{http_code}' --max-time 30 \
     "https://${REGISTRY}/v2/auth?service=${REGISTRY}&scope=repository:${REPO}:pull" 2>/dev/null)
@@ -97,7 +104,7 @@ PY
   rm -rf "$PROBE"
 
   echo
-  echo "== 3. 全量下载并打包（直连镜像站）=="
+  echo "== 3. 全量下载并打包（走代理，镜像站）=="
   python3 "$DIR/pmu/image_pull.py" --registry "$REGISTRY" --image "$IMAGE" --out "$TAR" --arch arm64
   rc=$?
   echo "download rc=$rc"
