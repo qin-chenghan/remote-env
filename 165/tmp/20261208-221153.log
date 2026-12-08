@@ -1,0 +1,15 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-08T14:11:53Z
+### script: 165 后台下载并导入 vllm-ascend v0.23.0-openeuler
+后台下载已启动（下载进程 pid=464678）。
+进度：tail -5 /home/qch/images/pull.log
+日志：/home/qch/images/pull.log
+
+[pull] proxy: http=http://141.1.20.184:3129 https=http://141.1.20.184:3129
+[pull] TLS certificate verification disabled (PULL_INSECURE_PROXY=1); sha256 digests still enforced
+[pull] registry quay.nju.edu.cn has no auth endpoint; pulling anonymously
+[pull] quay.io/ascend/vllm-ascend:v0.23.0-openeuler [arm64] layers=16 total=6.89 GB
+[pull]   cached cb25ae391cad
+
+### 完成：后台任务在运行。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261208-221153.log
