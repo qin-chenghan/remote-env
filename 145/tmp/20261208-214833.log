@@ -1,0 +1,63 @@
+### server: 145 (只读)
+### time:   2026-12-08T13:48:33Z
+== inclusive Top15 ==
+      2.683 s   31.3%     410 次 avg   6544.2 us  npu_fx_compiler inference
+      1.566 s   18.3%     780 次 avg   2007.4 us  vllm::moe_forward_shared
+      0.726 s    8.5%     795 次 avg    913.0 us  vllm::mla_forward
+      0.243 s    2.8%     780 次 avg    311.6 us  npu::npu_moe_distribute_dispatch_v2
+      0.219 s    2.6%     780 次 avg    280.4 us  npu::npu_moe_distribute_combine_v2
+      0.217 s    2.5%   18072 次 avg     12.0 us  aten::copy_
+      0.215 s    2.5%   78589 次 avg      2.7 us  empty_tensor
+      0.182 s    2.1%    5491 次 avg     33.1 us  Event::record
+      0.105 s    1.2%    4947 次 avg     21.3 us  aten::index
+      0.092 s    1.1%    5677 次 avg     16.1 us  aten::_to_copy
+      0.091 s    1.1%   11191 次 avg      8.1 us  aten::to
+      0.088 s    1.0%    3180 次 avg     27.6 us  npu::npu_dynamic_mx_quant
+      0.087 s    1.0%   33943 次 avg      2.6 us  aten::slice
+      0.079 s    0.9%     780 次 avg    101.8 us  npu::npu_grouped_matmul_swiglu_quant_v2
+      0.064 s    0.8%    2625 次 avg     24.5 us  npu::npu_quant_matmul
+
+== npu_fx_compiler inference 的直接子调用 ==
+
+  [样本 tid=50929 idx=380] 总 227.784 ms, 直接子调用覆盖 218.081 ms (95.7%), 自身 9.704 ms
+       148.756 ms     75 次  avg   1983.4 us  vllm::moe_forward_shared
+        55.413 ms     78 次  avg    710.4 us  vllm::mla_forward
+         5.216 ms    156 次  avg     33.4 us  _C_ascend::npu_add_rms_norm_bias
+         3.654 ms     75 次  avg     48.7 us  aten::_foreach_add
+         1.484 ms     75 次  avg     19.8 us  aten::mul
+         0.921 ms     75 次  avg     12.3 us  vllm::maybe_all_reduce_shared_expert
+         0.855 ms     75 次  avg     11.4 us  vllm::maybe_all_reduce_tensor_model_parallel
+         0.460 ms    153 次  avg      3.0 us  aten::reshape
+         0.416 ms     78 次  avg      5.3 us  aten::empty
+         0.253 ms      6 次  avg     42.2 us  npu::npu_quant_matmul
+         0.159 ms      6 次  avg     26.5 us  npu::npu_dynamic_mx_quant
+         0.129 ms     78 次  avg      1.7 us  aten::alias
+
+== 步结构 tid=50929: 410 个 npu_fx_compiler inference，中位间隔 4.729 ms，min 3.966，max 250.819
+     0-  5 ms: 267
+     5- 10 ms: 6
+    10- 15 ms: 129
+    15- 20 ms: 1
+   110-115 ms: 1
+   225-230 ms: 1
+   230-235 ms: 1
+   235-240 ms: 2
+   250-255 ms: 1
+
+== 一步内的 CPU 算子（取一个中位步）==
+
+== enqueue_to_dequeue ==
+  事件 144520（X 形态 0）
+
+== 分配器/空张量 ==
+  empty_tensor             78589 次  self 口径见上一轮
+  aten::empty              15817 次  self 口径见上一轮
+  aten::empty_strided       7023 次  self 口径见上一轮
+  aten::as_strided         45666 次  self 口径见上一轮
+
+== aten::copy_ 的 args 抽样 ==
+  dur 0.0 us args {'Sequence number': -1, 'Fwd thread id': 0}
+  dur 0.0 us args {'Sequence number': -1, 'Fwd thread id': 0}
+  dur 0.0 us args {'Sequence number': -1, 'Fwd thread id': 0}
+
+### exit: 0
