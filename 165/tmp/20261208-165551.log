@@ -1,0 +1,142 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-08T08:55:51Z
+### script: 165 vLLM 0.23 环境前置确认 + PMU 采集器自检（只读）
+
+== 1. 磁盘与 Docker 数据目录 ==
+文件系统                    容量  已用  可用 已用% 挂载点
+/dev/mapper/openeuler-root   69G   54G   12G   83% /
+/dev/mapper/openeuler-home  6.9T  5.7T  932G   87% /home
+-- docker data-root --
+DockerRootDir=/home/docker Driver=overlay2
+{
+    "data-root":"/home/docker",
+
+    "registry-mirrors": [
+	"https://mirror.baidubce.com",
+    	"https://hub-mirror.c.163.com",
+	"https://docker.m.daocloud.io",
+    	"https://dockerproxy.com"
+    ],
+
+    "insecure-registries":[
+	"https://hub-mirror.c.163.com",
+	"cr.rnd.huawei.com",
+        "https://mirror.baidubce.com",
+    	"https://docker.m.daocloud.io",
+    	"https://dockerproxy.com",
+	"production.cloudflare.docker.com",
+        "nvcr.io",
+	"quay.io",
+        "https://registry-1.docker.io",
+        "https://docker.mirrors.ustc.edu.cn",
+        "https://6kx4zyno.mirror.aliyuncs.com",
+        "https://registry.docker-cn.com",
+        "https://docker.mirrors.ustc.edu.cn",
+        "https://hub-mirror.c.163.com",
+        "https://ccr.ccs.tencentyun.com",
+        "registry-1.docker.io"
+    ],
+
+    "data-root": "/home/docker",
+
+    "log-opts": {
+
+        "max-size": "50m",
+
+        "max-file": "1"
+
+    },
+
+    "exec-opts": [
+     "native.cgroupdriver=systemd"
+    ]
+
+}
+-- 现有镜像占用 --
+TYPE                TOTAL               ACTIVE              SIZE                RECLAIMABLE
+Images              36                  29                  330.2GB             172.9GB (52%)
+Containers          42                  11                  279.8GB             104.5GB (37%)
+Local Volumes       40                  0                   32.08GB             32.08GB (100%)
+Build Cache         0                   0                   0B                  0B
+
+== 2. 代理脚本 ==
+-rwxr-xr-x 1 root root 1079 12月  8 11:09 /home/qch/env/set_proxy.sh
+exporthttp_proxy
+exporthttps_proxy
+exportno_proxy
+exportNO_PROXY
+
+== 3. vllm-ascend 镜像 / 驱动 ==
+-- 本地已有的 vllm-ascend 0.23 镜像 --
+(本地无 v0.23 镜像)
+-- 驱动 / CANN --
+Version=25.5.1
+compatible_version_fw=[7.0.0,8.9.9]
+/usr/local/Ascend/ascend-toolkit/8.0/ /usr/local/Ascend/ascend-toolkit/8.0.RC3/ /usr/local/Ascend/ascend-toolkit/8.1/ /usr/local/Ascend/ascend-toolkit/8.1.RC1/ /usr/local/Ascend/ascend-toolkit/kernel_meta/ /usr/local/Ascend/ascend-toolkit/latest/ 
+-- NPU 占用 --
+| 0     910B4-1             | OK            | 102.2       39                0    / 0             |
+| 0                         | 0000:C1:00.0  | 0           0    / 0          3419 / 65536         |
+| 1     910B4-1             | OK            | 87.1        38                0    / 0             |
+| 0                         | 0000:C2:00.0  | 0           0    / 0          3419 / 65536         |
+| 2     910B4-1             | OK            | 89.8        39                0    / 0             |
+| 0                         | 0000:81:00.0  | 0           0    / 0          3417 / 65536         |
+| 3     910B4-1             | OK            | 95.0        39                0    / 0             |
+| 0                         | 0000:82:00.0  | 0           0    / 0          3416 / 65536         |
+| 4     910B4-1             | OK            | 91.8        43                0    / 0             |
+| 0                         | 0000:01:00.0  | 0           0    / 0          3424 / 65536         |
+| 5     910B4-1             | OK            | 95.1        43                0    / 0             |
+| 0                         | 0000:02:00.0  | 0           0    / 0          3423 / 65536         |
+| 6     910B4-1             | OK            | 93.5        41                0    / 0             |
+| 0                         | 0000:41:00.0  | 0           0    / 0          3424 / 65536         |
+| 7     910B4-1             | OK            | 94.7        43                0    / 0             |
+| 0                         | 0000:42:00.0  | 0           0    / 0          3426 / 65536         |
+
+== 4. PMU 采集器自检（CPU 自旋，不占 NPU）==
+-- start --
+[pmu] counters running on tid 3472763 (collector pid 3472885)
+rc=0
+-- stop --
+rc=0
+-- report --
+{
+  "tid": 3472763,
+  "events": [
+    "cycles",
+    "retired",
+    "stall_slot_frontend",
+    "fetch_latency",
+    "issued"
+  ],
+  "counts": [
+    8123882047,
+    16822605407,
+    0,
+    223309,
+    17607319070
+  ],
+  "time_enabled_ns": 3124594240,
+  "time_running_ns": 3124594240,
+  "multiplexed": false,
+  "ipc": 2.0707594361506367,
+  "topdown": {
+    "retiring": 0.34512657269177277,
+    "frontend_bound": 0.0,
+    "bad_spec": 0.016098905639366924,
+    "backend_bound": 0.6387745216688604,
+    "fetch_latency_bound": 2.7487966800609062e-05
+  }
+}
+-- summary --
+Traceback (most recent call last):
+  File "/home/qch/tools/remote-env/165/pmu/pmu_summary.py", line 71, in <module>
+    sys.exit(main())
+  File "/home/qch/tools/remote-env/165/pmu/pmu_summary.py", line 45, in main
+    rows = load(args.run_dir)
+  File "/home/qch/tools/remote-env/165/pmu/pmu_summary.py", line 23, in load
+    c = dict(zip(d["events"], d["counts"]))
+KeyError: 'counts'
+-- error 文件（应为空）--
+(无错误)
+
+### 完成：只读确认 + CPU 自检；未建容器、未拉镜像、未改任何现有容器。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261208-165551.log
