@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读**（另有一个不占 NPU 的 CPU 自检）。搭 vLLM 0.23 环境前的确认 + PMU 采集器自检：
-#   1) Docker 数据根目录在哪个分区（/ 只剩 11G，镜像约 16GB，须确认不会撑满根分区）；
-#   2) 代理脚本可用性（只列变量名，不打印内容）；
-#   3) vllm-ascend:v0.23.0 镜像是否已在本地、驱动与 CANN 版本；
-#   4) PMU 采集器自检：在宿主对一个 CPU 自旋线程开 5 个事件，验证定位/启停/读数/汇总。
-# 不建容器、不拉镜像、不改任何现有容器、不占 NPU。
+# 本次：**写入（仅新增一个镜像）** + 只读对照。
+#   1) 只读：前端事件 0x2011/0x2012 在本机的计数情况——原始事件码与内核通用事件名各采一次，
+#      判断 165 的 920（5250）上这两个事件是否存在、编号是否与 32 一致；
+#   2) 写入：拉取 quay.io/ascend/vllm-ascend:v0.23.0-openeuler（约 16GB）。
+#      Docker 数据目录已是 /home/docker（/home 分区剩 932G），不占根分区。
+#      只新增镜像，不建容器、不改任何现有容器和 Docker 配置。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,65 +16,74 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 PROXY=/home/qch/env/set_proxy.sh
+IMAGE="${IMAGE:-quay.io/ascend/vllm-ascend:v0.23.0-openeuler}"
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 165 vLLM 0.23 环境前置确认 + PMU 采集器自检（只读）"
+  echo "### script: 165 前端事件对照（只读）+ 拉取 ${IMAGE}（写入，仅新增镜像）"
 
   echo
-  echo "== 1. 磁盘与 Docker 数据目录 =="
-  df -h / /home 2>&1
-  echo "-- docker data-root --"
-  docker info --format 'DockerRootDir={{.DockerRootDir}} Driver={{.Driver}}' 2>&1
-  cat /etc/docker/daemon.json 2>/dev/null || echo "(无 /etc/docker/daemon.json)"
-  echo "-- 现有镜像占用 --"
-  docker system df 2>&1 | head -6
-
-  echo
-  echo "== 2. 代理脚本 =="
-  ls -l "$PROXY" 2>&1
-  grep -oE '^[[:space:]]*(export[[:space:]]+)?[A-Za-z_][A-Za-z0-9_]*=' "$PROXY" 2>/dev/null | tr -d ' =' | sort -u
-
-  echo
-  echo "== 3. vllm-ascend 镜像 / 驱动 =="
-  echo "-- 本地已有的 vllm-ascend 0.23 镜像 --"
-  docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E "vllm-ascend:v0\.23" || echo "(本地无 v0.23 镜像)"
-  echo "-- 驱动 / CANN --"
-  grep -E "^(Version|compatible_version_fw)=" /usr/local/Ascend/driver/version.info 2>/dev/null
-  ls -d /usr/local/Ascend/ascend-toolkit/*/ 2>/dev/null | tr '\n' ' '; echo
-  echo "-- NPU 占用 --"
-  timeout 20 npu-smi info 2>&1 | grep -E "^\| [0-7] |No running processes" | head -16
-
-  echo
-  echo "== 4. PMU 采集器自检（CPU 自旋，不占 NPU）=="
-  W=$DIR/pmu/selftest; rm -rf "$W"; mkdir -p "$W"
+  echo "== 1. 前端事件对照（只读，CPU 自旋）=="
+  echo "-- 本机 PMU 与 CPU 型号 --"
+  ls /sys/bus/event_source/devices/ | grep -E "armv8|arm_(spe|pmu)" | tr '\n' ' '; echo
+  lscpu | grep -E "型号名称|BIOS 型号名称" | head -2
+  echo "-- 内核通用事件名里与前端停顿相关的条目 --"
+  perf list 2>/dev/null | grep -iE "stall|slot|frontend|backend" | sed 's/  */ /g' | head -12
+  echo "-- 对同一自旋线程，逐个事件单独采 2 秒 --"
+  W=$DIR/tmp/evcheck; rm -rf "$W"; mkdir -p "$W"
   python3 -c "
 import time
 t=time.time(); x=0
-while time.time()-t<15: x+=1
+while time.time()-t<60: x+=1
 " &
   SP=$!
   sleep 0.5
-  printf '(Worker pid=%s) INFO [parallel_state.py] world_size=4 rank=0 local_rank=0\n' "$SP" > "$W/server.log"
-  echo "-- start --"
-  python3 "$DIR/pmu/pmu_collect.py" start --out "$W" --server-log "$W/server.log"; echo "rc=$?"
-  sleep 3
-  echo "-- stop --"
-  python3 "$DIR/pmu/pmu_collect.py" stop --out "$W"; echo "rc=$?"
-  echo "-- report --"
-  python3 "$DIR/pmu/pmu_collect.py" report --out "$W" 2>&1 | head -30
-  cp "$W/pmu_result.json" "$W/pmu_bs8_in128_out128.json"
-  echo "-- summary --"
-  python3 "$DIR/pmu/pmu_summary.py" "$W" 2>&1
+  TID=$(ps -o tid= -p "$SP" | tr -d ' ')
+  echo "spin pid=$SP tid=$TID"
+  for spec in \
+      "raw_0x2011:armv8_pmuv3_0/event=0x2011/" \
+      "raw_0x2012:armv8_pmuv3_0/event=0x2012/" \
+      "raw_0x0011:armv8_pmuv3_0/event=0x0011/" \
+      "name_stall_slot_frontend:stall_slot_frontend" \
+      "name_stall_frontend:stall_frontend" \
+      "name_stall_slot_backend:stall_slot_backend" \
+      "name_stall_backend:stall_backend" \
+      "name_stall_slot:stall_slot" ; do
+    label=${spec%%:*}; ev=${spec#*:}
+    res=$(perf stat -t "$TID" -e "$ev" -- sleep 2 2>&1 | grep -vE "^$|^#|^Performance" | head -1 | sed 's/  */ /g')
+    printf '%-28s %s\n' "$label" "$res"
+  done
   kill "$SP" 2>/dev/null; wait "$SP" 2>/dev/null
-  echo "-- error 文件（应为空）--"
-  cat "$W/counts.error" 2>/dev/null || echo "(无错误)"
   rm -rf "$W"
+  echo "-- 说明：raw 行为 0 且 name 行有读数，说明该事件在本机不存在或编号不同 --"
 
   echo
-  echo "### 完成：只读确认 + CPU 自检；未建容器、未拉镜像、未改任何现有容器。请 push 回本仓，日志在 $OUT"
+  echo "== 2. 拉取镜像（写入，仅新增）=="
+  echo "-- 拉取前 --"
+  docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E "vllm-ascend:v0\.23" || echo "(本地无 v0.23 镜像)"
+  df -h /home | tail -1
+  (
+    set +x
+    # shellcheck disable=SC1090
+    source "$PROXY"
+    echo "-- 走代理拉取 --"
+    if docker pull "$IMAGE"; then
+      echo "PULL_OK $IMAGE"
+    else
+      echo "PULL_FAILED（代理方式），尝试不走代理直拉"
+      unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY
+      docker pull "$IMAGE" && echo "PULL_OK_DIRECT $IMAGE" || echo "PULL_FAILED_DIRECT $IMAGE"
+    fi
+  )
+  echo "-- 拉取后 --"
+  docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E "vllm-ascend:v0\.23" || echo "(仍无 v0.23 镜像)"
+  df -h /home | tail -1
+  df -h / | tail -1
+
+  echo
+  echo "### 完成：事件对照结果见上；镜像拉取结果见 PULL_OK / PULL_FAILED。请 push 回本仓，日志在 $OUT"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 

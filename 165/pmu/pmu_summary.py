@@ -19,7 +19,12 @@ COLS = ["case", "duration_s", "cycles", "retired", "inst", "ipc",
 def load(run_dir: Path) -> list[dict]:
     rows = []
     for p in sorted(run_dir.glob("pmu_*.json")):
+        if p.name == "pmu_result.json":
+            continue
         d = json.loads(p.read_text())
+        if "counts" not in d:
+            print(f"skip {p.name}: not a pmu result file", file=sys.stderr)
+            continue
         c = dict(zip(d["events"], d["counts"]))
         rows.append({
             "case": p.stem[len("pmu_"):],
