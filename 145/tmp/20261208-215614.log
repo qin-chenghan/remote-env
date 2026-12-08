@@ -1,0 +1,65 @@
+### server: 145 (只读)
+### time:   2026-12-08T13:56:14Z
+== enqueue->dequeue (flow s/f 配对) ==
+  配对数 72260
+  中位 5.5 us  p90 6.5  p99 8.2  max 1177.2  合计 0.420 s
+
+== 关键算子的设备等待占比（样本步内）==
+  vllm::moe_forward_shared     合计    2.025 ms, 子事件覆盖    1.152 ms (56.9%), 等待    0.873 ms (43.1%)
+  vllm::mla_forward            合计    1.369 ms, 子事件覆盖    0.672 ms (49.1%), 等待    0.697 ms (50.9%)
+
+== vllm::moe_forward_shared 内部 Top ==
+    14.977 ms     50 次 avg    299.5 us  npu::npu_moe_distribute_dispatch_v2
+    13.393 ms     50 次 avg    267.9 us  npu::npu_moe_distribute_combine_v2
+     9.255 ms    300 次 avg     30.9 us  Event::record
+     5.000 ms     50 次 avg    100.0 us  npu::npu_grouped_matmul_swiglu_quant_v2
+     2.846 ms    100 次 avg     28.5 us  npu::npu_dynamic_mx_quant
+     2.530 ms    100 次 avg     25.3 us  npu::npu_quant_matmul
+     1.280 ms     50 次 avg     25.6 us  aten::linear
+     1.278 ms     50 次 avg     25.6 us  npu::npu_grouped_matmul
+     1.250 ms     50 次 avg     25.0 us  npu::npu_moe_gating_top_k
+     1.091 ms    150 次 avg      7.3 us  aten::to
+     1.029 ms     50 次 avg     20.6 us  npu::npu_swiglu
+     0.728 ms    300 次 avg      2.4 us  destroy_event
+
+== 同步/device 拷贝相关 ==
+  Event::synchronize                   402 次  incl    0.013 s
+  aten::copy_                        18072 次  incl    0.217 s
+  aten::_to_copy                      5677 次  incl    0.092 s
+  aten::to                           11191 次  incl    0.091 s
+  npu::npu_dynamic_mx_quant           3180 次  incl    0.088 s
+  Dequeue@aclnnDynamicMxQuantV3       3180 次  incl    0.013 s
+  npu::npu_quant_matmul               2625 次  incl    0.064 s
+  npu::npu_rms_norm                   2030 次  incl    0.051 s
+
+== aten::copy_ 的 device 推断（用同名 X 事件的 fwd/tid）==
+  (tid, Fwd thread id) 分布 Top8: [((50929, 0), 18072)]
+
+== 每步（中位 4.7ms）里耗时 >100us 的算子 ==
+     3.626 ms  npu_fx_compiler inference
+     1.991 ms  vllm::moe_forward_shared
+     0.969 ms  vllm::mla_forward
+     0.313 ms  npu::npu_moe_distribute_dispatch_v2
+     0.278 ms  npu::npu_moe_distribute_combine_v2
+     0.102 ms  npu::npu_grouped_matmul_swiglu_quant_v2
+     0.047 ms  aten::_foreach_add
+     0.037 ms  npu::npu_mla_prolog_v3
+     0.035 ms  npu::npu_rms_norm
+     0.035 ms  Event::record
+     0.035 ms  Event::record
+     0.033 ms  vllm::unquantized_gemm
+     0.033 ms  _C_ascend::npu_add_rms_norm_bias
+     0.033 ms  Event::record
+     0.033 ms  npu::npu_dynamic_mx_quant
+     0.030 ms  Event::record
+     0.027 ms  npu::npu_grouped_matmul
+     0.026 ms  npu::npu_dynamic_mx_quant
+     0.026 ms  aten::linear
+     0.026 ms  Event::record
+     0.026 ms  npu::npu_rms_norm
+     0.026 ms  npu::npu_kv_quant_sparse_flash_attention
+     0.026 ms  Event::record
+     0.025 ms  aten::linear
+     0.025 ms  npu::npu_rms_norm
+
+### exit: 0
