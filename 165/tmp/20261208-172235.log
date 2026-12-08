@@ -1,0 +1,18 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-08T09:22:35Z
+### script: 165 通过代理下载并导入 quay.io/ascend/vllm-ascend:v0.23.0-openeuler（写入，仅新增镜像）
+
+== 0. 前置 ==
+/dev/mapper/openeuler-home  6.9T  5.7T  932G   87% /home
+
+== 1. 下载并打包（走 set_proxy.sh 代理）==
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+proxy vars: https_proxy http_proxy 
+[pull] proxy: http=http://141.1.20.184:3129 https=http://141.1.20.184:3129
+[pull] quay.io/ascend/vllm-ascend:v0.23.0-openeuler [arm64] layers=16 total=6.89 GB
+[pull]   retry 1: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)>
+[pull]   retry 2: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)>
+[pull]   retry 3: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)>
+[pull]   retry 4: URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1007)>
