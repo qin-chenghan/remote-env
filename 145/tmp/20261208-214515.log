@@ -1,0 +1,108 @@
+### server: 145 (只读)
+### time:   2026-12-08T13:45:15Z
+
+-rw-r--r--. 1 root root 123008100 Dec  8 21:25 /home/qch/docs/trace/trace_view.json
+
+== 元数据 (ph=M) ==
+  process_name tid=0 name=None args={'name': 'Python'}
+  process_labels tid=0 name=None args={'labels': 'CPU'}
+  process_sort_index tid=0 name=None args={'sort_index': 0}
+  thread_name tid=50929 name=None args={'name': 'Thread 50929'}
+  thread_sort_index tid=50929 name=None args={'sort_index': 50929}
+  thread_name tid=50965 name=None args={'name': 'Thread 50965'}
+  thread_sort_index tid=50965 name=None args={'sort_index': 51349}
+  thread_name tid=51348 name=None args={'name': 'Thread 51348'}
+  thread_sort_index tid=51348 name=None args={'sort_index': 51348}
+
+X events 565683
+tid 分布: [(50929, 493153), (50965, 72260), (51348, 270)]
+
+== 自耗时 Top30 ==
+  self_s     share      count     avg_us     name
+       2.683      31.3%       410    6544.2  npu_fx_compiler inference
+       0.125       1.5%     18072       6.9  aten::copy_
+       0.105       1.2%      4947      21.3  aten::index
+       0.077       0.9%     33943       2.3  aten::slice
+       0.044       0.5%     12462       3.5  Dequeue@aclnnInplaceCopy
+       0.039       0.5%     11191       3.5  aten::to
+       0.039       0.5%      5491       7.1  Event::record
+       0.025       0.3%      1410      17.9  aten::clone
+       0.023       0.3%      3909       5.8  aten::fill_
+       0.023       0.3%      1882      12.0  aten::where
+       0.017       0.2%       262      66.4  aten::scatter_
+       0.016       0.2%      1612      10.2  aten::add
+       0.016       0.2%       135     117.0  aten::index_put_
+       0.015       0.2%      1344      11.1  aten::argmax
+       0.015       0.2%      2398       6.1  aten::pin_memory
+       0.013       0.2%       402      33.3  Event::synchronize
+       0.013       0.2%      1830       7.2  aten::linear
+       0.013       0.2%      4947       2.6  Dequeue@aclnnIndex
+       0.013       0.1%      3180       4.0  Dequeue@aclnnDynamicMxQuantV3
+       0.012       0.1%       810      15.0  aten::add_
+       0.011       0.1%       780      13.7  Dequeue@aclnnGroupedMatmulSwigluQuantV2
+       0.010       0.1%      2030       5.1  npu::npu_rms_norm
+       0.010       0.1%      6705       1.5  aten::unsqueeze
+       0.010       0.1%      2030       4.7  Dequeue@aclnnRmsNorm
+       0.009       0.1%       671      13.6  aten::ge
+       0.009       0.1%       941       9.4  aten::masked_fill_
+       0.008       0.1%       405      21.0  aten::gather
+       0.008       0.1%       780      10.7  Dequeue@aclnnForeachAddListV2
+       0.008       0.1%      1485       5.6  aten::scalar_tensor
+       0.007       0.1%       673      10.9  aten::gt
+
+== 计数 Top30 ==
+     78589  avg       2.7 us  total    0.215 s  empty_tensor
+     45666  avg       1.2 us  total    0.055 s  aten::as_strided
+     33943  avg       2.6 us  total    0.087 s  aten::slice
+     26845  avg       1.6 us  total    0.043 s  aten::view
+     18072  avg      12.0 us  total    0.217 s  aten::copy_
+     15817  avg       3.1 us  total    0.049 s  aten::empty
+     12462  avg       4.0 us  total    0.050 s  aclnnInplaceCopy
+     12462  avg       3.5 us  total    0.044 s  Dequeue@aclnnInplaceCopy
+     12462  avg       3.4 us  total    0.042 s  Enqueue@aclnnInplaceCopy
+     11191  avg       8.1 us  total    0.091 s  aten::to
+      7023  avg       4.4 us  total    0.031 s  aten::empty_strided
+      6800  avg       0.8 us  total    0.005 s  Dequeue@record_event
+      6800  avg       4.2 us  total    0.029 s  Enqueue@record_event
+      6791  avg       2.6 us  total    0.017 s  aten::reshape
+      6705  avg       2.3 us  total    0.016 s  aten::unsqueeze
+      6665  avg       4.9 us  total    0.033 s  record_event
+      5677  avg      16.1 us  total    0.092 s  aten::_to_copy
+      5491  avg      33.1 us  total    0.182 s  Event::record
+      5215  avg       0.7 us  total    0.004 s  Dequeue@destroy_event
+      5215  avg       2.0 us  total    0.010 s  Enqueue@destroy_event
+      5080  avg       2.9 us  total    0.015 s  destroy_event
+      4947  avg       4.0 us  total    0.020 s  aclnnIndex
+      4947  avg      21.3 us  total    0.105 s  aten::index
+      4947  avg       2.6 us  total    0.013 s  Dequeue@aclnnIndex
+      4947  avg       3.5 us  total    0.017 s  Enqueue@aclnnIndex
+      3909  avg       9.6 us  total    0.037 s  aten::fill_
+      3506  avg       3.9 us  total    0.014 s  aclnnInplaceFillScalar
+      3506  avg       1.9 us  total    0.007 s  Dequeue@aclnnInplaceFillScalar
+      3506  avg       3.4 us  total    0.012 s  Enqueue@aclnnInplaceFillScalar
+      3390  avg       4.0 us  total    0.014 s  aclnnMatmul
+
+== 每线程（主线程附近）忙/闲 ==
+  tid=50929 events=493153 span 4.19s busy 3.41s (81.4%)
+  tid=50965 events=72260 span 4.18s busy 0.20s (4.9%)
+  tid=51348 events=270 span 3.90s busy 0.00s (0.0%)
+
+== 同线程空档 ==
+  总空档 0.712 s（96905 段）；最大 5 段: ['102489.5', '8983.0', '1718.5', '1333.0', '809.5'] us
+
+== flow (s/f) 与 async 队列 ==
+  async 相关事件 289040
+     144520 enqueue_to_dequeue
+      12462 Dequeue@aclnnInplaceCopy
+      12462 Enqueue@aclnnInplaceCopy
+       6800 Dequeue@record_event
+       6800 Enqueue@record_event
+       5215 Dequeue@destroy_event
+       5215 Enqueue@destroy_event
+       4947 Dequeue@aclnnIndex
+       4947 Enqueue@aclnnIndex
+       3506 Dequeue@aclnnInplaceFillScalar
+       3506 Enqueue@aclnnInplaceFillScalar
+       3390 Dequeue@aclnnMatmul
+
+### exit: 0
