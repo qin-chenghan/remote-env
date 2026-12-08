@@ -10,7 +10,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-TRACE=/home/qch/tmp/trace_view.json
+TRACE=/home/qch/tools/remote-env/145/tmp/trace_view.json
 
 {
   echo "### server: 145 (只读)"
@@ -19,7 +19,8 @@ TRACE=/home/qch/tmp/trace_view.json
   echo
   echo "== 定位 trace =="
   ls -la "$TRACE" 2>&1 || true
-  find /home /workspace /root -maxdepth 6 -name 'trace_view.json' -printf '%s %p\n' 2>/dev/null | head
+  ls -la /home/qch/tools/remote-env/145/tmp/ 2>&1 | tail -20
+  command -v zstd gzip jq 2>&1
 
   echo
   echo "== python =="
