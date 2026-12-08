@@ -1,0 +1,18 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-08T14:09:21Z
+### script: 165 下载进度检查 + 清理重复下载进程
+
+== 1. 正在运行的下载进程 ==
+  #1 pid=777 已运行=65-11:21:31
+只有一个下载进程，正常，不处理
+
+== 2. 下载进度 ==
+尚未创建下载目录 /home/qch/images/vllm-ascend-v0.23.0-openeuler.tar.blobs
+-- 10 秒内正在下载的层增长量 --
+
+== 3. 打包文件与镜像 ==
+尚未生成打包文件（全部层下载完成后才会生成）
+镜像尚未导入
+
+### 完成：请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261208-220921.log
