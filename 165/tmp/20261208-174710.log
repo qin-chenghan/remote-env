@@ -1,0 +1,44 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-08T09:47:10Z
+### script: 165 经代理从镜像站 quay.nju.edu.cn 下载并导入 quay.io/ascend/vllm-ascend:v0.23.0-openeuler（写入，仅新增镜像）
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
++ export PULL_INSECURE_PROXY=1
++ PULL_INSECURE_PROXY=1
++ echo
+
++ echo '== 0. 前置 =='
+== 0. 前置 ==
++ df -h /home
++ tail -1
+/dev/mapper/openeuler-home  6.9T  5.7T  932G   87% /home
++ mkdir -p /home/qch/images /home/qch/images/.probe
++ docker images --format '{{.Repository}}:{{.Tag}}'
++ grep -qx quay.io/ascend/vllm-ascend:v0.23.0-openeuler
++ echo
+
++ echo '== 1. 镜像站是否有该标签（走代理）=='
+== 1. 镜像站是否有该标签（走代理）==
++ BASE=https://quay.nju.edu.cn/v2/ascend/vllm-ascend
+++ curl -s -o /home/qch/images/.probe/token.json -w '%{http_code}' --max-time 30 'https://quay.nju.edu.cn/v2/auth?service=quay.nju.edu.cn&scope=repository:ascend/vllm-ascend:pull'
++ code=000
++ echo 'auth http=000'
+auth http=000
+++ python3 -c 'import json;print(json.load(open('\''/home/qch/images/.probe/token.json'\'')).get('\''token'\'','\'''\''))'
++ TOK=
++ '[' -z '' ']'
++ TOK=
++ ACC_IDX='application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json'
++ ACC_MAN='application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'
+++ curl -s -o /home/qch/images/.probe/index.json -w '%{http_code}' --max-time 30 -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' https://quay.nju.edu.cn/v2/ascend/vllm-ascend/manifests/v0.23.0-openeuler
++ code=000
+++ wc -c
+./cmd.sh:行61: /home/qch/images/.probe/index.json: No such file or directory
++ echo 'index http=000 size= 字节'
+index http=000 size= 字节
++ '[' 000 = 200 ']'
++ echo '镜像站无此标签或不可达：TAG_FAILED v0.23.0-openeuler'
+镜像站无此标签或不可达：TAG_FAILED v0.23.0-openeuler
++ rm -rf /home/qch/images/.probe
++ exit 3
