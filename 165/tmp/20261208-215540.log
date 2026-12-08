@@ -1,0 +1,66 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-08T13:55:40Z
+### script: 165 经代理从镜像站下载并导入 quay.io/ascend/vllm-ascend:v0.23.0-openeuler（写入，仅新增镜像）
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
++ export PULL_INSECURE_PROXY=1
++ PULL_INSECURE_PROXY=1
++ echo
+
++ echo '== 0. 前置 =='
+== 0. 前置 ==
++ df -h /home
++ tail -1
+/dev/mapper/openeuler-home  6.9T  5.7T  932G   87% /home
++ mkdir -p /home/qch/images /home/qch/images/.probe
++ docker images --format '{{.Repository}}:{{.Tag}}'
++ grep -qx quay.io/ascend/vllm-ascend:v0.23.0-openeuler
++ echo
+
++ echo '== 1. 取清单（镜像站，经代理，curl -k）=='
+== 1. 取清单（镜像站，经代理，curl -k）==
++ BASE=https://quay.nju.edu.cn/v2/ascend/vllm-ascend
++ curl -k -sS --max-time 30 -o /home/qch/images/.probe/index.json -w 'index http=%{http_code}\n' -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' https://quay.nju.edu.cn/v2/ascend/vllm-ascend/manifests/v0.23.0-openeuler
+index http=200
++ read -r ARM
+++ python3 - /home/qch/images/.probe/index.json
++ '[' sha256:6c183dfa86cf13ea5fa54ac8f0bcf7316c5b91e7f9774c26dc282dfd94da8ef9 '!=' - ']'
++ curl -k -sS --max-time 30 -o /home/qch/images/.probe/manifest.json -H 'Accept: application/vnd.oci.image.manifest.v1+json' https://quay.nju.edu.cn/v2/ascend/vllm-ascend/manifests/sha256:6c183dfa86cf13ea5fa54ac8f0bcf7316c5b91e7f9774c26dc282dfd94da8ef9
++ read -r DG SIZE NL TOTAL
+++ python3 - /home/qch/images/.probe/manifest.json
+++ awk -v t=6890072296 'BEGIN{printf "%.2f GB", t/1e9}'
++ echo '层数=16 压缩总量=6.89 GB'
+层数=16 压缩总量=6.89 GB
+++ awk -v s=64353533 'BEGIN{printf "%.1f MB", s/1e6}'
++ echo '测速层=sha256:c72f1b2d951b 大小=64.4 MB'
+测速层=sha256:c72f1b2d951b 大小=64.4 MB
++ echo
+
++ echo '== 2. 限时测速（60 秒）=='
+== 2. 限时测速（60 秒）==
++ curl -k -sS --max-time 60 -o /home/qch/images/.probe/layer.bin -w 'http=%{http_code} 已传=%{size_download} 字节 速度=%{speed_download} B/s 耗时=%{time_total}s\n' https://quay.nju.edu.cn/v2/ascend/vllm-ascend/blobs/sha256:c72f1b2d951bbedfc100e5dfb4103fd71d17cc045543d29f92c79a65f9a85064
++ sed 's/^/   /'
+   http=200 已传=64353533 字节 速度=1530100 B/s 耗时=42.058358s
+++ wc -c
++ GOT=64353533
+++ awk -v g=64353533 'BEGIN{printf "%.1f MB", g/1e6}'
+++ awk -v g=64353533 'BEGIN{printf "%.2f", g/60/1e6}'
++ echo '60 秒内实得 64.4 MB，约 1.07 MB/s'
+60 秒内实得 64.4 MB，约 1.07 MB/s
++ '[' 64353533 -ge 64353533 ']'
++ echo SPEED_OK
+SPEED_OK
++ rm -rf /home/qch/images/.probe
++ echo
+
++ echo '== 3. 全量下载并打包（镜像站，经代理）=='
+== 3. 全量下载并打包（镜像站，经代理）==
++ python3 /home/qch/tools/remote-env/165/pmu/image_pull.py --registry quay.nju.edu.cn --image quay.io/ascend/vllm-ascend:v0.23.0-openeuler --out /home/qch/images/vllm-ascend-v0.23.0-openeuler.tar --arch arm64
+[pull] proxy: http=http://141.1.20.184:3129 https=http://141.1.20.184:3129
+[pull] TLS certificate verification disabled (PULL_INSECURE_PROXY=1); sha256 digests still enforced
+[pull] registry quay.nju.edu.cn has no auth endpoint; pulling anonymously
+[pull] quay.io/ascend/vllm-ascend:v0.23.0-openeuler [arm64] layers=16 total=6.89 GB
+[pull]   cached cb25ae391cad
+[pull]   015437fd763c 0.00/0.00 GB  10.1 MB/s
+[pull]   930a4a205e61 0.27/4.28 GB  1.4 MB/s
