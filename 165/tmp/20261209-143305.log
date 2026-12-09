@@ -1,0 +1,35 @@
+### server: 165
+### time:   2026-12-09T06:33:05Z
+### script: 在 165 上构建昇腾版 liblitehost.so
+
+== 1. 解压源码 ==
+解压到 /home/qch/scripts/litehost_ascend
+总用量 24
+drwxr-xr-x 2 root root  4096 12月  9 14:33 .
+drwxr-xr-x 7 root root  4096 12月  9 14:33 ..
+-rw-r--r-- 1  501 games 8073 12月  9 14:28 build_ascend.py
+-rw-r--r-- 1  501 games 3288 11月 19 14:57 litehost.c
+-rw-r--r-- 1  501 games  407 11月 19 14:57 litehost_internal.h
+
+== 2. 容器内编译 ==
+BUILD PASS: /home/qch/scripts/litehost_ascend/liblitehost.so
+version=0.4.0-compat
+Typed entries: aclrtSynchronizeStream, aclrtSynchronizeEvent, aclrtSynchronizeDevice
+
+== 3. 校验产物 ==
+-rwxr-xr-x 1 root root 72304 12月  9 14:33 /home/qch/scripts/litehost_ascend/liblitehost.so
+-- 导出符号（应含 aclrt* 与 litehost_*）--
+0000000000001fd0 T aclrtSynchronizeDevice
+0000000000001f60 T aclrtSynchronizeEvent
+0000000000001ef0 T aclrtSynchronizeStream
+0000000000000d00 T litehost_abi_version
+0000000000000d20 T litehost_begin
+0000000000000d10 T litehost_build_version
+0000000000000dd0 T litehost_end
+-- 哈希 --
+177c6cc0eeb444c2848fbfad52d9d8f656d5cb05c60a962b537639e3ede5ed87  /home/qch/scripts/litehost_ascend/liblitehost.so
+
+== 4. 删除仓里的 tgz ==
+已删除 /home/qch/tools/remote-env/165/pkg/litehost_ascend_src.tgz 并从索引移除
+
+### 完成。日志在 /home/qch/tools/remote-env/165/tmp/20261209-143305.log
