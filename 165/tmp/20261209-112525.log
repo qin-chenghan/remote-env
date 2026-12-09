@@ -1,0 +1,55 @@
+### server: 165
+### time:   2026-12-09T03:25:25Z
+### script: 165 PMU 打点验证（宿主探测 + 容器发请求）128/128
+
+== 0. 服务 ==
+health 200
+-- 宿主上的 rank0 进程 --
+3360324 VLLM::Worker_TP0
+
+== 1. 宿主上开计数器 ==
+[probe] counters on pid/tid 3360324
+{"pid": 3360324, "tid": 3360324}
+== 2. 容器内发请求（128/128）==
+bench rc=0
+P99 TPOT (ms):                           23.95     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           22.16     
+Median ITL (ms):                         21.46     
+P99 ITL (ms):                            24.79     
+==================================================
+
+== 3. 宿主上关计数器并出报告 ==
+{
+  "pid": 3360324,
+  "tid": 3360324,
+  "events": [
+    "cycles",
+    "retired",
+    "issued",
+    "fetch_latency"
+  ],
+  "counts": [
+    83229464468,
+    51813543710,
+    74950715452,
+    26438474
+  ],
+  "time_enabled_ns": 32486259780,
+  "time_running_ns": 32486259780,
+  "multiplexed": false,
+  "ipc": 0.6225384728976747,
+  "topdown": {
+    "retiring": 0.10375641214961245,
+    "badspec": 0.04633209302717501,
+    "backend_plus_frontend": 0.8499114948232126
+  },
+  "_note": "0x2011 \u5728 165 \u4e0d\u5b58\u5728\uff0cfrontend/backend \u672a\u62c6\u5206\uff1b\u63a5\u7ebf\u7528\u547d\u540d\u4e8b\u4ef6\u5bf9\u7167\u540e\u518d\u5b9a"
+}
+
+== 4. 服务侧指标 ==
+  output_throughput = 322.32773105150045
+  mean_ttft_ms = 249.11470647901297
+  mean_tpot_ms = 22.157204792959483
+
+### 完成。结果目录 /home/qch/pmu165/one_20261209-112525。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-112525.log
