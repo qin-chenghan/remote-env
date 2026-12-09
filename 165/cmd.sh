@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。确认手动给 165 的 vLLM 服务打 PMU 点的前提条件：
-#   1) 服务与日志位置；从日志解析 rank 0 的 worker pid；
-#   2) 该 pid 在宿主上是否可见、是不是主线程；
-#   3) 逐个事件单独采 2 秒，确认 0x0011/0x0008/0x001b/0x2012 有读数、0x2011 的情况；
-#   4) 找到 165 上换掉 0x2011 的候选事件（stall_frontend / if_is_stall 等）并试采。
+# Agent: 每次覆盖以下标记区间。
+# 本次：**只读**。上一轮发现容器没开 host pid 模式，rank0 pid=945 是容器内的号，
+#   宿主上 perf 采不到真实数据。这里查清：
+#   1) 宿主上哪些进程是 vLLM 的 worker（按命令行匹配，取得宿主的真实 pid/tid）；
+#   2) 容器内 pid 到宿主 pid 的映射（docker top 对照）；
+#   3) 用宿主的真实 pid 采一次，取对数（本次修正取值行）；
+#   4) 确认 rank 与宿主 pid 的对应关系（看哪个进程绑在哪些卡上）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,58 +19,44 @@ CT="${CT:-165-vllm023}"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 165 手动打点前提确认（只读）"
+  echo "### script: 165 宿主真实 pid 定位（只读）"
 
   echo
-  echo "== 1. 服务与日志 =="
-  docker ps --filter "name=$CT" --format '{{.Names}}\t{{.Status}}'
-  echo "-- 宿主上 vllm_serve.log 位置 --"
-  ls -la /home/qch/vllm_serve.log 2>/dev/null || echo "(宿主看不到，在容器内)"
-  echo "-- rank 0 的 worker 行 --"
-  docker exec "$CT" bash -lc 'grep -E "\(Worker pid=[0-9]+\).*rank=" /home/qch/vllm_serve.log 2>/dev/null | head -8' 2>/dev/null | cut -c1-170
+  echo "== 1. 容器 pid 模式 =="
+  docker inspect "$CT" --format 'PidMode=[{{.HostConfig.PidMode}}] IpcMode={{.HostConfig.IpcMode}} NetworkMode={{.HostConfig.NetworkMode}}'
 
   echo
-  echo "== 2. rank 0 的 pid 在宿主上是否可见 =="
-  docker exec "$CT" bash -lc '
-python3 - <<PY
-import re
-log = open("/home/qch/vllm_serve.log", errors="replace").read()
-found = {}
-for m in re.finditer(r"\(Worker pid=(\d+)\).*?\brank=(\d+)\b", log):
-    found.setdefault(int(m.group(2)), int(m.group(1)))
-print("rank->pid:", found)
-PY' 2>/dev/null
-  echo "-- 容器的 pid 命名空间是否与宿主相同（PidMode）--"
-  docker inspect "$CT" --format 'PidMode={{.HostConfig.PidMode}}' 2>/dev/null
+  echo "== 2. 宿主上 vLLM 相关进程（真实 pid）=="
+  ps -eo pid,ppid,nlwp,psr,args --sort=pid 2>/dev/null \
+    | grep -E "vllm.entrypoints.openai.api_server|multiprocessing|EngineCore" \
+    | grep -v grep | cut -c1-180 | head -20
 
   echo
-  echo "== 3. 逐个事件单独采 2 秒（采整个进程，验证事件可用）=="
-  PID0=$(docker exec "$CT" bash -lc '
-python3 - <<PY
-import re
-log = open("/home/qch/vllm_serve.log", errors="replace").read()
-found = {}
-for m in re.finditer(r"\(Worker pid=(\d+)\).*?\brank=(\d+)\b", log):
-    found.setdefault(int(m.group(2)), int(m.group(1)))
-print(found.get(0, ""))
-PY' 2>/dev/null | tr -d '\r')
-  echo "rank0 pid = ${PID0:-?}"
-  if [ -n "${PID0:-}" ] && [ -d "/proc/$PID0" ]; then
-    for ev in 0x0011 0x0008 0x001b 0x2011 0x2012 0x7005 0x7007 0x7008 0x7009; do
-      line=$(perf stat -p "$PID0" -e "armv8_pmuv3_0/event=${ev}/" -- sleep 2 2>&1 | grep -E "^\s*[0-9]" | head -1 | sed 's/  */ /g')
-      printf '  raw_%-8s %s\n' "$ev" "${line:-[无读数]}"
-    done
-    echo "-- 候选替代事件（用于替代缺失的 0x2011）--"
-    for ev in stall_frontend stall_backend if_is_stall exe_stall_cycle fetch_bubble; do
-      line=$(perf stat -p "$PID0" -e "$ev" -- sleep 2 2>&1 | grep -E "^\s*[0-9]" | head -1 | sed 's/  */ /g')
-      err=$(perf stat -p "$PID0" -e "$ev" -- sleep 1 2>&1 | grep -iE "not supported|syntax error|invalid" | head -1)
-      printf '  %-20s %s\n' "$ev" "${line:-$err}"
-    done
-  else
-    echo "rank0 pid 在宿主不可见（PidMode 可能不是 host），无法直接 perf -p"
-    echo "-- 容器内 perf 是否存在 --"
-    docker exec "$CT" bash -lc 'command -v perf && perf --version' 2>&1 | head -2
-  fi
+  echo "== 3. 容器内 pid 与宿主 pid 对照（docker top）=="
+  docker top "$CT" -eo pid,ppid,args 2>/dev/null | head -15 | cut -c1-150
+
+  echo
+  echo "== 4. 用宿主的 worker pid 采一次（取对数）=="
+  # 宿主上 rank 0 的 worker：ppid 是 EngineCore，命令行含 resource_tracker 或 multiprocessing spawn
+  HOSTPIDS=$(ps -eo pid,args 2>/dev/null | grep -E "multiprocessing.spawn|from multiprocessing" | grep -v grep | awk '{print $1}' | head -8)
+  echo "候选宿主 pid: $HOSTPIDS"
+  for p in $HOSTPIDS; do
+    et=$(ps -o etime= -p "$p" 2>/dev/null | tr -d ' ')
+    nlwp=$(ps -o nlwp= -p "$p" 2>/dev/null | tr -d ' ')
+    args=$(ps -o args= -p "$p" 2>/dev/null | cut -c1-90)
+    echo "  pid=$p threads=$nlwp 已运行=$et  $args"
+  done
+
+  echo
+  echo "-- 对每个候选 pid 各采 1 秒周期数（对数）--"
+  for p in $HOSTPIDS; do
+    v=$(perf stat -p "$p" -e cycles -- sleep 1 2>&1 | grep -E "cycles" | head -1 | sed 's/  */ /g')
+    printf '  pid=%-8s %s\n' "$p" "${v:-[采不到]}"
+  done
+
+  echo
+  echo "== 5. 容器内看 rank 与 pid（容器内视角，配合 docker top 换算）=="
+  docker exec "$CT" bash -lc 'ps -eo pid,ppid,args | grep -E "[v]llm|[m]ultiprocessing|[E]ngineCore" | head -10' 2>/dev/null | cut -c1-150
 
   echo
   echo "### 完成：只读。请 push 回本仓，日志在 $OUT"
