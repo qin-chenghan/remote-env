@@ -1,0 +1,39 @@
+### server: 165
+### time:   2026-12-09T03:51:09Z
+### script: 昇腾同步接口摸底（只读）
+
+== 1. ACL runtime 头文件位置 ==
+-- include 目录 --
+/usr/local/Ascend/ascend-toolkit/latest/aarch64-linux/include
+/usr/local/Ascend/ascend-toolkit/latest/arm64-linux/include
+/usr/local/Ascend/ascend-toolkit/latest/asc/include
+/usr/local/Ascend/ascend-toolkit/latest/opp/include
+/usr/local/Ascend/ascend-toolkit/latest/runtime/include
+
+== 2. 头文件里的同步函数声明 ==
+头文件: /usr/local/Ascend/cann-9.1.0/aarch64-linux/include/acl/acl_rt.h
+1584:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeDevice(void);
+1593:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeDeviceWithTimeout(int32_t timeout);
+1670: *  the user must ensure that the tasks involved in the aclrtSynchronizeEvent
+1679: * @see aclrtCreateEvent | aclrtSynchronizeEvent | aclrtStreamWaitEvent
+1757:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeEvent(aclrtEvent event);
+1770:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeEventWithTimeout(aclrtEvent event, int32_t timeout);
+1783: * @see aclrtCreateEvent | aclrtRecordEvent | aclrtSynchronizeStream
+1797: * @see aclrtCreateEvent | aclrtRecordEvent | aclrtSynchronizeStream
+2230: *  be sure to call the aclrtSynchronizeStream interface to ensure that
+2247: * @see aclrtSynchronizeStream
+2287: *  (e.g., aclrtSynchronizeStream) if the filled memory is to be used immediately.
+2303: * @see aclrtSynchronizeStream
+
+== 3. libascendcl.so 导出的同步符号 ==
+库: /usr/local/Ascend/cann-9.1.0/aarch64-linux/devlib/libascendcl.so
+000000000000a760 T aclrtSynchronizeDevice
+000000000000a788 T aclrtSynchronizeDeviceWithTimeout
+000000000000a990 T aclrtSynchronizeEvent
+000000000000a9b8 T aclrtSynchronizeEventWithTimeout
+000000000000b280 T aclrtSynchronizeStream
+000000000000b2a8 T aclrtSynchronizeStreamWithTimeout
+
+== 4. 头文件里这些函数的参数（看 arity）==
+
+### 完成：只读。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-115109.log
