@@ -1,0 +1,45 @@
+### server: 165
+### time:   2026-12-09T06:43:44Z
+### script: 查 litehost.so 的符号属性（只读）
+
+== 1. 导出符号详情 ==
+    14: 0000000000001fd0    92 FUNC    GLOBAL DEFAULT   11 aclrtSynchronizeDevice
+    20: 0000000000001f60   108 FUNC    GLOBAL DEFAULT   11 aclrtSynchronizeEvent
+    30: 0000000000001ef0   104 FUNC    GLOBAL DEFAULT   11 aclrtSynchronizeStream
+    75: 00000000000200c0     8 OBJECT  LOCAL  DEFAULT   23 _ZZ27wrap_aclrtSynchronizeStreamE1p
+    76: 00000000000200c8     8 OBJECT  LOCAL  DEFAULT   23 _ZZ26wrap_aclrtSynchronizeEventE1p
+    77: 00000000000200d0     8 OBJECT  LOCAL  DEFAULT   23 _ZZ27wrap_aclrtSynchronizeDeviceE1p
+
+== 2. 动态符号表 ==
+    14: 0000000000001fd0    92 FUNC    GLOBAL DEFAULT   11 aclrtSynchronizeDevice
+    20: 0000000000001f60   108 FUNC    GLOBAL DEFAULT   11 aclrtSynchronizeEvent
+    30: 0000000000001ef0   104 FUNC    GLOBAL DEFAULT   11 aclrtSynchronizeStream
+
+== 3. 版本段 ==
+
+Version symbols section '.gnu.version' contains 33 entries:
+ Addr: 0x000000000000086c  Offset: 0x0000086c  Link: 3 (.dynsym)
+  000:   0 (*本地*)       0 (*本地*)       0 (*本地*)       2 (GLIBC_2.17) 
+  004:   2 (GLIBC_2.17)    2 (GLIBC_2.17)    2 (GLIBC_2.17)    3 (GLIBC_2.34) 
+  008:   1 (*全局*)      1 (*全局*)      2 (GLIBC_2.17)    1 (*全局*)   
+  00c:   1 (*全局*)      1 (*全局*)      1 (*全局*)      1 (*全局*)   
+  010:   1 (*全局*)      1 (*全局*)      1 (*全局*)      1 (*全局*)   
+  014:   1 (*全局*)      1 (*全局*)      1 (*全局*)      1 (*全局*)   
+  018:   1 (*全局*)      1 (*全局*)      1 (*全局*)      1 (*全局*)   
+  01c:   1 (*全局*)      1 (*全局*)      1 (*全局*)      1 (*全局*)   
+  020:   1 (*全局*)   
+
+Version needs section '.gnu.version_r' contains 1 entry:
+
+== 4. 依赖 ==
+ 0x0000000000000001 (NEEDED)             共享库：[libstdc++.so.6]
+ 0x0000000000000001 (NEEDED)             共享库：[libm.so.6]
+ 0x0000000000000001 (NEEDED)             共享库：[libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             共享库：[libc.so.6]
+
+== 5. 运行时绑定（LD_DEBUG=bindings 只看 aclrt）==
+    398930:	binding file /home/qch/scripts/litehost_ascend/liblitehost.so [0] to /usr/lib64/libc.so.6 [0]: normal symbol `__cxa_finalize' [GLIBC_2.17]
+    398930:	binding file /home/qch/scripts/litehost_ascend/liblitehost.so [0] to /usr/lib64/libc.so.6 [0]: normal symbol `stderr' [GLIBC_2.17]
+    398930:	binding file /home/qch/scripts/litehost_ascend/liblitehost.so [0] to /usr/lib64/libc.so.6 [0]: normal symbol `__cxa_finalize' [GLIBC_2.17]
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261209-144344.log
