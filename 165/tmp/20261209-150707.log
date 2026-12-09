@@ -1,0 +1,45 @@
+### server: 165
+### time:   2026-12-09T07:07:07Z
+### script: 摸清昇腾 worker 结构（只读）
+
+== 1. vllm_ascend 里的 worker 类 ==
+vllm_ascend: /vllm-workspace/vllm-ascend/vllm_ascend
+/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py
+-- 类定义 --
+/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py:89:class NPUWorker(WorkerBase):
+
+== 2. vLLM 主包里 Worker 与 annotate_profile ==
+vllm: /vllm-workspace/vllm/vllm
+-- v1/worker/gpu_worker.py 的 Worker 类 --
+117:class Worker(WorkerBase):
+-- annotate_profile 定义与引用 --
+/vllm-workspace/vllm/vllm/v1/worker/gpu_worker.py:773:    def annotate_profile(self, scheduler_output):
+/vllm-workspace/vllm/vllm/v1/worker/gpu_worker.py:865:        with self.annotate_profile(scheduler_output):
+
+== 3. execute_model 的结构（找可插入的外层位置）==
+文件: /vllm-workspace/vllm/vllm/v1/worker/gpu_worker.py
+773:    def annotate_profile(self, scheduler_output):
+800:    def sample_tokens(
+806:    def execute_model(
+865:        with self.annotate_profile(scheduler_output):
+866:            output = self.model_runner.execute_model(
+-- annotate_profile 上下文内容 --
+773:    def annotate_profile(self, scheduler_output):
+774-        # add trace annotation so that we can easily distinguish
+775-        # context/generation request numbers in each iteration.
+776-        # A context request is a request that has not yet generated any tokens
+777-        if not self.profiler:
+778-            return nullcontext()
+779-
+780-        self.profiler.step()
+781-
+782-        iteration_details = compute_iteration_details(scheduler_output)
+783-
+784-        annotation = "".join(
+785-            [
+
+== 4. vllm_ascend 是否覆盖了 execute_model ==
+/vllm-workspace/vllm-ascend/vllm_ascend/worker/worker.py:611:    def execute_model(
+/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py:1950:    def execute_model(
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261209-150707.log
