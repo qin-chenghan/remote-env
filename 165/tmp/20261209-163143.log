@@ -1,0 +1,88 @@
+### server: 165
+### time:   2026-12-09T08:31:43Z
+### script: 165 全 9 case 采集（litehost 窗口 + PMU + 服务侧）
+
+== 0. 服务状态 ==
+health 200
+
+== 1. 确认 litehost 窗口已启用（worker-cls）==
+4
+
+== 2. 逐 case 采集 ==
+---- bs8_in128_out128 ----
+Median ITL (ms):                         21.52     
+P99 ITL (ms):                            29.75     
+==================================================
+  done bs8_in128_out128
+---- bs8_in128_out1024 ----
+Median ITL (ms):                         21.71     
+P99 ITL (ms):                            23.16     
+==================================================
+  done bs8_in128_out1024
+---- bs8_in128_out2048 ----
+Median ITL (ms):                         22.20     
+P99 ITL (ms):                            23.53     
+==================================================
+  done bs8_in128_out2048
+---- bs8_in1024_out128 ----
+Median ITL (ms):                         22.16     
+P99 ITL (ms):                            185.84    
+==================================================
+  done bs8_in1024_out128
+---- bs8_in1024_out1024 ----
+Median ITL (ms):                         22.66     
+P99 ITL (ms):                            23.92     
+==================================================
+  done bs8_in1024_out1024
+---- bs8_in1024_out2048 ----
+Median ITL (ms):                         23.13     
+P99 ITL (ms):                            24.33     
+==================================================
+  done bs8_in1024_out2048
+---- bs8_in2048_out128 ----
+Median ITL (ms):                         23.05     
+P99 ITL (ms):                            220.55    
+==================================================
+  done bs8_in2048_out128
+---- bs8_in2048_out1024 ----
+Median ITL (ms):                         23.45     
+P99 ITL (ms):                            25.67     
+==================================================
+  done bs8_in2048_out1024
+---- bs8_in2048_out2048 ----
+Median ITL (ms):                         23.78     
+P99 ITL (ms):                            25.03     
+==================================================
+  done bs8_in2048_out2048
+
+== 3. 汇总窗口数据（整段，按 token 数分组）==
+窗口文件: /home/qch/litehost_npu_20261209-160721.jsonl
+rank0 步数: 146414
+tokens 分布（前 8）:
+  tokens=    8 步=135354 wall= 21.775ms S=  5.678ms H= 16.097ms
+  tokens=    4 步= 9721 wall= 20.349ms S=  4.679ms H= 15.671ms
+  tokens= 2048 步=  455 wall=181.603ms S=  0.019ms H=181.585ms
+  tokens=    7 步=  166 wall= 21.868ms S=  5.346ms H= 16.522ms
+  tokens=    6 步=  101 wall= 22.610ms S=  5.308ms H= 17.302ms
+  tokens=    5 步=   77 wall= 21.592ms S=  4.664ms H= 16.928ms
+  tokens=    0 步=   49 wall=  0.450ms S=  0.008ms H=  0.443ms
+  tokens= 1029 步=   36 wall=181.946ms S=  0.006ms H=181.940ms
+合计: 步=146414 tokens=2255736 H=2474.310s S=816.139s
+decode(tokens=8): 步=135354 wall=21.775ms S=5.678ms H=16.097ms H/token=2.0121ms S占比=26.1%
+
+== 4. 服务侧指标汇总 ==
+bs8_in1024_out1024: ttft=586.7ms tpot=23.03ms 吞吐=327.3 t/s 耗时=0.0s
+bs8_in1024_out128: ttft=592.6ms tpot=25.33ms 吞吐=260.8 t/s 耗时=0.0s
+bs8_in1024_out2048: ttft=559.8ms tpot=23.33ms 吞吐=327.0 t/s 耗时=0.0s
+bs8_in128_out1024: ttft=323.4ms tpot=21.88ms 吞吐=347.6 t/s 耗时=0.0s
+bs8_in128_out128: ttft=309.9ms tpot=22.82ms 吞吐=308.3 t/s 耗时=0.0s
+bs8_in128_out2048: ttft=312.3ms tpot=22.28ms 吞吐=343.8 t/s 耗时=0.0s
+bs8_in2048_out1024: ttft=924.0ms tpot=24.16ms 吞吐=308.6 t/s 耗时=0.0s
+bs8_in2048_out128: ttft=844.1ms tpot=29.61ms 吞吐=216.4 t/s 耗时=0.0s
+bs8_in2048_out2048: ttft=951.2ms tpot=24.13ms 吞吐=314.1 t/s 耗时=0.0s
+
+== 5. 打包到仓 ==
+-rw-r--r-- 1 root root 2593 Dec  9 09:33 /tmp/pmu165.tgz
+已复制到 /home/qch/tools/remote-env/165/deliver
+
+### 完成。结果 /home/qch/pmu165_9c_20261209-163143；打包 /home/qch/tools/remote-env/165/deliver/pmu165.tgz。日志在 /home/qch/tools/remote-env/165/tmp/20261209-163143.log
