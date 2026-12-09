@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**（重编 .so + 重启服务）。
-#   上次只拦了不带超时的 aclrtSynchronize*，S 几乎为 0。torch_npu 内部走的是
-#   aclrtSynchronize*WithTimeout，真正等设备在那里。这次 6 个符号全拦，重跑看 S 是否出现。
+# 本次：**只读**。分析已采集的窗口数据，看每步处理的 token 数分布：
+#   1) scheduled_tokens 的分布（prefill 步 vs decode 步各多少）；
+#   2) 按 token 数归一后的 H（H ÷ tokens）；
+#   3) 逐步的 wall/S 与 token 数的关系。
+#   用来判断"每步 H"是否和 32 同口径。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -10,79 +12,60 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT="${CT:-165-vllm023}"
-CANNR=/usr/local/Ascend/cann-9.1.0
-DEST=/home/qch/scripts/litehost_ascend
-OUTJSON=/home/qch/litehost_npu_${TS}.jsonl
-TGZ="$DIR/pkg/litehost_ascend_src.tgz"
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 拦带超时的同步变体，重跑 128/128"
+  echo "### script: 分析窗口数据的 token 分布（只读）"
 
   echo
-  echo "== 1. 重编 .so（6 个同步符号）=="
-  mkdir -p "$DEST"; tar xzf "$TGZ" -C "$DEST"
-  docker exec "$CT" bash -lc "cd $DEST && python3 build_ascend.py --cann-root $CANNR --out $DEST/liblitehost.so" 2>&1 | tail -5
-  echo "-- 导出符号 --"
-  nm -D --defined-only "$DEST/liblitehost.so" 2>/dev/null | grep aclrtSynchronize | awk '{print "  "$3}'
+  echo "== 最近的窗口文件 =="
+  docker exec "$CT" bash -lc 'ls -lt /home/qch/litehost_npu_*.jsonl 2>/dev/null | head -3' 2>&1
 
   echo
-  echo "== 2. 停旧服务并重启 =="
-  docker exec "$CT" bash -lc 'pkill -f "vllm.entrypoints.openai.api_server" 2>/dev/null; sleep 6' 2>&1
-  docker exec -d "$CT" bash -lc "
-    source /usr/local/Ascend/ascend-toolkit/set_env.sh 2>/dev/null
-    export LD_PRELOAD=$DEST/liblitehost.so
-    export LITEHOST_OUT=$OUTJSON
-    bash /home/qch/tools/remote-env/165/pmu/run_vllm_lh.sh
-  "
-  el=0
-  while (( el < 720 )); do
-    code=$(docker exec "$CT" python3 -c "
-import urllib.request
-try: print(urllib.request.urlopen('http://127.0.0.1:8848/health',timeout=3).status)
-except Exception: print('x')" 2>/dev/null)
-    if [ "$code" = "200" ]; then echo "就绪（${el}s）"; break; fi
-    sleep 15; el=$((el+15))
-    if (( el % 120 == 0 )); then echo "  ${el}s ..."; fi
-  done
-
-  echo
-  echo "== 3. 跑 128/128 =="
-  docker exec "$CT" bash -lc "
-python3 -m vllm.entrypoints.cli.main bench serve --backend vllm \
-  --num-prompts 100 --num-warmups 16 --max-concurrency 8 \
-  --dataset-name random --random-input-len 128 --random-output-len 128 \
-  --host 127.0.0.1 --port 8848 --model /model/Qwen/Qwen3-32B-W8A8 --trust-remote-code \
-  --ignore-eos --top-p 1 --top-k -1 --temperature 0 --seed 42 2>&1 | tail -4
-" 2>&1 | tail -5
-
-  echo
-  echo "== 4. 窗口数据（按同步类型分开）=="
+  echo "== 按 token 数分布 =="
   docker exec "$CT" bash -lc "python3 - <<'PY'
-import json, statistics
-p='$OUTJSON'
-rows=[json.loads(l) for l in open(p) if l.strip()] if __import__('os').path.exists(p) else []
-print('窗口数:', len(rows))
-if not rows: raise SystemExit
-for rank in sorted({r['rank'] for r in rows}):
-    rs=[r for r in rows if r['rank']==rank]
-    wall=sum(r['wall_ns'] for r in rs)/1e9
-    sync=sum(r['sync_ns'] for r in rs)/1e9
-    print(f'rank{rank}: 步数={len(rs)} wall={wall:.3f}s S={sync:.3f}s H={wall-sync:.3f}s '
-          f'S占比={sync/wall*100:.1f}%')
-    print(f'        流同步={sum(r[\"stream_sync_ns\"] for r in rs)/1e9:.3f}s '
-          f'事件同步={sum(r[\"event_sync_ns\"] for r in rs)/1e9:.3f}s '
-          f'其他={sum(r[\"other_sync_ns\"] for r in rs)/1e9:.3f}s')
-    print(f'        调用次数: 流={sum(r[\"stream_sync_calls\"] for r in rs)} '
-          f'事件={sum(r[\"event_sync_calls\"] for r in rs)} '
-          f'合计={sum(r[\"sync_calls\"] for r in rs)}')
-    print(f'        每步平均 wall={statistics.mean(r[\"wall_ns\"] for r in rs)/1e6:.3f}ms '
-          f'S={statistics.mean(r[\"sync_ns\"] for r in rs)/1e6:.3f}ms')
-PY" 2>&1 | head -20
+import json, glob, collections, statistics
+files = sorted(glob.glob('/home/qch/litehost_npu_*.jsonl'), key=lambda p: __import__('os').path.getmtime(p))
+if not files:
+    print('无数据'); raise SystemExit
+p = files[-1]; print('文件:', p)
+rows=[json.loads(l) for l in open(p) if l.strip()]
+r0=[r for r in rows if r['rank']==0]
+print('rank0 步数:', len(r0))
+
+# token 数分布
+dist = collections.Counter(r['scheduled_tokens'] for r in r0)
+print('scheduled_tokens 分布（前 12 个最常见值）:')
+for tok, cnt in dist.most_common(12):
+    sub=[r for r in r0 if r['scheduled_tokens']==tok]
+    h=statistics.mean((r['wall_ns']-r['sync_ns']) for r in sub)/1e6
+    s=statistics.mean(r['sync_ns'] for r in sub)/1e6
+    w=statistics.mean(r['wall_ns'] for r in sub)/1e6
+    print(f'  tokens={tok:5d} 步数={cnt:5d} wall={w:8.3f}ms S={s:8.3f}ms H={h:8.3f}ms H/token={h/tok:8.4f}ms')
+
+# 总归一
+tot_tok=sum(r['scheduled_tokens'] for r in r0)
+tot_h=sum(r['wall_ns']-r['sync_ns'] for r in r0)/1e9
+tot_s=sum(r['sync_ns'] for r in r0)/1e9
+print()
+print(f'合计: 步数={len(r0)} tokens={tot_tok} H={tot_h:.3f}s S={tot_s:.3f}s')
+print(f'每 token H={tot_h/tot_tok*1e3:.4f}ms 每 token S={tot_s/tot_tok*1e3:.4f}ms')
+
+# 区分 prefill / decode
+pf=[r for r in r0 if r['scheduled_tokens']>1]
+dc=[r for r in r0 if r['scheduled_tokens']==1]
+for name, sub in (('prefill(>1)', pf), ('decode(=1)', dc)):
+    if not sub: continue
+    tk=sum(r['scheduled_tokens'] for r in sub)
+    h=sum(r['wall_ns']-r['sync_ns'] for r in sub)/1e9
+    s=sum(r['sync_ns'] for r in sub)/1e9
+    print(f'{name}: 步数={len(sub)} tokens={tk} H={h:.3f}s S={s:.3f}s '
+          f'每步H={h/len(sub)*1e3:.3f}ms 每k-tokenH={h/tk*1e6:.3f}ms')
+PY" 2>&1 | head -30
 
   echo
-  echo "### 完成。日志在 $OUT"
+  echo "### 完成：只读。日志在 $OUT"
 } 2>&1 | tee "$OUT"
 rc=${PIPESTATUS[0]}
 echo
