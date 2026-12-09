@@ -1,0 +1,46 @@
+### server: 165
+### time:   2026-12-09T06:42:07Z
+### script: 验证 litehost 能否拦昇腾同步调用（临时容器）
+
+== 0. 前置 ==
+-rwxr-xr-x 1 root root 72304 12月  9 14:33 /home/qch/scripts/litehost_ascend/liblitehost.so
+-rw-r--r-- 1 root root 4525 12月  9 14:42 /home/qch/tools/remote-env/165/pmu/acl_intercept_test.py
+
+== 1. 临时容器内测试 ==
+LD_PRELOAD = /lh/liblitehost.so
+litehost abi=1 version=0.4.0-compat
+ascendcl 按名字加载: libascendcl.so
+aclrtSynchronizeStream 解析到: 0xffffb278fbe8
+litehost 里 aclrtSynchronizeStream: 0xffffb3b61ef0
+aclInit = 0
+aclrtSetDevice(0) = 0
+
+--- litehost 记录 ---
+  sync_calls         = 0
+  stream_sync_calls  = 0
+  stream_sync_ns     = 0
+  event_sync_calls   = 0
+  other_sync_calls   = 0
+  graph_launch_calls = 0
+
+RESULT: INTERCEPT_FAILED —— 调用了 3 次 aclrtSynchronizeStream，litehost 一次没记到
+
+===== B. 按绝对路径加载（绕过 preload 的对照）=====
+litehost abi=1 version=0.4.0-compat
+ascendcl (按路径) = /usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so
+aclrtSynchronizeStream 解析到: 0xffff9093fbe8
+litehost 里 aclrtSynchronizeStream: 0xffff91d11ef0
+aclInit = 0
+aclrtSetDevice(0) = 0
+
+--- litehost 记录 ---
+  sync_calls         = 0
+  stream_sync_calls  = 0
+  stream_sync_ns     = 0
+  event_sync_calls   = 0
+  other_sync_calls   = 0
+  graph_launch_calls = 0
+
+RESULT: INTERCEPT_FAILED —— 调用了 3 次 aclrtSynchronizeStream，litehost 一次没记到
+
+### 完成：临时容器已删除。日志在 /home/qch/tools/remote-env/165/tmp/20261209-144207.log
