@@ -1,0 +1,63 @@
+### server: 165
+### time:   2026-12-09T01:31:45Z
+### script: 165 建容器并启动 vLLM 0.23.0（写入：新增一个容器）
+
+== 0. 前置 ==
+| 0     910B4-1             | OK            | 102.1       39                0    / 0             |
+| 0                         | 0000:C1:00.0  | 0           0    / 0          3418 / 65536         |
+| 1     910B4-1             | OK            | 87.2        37                0    / 0             |
+| 0                         | 0000:C2:00.0  | 0           0    / 0          3419 / 65536         |
+
+== 1. 建容器 ==
+10f37a5a592185bd6e07ddc9b83b2be274a38480b3c2460a1a167077fdff399d
+容器已建：165-vllm023
+
+== 2. 确认容器内可见设备 ==
+[W1209 01:31:49.577140600 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+device_count 4
+
+== 3. 启动 vLLM ==
+已后台启动，日志在容器内 /home/qch/vllm_serve.log
+
+== 4. 等就绪（最多 15 分钟）==
+  120s ...
+  240s ...
+  360s ...
+服务就绪（420s）
+
+== 5. 服务日志尾部 ==
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /metrics, Methods: GET
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /tokenize, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /detokenize, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/models, Methods: GET
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /ping, Methods: GET
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /ping, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /invocations, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/responses, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/completions, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/messages, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /generative_scoring, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=578) INFO 12-09 01:38:55 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=578) INFO:     Started server process [578]
+(APIServer pid=578) INFO:     Waiting for application startup.
+(APIServer pid=578) INFO:     Application startup complete.
+(APIServer pid=578) INFO:     127.0.0.1:47296 - "GET /health HTTP/1.1" 200 OK
+
+== 6. 版本与启动参数 ==
+(APIServer pid=578) INFO 12-09 01:32:19 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/model/Qwen/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True}
+vllm           0.23.0+empty
+vllm-ascend    0.23.0
+torch          2.10.0+cpu
+torch-npu      2.10.0.post4
+transformers   5.5.4
+
+### 完成：容器 165-vllm023 已建，服务状态见上。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-093145.log
