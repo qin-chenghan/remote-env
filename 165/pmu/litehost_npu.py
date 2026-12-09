@@ -1,20 +1,17 @@
-"""在昇腾上给 vLLM 的每步 execute_model 卡一个测量窗口，对齐天数的 litehost 口径。
+"""在昇腾上给 vLLM 的模型执行段卡测量窗口，对齐天数的 litehost 口径。
 
-天数那边靠覆盖 annotate_profile；昇腾的 NPUWorker 重写了 execute_model、不走那个钩子，
-所以这里覆盖 execute_model 本身，把它整体包进 litehost_begin/end。
+天数那边 annotate_profile 只包住 `self.model_runner.execute_model(...)` 这一句；
+这里对齐同一个边界——替换 model_runner.execute_model，窗口只覆盖模型执行本身。
+log_memory_stats / dp.step / PP 等待 / profiler.step 都落在窗口之外，与天数一致。
 
-窗口内 litehost 会把落在 aclrtSynchronize* 里的时间累加为 S，
-窗口总时长减去 S 就是 H，与天数同一套口径。
+窗口内 litehost 把落在 aclrtSynchronize*（含 WithTimeout 变体）里的时间累加为 S，
+wall − S 即 H。
 
 启用：--worker-cls litehost_npu.LightHostNPUWorker，且 LD_PRELOAD 指向昇腾版 liblitehost.so。
-统计范围：scheduled tokens > 0 的步（prefill 和 decode 都含）；
-          预热步由调度层另行排除，这里不做区分。
 """
 import ctypes
 import json
 import os
-import time
-from contextlib import contextmanager
 from pathlib import Path
 
 from vllm_ascend.worker.worker import NPUWorker
@@ -38,7 +35,7 @@ class LightHostNPUWorker(NPUWorker):
         prof = getattr(self, "profiler", None)
         if prof is not None and type(prof).__name__ != "NoneType":
             raise RuntimeError(f"litehost 测量要求关闭 Torch Profiler（当前 {type(prof).__name__}）")
-        # LD_PRELOAD 进来的那份库，符号在主程序空间
+
         self._lib = ctypes.PyDLL(None)
         self._lib.litehost_abi_version.restype = ctypes.c_int
         self._lib.litehost_build_version.restype = ctypes.c_char_p
@@ -50,12 +47,18 @@ class LightHostNPUWorker(NPUWorker):
         ver = self._lib.litehost_build_version().decode()
         if abi != 1:
             raise RuntimeError(f"liblitehost ABI 不匹配: {abi}")
+
         self._lh_out = os.environ.get("LITEHOST_OUT")
         self._lh_fh = None
         self._lh_rank = getattr(self, "rank", -1)
         self._lh_iter = 0
-        print(f"[litehost] rank={self._lh_rank} pid={os.getpid()} ready abi={abi} version={ver}",
-              flush=True)
+
+        # 把窗口钉在 model_runner.execute_model 上，边界与天数一致
+        self._orig_runner_execute = self.model_runner.execute_model
+        self.model_runner.execute_model = self._measured_runner_execute
+
+        print(f"[litehost] rank={self._lh_rank} pid={os.getpid()} ready abi={abi} "
+              f"version={ver} scope=model_runner.execute_model", flush=True)
 
     def _writer(self):
         if self._lh_fh is None and self._lh_out:
@@ -72,14 +75,10 @@ class LightHostNPUWorker(NPUWorker):
         except AttributeError:
             pass
 
-    def execute_model(self, scheduler_output):
-        # 只有真正干活的步才开窗口；空转/收尾步的开销不属于任何一次执行
-        measured = scheduler_output.total_num_scheduled_tokens > 0
-        started = False
-        if measured:
-            started = self._lib.litehost_begin() == 0
+    def _measured_runner_execute(self, scheduler_output, *args, **kwargs):
+        started = self._lib.litehost_begin() == 0
         try:
-            return super().execute_model(scheduler_output)
+            return self._orig_runner_execute(scheduler_output, *args, **kwargs)
         finally:
             if started:
                 r = _Result()
@@ -87,10 +86,10 @@ class LightHostNPUWorker(NPUWorker):
                     self._lh_iter += 1
                     fh = self._writer()
                     if fh:
-                        rec = {
+                        fh.write(json.dumps({
                             "rank": self._lh_rank,
                             "iter": self._lh_iter,
-                            "scheduled_tokens": scheduler_output.total_num_scheduled_tokens,
+                            "scheduled_tokens": getattr(scheduler_output, "total_num_scheduled_tokens", -1),
                             "wall_ns": r.end_ns - r.start_ns,
                             "sync_ns": r.sync_ns,
                             "stream_sync_ns": r.stream_sync_ns,
@@ -99,5 +98,4 @@ class LightHostNPUWorker(NPUWorker):
                             "sync_calls": r.sync_calls,
                             "stream_sync_calls": r.stream_sync_calls,
                             "event_sync_calls": r.event_sync_calls,
-                        }
-                        fh.write(json.dumps(rec) + "\n")
+                        }) + "\n")
