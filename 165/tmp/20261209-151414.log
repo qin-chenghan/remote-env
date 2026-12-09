@@ -1,0 +1,21 @@
+### server: 165
+### time:   2026-12-09T07:14:14Z
+### script: 取 NPUWorker.execute_model 完整源码（只读）
+
+== 完整方法（611 行起到下一个 def 之前）==
+
+== NPUWorker 的 __init__ 与关键属性 ==
+89:class NPUWorker(WorkerBase):
+90:    def __init__(
+140:        self.profiler_config = vllm_config.profiler_config
+141:        self.profiler: TorchNPUProfilerWrapper | None = None
+164:        self._pp_send_work: list[Handle] = []
+380:        if self.profiler is not None:
+381:            self.profiler.shutdown()
+620:        if self._pp_send_work:
+621:            for handle in self._pp_send_work:
+623:            self._pp_send_work = []
+644:        if self.profiler is not None:
+645:            self.profiler.step()
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261209-151414.log
