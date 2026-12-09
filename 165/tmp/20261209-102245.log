@@ -1,0 +1,58 @@
+### server: 165
+### time:   2026-12-09T02:22:45Z
+### script: 165 PMU 打点前最后确认（只读）
+
+== 0. 服务状态 ==
+165-vllm023	Up About an hour
+health 200
+
+== 1. 四个 Worker_TP* 的线程构成 ==
+时钟滴答/秒 = 100
+-- Worker_TP0 pid=3360324 进程存活=49:38 --
+   进程合计: utime=159.8s stime=103.4s 线程数=82
+     cpu_s=     147.4  tid=3360324  VLLM::Worker_TP
+     cpu_s=      77.0  tid=3363727  release_thread
+     cpu_s=      20.5  tid=3363726  acl_thread
+     cpu_s=       7.8  tid=3363725  RT_RECYCLE_0
+-- Worker_TP1 pid=3361509 进程存活=49:20 --
+   进程合计: utime=155.6s stime=109.5s 线程数=80
+     cpu_s=     154.2  tid=3361509  VLLM::Worker_TP
+     cpu_s=      78.4  tid=3363737  release_thread
+     cpu_s=      13.0  tid=3363736  acl_thread
+     cpu_s=       8.2  tid=3363730  RT_RECYCLE_1
+-- Worker_TP2 pid=3363013 进程存活=49:02 --
+   进程合计: utime=153.5s stime=112.2s 线程数=80
+     cpu_s=     147.8  tid=3363013  VLLM::Worker_TP
+     cpu_s=      78.5  tid=3365080  release_thread
+     cpu_s=      21.7  tid=3365079  acl_thread
+     cpu_s=       7.2  tid=3365078  RT_RECYCLE_2
+-- Worker_TP3 pid=3364327 进程存活=48:44 --
+   进程合计: utime=164.2s stime=103.6s 线程数=80
+     cpu_s=     149.0  tid=3364327  VLLM::Worker_TP
+     cpu_s=      78.5  tid=3366401  release_thread
+     cpu_s=      22.1  tid=3366400  acl_thread
+     cpu_s=       7.0  tid=3366399  RT_RECYCLE_3
+
+== 2. 同时开一组两个事件（cycles + instructions）==
+rank0 worker pid=3360324
+-- 一组 2 个事件，采 2 秒 --
+    Performance counter stats for process id '3360324':
+    188,253,042 armv8_pmuv3_0/event=0x0011/ 
+    224,791,278 armv8_pmuv3_0/event=0x0008/ 
+    2.001525310 seconds time elapsed
+-- 一组 5 个事件（正式采集用的事件组），采 2 秒 --
+    Performance counter stats for process id '3360324':
+    195,129,950 armv8_pmuv3_0/event=0x0011/ 
+    226,255,394 armv8_pmuv3_0/event=0x0008/ 
+    291,894,237 armv8_pmuv3_0/event=0x001b/ 
+    32,650 armv8_pmuv3_0/event=0x2012/ 
+    0 armv8_pmuv3_0/event=0x2011/ 
+    2.002498340 seconds time elapsed
+-- 看是否有多路复用（括号里的百分比，低于 100% 即触发）--
+
+== 3. 主线程是否就是干活线程（看 2 秒内各线程是否都在跑）==
+-- 采 2 秒期间，各线程 utime 增量（Δ 大的就是在干活的）--
+   tid=3363727 comm=release_thread Δ=60ms
+   tid=3376896 comm=Hccl_HeartBeat Δ=10ms
+
+### 完成：只读。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-102245.log
