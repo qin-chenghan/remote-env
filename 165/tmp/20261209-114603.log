@@ -1,0 +1,32 @@
+### server: 165
+### time:   2026-12-09T03:46:03Z
+### script: 部署 litehost 工具包到 /home/qch/scripts
+
+== 1. 解压 ==
+已解压到 /home/qch/scripts/litehost_toolkit
+总用量 276
+drwxr-xr-x 2 root root  4096 12月  9 11:44 .
+drwxr-xr-x 6 root root  4096 12月  9 11:46 ..
+-rw-r--r-- 1 root root 10954 12月  8 21:58 analyze_litehost.py
+-rw-r--r-- 1 root root  6332 12月  8 21:58 bench_driver.py
+-rw-r--r-- 1 root root  7460 11月 19 14:57 build_corex.py
+-rw-r--r-- 1 root root  2467 12月  8 21:58 lh_common.py
+-rw-r--r-- 1 root root  7600 12月  8 21:58 lhctl.py
+文件数: 23
+
+== 2. 校验 liblitehost.so ==
+大小: 72152 字节
+期望: b70d07e38c4e1f2665d6aa407a82e751209fb9af67e0ca70a5a74e0bd1e3048d
+实际: b70d07e38c4e1f2665d6aa407a82e751209fb9af67e0ca70a5a74e0bd1e3048d
+校验通过
+
+== 3. 从仓中移除 zip ==
+已删除 /home/qch/tools/remote-env/165/pkg/litehost_toolkit.zip（本地解压副本保留在 /home/qch/scripts）
+
+== 4. 工具包可用性自检 ==
+usage: lhctl.py [-h] {check,init,prepare,finish,summary,cleanup-control} ...
+
+Setup and per-case hooks for the original shell lifecycle; never starts vLLM.
+
+
+### 完成。请 push 回本仓（zip 已删除，push 不会再带二进制）。日志在 /home/qch/tools/remote-env/165/tmp/20261209-114603.log
