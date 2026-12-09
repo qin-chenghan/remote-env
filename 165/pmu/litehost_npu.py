@@ -53,12 +53,9 @@ class LightHostNPUWorker(NPUWorker):
         self._lh_rank = getattr(self, "rank", -1)
         self._lh_iter = 0
 
-        # 把窗口钉在 model_runner.execute_model 上，边界与天数一致
-        self._orig_runner_execute = self.model_runner.execute_model
-        self.model_runner.execute_model = self._measured_runner_execute
-
+        self._orig_runner_execute = None
         print(f"[litehost] rank={self._lh_rank} pid={os.getpid()} ready abi={abi} "
-              f"version={ver} scope=model_runner.execute_model", flush=True)
+              f"version={ver} scope=model_runner.execute_model (deferred)", flush=True)
 
     def _writer(self):
         if self._lh_fh is None and self._lh_out:
@@ -74,6 +71,24 @@ class LightHostNPUWorker(NPUWorker):
             super().shutdown()
         except AttributeError:
             pass
+
+    def _install_hook(self):
+        """runner 在 __init__ 之后才创建，首次执行时再装钩子。"""
+        if self._orig_runner_execute is not None:
+            return
+        runner = getattr(self, "model_runner", None)
+        if runner is None:
+            return
+        fn = getattr(runner, "execute_model", None)
+        if fn is None or getattr(fn, "__name__", "") == "_measured_runner_execute":
+            return
+        self._orig_runner_execute = fn
+        runner.execute_model = self._measured_runner_execute
+
+    def execute_model(self, scheduler_output, *args, **kwargs):
+        # 保留父类全部逻辑，只在进入前确保钩子已装
+        self._install_hook()
+        return super().execute_model(scheduler_output, *args, **kwargs)
 
     def _measured_runner_execute(self, scheduler_output, *args, **kwargs):
         started = self._lib.litehost_begin() == 0
