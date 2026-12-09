@@ -1,0 +1,93 @@
+### server: 165
+### time:   2026-12-09T01:24:59Z
+### script: 165 模型量化方式 + 新镜像能否看到 NPU（只读）
+
+== 1. 模型的量化方式 ==
+-- 目录内文件（前 25 个）--
+总用量 41771004
+drwxr-xr-x 3 root root       4096  7月 29 21:54 .
+drwxr-xr-x 5 root root       4096  8月  4 10:17 ..
+-rw-r--r-- 1 root root        728  7月 29 17:20 config.json
+-rw-r--r-- 1 root root         73  7月 29 17:20 configuration.json
+-rw-r--r-- 1 root root        239  7月 29 17:20 generation_config.json
+-rw------- 1 root root       1853  7月 29 21:54 .msc
+-rw-r--r-- 1 root root         36  7月 29 21:54 .mv
+-rw-r--r-- 1 root root     168005  7月 29 17:20 quant_model_description.json
+-rw-r--r-- 1 root root 4259704460  7月 29 19:24 quant_model_weight_w8a8-00001-of-00011.safetensors
+-rw-r--r-- 1 root root 4205014244  7月 29 18:30 quant_model_weight_w8a8-00002-of-00011.safetensors
+-rw-r--r-- 1 root root 4294388492  7月 29 19:59 quant_model_weight_w8a8-00003-of-00011.safetensors
+-rw-r--r-- 1 root root 4283840388  7月 29 18:45 quant_model_weight_w8a8-00004-of-00011.safetensors
+-rw-r--r-- 1 root root 4074229656  7月 29 20:35 quant_model_weight_w8a8-00005-of-00011.safetensors
+-rw-r--r-- 1 root root 4205014556  7月 29 21:14 quant_model_weight_w8a8-00006-of-00011.safetensors
+-rw-r--r-- 1 root root 4205014532  7月 29 18:30 quant_model_weight_w8a8-00007-of-00011.safetensors
+-rw-r--r-- 1 root root 4294388492  7月 29 18:30 quant_model_weight_w8a8-00008-of-00011.safetensors
+-rw-r--r-- 1 root root 4283840388  7月 29 21:54 quant_model_weight_w8a8-00009-of-00011.safetensors
+-rw-r--r-- 1 root root 3097434904  7月 29 18:27 quant_model_weight_w8a8-00010-of-00011.safetensors
+-rw-r--r-- 1 root root 1555824736  7月 29 18:02 quant_model_weight_w8a8-00011-of-00011.safetensors
+-rw-r--r-- 1 root root     312231  7月 29 17:36 quant_model_weight_w8a8.safetensors.index.json
+-rw-r--r-- 1 root root       1424  7月 29 17:36 README.md
+drwxr-xr-x 2 root root       4096  7月 29 21:54 ._____temp
+-rw-r--r-- 1 root root       9732  7月 29 17:36 tokenizer_config.json
+-rw-r--r-- 1 root root   11422654  7月 29 17:36 tokenizer.json
+-- config.json 里的量化相关字段 --
+intermediate_size = 25600
+-- 权重文件名（看是否带 quant/scale/int8 字样）--
+quant_model_weight_w8a8-00001-of-00011.safetensors
+quant_model_weight_w8a8-00002-of-00011.safetensors
+quant_model_weight_w8a8-00003-of-00011.safetensors
+quant_model_weight_w8a8-00004-of-00011.safetensors
+quant_model_weight_w8a8-00005-of-00011.safetensors
+quant_model_weight_w8a8-00006-of-00011.safetensors
+-- 权重文件总量与单个大小 --
+40G	/home/AgentDemo/Qwen/Qwen3-32B-W8A8
+  4.26 GB  /home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00001-of-00011.safetensors
+  4.21 GB  /home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00002-of-00011.safetensors
+  4.29 GB  /home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00003-of-00011.safetensors
+-- 是否有 quantization_config.json 之类的旁挂文件 --
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00006-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00011-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00007-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00008-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00003-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00002-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8.safetensors.index.json
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_description.json
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00005-of-00011.safetensors
+/home/AgentDemo/Qwen/Qwen3-32B-W8A8/quant_model_weight_w8a8-00010-of-00011.safetensors
+
+== 2. 新镜像 + vllm-deepseek 同参数，能否看到 8 张卡 ==
+-- npu-smi --
++------------------------------------------------------------------------------------------------+
+| npu-smi 25.5.1                   Version: 25.5.1                                               |
++---------------------------+---------------+----------------------------------------------------+
+| NPU   Name                | Health        | Power(W)    Temp(C)           Hugepages-Usage(page)|
+| Chip                      | Bus-Id        | AICore(%)   Memory-Usage(MB)  HBM-Usage(MB)        |
++===========================+===============+====================================================+
+| 0     910B4-1             | OK            | 101.8       39                0    / 0             |
+| 0                         | 0000:C1:00.0  | 0           0    / 0          3419 / 65536         |
++===========================+===============+====================================================+
+| 1     910B4-1             | OK            | 86.9        37                0    / 0             |
+| 0                         | 0000:C2:00.0  | 0           0    / 0          3419 / 65536         |
++===========================+===============+====================================================+
+-- torch_npu --
+[W1209 01:25:03.951951520 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+torch 2.10.0+cpu torch_npu 2.10.0.post4
+device_count 4
+ dev 0 Ascend910B4-1
+ dev 1 Ascend910B4-1
+ dev 2 Ascend910B4-1
+ dev 3 Ascend910B4-1
+-- vllm 平台识别 --
+vllm 0.23.0
+INFO 12-09 01:25:19 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-09 01:25:19 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 12-09 01:25:19 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-09 01:25:19 [__init__.py:238] Platform plugin ascend is activated
+INFO 12-09 01:25:19 [platform.py:62] Breakable cudagraph is force disabled on Ascend because DeepSeek V4 PIECEWISE cudagraph is not supported yet.
+platform NPUPlatform
+device_type npu
+-- 容器内 CANN --
+/usr/local/Ascend/ascend-toolkit/latest/
+/usr/local/Ascend/cann-9.1.0
+
+### 完成：只读。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-092459.log
