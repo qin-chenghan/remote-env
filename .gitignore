@@ -13,6 +13,3 @@
 __pycache__/
 *.pyc
 mock_vllm/mock_ix.so
-
-# 二进制产物：仓库只存 base64 文本，用 restore_binaries.sh 还原
-litehost_toolkit/liblitehost.so
