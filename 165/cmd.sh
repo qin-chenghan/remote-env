@@ -40,7 +40,11 @@ TEST="$DIR/pmu/acl_intercept_test.py"
       echo "-- 确认 LD_PRELOAD 生效（ldd 视角）--"
       LD_PRELOAD=/lh/liblitehost.so ldd /lh/liblitehost.so 2>&1 | head -3
       echo "-- 跑测试 --"
-      LD_PRELOAD=/lh/liblitehost.so python3 /t/acl_intercept_test.py 2>&1 | tail -25
+      echo "===== A. 按名字加载（LD_PRELOAD 链生效）====="
+      LD_PRELOAD=/lh/liblitehost.so ACL_LOAD_MODE=name python3 /t/acl_intercept_test.py 2>&1 | tail -20
+      echo
+      echo "===== B. 按绝对路径加载（绕过 preload 的对照）====="
+      LD_PRELOAD=/lh/liblitehost.so ACL_LOAD_MODE=path python3 /t/acl_intercept_test.py 2>&1 | tail -16
     ' 2>&1 | tail -35
 
   echo

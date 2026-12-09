@@ -42,19 +42,30 @@ def main():
         print("!! 主程序里找不到 litehost 符号，LD_PRELOAD 没挂上:", e)
         return 2
 
-    # 找昇腾 runtime
-    cands = [
-        "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
-        "/usr/local/Ascend/cann-9.1.0/aarch64-linux/devlib/libascendcl.so",
-        "/usr/local/Ascend/ascend-toolkit/latest/aarch64-linux/lib64/libascendcl.so",
-    ]
-    path = next((p for p in cands if os.path.exists(p)), None) or ctypes.util.find_library("ascendcl")
-    if not path:
-        print("!! 找不到 libascendcl.so")
-        return 2
-    print("ascendcl =", path)
+    # 按名字加载，让 LD_PRELOAD 的查找链生效（绝对路径会绕过 preload，测不出真问题）
+    mode = os.environ.get("ACL_LOAD_MODE", "name")
+    if mode == "path":
+        cands = [
+            "/usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so",
+            "/usr/local/Ascend/cann-9.1.0/aarch64-linux/devlib/libascendcl.so",
+        ]
+        path = next((p for p in cands if os.path.exists(p)), None)
+        if not path:
+            print("!! 找不到 libascendcl.so")
+            return 2
+        print("ascendcl (按路径) =", path)
+        acl = ctypes.CDLL(path)
+    else:
+        print("ascendcl 按名字加载: libascendcl.so")
+        acl = ctypes.CDLL("libascendcl.so")
 
-    acl = ctypes.CDLL(path)
+    print("aclrtSynchronizeStream 解析到:", hex(ctypes.cast(acl.aclrtSynchronizeStream, ctypes.c_void_p).value))
+    print("litehost 里 aclrtSynchronizeStream:", end=" ")
+    try:
+        print(hex(ctypes.cast(lib.aclrtSynchronizeStream, ctypes.c_void_p).value))
+    except AttributeError:
+        print("(litehost 未导出)")
+
     acl.aclInit.argtypes = [ctypes.c_char_p]
     acl.aclrtSetDevice.argtypes = [ctypes.c_int32]
     acl.aclrtSynchronizeStream.argtypes = [ctypes.c_void_p]
