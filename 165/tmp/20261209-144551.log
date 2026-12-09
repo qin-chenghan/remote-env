@@ -1,0 +1,50 @@
+### server: 165
+### time:   2026-12-09T06:45:51Z
+### script: 重编带调试输出的 litehost，验证真实拦截
+
+== 1. 更新源码并重编 ==
+tar: litehost.c：时间戳 2026-12-09 14:46:11 是未来的 19.07817743 秒之后
+BUILD PASS: /home/qch/scripts/litehost_ascend/liblitehost.so
+version=0.4.0-compat
+Typed entries: aclrtSynchronizeStream, aclrtSynchronizeEvent, aclrtSynchronizeDevice
+-rwxr-xr-x 1 root root 72472 12月  9 14:45 /home/qch/scripts/litehost_ascend/liblitehost.so
+
+== 2. 停旧服务 ==
+
+== 3. 带 LD_PRELOAD 起服务（LITEHOST_DEBUG=1）==
+已启动；等待就绪（最多 12 分钟）
+  120s ...
+  240s ...
+就绪（330s）
+
+== 4. 启动日志里 litehost 相关 ==
+[W1209 06:45:56.714712600 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:46:23.832364110 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:46:43.789031350 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:47:02.203842010 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:47:20.594404960 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:47:39.103521280 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:48:26.711919490 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:48:26.769961840 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:48:26.886012490 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1209 06:48:26.965015390 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+
+== 5. 发一个小请求 ==
+P99 TPOT (ms):                           20.81     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           20.37     
+Median ITL (ms):                         19.77     
+P99 ITL (ms):                            37.77     
+==================================================
+
+== 6. 服务日志里 lh-dbg 的出现情况 ==
+14380
+-- 样例 --
+[lh-dbg] enter kind=1 active=0 depth=0
+[lh-dbg] enter kind=1 active=0 depth=0
+[lh-dbg] enter kind=1 active=0 depth=0
+[lh-dbg] enter kind=1 active=0 depth=0
+[lh-dbg] enter kind=1 active=0 depth=0
+[lh-dbg] enter kind=1 active=0 depth=0
+
+### 完成。日志在 /home/qch/tools/remote-env/165/tmp/20261209-144551.log
