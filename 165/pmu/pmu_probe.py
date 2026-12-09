@@ -103,20 +103,7 @@ def _hold(fds, path, tid, pid):
         try:
             fcntl.ioctl(fds[0], PERF_IOC_DISABLE, PERF_IOC_FLAG_GROUP)
             en, run, cnt = read_group(fds)
-            # 同时读进程与主线程的 CPU 时间，用于算 CPU 利用率
-            def cpu_ticks(p):
-                try:
-                    f = open(p).read().split()
-                    return int(f[13]) + int(f[14])
-                except Exception:
-                    return 0
-            hz = os.sysconf("SC_CLK_TCK")
-            proc = cpu_ticks(f"/proc/{pid}/stat")
-            thr = cpu_ticks(f"/proc/{pid}/task/{tid}/stat")
-            path.write_text(json.dumps({
-                "enabled": en, "running": run, "counts": cnt,
-                "hz": hz, "proc_ticks": proc, "thread_ticks": thr,
-            }))
+            path.write_text(json.dumps({"enabled": en, "running": run, "counts": cnt}))
         except BaseException as e:
             path.with_suffix(".error").write_text(repr(e))
         finally:
@@ -135,17 +122,11 @@ def start(args):
     out = Path(args.out); out.mkdir(parents=True, exist_ok=True)
     pid = rank_pid(args.rank)
     tid = pid     # 主线程 tid == pid（已由线程构成确认）
-    # 记录启动时的 CPU 时间与墙钟
-    def ticks(p):
-        f = open(p).read().split(); return int(f[13]) + int(f[14])
-    hz = os.sysconf("SC_CLK_TCK")
-    base = {"wall": time.time(), "proc": ticks(f"/proc/{pid}/stat"),
-            "thread": ticks(f"/proc/{pid}/task/{tid}/stat")}
     fds = open_group(tid)
     if os.fork():
         for fd in fds: os.close(fd)
-        (out / "base.json").write_text(json.dumps({"pid": pid, "tid": tid, "hz": hz, "base": base}))
-        log(f"counters on pid/tid {pid}; baseline cpu ticks proc={base['proc']} thread={base['thread']}")
+        (out / "base.json").write_text(json.dumps({"pid": pid, "tid": tid}))
+        log(f"counters on pid/tid {pid}")
         return
     os.setsid()
     fcntl.ioctl(fds[0], PERF_IOC_RESET, PERF_IOC_FLAG_GROUP)
@@ -164,50 +145,27 @@ def stop(args):
         time.sleep(0.1)
     if not (out / "counts.json").exists():
         raise SystemExit("collector did not write counts")
-    # 停后补一次 CPU 时间与墙钟
-    info = json.loads((out / "base.json").read_text())
-    pid, tid, hz = info["pid"], info["tid"], info["hz"]
-    def ticks(p):
-        try:
-            f = open(p).read().split(); return int(f[13]) + int(f[14])
-        except Exception:
-            return None
-    end = {"wall": time.time(), "proc": ticks(f"/proc/{pid}/stat"),
-           "thread": ticks(f"/proc/{pid}/task/{tid}/stat")}
-    (out / "end.json").write_text(json.dumps(end))
 
 
 def report(args):
     out = Path(args.out)
     raw = json.loads((out / "counts.json").read_text())
     info = json.loads((out / "base.json").read_text())
-    end = json.loads((out / "end.json").read_text())
     c = dict(zip(EVENTS, raw["counts"]))
     cy, re_, is_ = c[0x0011], c[0x0008], c[0x001B]
     rt = re_ / (WIDTH * cy)
     bs = (is_ - re_) / (WIDTH * cy)
-    hz = info["hz"]
-    wall = end["wall"] - info["base"]["wall"]
-    proc_cpu = ((end["proc"] - info["base"]["proc"]) / hz) if end.get("proc") else None
-    thr_cpu = ((end["thread"] - info["base"]["thread"]) / hz) if end.get("thread") else None
     res = {
         "pid": info["pid"], "tid": info["tid"],
         "events": [EVENT_NAMES[e] for e in EVENTS],
         "counts": [c[e] for e in EVENTS],
         "time_enabled_ns": raw["enabled"], "time_running_ns": raw["running"],
         "multiplexed": raw["running"] < raw["enabled"],
-        "wall_s": wall,
-        "cpu": {
-            "thread_cpu_s": thr_cpu,
-            "thread_pct": (thr_cpu / wall * 100) if (thr_cpu is not None and wall) else None,
-            "proc_cpu_s": proc_cpu,
-            "proc_pct": (proc_cpu / wall * 100) if (proc_cpu is not None and wall) else None,
-        },
         "ipc": re_ / cy,
         "topdown": {
             "retiring": rt,
             "badspec": bs,
-            "backend_plus_frontend": 1 - rt - bs,   # 无 0x2011，和前两项合并
+            "backend_plus_frontend": 1 - rt - bs,
         },
         "_note": "0x2011 在 165 不存在，frontend/backend 未拆分；接线用命名事件对照后再定",
     }
