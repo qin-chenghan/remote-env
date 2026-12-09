@@ -1,0 +1,70 @@
+### server: 145 (只读)
+### time:   2026-12-09T00:49:46Z
+== 1. 进程 / 线程全貌 ==
+  pid=50929 events=710212
+  (pid=50929, tid=50929) X事件=493153
+  (pid=50929, tid=50965) X事件=72260
+  (pid=50929, tid=51348) X事件=270
+
+== 是否有设备侧/图相关的名字 ==
+    2926  acl_memcpy_host_to_device
+    2926  Dequeue@acl_memcpy_host_to_device
+    2926  Enqueue@acl_memcpy_host_to_device
+     270  acl_memcpy_device_to_host
+     270  Dequeue@acl_memcpy_device_to_host
+     270  Enqueue@acl_memcpy_device_to_host
+     135  _compute_slot_mapping_kernel
+     135  Dequeue@_compute_slot_mapping_kernel
+     135  Enqueue@_compute_slot_mapping_kernel
+     131  prepare_inputs_padded_kernel
+     131  Dequeue@prepare_inputs_padded_kernel
+     131  Enqueue@prepare_inputs_padded_kernel
+
+== 名字里是否带 prefill / decode / chunk 线索 ==
+  （无）
+
+== 2. 逐步构成（挑三种长度各一步）==
+
+  [中位短步] 3.703 ms, 子事件 373 个
+         2.028 ms      1 次  vllm::moe_forward_shared
+         0.989 ms      1 次  vllm::mla_forward
+         0.318 ms      1 次  npu::npu_moe_distribute_dispatch_v2
+         0.281 ms      1 次  npu::npu_moe_distribute_combine_v2
+         0.209 ms     79 次  empty_tensor
+         0.183 ms      6 次  Event::record
+         0.116 ms      4 次  npu::npu_rms_norm
+         0.109 ms      4 次  npu::npu_dynamic_mx_quant
+
+  [长步(p90)] 4.131 ms, 子事件 410 个
+         2.078 ms      1 次  vllm::moe_forward_shared
+         1.378 ms      1 次  vllm::mla_forward
+         0.324 ms      1 次  npu::npu_moe_distribute_dispatch_v2
+         0.282 ms      1 次  npu::npu_moe_distribute_combine_v2
+         0.230 ms     86 次  empty_tensor
+         0.188 ms      6 次  Event::record
+         0.115 ms      4 次  npu::npu_dynamic_mx_quant
+         0.107 ms      6 次  aten::matmul
+
+  [最长步] 231.839 ms, 子事件 19861 个
+       152.987 ms     75 次  vllm::moe_forward_shared
+        55.164 ms     78 次  vllm::mla_forward
+        23.683 ms     75 次  npu::npu_moe_distribute_dispatch_v2
+        21.265 ms     75 次  npu::npu_moe_distribute_combine_v2
+        13.912 ms    450 次  Event::record
+        13.646 ms   4646 次  empty_tensor
+         8.937 ms    312 次  npu::npu_dynamic_mx_quant
+         7.587 ms     75 次  npu::npu_grouped_matmul_swiglu_quant_v2
+
+== 3. args 抽样（看有没有 prefill/decode 标记或设备信息）==
+  npu_fx_compiler inference    args={"Sequence number": -1, "Fwd thread id": 0}
+  vllm::moe_forward_shared     args={"Sequence number": -1, "Fwd thread id": 0}
+  vllm::mla_forward            args={"Sequence number": -1, "Fwd thread id": 0}
+  aten::copy_                  args={"Sequence number": -1, "Fwd thread id": 0}
+  aclnnMatmul                  args={"Sequence number": -1, "Fwd thread id": 0}
+
+== 4. 事件时间戳类型 ==
+  ts='1796721878859425.650' (str)  dur=72.69 (float)
+  ts='1796721878859851.510' (str)  dur=9.6 (float)
+  ts='1796721878859846.000' (str)  dur=21.28 (float)
+
+### exit: 0
