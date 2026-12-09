@@ -1,0 +1,25 @@
+### server: 165
+### time:   2026-12-09T07:46:42Z
+### script: 窗口收窄到 model_runner.execute_model，重跑 128/128
+
+== 1. 停旧服务并重启 ==
+  120s ...
+  240s ...
+  360s ...
+  480s ...
+  600s ...
+  720s ...
+
+== 2. 确认窗口边界 ==
+grep: /home/qch/vllm_serve.log: binary file matches
+
+== 3. 跑 128/128 ==
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+
+== 4. 窗口数据（按 token 数分组）==
+无窗口数据
+
+### 完成。窗口文件 /home/qch/litehost_npu_20261209-154642.jsonl；日志在 /home/qch/tools/remote-env/165/tmp/20261209-154642.log
