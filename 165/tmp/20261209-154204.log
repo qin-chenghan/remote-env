@@ -1,0 +1,31 @@
+### server: 165
+### time:   2026-12-09T07:42:04Z
+### script: 分析窗口数据的 token 分布（只读）
+
+== 最近的窗口文件 ==
+-rw-r--r-- 1 root root 1749646 Dec  9 07:37 /home/qch/litehost_npu_20261209-153018.jsonl
+-rw-r--r-- 1 root root 1679048 Dec  9 07:24 /home/qch/litehost_npu_20261209-151708.jsonl
+
+== 按 token 数分布 ==
+文件: /home/qch/litehost_npu_20261209-153018.jsonl
+rank0 步数: 1959
+scheduled_tokens 分布（前 12 个最常见值）:
+  tokens=    8 步数= 1718 wall=  20.699ms S=   5.108ms H=  15.591ms H/token=  1.9489ms
+  tokens=    4 步数=  127 wall=  19.697ms S=   4.437ms H=  15.261ms H/token=  3.8152ms
+  tokens=    7 步数=   24 wall=  20.896ms S=   4.723ms H=  16.173ms H/token=  2.3105ms
+  tokens=    6 步数=    8 wall=  19.085ms S=   2.824ms H=  16.262ms H/token=  2.7103ms
+  tokens=  132 步数=    8 wall=  40.960ms S=   0.014ms H=  40.947ms H/token=  0.3102ms
+  tokens=  130 步数=    7 wall=  41.339ms S=   0.045ms H=  41.294ms H/token=  0.3176ms
+  tokens=  129 步数=    6 wall=  49.571ms S=   0.007ms H=  49.565ms H/token=  0.3842ms
+  tokens=  389 步数=    6 wall= 177.878ms S=   0.006ms H= 177.871ms H/token=  0.4573ms
+  tokens=  134 步数=    5 wall=  42.384ms S=   0.006ms H=  42.378ms H/token=  0.3163ms
+  tokens=    5 步数=    4 wall=  17.972ms S=   1.642ms H=  16.330ms H/token=  3.2660ms
+  tokens=  135 步数=    4 wall=  41.498ms S=   0.045ms H=  41.453ms H/token=  0.3071ms
+  tokens=    1 步数=    4 wall=  19.590ms S=   0.017ms H=  19.573ms H/token= 19.5731ms
+
+合计: 步数=1959 tokens=29580 H=36.268s S=9.502s
+每 token H=1.2261ms 每 token S=0.3212ms
+prefill(>1): 步数=1955 tokens=29576 H=36.190s S=9.501s 每步H=18.511ms 每k-tokenH=1223.613ms
+decode(=1): 步数=4 tokens=4 H=0.078s S=0.000s 每步H=19.573ms 每k-tokenH=19573.070ms
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261209-154204.log
