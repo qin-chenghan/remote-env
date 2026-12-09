@@ -31,6 +31,10 @@ APIS = {
     "aclrtSynchronizeStream": (1, 1),
     "aclrtSynchronizeEvent": (1, 2),
     "aclrtSynchronizeDevice": (0, 3),
+    # torch_npu 内部走的是带超时的变体，真正阻塞等设备的多半在这里
+    "aclrtSynchronizeStreamWithTimeout": (2, 1),
+    "aclrtSynchronizeEventWithTimeout": (2, 2),
+    "aclrtSynchronizeDeviceWithTimeout": (1, 3),
 }
 
 TRAITS = '''
