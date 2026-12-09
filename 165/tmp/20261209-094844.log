@@ -1,0 +1,38 @@
+### server: 165
+### time:   2026-12-09T01:48:44Z
+### script: 165 手动打点前提确认（只读）
+
+== 1. 服务与日志 ==
+165-vllm023	Up 16 minutes
+-- 宿主上 vllm_serve.log 位置 --
+-rw-r--r-- 1 root root 47242 12月  9 09:39 /home/qch/vllm_serve.log
+-- rank 0 的 worker 行 --
+(Worker pid=945) INFO 12-09 01:33:56 [parallel_state.py:1568] world_size=4 rank=0 local_rank=0 distributed_init_method=tcp://127.0.0.1:38199 backend=hccl
+(Worker pid=970) INFO 12-09 01:33:57 [parallel_state.py:1568] world_size=4 rank=1 local_rank=1 distributed_init_method=tcp://127.0.0.1:38199 backend=hccl
+(Worker pid=1007) INFO 12-09 01:34:15 [parallel_state.py:1568] world_size=4 rank=2 local_rank=2 distributed_init_method=tcp://127.0.0.1:38199 backend=hccl
+(Worker pid=1078) INFO 12-09 01:34:33 [parallel_state.py:1568] world_size=4 rank=3 local_rank=3 distributed_init_method=tcp://127.0.0.1:38199 backend=hccl
+
+== 2. rank 0 的 pid 在宿主上是否可见 ==
+rank->pid: {0: 945, 1: 970, 2: 1007, 3: 1078}
+-- 容器的 pid 命名空间是否与宿主相同（PidMode）--
+PidMode=
+
+== 3. 逐个事件单独采 2 秒（采整个进程，验证事件可用）==
+rank0 pid = 945
+  raw_0x0011    7,192 armv8_pmuv3_0/event=0x0011/ 
+  raw_0x0008    2.001017000 seconds time elapsed
+  raw_0x001b    4,917 armv8_pmuv3_0/event=0x001b/ 
+  raw_0x2011    2.000959210 seconds time elapsed
+  raw_0x2012    1 armv8_pmuv3_0/event=0x2012/ 
+  raw_0x7005    2.000906210 seconds time elapsed
+  raw_0x7007    1,684 armv8_pmuv3_0/event=0x7007/ 
+  raw_0x7008    2.000982100 seconds time elapsed
+  raw_0x7009    553 armv8_pmuv3_0/event=0x7009/ 
+-- 候选替代事件（用于替代缺失的 0x2011）--
+  stall_frontend        2.000972620 seconds time elapsed
+  stall_backend         953 stall_backend 
+  if_is_stall           3,189 if_is_stall 
+  exe_stall_cycle       4,526 exe_stall_cycle 
+  fetch_bubble          2.001005550 seconds time elapsed
+
+### 完成：只读。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-094844.log
