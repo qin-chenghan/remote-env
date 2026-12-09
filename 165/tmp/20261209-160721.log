@@ -1,0 +1,35 @@
+### server: 165
+### time:   2026-12-09T08:07:21Z
+### script: 验证延迟安装钩子 + 收窄窗口，跑 128/128
+
+== 1. 停旧服务并重启 ==
+  120s ...
+  240s ...
+就绪（345s）
+
+== 2. 启动日志：litehost 与报错 ==
+(APIServer pid=31739) INFO 12-09 08:07:42 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/model/Qwen/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'worker_cls': 'litehost_npu.LightHostNPUWorker', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True}
+[litehost] rank=0 pid=32408 ready abi=1 version=0.4.0-compat scope=model_runner.execute_model (deferred)
+[litehost] rank=1 pid=32839 ready abi=1 version=0.4.0-compat scope=model_runner.execute_model (deferred)
+[litehost] rank=2 pid=33085 ready abi=1 version=0.4.0-compat scope=model_runner.execute_model (deferred)
+[litehost] rank=3 pid=33333 ready abi=1 version=0.4.0-compat scope=model_runner.execute_model (deferred)
+
+== 3. 跑 128/128 ==
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           22.51     
+Median ITL (ms):                         21.55     
+P99 ITL (ms):                            38.82     
+==================================================
+
+== 4. 窗口数据（按 token 数分组）==
+rank0 步数: 1961
+tokens 分布:
+  tokens=    8 步= 1734 wall= 20.613ms S=  4.747ms H= 15.866ms H/token= 1.9832
+  tokens=    4 步=  126 wall= 19.385ms S=  3.821ms H= 15.564ms H/token= 3.8910
+  tokens=    7 步=   14 wall= 20.684ms S=  3.833ms H= 16.851ms H/token= 2.4073
+  tokens=  129 步=   11 wall= 47.051ms S=  0.005ms H= 47.046ms H/token= 0.3647
+  tokens=    6 步=   10 wall= 21.121ms S=  3.969ms H= 17.152ms H/token= 2.8587
+  tokens=  257 步=    6 wall=180.501ms S=  0.005ms H=180.496ms H/token= 0.7023
+合计: 步=1961 tokens=29580 H=36.210s S=8.860s 每token H=1.2242ms
+
+### 完成。窗口文件 /home/qch/litehost_npu_20261209-160721.jsonl；日志在 /home/qch/tools/remote-env/165/tmp/20261209-160721.log
