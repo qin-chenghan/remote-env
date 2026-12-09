@@ -1,0 +1,48 @@
+### server: 165
+### time:   2026-12-09T07:30:18Z
+### script: 拦带超时的同步变体，重跑 128/128
+
+== 1. 重编 .so（6 个同步符号）==
+tar: build_ascend.py：时间戳 2026-12-09 15:30:50 是未来的 31.43497881 秒之后
+BUILD PASS: /home/qch/scripts/litehost_ascend/liblitehost.so
+version=0.4.0-compat
+Typed entries: aclrtSynchronizeStream, aclrtSynchronizeEvent, aclrtSynchronizeDevice, aclrtSynchronizeStreamWithTimeout, aclrtSynchronizeEventWithTimeout, aclrtSynchronizeDeviceWithTimeout
+-- 导出符号 --
+  aclrtSynchronizeDevice
+  aclrtSynchronizeDeviceWithTimeout
+  aclrtSynchronizeEvent
+  aclrtSynchronizeEventWithTimeout
+  aclrtSynchronizeStream
+  aclrtSynchronizeStreamWithTimeout
+
+== 2. 停旧服务并重启 ==
+  120s ...
+  240s ...
+就绪（345s）
+
+== 3. 跑 128/128 ==
+Mean ITL (ms):                           22.96     
+Median ITL (ms):                         21.68     
+P99 ITL (ms):                            40.84     
+==================================================
+
+== 4. 窗口数据（按同步类型分开）==
+窗口数: 7836
+rank0: 步数=1959 wall=45.769s S=9.502s H=36.268s S占比=20.8%
+        流同步=9.490s 事件同步=0.012s 其他=0.000s
+        调用次数: 流=1893 事件=1958 合计=3851
+        每步平均 wall=23.364ms S=4.850ms
+rank1: 步数=1959 wall=45.931s S=10.285s H=35.646s S占比=22.4%
+        流同步=10.272s 事件同步=0.013s 其他=0.000s
+        调用次数: 流=1893 事件=1958 合计=3851
+        每步平均 wall=23.446ms S=5.250ms
+rank2: 步数=1959 wall=45.975s S=11.187s H=34.788s S占比=24.3%
+        流同步=11.174s 事件同步=0.012s 其他=0.000s
+        调用次数: 流=1893 事件=1958 合计=3851
+        每步平均 wall=23.468ms S=5.711ms
+rank3: 步数=1959 wall=45.954s S=11.482s H=34.473s S占比=25.0%
+        流同步=11.470s 事件同步=0.012s 其他=0.000s
+        调用次数: 流=1893 事件=1958 合计=3851
+        每步平均 wall=23.458ms S=5.861ms
+
+### 完成。日志在 /home/qch/tools/remote-env/165/tmp/20261209-153018.log
