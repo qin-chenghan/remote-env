@@ -1,66 +1,50 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。在 165 上编译昇腾版 liblitehost.so。
-#   源码随仓推上来（tgz 到机器后即删除，避免二进制/压缩包影响 push）。
-#   1) 解压源码到 /home/qch/scripts/litehost_ascend/；
-#   2) 容器内跑 build_ascend.py，产出 liblitehost.so；
-#   3) 校验导出符号里有 aclrtSynchronizeStream/Event/Device；
-#   4) 删掉仓里的 tgz。
+# 本次：**只读**（临时容器，跑完即删；不碰现有服务和容器）。
+#   验证 LD_PRELOAD 的 litehost 能否拦到昇腾 aclrtSynchronize*：
+#   起一个临时容器，把编好的 liblitehost.so 挂进去，LD_PRELOAD 后跑 acl_intercept_test.py。
+#   三个 aclrtSynchronizeStream 调用，若 litehost 记到 stream_sync_calls>=1 即拦截生效。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-CT="${CT:-165-vllm023}"
-CANNR="${CANNR:-/usr/local/Ascend/cann-9.1.0}"
-DEST="${DEST:-/home/qch/scripts/litehost_ascend}"
-TGZ="$DIR/pkg/litehost_ascend_src.tgz"
+IMAGE=quay.io/ascend/vllm-ascend:v0.23.0-openeuler
+LIBDIR=/home/qch/scripts/litehost_ascend
+TEST="$DIR/pmu/acl_intercept_test.py"
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 在 165 上构建昇腾版 liblitehost.so"
+  echo "### script: 验证 litehost 能否拦昇腾同步调用（临时容器）"
 
   echo
-  echo "== 1. 解压源码 =="
-  if [ -f "$TGZ" ]; then
-    mkdir -p "$DEST"; tar xzf "$TGZ" -C "$DEST"
-    echo "解压到 $DEST"; ls -la "$DEST"
-  else
-    echo "tgz 不在（可能已解压过）；检查已有源码："
-    ls -la "$DEST" 2>/dev/null || { echo "!! 没有源码，无法继续"; exit 1; }
-  fi
+  echo "== 0. 前置 =="
+  ls -la "$LIBDIR/liblitehost.so" 2>/dev/null || { echo "!! 未找到昇腾版 liblitehost.so"; exit 2; }
+  ls -la "$TEST" 2>/dev/null || { echo "!! 未找到测试脚本"; exit 2; }
 
   echo
-  echo "== 2. 容器内编译 =="
-  docker exec "$CT" bash -lc "
-    set -o pipefail
-    D=$DEST
-    ls \$D/litehost.c \$D/build_ascend.py >/dev/null || { echo MISSING_SRC; exit 2; }
-    cd \$D && python3 build_ascend.py --cann-root $CANNR --out \$D/liblitehost.so
-  " 2>&1 | tail -20
+  echo "== 1. 临时容器内测试 =="
+  timeout 300 docker run --rm \
+    --privileged --network=host --ipc=host \
+    --security-opt label=disable --shm-size=64g \
+    -e ASCEND_RT_VISIBLE_DEVICES=0 \
+    -v /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro \
+    -v /usr/local/Ascend/add-ons:/usr/local/Ascend/add-ons:ro \
+    -v "$LIBDIR":/lh:ro \
+    -v "$DIR/pmu":/t:ro \
+    --device=/dev/davinci0 --device=/dev/davinci_manager --device=/dev/devmm_svm --device=/dev/hisi_hdc \
+    "$IMAGE" bash -lc '
+      set -u
+      echo "-- 确认 LD_PRELOAD 生效（ldd 视角）--"
+      LD_PRELOAD=/lh/liblitehost.so ldd /lh/liblitehost.so 2>&1 | head -3
+      echo "-- 跑测试 --"
+      LD_PRELOAD=/lh/liblitehost.so python3 /t/acl_intercept_test.py 2>&1 | tail -25
+    ' 2>&1 | tail -35
 
   echo
-  echo "== 3. 校验产物 =="
-  if [ -f "$DEST/liblitehost.so" ]; then
-    ls -la "$DEST/liblitehost.so"
-    echo "-- 导出符号（应含 aclrt* 与 litehost_*）--"
-    nm -D --defined-only "$DEST/liblitehost.so" 2>/dev/null | grep -E "aclrtSynchronize|litehost_" | head -12
-    echo "-- 哈希 --"; sha256sum "$DEST/liblitehost.so"
-  else
-    echo "!! 未生成 liblitehost.so"
-  fi
-
-  echo
-  echo "== 4. 删除仓里的 tgz =="
-  if [ -f "$TGZ" ]; then
-    rm -f "$TGZ"; git -C "$DIR" rm --cached "165/pkg/litehost_ascend_src.tgz" >/dev/null 2>&1
-    echo "已删除 $TGZ 并从索引移除"
-  fi
-
-  echo
-  echo "### 完成。日志在 $OUT"
+  echo "### 完成：临时容器已删除。日志在 $OUT"
 } 2>&1 | tee "$OUT"
 rc=${PIPESTATUS[0]}
 echo
