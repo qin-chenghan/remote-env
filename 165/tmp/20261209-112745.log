@@ -1,0 +1,35 @@
+### server: 165
+### time:   2026-12-09T03:27:45Z
+### script: 165 事件码语义对照（只读）
+
+== 1. 自旋进程：raw 与标准名对照 ==
+-- raw 0x0011 / 0x0008 / 0x001b --
+ 5,202,030,101 armv8_pmuv3_0/event=0x0011/ 
+ 10,298,080,101 armv8_pmuv3_0/event=0x0008/ 
+ 10,843,901,208 armv8_pmuv3_0/event=0x001b/ 
+-- 标准名 cycles / instructions / inst_retired --
+ 5,202,695,148 cycles 
+ 10,303,863,954 instructions # 1.98 insn per cycle 
+ 10,303,866,073 inst_retired 
+
+== 2. rank0 worker：raw 与标准名对照（空载）==
+Worker_TP0 pid=3360324
+-- raw --
+ 195,071,943 armv8_pmuv3_0/event=0x0011/ 
+ 228,469,600 armv8_pmuv3_0/event=0x0008/ 
+ 294,882,718 armv8_pmuv3_0/event=0x001b/ 
+-- 标准名 --
+ 188,193,738 cycles 
+ 225,254,217 instructions # 1.20 insn per cycle 
+-- 采该进程的全部线程（-a 不适用，逐个 task 采主线程）--
+  TP0 pid=3360324   93,407,407 cycles  |  112,358,036 instructions # 1.18 insn per cycle 
+  TP1 pid=3361509   98,399,105 cycles  |  116,256,238 instructions # 1.13 insn per cycle 
+  TP2 pid=3363013   97,660,107 cycles  |  112,001,233 instructions # 1.17 insn per cycle 
+  TP3 pid=3364327   99,522,476 cycles  |  118,327,610 instructions # 1.12 insn per cycle 
+
+== 3. 事件码在 sysfs 里的登记（确认 0x0008 是否等于 instructions）==
+-- 0x0008 --
+-- 0x0011 --
+-- 0x001b --
+
+### 完成：只读。请 push 回本仓，日志在 /home/qch/tools/remote-env/165/tmp/20261209-112745.log
