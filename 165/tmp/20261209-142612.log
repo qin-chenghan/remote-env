@@ -1,0 +1,35 @@
+### server: 165
+### time:   2026-12-09T06:26:12Z
+### script: 165 编译条件确认（只读）
+
+== 1. 编译工具 ==
+  cc       /usr/bin/cc  cc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+  gcc      /usr/bin/gcc  gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+  g++      /usr/bin/g++  g++ (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+  c++      /usr/bin/c++  c++ (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+  clang    /usr/bin/clang  clang version 17.0.6 ( 17.0.6-63.oe2403sp3)
+  make     /usr/bin/make  GNU Make 4.4.1
+
+== 2. 昇腾头文件与库 ==
+  头文件:
+/usr/local/Ascend/cann-9.1.0/aarch64-linux/include/acl/acl_rt.h
+/usr/local/Ascend/ascend-toolkit/latest/aarch64-linux/include
+  库:
+/usr/local/Ascend/cann-9.1.0/aarch64-linux/devlib/libascendcl.so
+/usr/local/Ascend/ascend-toolkit/latest/aarch64-linux/lib64/libascendcl.so
+
+== 3. 最小样例：编译并声明三处同步符号 ==
+-- 试编（不链接）--
+COMPILE_OK
+-- 生成的符号 --
+                 U aclrtSynchronizeDevice
+                 U aclrtSynchronizeEvent
+                 U aclrtSynchronizeStream
+-- 链接探测（找出符号来源库）--
+	linux-vdso.so.1 (0x0000ffff9d7fe000)
+	/usr/lib64/libjemalloc.so.2 (0x0000ffff9d650000)
+	libstdc++.so.6 => /lib64/libstdc++.so.6 (0x0000ffff9d410000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000ffff9d370000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x0000ffff9d330000)
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261209-142612.log
