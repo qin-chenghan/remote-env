@@ -1,0 +1,71 @@
+### server: 165
+### time:   2026-12-09T09:33:53Z
+### script: perf 采样 host 线程，找真正的等待点（只读）
+
+== 0. 服务与 rank0 进程 ==
+health 200
+rank0 worker pid=758469
+
+== 1. 后台发请求，同时 perf record 采样 ==
+-- perf record（10 秒，用户态调用栈）--
+[ perf record: Woken up 14 times to write data ]
+[ perf record: Captured and wrote 6.758 MB /tmp/lh_perf.data (682 samples) ]
+-- perf report 里耗时最长的函数 --
+    31.04%  release_thread   [kernel.kallsyms]         [k] finish_task_switch
+    10.19%  release_thread   [kernel.kallsyms]         [k] hrtimer_start_range_ns
+     5.34%  release_thread   [kernel.kallsyms]         [k] el0_svc_common.constprop.0
+     4.23%  release_thread   [kernel.kallsyms]         [k] get_timespec64
+     3.45%  release_thread   [kernel.kallsyms]         [k] arch_counter_get_cntpct
+     3.21%  release_thread   [kernel.kallsyms]         [k] do_select
+     3.03%  release_thread   [kernel.kallsyms]         [k] __audit_syscall_exit
+     2.04%  release_thread   [kernel.kallsyms]         [k] do_notify_resume
+     2.00%  release_thread   [kernel.kallsyms]         [k] syscall_trace_enter
+     1.96%  release_thread   [kernel.kallsyms]         [k] ktime_get_ts64
+     1.90%  release_thread   [kernel.kallsyms]         [k] core_sys_select
+     1.67%  release_thread   [kernel.kallsyms]         [k] rseq_get_rseq_cs
+     1.64%  release_thread   libc.so.6                 [.] __select
+     1.53%  release_thread   [kernel.kallsyms]         [k] syscall_trace_exit
+     1.45%  release_thread   [kernel.kallsyms]         [k] rseq_ip_fixup
+     1.43%  Hccl_HeartBeat   [kernel.kallsyms]         [k] __follow_mount_rcu
+     1.43%  release_thread   [kernel.kallsyms]         [k] __arch_copy_from_user
+     1.20%  release_thread   [kernel.kallsyms]         [k] poll_select_finish
+     1.15%  Hccl_HeartBeat   libhcomm.so               [.] GetExternalInconsistentCheckSwitch()
+     1.12%  release_thread   [kernel.kallsyms]         [k] memset
+     1.02%  release_thread   [kernel.kallsyms]         [k] rcu_read_unlock_strict
+
+== 2. 只看 libascendcl 的占比 ==
+     0.35%  release_thread   libtorch_npu.so           [.] 0x00000000019137b4
+     0.22%  release_thread   libtorch_npu.so           [.] 0x0000000001913790
+     0.15%  release_thread   libtorch_npu.so           [.] 0x000000000191378c
+     0.14%  release_thread   libtorch_npu.so           [.] 0x0000000001916678
+     0.11%  release_thread   libtorch_npu.so           [.] 0x0000000001913774
+     0.00%  Hccl_HeartBeat   libtorch_npu.so           [.] std::unique_lock<std::mutex>::unlock()
+
+== 3. 调用栈里谁在等（按父函数聚合）==
+    31.04%  release_thread   [kernel.kallsyms]         [k] finish_task_switch
+            |
+            ---0xffff6b97667f
+               __select
+               __select
+               __select
+               fast_work_pending464
+               el0_sync_handler
+               el0_svc
+               do_el0_svc
+               el0_svc_common.constprop.0
+               invoke_syscall
+               __arm64_sys_pselect6
+               __se_sys_pselect6
+               core_sys_select
+               do_select
+               schedule_hrtimeout_range
+               schedule_hrtimeout_range_clock
+               schedule
+               __schedule
+               finish_task_switch
+    10.19%  release_thread   [kernel.kallsyms]         [k] hrtimer_start_range_ns
+            |
+            ---0xffff6b97667f
+               __select
+
+### 完成：只读。perf 数据 /tmp/lh_perf.data；日志在 /home/qch/tools/remote-env/165/tmp/20261209-173353.log
