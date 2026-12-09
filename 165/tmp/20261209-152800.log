@@ -1,0 +1,98 @@
+### server: 165
+### time:   2026-12-09T07:28:00Z
+### script: 枚举昇腾阻塞类接口（只读）
+
+== 1. libascendcl 里可能阻塞的符号 ==
+aclmdlBundleCreateQueryInfo
+aclmdlBundleDestroyQueryInfo
+aclmdlBundleGetQueryModelNum
+aclmdlBundleQueryInfoFromFile
+aclmdlBundleQueryInfoFromMem
+aclmdlQueryExeOMDesc
+aclmdlQuerySize
+aclmdlQuerySizeFromMem
+aclmdlRIGetStreams
+aclrtCmoWaitBarrier
+aclrtCntNotifyWaitWithTimeout
+aclrtDeviceGetStreamPriorityRange
+aclrtGetEventAvailNum
+aclrtGetEventId
+aclrtGetStreamAttribute
+aclrtGetStreamAvailableNum
+aclrtGetStreamIdFromExceptionInfo
+aclrtGetStreamOverflowSwitch
+aclrtGetStreamResLimit
+aclrtIpcGetEventHandle
+aclrtQueryDeviceStatus
+aclrtQueryEvent
+aclrtQueryEventStatus
+aclrtQueryEventWaitStatus
+aclrtSetOpWaitTimeout
+aclrtStreamQuery
+aclrtStreamWaitEvent
+aclrtStreamWaitEventWithTimeout
+aclrtSynchronizeDevice
+aclrtSynchronizeDeviceWithTimeout
+aclrtSynchronizeEvent
+aclrtSynchronizeEventWithTimeout
+aclrtSynchronizeStream
+aclrtSynchronizeStreamWithTimeout
+aclrtValueWait
+aclrtWaitAndResetNotify
+
+== 2. 头文件里的声明（同步/等待相关）==
+1584:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeDevice(void);
+1593:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeDeviceWithTimeout(int32_t timeout);
+1722:ACL_FUNC_VISIBILITY aclError aclrtQueryEvent(aclrtEvent event, aclrtEventStatus *status);
+1734:ACL_FUNC_VISIBILITY aclError aclrtQueryEventStatus(aclrtEvent event, aclrtEventRecordedStatus *status);
+1746:ACL_FUNC_VISIBILITY aclError aclrtQueryEventWaitStatus(aclrtEvent event, aclrtEventWaitStatus *status);
+1757:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeEvent(aclrtEvent event);
+1770:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeEventWithTimeout(aclrtEvent event, int32_t timeout);
+2755:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeStream(aclrtStream stream);
+2769:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeStreamWithTimeout(aclrtStream stream, int32_t timeout);
+2781:ACL_FUNC_VISIBILITY aclError aclrtStreamQuery(aclrtStream stream, aclrtStreamStatus *status);
+2819:ACL_FUNC_VISIBILITY aclError aclrtStreamWaitEvent(aclrtStream stream, aclrtEvent event);
+2835:ACL_FUNC_VISIBILITY aclError aclrtStreamWaitEventWithTimeout(aclrtStream stream, aclrtEvent event, int32_t timeout);
+3008:ACL_FUNC_VISIBILITY aclError aclrtSetOpWaitTimeout(uint32_t timeout);
+3182:ACL_FUNC_VISIBILITY aclError aclrtQueryDeviceStatus(int32_t deviceId, aclrtDeviceStatus *deviceStatus);
+3754:ACL_FUNC_VISIBILITY aclError aclrtValueWait(void* devAddr, uint64_t value, uint32_t flag, aclrtStream stream);
+3850:ACL_FUNC_VISIBILITY aclError aclrtWaitAndResetNotify(aclrtNotify notify, aclrtStream stream, uint32_t timeout);
+4356:ACL_FUNC_VISIBILITY aclError aclrtCmoWaitBarrier(aclrtBarrierTaskInfo *taskInfo, aclrtStream stream, uint32_t flag);
+5380:ACL_FUNC_VISIBILITY aclError aclrtCntNotifyWaitWithTimeout(aclrtCntNotify cntNotify, aclrtStream stream,
+
+== 3. torch_npu 里的同步封装 ==
+torch_npu: /usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/dynamo/torchair/_inductor_npu_ext/__init__.py:23:    def synchronize(self):
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/torch_npu/csrc/core/npu/interface/AclInterface.h:175:aclError AclrtSynchronizeStreamWithTimeout(aclrtStream stream);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt_api.h:18:static inline aclError aclrtSynchronizeDevice(int32_t timeout)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt_api.h:20:    return ::aclrtSynchronizeDeviceWithTimeout(timeout);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt_api.h:23:static inline aclError aclrtSynchronizeStream(aclrtStream stream, int32_t timeout)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt_api.h:25:    return ::aclrtSynchronizeStreamWithTimeout(stream, timeout);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt_api.h:28:static inline aclError aclrtSynchronizeEvent(aclrtEvent event, int32_t timeout)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt_api.h:30:    return ::aclrtSynchronizeEventWithTimeout(event, timeout);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1540:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeDevice(void);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1549:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeDeviceWithTimeout(int32_t timeout);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1626: *  the user must ensure that the tasks involved in the aclrtSynchronizeEvent
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1635: * @see aclrtCreateEvent | aclrtSynchronizeEvent | aclrtStreamWaitEvent
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1713:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeEvent(aclrtEvent event);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1726:ACL_FUNC_VISIBILITY aclError aclrtSynchronizeEventWithTimeout(aclrtEvent event, int32_t timeout);
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/include/third_party/acl/inc/acl/acl_rt.h:1739: * @see aclrtCreateEvent | aclrtRecordEvent | aclrtSynchronizeStream
+
+== 4. vllm_ascend 里调用同步的地方 ==
+/vllm-workspace/vllm-ascend/vllm_ascend/ops/fused_moe/token_dispatcher.py:627:            torch.npu.synchronize()
+/vllm-workspace/vllm-ascend/vllm_ascend/memcache_comm_fence.py:60:        event.synchronize()
+/vllm-workspace/vllm-ascend/vllm_ascend/compilation/acl_graph.py:247:        # To ensure proper ordering, we must call synchronize here before replaying,
+/vllm-workspace/vllm-ascend/vllm_ascend/compilation/acl_graph.py:250:        # we do not need to synchronize.
+/vllm-workspace/vllm-ascend/vllm_ascend/compilation/acl_graph.py:256:            torch.npu.current_stream().synchronize()
+/vllm-workspace/vllm-ascend/vllm_ascend/patch/platform/patch_multiproc_executor.py:6:from multiprocessing.synchronize import Lock as LockType
+/vllm-workspace/vllm-ascend/vllm_ascend/patch/platform/patch_profiling_chunk.py:61:    # stop collecting timing data and disable the synchronize-and-time
+/vllm-workspace/vllm-ascend/vllm_ascend/ascend_config.py:745:        # runner synchronizes the device each step to measure execution time
+/vllm-workspace/vllm-ascend/vllm_ascend/device_allocator/sleep_mem_optimized.py:177:            torch.npu.synchronize()
+/vllm-workspace/vllm-ascend/vllm_ascend/kv_offload/cpu_npu.py:261:                    transfer.end_event.synchronize()
+/vllm-workspace/vllm-ascend/vllm_ascend/model_loader/netloader/executor/elastic_load.py:89:            torch_npu.npu.synchronize(trans_stream)
+/vllm-workspace/vllm-ascend/vllm_ascend/model_loader/netloader/executor/elastic_load.py:157:            torch_npu.npu.synchronize(trans_stream)
+/vllm-workspace/vllm-ascend/vllm_ascend/sample/sampler.py:136:        # Also pass in event to prevent synchronize errors.
+/vllm-workspace/vllm-ascend/vllm_ascend/sample/sampler.py:184:                # Add synchronize to prevent synchronize error.
+/vllm-workspace/vllm-ascend/vllm_ascend/sample/sampler.py:189:                self.async_event.synchronize()
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261209-152800.log
