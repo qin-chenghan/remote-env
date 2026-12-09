@@ -1,0 +1,31 @@
+### server: 165
+### time:   2026-12-09T06:40:50Z
+### script: 验证 litehost 能否拦昇腾同步调用（临时容器）
+
+== 0. 前置 ==
+-rwxr-xr-x 1 root root 72304 12月  9 14:33 /home/qch/scripts/litehost_ascend/liblitehost.so
+-rw-r--r-- 1 root root 3990 12月  9 14:40 /home/qch/tools/remote-env/165/pmu/acl_intercept_test.py
+
+== 1. 临时容器内测试 ==
+-- 确认 LD_PRELOAD 生效（ldd 视角）--
+	linux-vdso.so.1 (0x0000ffff99c4c000)
+	/lh/liblitehost.so (0x0000ffff99bb0000)
+	libstdc++.so.6 => /lib64/libstdc++.so.6 (0x0000ffff99970000)
+-- 跑测试 --
+LD_PRELOAD = /lh/liblitehost.so
+litehost abi=1 version=0.4.0-compat
+ascendcl = /usr/local/Ascend/cann-9.1.0/aarch64-linux/lib64/libascendcl.so
+aclInit = 0
+aclrtSetDevice(0) = 0
+
+--- litehost 记录 ---
+  sync_calls         = 0
+  stream_sync_calls  = 0
+  stream_sync_ns     = 0
+  event_sync_calls   = 0
+  other_sync_calls   = 0
+  graph_launch_calls = 0
+
+RESULT: INTERCEPT_FAILED —— 调用了 3 次 aclrtSynchronizeStream，litehost 一次没记到
+
+### 完成：临时容器已删除。日志在 /home/qch/tools/remote-env/165/tmp/20261209-144050.log
