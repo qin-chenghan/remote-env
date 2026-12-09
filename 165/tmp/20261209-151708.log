@@ -1,0 +1,31 @@
+### server: 165
+### time:   2026-12-09T07:17:08Z
+### script: 带 litehost 窗口起服务并跑 128/128
+
+== 1. 停旧服务 ==
+
+== 2. 带 LD_PRELOAD + worker-cls 起服务 ==
+已启动；等待就绪（最多 12 分钟）
+  120s ...
+  240s ...
+  360s ...
+就绪（375s）
+
+== 3. 启动日志：litehost ready 与报错 ==
+grep: /home/qch/vllm_serve.log: binary file matches
+
+== 4. 跑 128/128 ==
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           22.98     
+Median ITL (ms):                         21.58     
+P99 ITL (ms):                            42.67     
+==================================================
+
+== 5. 窗口数据统计 ==
+窗口数: 7820
+rank0: 步数=1955 wall=45.377s S=0.011s H=45.366s sync_calls=1954 平均每步 wall=23.211ms S=0.005ms
+rank1: 步数=1955 wall=45.573s S=0.013s H=45.560s sync_calls=1954 平均每步 wall=23.311ms S=0.006ms
+rank2: 步数=1955 wall=45.540s S=0.012s H=45.528s sync_calls=1954 平均每步 wall=23.294ms S=0.006ms
+rank3: 步数=1955 wall=45.526s S=0.012s H=45.514s sync_calls=1954 平均每步 wall=23.287ms S=0.006ms
+
+### 完成。窗口文件在容器内 /home/qch/litehost_npu_20261209-151708.jsonl；日志在 /home/qch/tools/remote-env/165/tmp/20261209-151708.log
