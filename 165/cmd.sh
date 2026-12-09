@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**（重编 .so；重启 vLLM 服务验证）。
-#   上一轮证明 ctypes 的 dlsym 路径天生绕过 LD_PRELOAD，测不出真实情况。
-#   改成真实场景验证：带 LD_PRELOAD 起 vLLM，跑一个请求，看 lh_sync_enter 是否被调用。
-#   litehost.c 已加 LITEHOST_DEBUG 开关，置 1 时每次 enter 往 stderr 打一行。
+# 本次：**只读**。为把 litehost 的窗口控制接到昇腾，摸清 vLLM-ascend 的 worker 结构：
+#   1) 昇腾的 worker 类在哪、继承链如何；
+#   2) execute_model 的实现与 annotate_profile 是否存在；
+#   3) 找到与天数 litehost 对应的可插入点（每步 execute_model 的外层）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -11,67 +11,53 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT="${CT:-165-vllm023}"
-CANNR="${CANNR:-/usr/local/Ascend/cann-9.1.0}"
-DEST=/home/qch/scripts/litehost_ascend
-TGZ="$DIR/pkg/litehost_ascend_src.tgz"
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 重编带调试输出的 litehost，验证真实拦截"
+  echo "### script: 摸清昇腾 worker 结构（只读）"
 
   echo
-  echo "== 1. 更新源码并重编 =="
-  mkdir -p "$DEST"; tar xzf "$TGZ" -C "$DEST"
-  docker exec "$CT" bash -lc "cd $DEST && python3 build_ascend.py --cann-root $CANNR --out $DEST/liblitehost.so" 2>&1 | tail -6
-  ls -la "$DEST/liblitehost.so"
+  echo "== 1. vllm_ascend 里的 worker 类 =="
+  docker exec "$CT" bash -lc '
+    SP=$(python3 -c "import vllm_ascend,os;print(os.path.dirname(vllm_ascend.__file__))" 2>/dev/null)
+    echo "vllm_ascend: $SP"
+    grep -rln "class .*Worker" "$SP/worker" 2>/dev/null | head -5
+    echo "-- 类定义 --"
+    grep -rnE "^class .*Worker" "$SP/worker" 2>/dev/null | head -8
+  ' 2>&1 | head -20
 
   echo
-  echo "== 2. 停旧服务 =="
-  docker exec "$CT" bash -lc 'pkill -f "vllm.entrypoints.openai.api_server" 2>/dev/null; sleep 5; ps -ef | grep -c "[v]llm.entrypoints"' 2>&1 | tail -2
+  echo "== 2. vLLM 主包里 Worker 与 annotate_profile =="
+  docker exec "$CT" bash -lc '
+    SP=$(python3 -c "import vllm,os;print(os.path.dirname(vllm.__file__))" 2>/dev/null)
+    echo "vllm: $SP"
+    echo "-- v1/worker/gpu_worker.py 的 Worker 类 --"
+    grep -nE "^class Worker" "$SP/v1/worker/gpu_worker.py" 2>/dev/null | head -3
+    echo "-- annotate_profile 定义与引用 --"
+    grep -rn "annotate_profile" "$SP" 2>/dev/null | head -8
+  ' 2>&1 | head -20
 
   echo
-  echo "== 3. 带 LD_PRELOAD 起服务（LITEHOST_DEBUG=1）=="
-  docker exec -d "$CT" bash -lc "
-    source /usr/local/Ascend/ascend-toolkit/set_env.sh 2>/dev/null
-    export LD_PRELOAD=$DEST/liblitehost.so
-    export LITEHOST_DEBUG=1
-    bash /home/qch/tools/remote-env/165/pmu/run_vllm.sh
-  "
-  echo "已启动；等待就绪（最多 12 分钟）"
-  el=0
-  while (( el < 720 )); do
-    code=$(docker exec "$CT" python3 -c "
-import urllib.request
-try: print(urllib.request.urlopen('http://127.0.0.1:8848/health',timeout=3).status)
-except Exception: print('x')" 2>/dev/null)
-    if [ "$code" = "200" ]; then echo "就绪（${el}s）"; break; fi
-    sleep 15; el=$((el+15))
-    if (( el % 120 == 0 )); then echo "  ${el}s ..."; fi
-  done
+  echo "== 3. execute_model 的结构（找可插入的外层位置）=="
+  docker exec "$CT" bash -lc '
+    SP=$(python3 -c "import vllm,os;print(os.path.dirname(vllm.__file__))" 2>/dev/null)
+    F="$SP/v1/worker/gpu_worker.py"
+    echo "文件: $F"
+    grep -nE "def execute_model|def sample_tokens|annotate_profile|self.model_runner.execute_model" "$F" | head -12
+    echo "-- annotate_profile 上下文内容 --"
+    grep -n -A12 "def annotate_profile" "$F" | head -20
+  ' 2>&1 | head -30
 
   echo
-  echo "== 4. 启动日志里 litehost 相关 =="
-  docker exec "$CT" bash -lc "grep -iE 'litehost|missing RTLD|preload' /home/qch/vllm_serve.log | head -12" 2>&1
+  echo "== 4. vllm_ascend 是否覆盖了 execute_model =="
+  docker exec "$CT" bash -lc '
+    SP=$(python3 -c "import vllm_ascend,os;print(os.path.dirname(vllm_ascend.__file__))" 2>/dev/null)
+    grep -rn "def execute_model" "$SP" 2>/dev/null | head -5
+  ' 2>&1 | head -10
 
   echo
-  echo "== 5. 发一个小请求 =="
-  docker exec "$CT" bash -lc "
-python3 -m vllm.entrypoints.cli.main bench serve --backend vllm \
-  --num-prompts 4 --num-warmups 2 --max-concurrency 2 \
-  --dataset-name random --random-input-len 128 --random-output-len 32 \
-  --host 127.0.0.1 --port 8848 --model /model/Qwen/Qwen3-32B-W8A8 --trust-remote-code \
-  --ignore-eos --temperature 0 --seed 42 2>&1 | tail -6
-" 2>&1 | tail -8
-
-  echo
-  echo "== 6. 服务日志里 lh-dbg 的出现情况 =="
-  docker exec "$CT" bash -lc "grep -c '\[lh-dbg\]' /home/qch/vllm_serve.log 2>/dev/null || echo 0" 2>&1
-  echo "-- 样例 --"
-  docker exec "$CT" bash -lc "grep -m6 '\[lh-dbg\]' /home/qch/vllm_serve.log 2>/dev/null" 2>&1
-
-  echo
-  echo "### 完成。日志在 $OUT"
+  echo "### 完成：只读。日志在 $OUT"
 } 2>&1 | tee "$OUT"
 rc=${PIPESTATUS[0]}
 echo
