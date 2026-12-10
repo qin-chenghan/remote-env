@@ -101,8 +101,9 @@ PY
   docker exec -e WORK="$WORK" "$CT" bash -lc '
     W=$WORK
     cd "$W/base"
-    PYTHONPATH="$W/site:$W/base/python" python3 -m unittest discover \
-      -s test/srt/plugins/kpaffinity -t . 2>&1 | tail -8
+    touch test/__init__.py test/srt/__init__.py test/srt/plugins/__init__.py 2>/dev/null
+    PYTHONPATH="$W/site:$W/base/python:$W/base" python3 -m unittest discover \
+      -s test/srt/plugins/kpaffinity -t "$W/base" 2>&1 | tail -8
   ' || echo "(单测未通过，继续 E2E)"
 
   echo
@@ -110,7 +111,7 @@ PY
   docker exec -e WORK="$WORK" -e MODEL="$MODEL" -e PORT="$PORT" "$CT" bash -lc '
     set -e
     W=$WORK
-    export PYTHONPATH="$W/site:$W/base/python${PYTHONPATH:+:$PYTHONPATH}"
+    export PYTHONPATH="$W/site${PYTHONPATH:+:$PYTHONPATH}"
     if ! command -v numactl >/dev/null 2>&1; then export SGLANG_NUMA_BIND_V2=0; fi
     export ASCEND_RT_VISIBLE_DEVICES=0
     nohup env \
@@ -154,7 +155,7 @@ print(json.dumps(json.load(urllib.request.urlopen(r,timeout=180))['choices'][0])
 
   echo
   echo "== 7. 插件日志与 scheduler 绑核 =="
-  docker exec "$CT" bash -lc "grep -E 'kpaffinity|kunpeng-affinity|Applied .* hook|generic NUMA fallback' $WORK/serve.log | tail -20" || true
+  docker exec "$CT" bash -lc "grep -E 'kunpeng-affinity|Applied .* hook|generic NUMA fallback|failed to execute' $WORK/serve.log | tail -20" || true
   docker exec "$CT" bash -lc '
     for pid in $(pgrep -f "^sglang::scheduler" | head -10); do
       echo "pid=$pid $(grep Cpus_allowed_list /proc/$pid/status 2>/dev/null)"
