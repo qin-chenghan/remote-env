@@ -1,0 +1,1011 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-10T08:27:00Z
+### script: 165 验证已合入的 kpaffinity 插件（SGLang 0.5.18）
+
++ echo '== 0. 预检 =='
+== 0. 预检 ==
++ docker inspect sglang-serve-new
++ docker exec sglang-serve-new bash -lc 'python3 -c "import sglang;print(\"sglang\", sglang.__version__)"'
+sglang 0.5.18
++ '[' -d /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct ']'
++ echo '-- model: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct'
+-- model: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
++ echo
+
++ echo '== 1. 取已合入的分支与补丁 =='
+== 1. 取已合入的分支与补丁 ==
++ rm -rf /home/qch/kp-sglang-verify
++ mkdir -p /home/qch/kp-sglang-verify
++ cd /home/qch/kp-sglang-verify
++ git init -q .
++ git config user.email verify@local
++ git config user.name verify
++ GIT_TERMINAL_PROMPT=0
++ git fetch -q --depth 1 https://gitcode.com/boostkit/sglang.git sglang-v0.5.18-CPU-tuning
++ git checkout -q FETCH_HEAD
++ git log --oneline -1
+d7c13b8 !5 feat(kpaffinity): 新增鲲鹏 NUMA CPU 亲和性插件补丁集
+++ ls patches/0001-feat-kpaffinity-add-foundation-layer-core-types-and-.patch patches/0002-feat-kpaffinity-add-PCI-topology-analyzer-layer.patch patches/0003-feat-kpaffinity-add-device-mapper-provider-protocol.patch patches/0004-feat-kpaffinity-add-Ascend-sysfs-device-mapper.patch patches/0005-feat-kpaffinity-add-batch-affinity-resolution-policy.patch patches/0006-feat-kpaffinity-add-SGLang-runtime-adapter.patch patches/0007-feat-kpaffinity-add-environment-based-plugin-configu.patch patches/0008-feat-kpaffinity-add-SGLang-hook-integration-and-entr.patch patches/0009-feat-kpaffinity-add-standalone-CLI-topology-inspecti.patch
+++ wc -l
++ echo '补丁数: 9'
+补丁数: 9
++ cp -a patches /home/qch/kp-sglang-verify/patches-src
++ echo
+
++ echo '== 2. 容器内重建基线并应用补丁 =='
+== 2. 容器内重建基线并应用补丁 ==
++ docker exec -e WORK=/home/qch/kp-sglang-verify sglang-serve-new bash -lc '
+    set -e
+    W=$WORK
+    SRC=/sgl-workspace/sglang
+    BASE=$W/base
+    rm -rf "$BASE"; mkdir -p "$BASE/python/sglang/srt/plugins"
+    cp "$SRC/python/pyproject.toml" "$BASE/python/pyproject_npu.toml"
+    # 补丁 0001 会改写 SGLang 自带的插件框架入口，基线必须带上原文件
+    cp "$SRC/python/sglang/srt/plugins/__init__.py" "$BASE/python/sglang/srt/plugins/__init__.py"
+    cd "$BASE"
+    git init -q; git config user.email v@l; git config user.name v
+    git add -A; git commit -qm base
+    for p in "$W"/patches-src/*.patch; do
+      git apply --check "$p"
+      git apply "$p"
+      echo "applied $(basename "$p")"
+    done
+  '
+applied 0001-feat-kpaffinity-add-foundation-layer-core-types-and-.patch
+applied 0002-feat-kpaffinity-add-PCI-topology-analyzer-layer.patch
+applied 0003-feat-kpaffinity-add-device-mapper-provider-protocol.patch
+applied 0004-feat-kpaffinity-add-Ascend-sysfs-device-mapper.patch
+applied 0005-feat-kpaffinity-add-batch-affinity-resolution-policy.patch
+applied 0006-feat-kpaffinity-add-SGLang-runtime-adapter.patch
+applied 0007-feat-kpaffinity-add-environment-based-plugin-configu.patch
+applied 0008-feat-kpaffinity-add-SGLang-hook-integration-and-entr.patch
+applied 0009-feat-kpaffinity-add-standalone-CLI-topology-inspecti.patch
++ echo
+
++ echo '== 3. 安装插件独立 dist =='
+== 3. 安装插件独立 dist ==
++ docker exec -e WORK=/home/qch/kp-sglang-verify sglang-serve-new bash -lc '
+    set -e
+    W=$WORK
+    SITE=$W/site
+    rm -rf "$SITE"
+    python3 - <<'\''PY'\''
+import subprocess, sys
+from importlib.metadata import entry_points
+eps = [ep for ep in entry_points(group="sglang.srt.plugins") if "kpaffinity" in (ep.name or "")]
+for ep in eps:
+    print("stale:", ep.name, ep.value, ep.dist.name if ep.dist else None)
+for name in sorted({ep.dist.name for ep in eps if ep.dist is not None}):
+    print("uninstalling", name)
+    subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", name], check=False)
+PY
+    mkdir -p "$SITE/sglang/srt/plugins"
+    cp -a "$W/base/python/sglang/srt/plugins/kpaffinity" "$SITE/sglang/srt/plugins/kpaffinity"
+    mkdir -p "$SITE/kpaffinity-0.1.0.dist-info"
+    printf "Metadata-Version: 2.1\nName: kpaffinity\nVersion: 0.1.0\n" > "$SITE/kpaffinity-0.1.0.dist-info/METADATA"
+    printf "[sglang.srt.plugins]\nkpaffinity = sglang.srt.plugins.kpaffinity.sglang_plugin:register\n" > "$SITE/kpaffinity-0.1.0.dist-info/entry_points.txt"
+    ls "$SITE/sglang/srt/plugins/kpaffinity" | head -5
+  '
+adapters
+config.py
+core
+__init__.py
+policy
++ echo
+
++ echo '== 4. 单元测试 =='
+== 4. 单元测试 ==
++ docker exec -e WORK=/home/qch/kp-sglang-verify sglang-serve-new bash -lc '
+    W=$WORK
+    cd "$W/base"
+    PYTHONPATH="$W/site:$W/base/python" python3 -m unittest discover \
+      -s test/srt/plugins/kpaffinity -t . 2>&1 | tail -8
+  '
+    __import__(name)
+ModuleNotFoundError: No module named 'test.srt'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
++ echo
+
++ echo '== 5. 单卡启动 SGLang（NPU 0）=='
+== 5. 单卡启动 SGLang（NPU 0）==
++ docker exec -e WORK=/home/qch/kp-sglang-verify -e MODEL=/home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct -e PORT=31001 sglang-serve-new bash -lc '
+    set -e
+    W=$WORK
+    export PYTHONPATH="$W/site:$W/base/python${PYTHONPATH:+:$PYTHONPATH}"
+    if ! command -v numactl >/dev/null 2>&1; then export SGLANG_NUMA_BIND_V2=0; fi
+    export ASCEND_RT_VISIBLE_DEVICES=0
+    nohup env \
+      SGLANG_PLUGINS=kpaffinity \
+      KUNPENG_AFFINITY_MODE=auto \
+      SGLANG_AUTO_NUMA_BIND=1 \
+      sglang serve --model-path "$MODEL" --attention-backend ascend \
+        --host 127.0.0.1 --port "$PORT" \
+        > "$W/serve.log" 2>&1 &
+    echo $! > "$W/serve.pid"
+    echo pid=$!
+  '
+pid=31941
++ echo '-- 等待服务就绪（最多 600s）--'
+-- 等待服务就绪（最多 600s）--
++ ready=0
+++ seq 1 120
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 60s]'
+[wait 60s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 120s]'
+[wait 120s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 180s]'
+[wait 180s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 240s]'
+[wait 240s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 300s]'
+[wait 300s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 360s]'
+[wait 360s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 420s]'
+[wait 420s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 480s]'
+[wait 480s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 540s]'
+[wait 540s]
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 1 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 2 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 3 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 4 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 5 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 6 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 7 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 8 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 9 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 10 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 11 -eq 0 ']'
++ sleep 5
++ for i in $(seq 1 120)
++ docker exec -e PORT=31001 sglang-serve-new python3 -c '
+import os,urllib.request
+urllib.request.urlopen('\''http://127.0.0.1:'\''+os.environ['\''PORT'\'']+'\''/health'\'', timeout=5)
+'
++ '[' 0 -eq 0 ']'
++ echo '[wait 600s]'
+[wait 600s]
++ sleep 5
++ '[' 0 '!=' 1 ']'
++ echo '!! 服务未就绪'
+!! 服务未就绪
++ docker exec sglang-serve-new bash -lc 'tail -40 /home/qch/kp-sglang-verify/serve.log'
+Traceback (most recent call last):
+  File "/usr/local/python3.11.15/bin/sglang", line 3, in <module>
+    from sglang.cli.main import main
+  File "/sgl-workspace/sglang/python/sglang/cli/main.py", line 3, in <module>
+    from sglang.cli.utils import get_git_commit_hash
+  File "/sgl-workspace/sglang/python/sglang/cli/utils.py", line 9, in <module>
+    from sglang.srt.environ import envs
+ModuleNotFoundError: No module named 'sglang.srt.environ'
++ exit 7
