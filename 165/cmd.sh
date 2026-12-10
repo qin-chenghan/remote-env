@@ -57,8 +57,10 @@ PORT=31001
     W=$WORK
     SRC=/sgl-workspace/sglang
     BASE=$W/base
-    rm -rf "$BASE"; mkdir -p "$BASE/python"
+    rm -rf "$BASE"; mkdir -p "$BASE/python/sglang/srt/plugins"
     cp "$SRC/python/pyproject.toml" "$BASE/python/pyproject_npu.toml"
+    # 补丁 0001 会改写 SGLang 自带的插件框架入口，基线必须带上原文件
+    cp "$SRC/python/sglang/srt/plugins/__init__.py" "$BASE/python/sglang/srt/plugins/__init__.py"
     cd "$BASE"
     git init -q; git config user.email v@l; git config user.name v
     git add -A; git commit -qm base
