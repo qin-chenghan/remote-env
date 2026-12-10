@@ -112,13 +112,14 @@ sleep 15   # 跳过预热和前几秒
 # ---------- 6. perf stat ----------
 echo
 echo "== perf stat（${SECONDS_PERF}s）=="
-perf stat -p "$WPID" -e task-clock,cycles,instructions,branches,branch-misses,context-switches \
-  -- sleep "$SECONDS_PERF" 2>&1 | tee "$RESULT_DIR/perf_stat.txt" | grep -E "task-clock|cycles|instructions|branches|context|insn per|seconds" | sed 's/  */ /g'
+# -t 只采主线程（tid == pid），排除运行库的后台线程
+perf stat -t "$WPID" -e task-clock,cycles,instructions,branches,branch-misses,context-switches \
+  -- sleep "$SECONDS_PERF" 2>&1 | tee "$RESULT_DIR/perf_stat.txt" | grep -E "task-clock|cycles|instructions|branches|context|insn per|seconds|not supported" | sed 's/  */ /g'
 
 # ---------- 7. perf record ----------
 echo
 echo "== perf record（${SECONDS_PERF}s）=="
-perf record -p "$WPID" -g -F 999 -o "$RESULT_DIR/lh.data" -- sleep "$SECONDS_PERF" 2>&1 | tail -2
+perf record -t "$WPID" -g -F 999 -o "$RESULT_DIR/lh.data" -- sleep "$SECONDS_PERF" 2>&1 | tail -2
 echo "--- 热点函数（用户态占比 >= 0.8%）---"
 perf report -i "$RESULT_DIR/lh.data" --stdio --no-children -g none --percent-limit 0.8 2>/dev/null \
   | grep -vE "^#|^$" | head -25 | tee "$RESULT_DIR/hot.txt"
