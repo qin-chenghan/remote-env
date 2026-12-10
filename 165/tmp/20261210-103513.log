@@ -1,0 +1,53 @@
+### server: 165
+### time:   2026-12-10T02:35:13Z
+### script: 165 perf -t 只采主线程，重采 128/128
+
+== 0. 停旧服务 ==
+
+== 1. 跑 perf_bench（-t 主线程）==
+     1.79%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] unicodekeys_lookup_unicode
+     1.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_Malloc
+     1.40%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyType_Lookup
+     1.33%  VLLM::Worker_TP  libc.so.6                                            [.] pthread_mutex_lock
+     1.23%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_GenericGetAttrWithDict
+     1.11%  VLLM::Worker_TP  [kernel.kallsyms]                                    [k] eventfd_write
+     0.91%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_Free
+     0.90%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyType_IsSubtype
+     0.80%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _Py_dict_lookup
+
+--- 用户态 / 内核态 ---
+  内核=7.0%  用户态=89.5%
+
+== 服务侧指标 ==
+  output_throughput = 318.2353
+  mean_ttft_ms = 249.9874
+  mean_tpot_ms = 22.4783
+  mean_itl_ms = 22.4783
+
+== 结果文件 ==
+总用量 3172
+drwxr-xr-x  2 root root    4096 12月 10 10:42 .
+drwxr-xr-x 19 root root    4096 12月 10 10:35 ..
+-rw-r--r--  1 root root    1035 12月 10 10:42 bench.json
+-rw-r--r--  1 root root       0 12月 10 10:40 bench.log
+-rw-r--r--  1 root root    1058 12月 10 10:41 hot.txt
+-rw-------  1 root root 3224308 12月 10 10:41 lh.data
+-rw-r--r--  1 root root     665 12月 10 10:41 perf_stat.txt
+-rw-r--r--  1 root root       0 12月 10 10:35 serve.log
+### 完成。结果在 /home/qch/perf165_main
+
+== 2. 原始 counter ==
+
+ Performance counter stats for thread id '904239':
+
+          1,550.52 msec task-clock                       #    0.155 CPUs utilized             
+     3,997,455,170      cycles                           #    2.578 GHz                       
+     2,375,467,497      instructions                     #    0.59  insn per cycle            
+   <not supported>      branches                                                              
+        35,700,494      branch-misses                                                         
+            11,076      context-switches                 #    7.143 K/sec                     
+
+      10.001140960 seconds time elapsed
+
+
+### 完成。结果 /home/qch/perf165_main；日志在 /home/qch/tools/remote-env/165/tmp/20261210-103513.log
