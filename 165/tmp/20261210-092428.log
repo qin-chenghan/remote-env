@@ -1,0 +1,60 @@
+### server: 165
+### time:   2026-12-10T01:24:28Z
+### script: 165 perf 直采 128/128（不插桩，与 32 同构）
+
+== 0. 停旧服务 ==
+
+== 1. 跑 perf_bench ==
+     6.34%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f33c
+     4.64%  RT_RECYCLE_0     libc.so.6                                            [.] pthread_mutex_lock
+     4.20%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036e82c
+     3.82%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f3e4
+     3.48%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000328
+     2.84%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000338
+     2.55%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f328
+     2.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyEval_EvalFrameDefault
+     2.21%  VLLM::Worker_TP  libc.so.6                                            [.] pthread_rwlock_unlock
+     1.90%  VLLM::Worker_TP  [vdso]                                               [.] 0x000000000000031c
+     1.59%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000354
+     1.58%  RT_RECYCLE_0     libc.so.6                                            [.] 0x0000000000083e18
+     1.42%  RT_RECYCLE_0     libc.so.6                                            [.] 0x0000000000083e10
+     1.42%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000344
+     1.05%  VLLM::Worker_TP  [kernel.kallsyms]                                    [k] __schedule
+     1.03%  VLLM::Worker_TP  libruntime_v100.so                                   [.] 0x0000000000377628
+     1.03%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f3ec
+     0.88%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x00000000002d5f48
+     0.83%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x00000000002d5ee4
+
+--- 用户态 / 内核态 ---
+  内核=8.9%  用户态=75.3%
+
+== 服务侧指标 ==
+  output_throughput = 323.1231
+  mean_ttft_ms = 176.2672
+  mean_tpot_ms = 22.7292
+  mean_itl_ms = 22.7292
+
+== 结果文件 ==
+总用量 6696
+drwxr-xr-x  2 root root    4096 12月 10 09:31 .
+drwxr-xr-x 18 root root    4096 12月 10 09:24 ..
+-rw-r--r--  1 root root    1028 12月 10 09:31 bench.json
+-rw-r--r--  1 root root       0 12月 10 09:30 bench.log
+-rw-r--r--  1 root root    1996 12月 10 09:31 hot.txt
+-rw-------  1 root root 6835612 12月 10 09:31 lh.data
+-rw-r--r--  1 root root     666 12月 10 09:30 perf_stat.txt
+-rw-r--r--  1 root root       0 12月 10 09:24 serve.log
+### 完成。结果在 /home/qch/perf165_128
+
+== 2. 结果文件 ==
+总用量 6696
+drwxr-xr-x  2 root root    4096 12月 10 09:31 .
+drwxr-xr-x 18 root root    4096 12月 10 09:24 ..
+-rw-r--r--  1 root root    1028 12月 10 09:31 bench.json
+-rw-r--r--  1 root root       0 12月 10 09:30 bench.log
+-rw-r--r--  1 root root    1996 12月 10 09:31 hot.txt
+-rw-------  1 root root 6835612 12月 10 09:31 lh.data
+-rw-r--r--  1 root root     666 12月 10 09:30 perf_stat.txt
+-rw-r--r--  1 root root       0 12月 10 09:24 serve.log
+
+### 完成。结果 /home/qch/perf165_128；日志在 /home/qch/tools/remote-env/165/tmp/20261210-092428.log
