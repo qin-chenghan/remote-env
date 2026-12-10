@@ -1,0 +1,48 @@
+### server: 165
+### time:   2026-12-10T01:57:32Z
+### script: 取 165 perf 原始结果（只读）
+
+== perf_stat.txt ==
+
+ Performance counter stats for process id '620952':
+
+          2,617.92 msec task-clock                       #    0.262 CPUs utilized             
+     6,517,326,133      cycles                           #    2.490 GHz                       
+     4,518,132,955      instructions                     #    0.69  insn per cycle            
+   <not supported>      branches                                                              
+        31,847,468      branch-misses                                                         
+           203,395      context-switches                 #   77.693 K/sec                     
+
+      10.002542420 seconds time elapsed
+
+
+== hot.txt（前 20）==
+     6.34%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f33c
+     4.64%  RT_RECYCLE_0     libc.so.6                                            [.] pthread_mutex_lock
+     4.20%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036e82c
+     3.82%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f3e4
+     3.48%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000328
+     2.84%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000338
+     2.55%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f328
+     2.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyEval_EvalFrameDefault
+     2.21%  VLLM::Worker_TP  libc.so.6                                            [.] pthread_rwlock_unlock
+     1.90%  VLLM::Worker_TP  [vdso]                                               [.] 0x000000000000031c
+     1.59%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000354
+     1.58%  RT_RECYCLE_0     libc.so.6                                            [.] 0x0000000000083e18
+     1.42%  RT_RECYCLE_0     libc.so.6                                            [.] 0x0000000000083e10
+     1.42%  VLLM::Worker_TP  [vdso]                                               [.] 0x0000000000000344
+     1.05%  VLLM::Worker_TP  [kernel.kallsyms]                                    [k] __schedule
+     1.03%  VLLM::Worker_TP  libruntime_v100.so                                   [.] 0x0000000000377628
+     1.03%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x000000000036f3ec
+     0.88%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x00000000002d5f48
+     0.83%  RT_RECYCLE_0     libruntime_v100.so                                   [.] 0x00000000002d5ee4
+
+== bench.json 关键项 ==
+completed = 100
+failed = 0
+duration = 39.61338684987277
+output_throughput = 323.12309090130503
+mean_ttft_ms = 176.26720443367958
+mean_tpot_ms = 22.72915194126389
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261210-095732.log
