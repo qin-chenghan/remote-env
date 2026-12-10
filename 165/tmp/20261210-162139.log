@@ -1,0 +1,57 @@
+### server: 165
+### host:   localhost.localdomain
+### time:   2026-12-10T08:21:39Z
+### script: 165 验证已合入的 kpaffinity 插件（SGLang 0.5.18）
+
++ echo '== 0. 预检 =='
+== 0. 预检 ==
++ docker inspect sglang-serve-new
++ docker exec sglang-serve-new bash -lc 'python3 -c "import sglang;print(\"sglang\", sglang.__version__)"'
+sglang 0.5.18
++ '[' -d /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct ']'
++ echo '-- model: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct'
+-- model: /home/AgentDemo/Qwen/Qwen2.5-0.5B-Instruct
++ echo
+
++ echo '== 1. 取已合入的分支与补丁 =='
+== 1. 取已合入的分支与补丁 ==
++ rm -rf /home/qch/kp-sglang-verify
++ mkdir -p /home/qch/kp-sglang-verify
++ cd /home/qch/kp-sglang-verify
++ git init -q .
++ git config user.email verify@local
++ git config user.name verify
++ GIT_TERMINAL_PROMPT=0
++ git fetch -q --depth 1 https://gitcode.com/boostkit/sglang.git sglang-v0.5.18-CPU-tuning
++ git checkout -q FETCH_HEAD
++ git log --oneline -1
+d7c13b8 !5 feat(kpaffinity): 新增鲲鹏 NUMA CPU 亲和性插件补丁集
+++ ls patches/0001-feat-kpaffinity-add-foundation-layer-core-types-and-.patch patches/0002-feat-kpaffinity-add-PCI-topology-analyzer-layer.patch patches/0003-feat-kpaffinity-add-device-mapper-provider-protocol.patch patches/0004-feat-kpaffinity-add-Ascend-sysfs-device-mapper.patch patches/0005-feat-kpaffinity-add-batch-affinity-resolution-policy.patch patches/0006-feat-kpaffinity-add-SGLang-runtime-adapter.patch patches/0007-feat-kpaffinity-add-environment-based-plugin-configu.patch patches/0008-feat-kpaffinity-add-SGLang-hook-integration-and-entr.patch patches/0009-feat-kpaffinity-add-standalone-CLI-topology-inspecti.patch
+++ wc -l
++ echo '补丁数: 9'
+补丁数: 9
++ cp -a patches /home/qch/kp-sglang-verify/patches-src
++ echo
+
++ echo '== 2. 容器内重建基线并应用补丁 =='
+== 2. 容器内重建基线并应用补丁 ==
++ docker exec -e WORK=/home/qch/kp-sglang-verify sglang-serve-new bash -lc '
+    set -e
+    W=$WORK
+    SRC=/sgl-workspace/sglang
+    BASE=$W/base
+    rm -rf "$BASE"; mkdir -p "$BASE/python"
+    cp "$SRC/python/pyproject.toml" "$BASE/python/pyproject_npu.toml"
+    cd "$BASE"
+    git init -q; git config user.email v@l; git config user.name v
+    git add -A; git commit -qm base
+    for p in "$W"/patches-src/*.patch; do
+      git apply --check "$p"
+      git apply "$p"
+      echo "applied $(basename "$p")"
+    done
+  '
+error: python/sglang/srt/plugins/__init__.py: No such file or directory
++ echo '!! 补丁应用失败'
+!! 补丁应用失败
++ exit 4
