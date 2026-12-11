@@ -1,0 +1,119 @@
+### server: 165
+### time:   2026-12-11T01:14:30Z
+### script: 只读确认 SGLANG_SET_CPU_AFFINITY 语义
+
+== 0. 源码位置 ==
+/sgl-workspace/sglang/python
+
+== 1. 全仓 SET_CPU_AFFINITY 出现位置 ==
+/sgl-workspace/sglang/python/sglang/srt/environ.py:1243:    SGLANG_SET_CPU_AFFINITY = EnvBool(False)
+/sgl-workspace/sglang/python/sglang/srt/managers/scheduler.py:4985:    if envs.SGLANG_SET_CPU_AFFINITY.get():
+/sgl-workspace/sglang/python/sglang/benchmark/one_batch.py:889:    if get_bool_env_var("SGLANG_SET_CPU_AFFINITY"):
+
+== 2. environ.py 中的定义（含默认值与注释） ==
+1237-    SGLANG_GRPC_PORT = EnvInt(None)
+1238-    SGLANG_GRPC_WORKER_THREADS = EnvInt(4)
+1239-
+1240-    # ===================================================================
+1241-    # NUMA and CPU affinity
+1242-    # ===================================================================
+1243:    SGLANG_SET_CPU_AFFINITY = EnvBool(False)
+1244-    SGLANG_NUMA_BIND_V2 = EnvBool(True)
+1245-    SGLANG_AUTO_NUMA_BIND = EnvBool(True)
+1246-    SGLANG_CRASH_ON_NUMA_BIND_FAILURE = EnvBool(False)
+1247-
+1248-    # ===================================================================
+1249-    # DeepSeek V4
+
+== 3. set_gpu_proc_affinity 实现 ==
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py:2832:def set_gpu_proc_affinity(
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2833-    pp_size: int,
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2834-    tp_size: int,
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2835-    nnodes: int,
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2836-    gpu_id: int,
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2837-):
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2838-    # current process
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2839-    pid = os.getpid()
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2840-    p = psutil.Process(pid)
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2841-
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2842-    nnodes_per_tp_group = max(nnodes // pp_size, 1)
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2843-    tp_size_per_node = tp_size // nnodes_per_tp_group
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2844-
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2845-    # total physical cores
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2846-    total_pcores = psutil.cpu_count(logical=False)
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2847-    # physical cores per TP (N.B. more Cores than GPUs on node)
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2848-    num_cores_bind = total_pcores // tp_size_per_node
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2849-
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2850-    # able to handle multiple DP per node
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2851-    start_cpu_id = (gpu_id * num_cores_bind) % total_pcores
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2852-    end_cpu_id = start_cpu_id + num_cores_bind
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2853-
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2854-    if psutil.cpu_count() != psutil.cpu_count(logical=False):
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2855-        # HT on
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2856-        lower_cpu_ids = [id for id in range(start_cpu_id, end_cpu_id)]
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2857-        upper_cpu_ids = [id + total_pcores for id in range(start_cpu_id, end_cpu_id)]
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2858-        bind_cpu_ids = list(itertools.chain(lower_cpu_ids, upper_cpu_ids))
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2859-    else:
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2860-        # HT off
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2861-        bind_cpu_ids = [id for id in range(start_cpu_id, end_cpu_id)]
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2862-
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2863-    # set cpu_affinity to current process
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2864-    p.cpu_affinity(bind_cpu_ids)
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2865-    logger.info(f"Process {pid} gpu_id {gpu_id} is running on CPUs: {p.cpu_affinity()}")
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2866-
+/sgl-workspace/sglang/python/sglang/srt/utils/common.py-2867-
+
+== 4. scheduler 中调用亲和性设置的位置 ==
+4977-    setproctitle.setproctitle(f"sglang::scheduler{prefix.replace(' ', '_')}")
+4978-    faulthandler.enable()
+4979-
+4980-    # Configure the logger
+4981-    configure_logger(server_args, prefix=prefix)
+4982-    suppress_other_loggers()
+4983-
+4984-    # Set cpu affinity to this gpu process
+4985:    if envs.SGLANG_SET_CPU_AFFINITY.get():
+4986-        set_gpu_proc_affinity(
+4987-            configured_pp_size(), configured_tp_size(), get_parallel().nnodes, gpu_id
+4988-        )
+4989-    if not envs.SGLANG_NUMA_BIND_V2.get():
+4990-        numa_node = get_numa_node_if_available(server_args, gpu_id)
+4991-        if numa_node is not None:
+4992-            numa_bind_to_node(numa_node)
+4993-
+4994-    return dp_rank
+4995-
+4996-
+4997-def run_scheduler_process(
+4998-    server_args: ServerArgs,
+4999-    port_args: PortArgs,
+
+== 5. numactl 与进程内绑定的分支 ==
+158-            break
+159-    return libnuma
+160-
+161-
+162:def numa_bind_to_node(node: int):
+163-    libnuma = get_libnuma()
+164-
+165-    if libnuma is None or libnuma.numa_available() < 0:
+166-        logger.warning("numa not available on this system, skip bind action")
+167-        return
+168-
+169-    node_cpus = _node_cpus(node)
+170-    if node_cpus:
+171-        allowed_cpus = os.sched_getaffinity(0)
+172-        target_cpus = node_cpus & allowed_cpus
+173-        if not target_cpus:
+174-            _handle_numa_bind_failure(node, allowed_cpus)
+
+== 6. NUMA_BIND_V2 相关分支 ==
+/sgl-workspace/sglang/python/sglang/srt/ray/scheduler_actor.py:95:        # (SGLANG_NUMA_BIND_V2's normal path), so bind in-process via libnuma.
+/sgl-workspace/sglang/python/sglang/srt/ray/scheduler_actor.py:97:        # SGLANG_NUMA_BIND_V2=False.
+/sgl-workspace/sglang/python/sglang/srt/ray/scheduler_actor.py:98:        if envs.SGLANG_NUMA_BIND_V2.get():
+/sgl-workspace/sglang/python/sglang/srt/environ.py:1244:    SGLANG_NUMA_BIND_V2 = EnvBool(True)
+/sgl-workspace/sglang/python/sglang/srt/managers/scheduler.py:4989:    if not envs.SGLANG_NUMA_BIND_V2.get():
+/sgl-workspace/sglang/python/sglang/srt/utils/numa_utils.py:28:    if envs.SGLANG_NUMA_BIND_V2.get():
+/sgl-workspace/sglang/python/sglang/srt/utils/numa_utils.py:366:    if not shutil.which("numactl") and envs.SGLANG_NUMA_BIND_V2.get():
+
+### 日志: /home/qch/tools/remote-env/165/tmp/20261211-091430.log
