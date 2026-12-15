@@ -1,0 +1,16 @@
+### server: 203
+### time:   2026-12-15T03:48:41Z
+### 本轮【写入】：在 203 容器内创建 vllmBench_lite_final_base.sh
+-- 写入结果 --
+-rwxr-xr-x. 1 root root 16574 Dec 15 11:48 /home/qch/scripts/litehost_perf/vllmBench_lite_final_base.sh
+语法OK
+
+-- 关键参数 --
+4:MODEL_PATH="${MODEL_PATH:-/home/hc/modules/Qwen3-32B-W8A8}"
+5:TEST_ID="${TEST_ID:-1215-final-base_$(date +%Y%m%d_%H%M%S)}"
+6:PREFIX="${PREFIX:-/opt/corex311}"
+15:CPU_RANGE="${CPU_RANGE-0-15,128-143}"
+61:HOST_TOOLKIT="${HOST_TOOLKIT:-/home/qch/scripts/litehost_perf}"
+67:BASE_DIR="${RESULT_ROOT:-/home/qch/scripts/litehost_perf/vllmBench-final}"
+
+### exit: 0
