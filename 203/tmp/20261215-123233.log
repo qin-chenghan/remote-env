@@ -1,0 +1,39 @@
+### server: 203
+### time:   2026-12-15T04:32:33Z
+### 本轮只读：查 203 的 vllm 是否已含 host opt / compact_greedy / fastpath 补丁，以及 JIT 工具链
+===== 1. vllm 源码里是否有 host opt 补丁 =====
+
+===== 2. compact_greedy 支持 =====
+
+===== 3. TORCH_MODULE_ATTR_FASTPATH =====
+
+===== 4. sample_logits_cudagraph =====
+
+===== 5. 与 32 的 vllm 源码差异线索（文件数/大小）=====
+total 572
+drwxr-xr-x.  3 root root   4096 Nov 19 11:39 .
+drwxr-xr-x. 38 root root   4096 Nov 19 11:39 ..
+-rw-r--r--.  1 root root   4691 Nov  5 19:33 attention.py
+-rw-r--r--.  1 root root  13649 Nov  5 19:33 cache.py
+-rw-r--r--.  1 root root  66453 Nov 19 11:39 compilation.py
+-rw-r--r--.  1 root root   2876 Nov  5 19:33 device.py
+-rw-r--r--.  1 root root   1007 Nov  5 19:33 diffusion.py
+-rw-r--r--.  1 root root   3841 Nov  5 19:33 ec_transfer.py
+-rw-r--r--.  1 root root   4158 Nov  5 19:33 __init__.py
+-- vllm 版本文件 --
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+
+
+===== 6. 容器内编译工具（qkkv JIT 需要）=====
+/usr/local/corex/bin/clang
+/usr/local/corex/bin/clang++
+/usr/bin/gcc
+/usr/bin/g++
+clang version 22.1.0git (5.0.0 dfce698b054f757b9ae6c509e42974dfe542da89)
+cpp_extension ok
+
+===== 7. 32 上那三份源码的体量（准备 scp）=====
+(这一步在 32 上执行，见下)
+
+### exit: 0
