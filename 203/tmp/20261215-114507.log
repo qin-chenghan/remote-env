@@ -1,0 +1,53 @@
+### server: 203
+### time:   2026-12-15T03:45:07Z
+### 本轮只读：确认容器内 vllm 版本 / ixsmi / toolkit / 模型 / 绑核能力。
+
+== 1. vllm 与 python ==
+python: Python 3.11.6
+vllm: 0.23.0
+vllm path: /opt/corex311/lib/python3.11/site-packages/vllm
+torch: 2.10.0
+
+== 2. ixsmi 是否可用 ==
+/usr/local/bin/ixsmi
+32702
+32702
+32702
+32702
+-- 容器内 corex 驱动库 --
+/opt/corex-host
+/usr/local/corex
+ls: cannot access '/usr/local/corex/bin/ixsmi': No such file or directory
+
+== 3. toolkit 与输出目录可达性 ==
+/home/qch/scripts/litehost_perf: yes
+  lhctl.py: yes
+  liblitehost.so: yes
+  analyze_litehost.py: yes
+  procutil.py: yes
+  writable: yes
+
+== 4. 模型 ==
+/home/hc/modules/Qwen3-32B-W8A8
+32G	/home/hc/modules/Qwen3-32B-W8A8
+
+== 5. GPU 与 taskset 可用性 ==
+/dev/iluvatar0 /dev/iluvatar1 /dev/iluvatar2 /dev/iluvatar3 
+/usr/bin/taskset
+255
+-- 宿主侧 GPU 现状 --
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+
+== 6. 容器内现有 bench 脚本 ==
+-rwxr-xr-x. 1 root root 21991 Nov 25 19:10 /home/qch/scripts/litehost_perf/timeline_ixsys_base.sh
+-rwxr-xr-x. 1 root root 19689 Nov 26 15:07 /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+-rwxr-xr-x. 1 root root 18955 Nov 25 19:10 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline.sh
+-rwxr-xr-x. 1 root root 12826 Oct 28 14:28 /home/qch/scripts/litehost_perf/vllmBench_lite.sh
+
+== 7. 容器内 view 的磁盘（输出目录所在）==
+/dev/mapper/openeuler-home  804G  705G   59G  93% /home
+
+### exit: 0
