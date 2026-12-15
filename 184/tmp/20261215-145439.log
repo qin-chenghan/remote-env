@@ -1,0 +1,154 @@
+### server: 184
+### time:   2026-12-15T06:54:39Z
+### 只读：找 PGO 构建脚本与两套 venv 的具体做法
+
+===== 1. g30061491/cpy311_vllm_pgo 顶层 =====
+total 776
+drwxrwx---+ 44 root root  4096 Oct 26 14:52 .
+drwxrwxr-x+ 60 root root 12288 Oct 27 10:51 ..
+drwxrwx---+ 11 root root  4096 Nov 17 10:53 build
+drwxrwxr-x+  5 root root  4096 Oct 23 16:57 deb-release
+-rw-rw-r--+  1 root root     0 Oct 23 16:25 .deb-release.lock
+drwxrwx---+  5 root root  4096 Oct 15 08:59 dependencies
+-rw-rw----+  1 root root  5643 Oct 14 16:21 experiment.json
+drwxrwx---+  2 root root  4096 Oct 23 12:38 groups
+drwxrwxr-x+  9 root root  4096 Oct 23 11:41 install
+-rw-rw----+  1 root root   242 Oct 14 17:15 latest_d0_build.json
+-rw-rw-r--+  1 root root   351 Oct 23 16:57 latest_deb_release.json
+-rw-rw-r--+  1 root root   260 Oct 22 12:39 latest_step10a.json
+-rw-rw-r--+  1 root root   255 Oct 23 11:41 latest_step10b.json
+-rw-rw-r--+  1 root root   253 Oct 23 12:38 latest_step10c.json
+-rw-rw-r--+  1 root root   257 Oct 23 13:36 latest_step10d.json
+-rw-rw-r--+  1 root root   236 Oct 23 13:59 latest_step10e.json
+-rw-rw----+  1 root root   221 Oct 14 16:21 latest_step1.json
+-rw-rw----+  1 root root   242 Oct 14 17:15 latest_step2a.json
+-rw-rw----+  1 root root   240 Oct 15 09:44 latest_step2b.json
+-rw-rw-r--+  1 root root   231 Oct 15 12:34 latest_step2c.json
+-rw-rw-r--+  1 root root   235 Oct 15 14:24 latest_step3a.json
+-rw-rw-r--+  1 root root   234 Oct 15 18:41 latest_step3b.json
+-rw-rw-r--+  1 root root   233 Oct 15 19:54 latest_step3c.json
+-rw-rw-r--+  1 root root   224 Oct 15 20:25 latest_step3d.json
+-rw-rw-r--+  1 root root   248 Oct 15 20:57 latest_step3e.json
+-rw-rw-r--+  1 root root   236 Oct 16 11:25 latest_step4a.json
+-rw-rw-r--+  1 root root   240 Oct 16 14:58 latest_step5a.json
+-rw-rw-r--+  1 root root   238 Oct 16 15:32 latest_step5b.json
+-rw-rw-r--+  1 root root   236 Oct 16 16:55 latest_step5c.json
+
+===== 2. 目录里所有 .sh / Makefile / README =====
+
+===== 3. 是否有构建/安装脚本 =====
+
+===== 4. 最近的 tag 目录里有什么（s3b_v2_manifestfix）=====
+total 300
+drwxrwsr-x+  3 root root  4096 Jan  1  2026 .
+drwxrwxr-x+ 60 root root 12288 Oct 27 10:51 ..
+-rw-rw-r--+  1 root root  8737 Jan  1  2026 API_ADAPTER.patch
+-rw-rw-r--+  1 root root  3129 Jan  1  2026 audit.py
+-rw-rw-r--+  1 root root  3160 Oct 15 16:50 CHANGE_AUDIT.json
+-rw-rw-r--+  1 root root  1303 Jan  1  2026 CHANGELOG.md
+-rw-rw-r--+  1 root root  2064 Jan  1  2026 client_ast.py
+-rw-rw-r--+  1 root root  5113 Jan  1  2026 client_entry.py
+-rw-rw-r--+  1 root root  5970 Jan  1  2026 common.py
+-rw-rw-r--+  1 root root  2981 Jan  1  2026 DESIGN_AND_SOURCES.md
+-rw-rw-r--+  1 root root  2078 Jan  1  2026 http_control.py
+-rw-rw-r--+  1 root root  2192 Jan  1  2026 identity_probe.py
+-rw-rw-r--+  1 root root  5506 Jan  1  2026 LOCAL_TESTS_API_ONLY.txt
+-rw-rw-r--+  1 root root  2447 Jan  1  2026 LOCAL_TEST_SCOPE.md
+-rw-rw-r--+  1 root root   195 Jan  1  2026 LOCAL_TESTS.txt
+-rw-rw-r--+  1 root root   901 Jan  1  2026 LOCAL_VALIDATION.json
+-rw-rw-r--+  1 root root 11928 Jan  1  2026 pgo_api.py
+-rw-rw-r--+  1 root root 10012 Jan  1  2026 pgo_runtime.py
+-rw-rw-r--+  1 root root  7928 Jan  1  2026 processes.py
+
+===== 5. s3b_v2 里的全部 py 文件 =====
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/pgo_runtime.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/pgo_api.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/processes.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/profile_control.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/http_control.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/source_probe.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/common.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/tests/test_api_regression.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/tests/test_stage3b.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/server_entry.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/audit.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/stage3b.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/client_entry.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/identity_probe.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/client_ast.py
+
+===== 6. profile_control.py（pgo_runtime import 的）=====
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_control.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/profile_control.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/profile_control.py
+--- /home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_control.py ---
+"""Explicit GCC control for training/pilots only. Import alone changes nothing.
+Do not call reset/dump concurrently with active Python/native worker activity.
+No signal handler, daemon thread, atexit callback, .pth, or sitecustomize hook.
+"""
+from __future__ import annotations
+import ctypes, hashlib, os
+from pathlib import Path
+
+
+def file_sha(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for b in iter(lambda:f.read(2**20), b''):h.update(b)
+    return h.hexdigest()
+
+
+class ProfileControl:
+    def __init__(self, library, expected_sha):
+        self.library=Path(library).resolve()
+        if file_sha(self.library)!=expected_sha:raise RuntimeError('G1_LIBRARY_HASH_MISMATCH')
+        # Explicit library handle; no separately linked -lgcov shim DSO.
+        self.lib=ctypes.PyDLL(str(self.library))
+        self.lib._PyPGO_BridgeVersion.argtypes=[]
+        self.lib._PyPGO_BridgeVersion.restype=ctypes.c_char_p
+        if self.lib._PyPGO_BridgeVersion()!=b'cpy311-gcc-pgo-bridge-v1':raise RuntimeError('BRIDGE_VERSION')
+        for name in ('_PyPGO_Reset','_PyPGO_Dump'):
+            f=getattr(self.lib,name);f.argtypes=[];f.restype=None
+        self.owners={}
+        for name in ('_PyPGO_ResetOwner','_PyPGO_DumpOwner'):
+            f=getattr(self.lib,name);f.argtypes=[];f.restype=ctypes.c_char_p
+            v=f()
+            if not v or Path(os.fsdecode(v)).resolve()!=self.library:
+                raise RuntimeError('GCOV_RUNTIME_OWNER_IS_NOT_G1_LIBPYTHON: '+str(v))
+            self.owners[name]=os.fsdecode(v)
+        self.pid=os.getpid();self.window=None;self.dumped=False
+
+    def begin(self, directory, strip):
+        if os.getpid()!=self.pid:raise RuntimeError('RECREATE_CONTROL_AFTER_FORK')
+        if self.window is not None:raise RuntimeError('ONE_WINDOW_PER_CONTROL_INSTANCE')
+        d=Path(directory)
+        if not d.is_absolute() or '%' in str(d) or d.exists():raise RuntimeError('FRESH_ABSOLUTE_PROFILE_DIRECTORY_REQUIRED')
+        if int(strip)<0:raise RuntimeError('INVALID_GCOV_PREFIX_STRIP')
+        d.mkdir(parents=True,exist_ok=False)
+        os.environ['GCOV_PREFIX']=str(d)
+        os.environ['GCOV_PREFIX_STRIP']=str(int(strip))
+        self.window=d
+        self.lib._PyPGO_Reset()
+
+    def dump(self):
+        if os.getpid()!=self.pid or self.window is None:raise RuntimeError('PROFILE_NOT_ARMED_IN_THIS_PROCESS')
+
+===== 7. 是否有 CPY311_PGO_CONFIG 配置文件 =====
+/home/g30061491/cpy311_vllm_pgo/stage8c/20261020T094152Z_9d02555a/V1-vs-D1-final-config.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043041Z_c243e0ac/W1-live-build-config.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043041Z_c243e0ac/W1-runtime-build-config.process.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043041Z_c243e0ac/W1-live-build-config.process.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043041Z_c243e0ac/W1-live-build-config.stop.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043041Z_c243e0ac/W1-runtime-build-config.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043041Z_c243e0ac/W1-runtime-build-config.stop.json
+/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043018Z_ad92ca58/W1-live-build-config.json
+
+===== 8. z 的 opt 目录（安装产物）=====
+total 20
+drwxr-xr-x. 5 root root 4096 Dec 10 20:47 .
+drwxr-xr-x. 7 root root 4096 Dec 15 14:31 ..
+drwx------. 3 root root 4096 Dec 10 20:41 build-python311.S6OHdm
+drwxr-xr-x. 6 root root 4096 Dec 10 22:09 corex311
+drwxr-xr-x. 6 root root 4096 Dec 10 20:44 python-3.11.6
+
+### exit: 0
