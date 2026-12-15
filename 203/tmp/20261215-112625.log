@@ -1,0 +1,47 @@
+### server: 203
+### time:   2026-12-15T03:26:25Z
+### 本轮只读：确认 corex 容器与容器内解释器，为建 final_base 脚本做准备。
+
+== 1. 全部容器 ==
+start-81683d26-1ea3-5897-0030-89e45e625752	141.61.11.203:30443/e2b-orchestration/client-proxy:2630fit	Exited (137) 3 days ago
+start-32d9c0be-1371-591b-ba6f-dc295d1eae8d	141.61.11.203:30443/e2b-orchestration/api:2630fit	Exited (137) 3 days ago
+start-e4cac28e-d26d-9028-7b23-df7b94f925f5	141.61.11.203:30443/e2b-orchestration/redis:7.4.4-alpine	Exited (0) 3 days ago
+nginx	goharbor/nginx-photon:v2.13.0	Exited (128) 3 days ago
+harbor-jobservice	goharbor/harbor-jobservice:v2.13.0	Exited (128) 3 days ago
+harbor-core	goharbor/harbor-core:v2.13.0	Exited (128) 2 minutes ago
+harbor-portal	goharbor/harbor-portal:v2.13.0	Exited (128) 3 days ago
+registry	goharbor/registry-photon:v2.13.0	Exited (128) 3 days ago
+registryctl	goharbor/harbor-registryctl:v2.13.0	Exited (128) 2 minutes ago
+redis	goharbor/redis-photon:v2.13.0	Exited (128) 3 days ago
+harbor-db	goharbor/harbor-db:v2.13.0	Exited (128) 2 minutes ago
+harbor-log	goharbor/harbor-log:v2.13.0	Up 2 minutes (healthy)
+postgres	postgres:latest	Up 2 minutes
+
+== 2. corex 容器内解释器与 venv ==
+
+== 3. GPU NUMA 归属（绑核依据）==
+  iluvatar0 -> numa_node=?
+  iluvatar1 -> numa_node=?
+  iluvatar2 -> numa_node=?
+  iluvatar3 -> numa_node=?
+-- 系统 NUMA 布局 --
+NUMA node0 CPU(s):                    0-15,128-143
+NUMA node1 CPU(s):                    16-31,144-159
+NUMA node2 CPU(s):                    32-47,160-175
+NUMA node3 CPU(s):                    48-63,176-191
+NUMA node4 CPU(s):                    64-79,192-207
+NUMA node5 CPU(s):                    80-95,208-223
+NUMA node6 CPU(s):                    96-111,224-239
+NUMA node7 CPU(s):                    112-127,240-254
+
+== 4. 现有 base 脚本的调用方式（历史驱动脚本）==
+-rwxr-xr-x. 1 root root   217 Oct 29 10:18 /home/qch/scripts/kill.sh
+-rwxr-xr-x. 1 root root 17202 Oct 30 14:30 /home/qch/scripts/timeline_ixsys.sh
+-rwxr-xr-x. 1 root root 12424 Nov  4 09:19 /home/qch/scripts/timeline.sh
+-rwxr-xr-x. 1 root root 11365 Oct 27 11:31 /home/qch/scripts/vllmBench_lite.sh
+-- timeline.sh 里的调用模式 --
+
+== 5. litehost toolkit 的 liblitehost.so 架构 ==
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+
+### exit: 0
