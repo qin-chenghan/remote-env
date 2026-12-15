@@ -1,0 +1,35 @@
+### server: 203
+### time:   2026-12-15T06:40:13Z
+### 只读：PGO 构建前置条件（gcc/依赖/磁盘/源码）
+===== 1. 容器内 GCC 版本（文档要求 13.3.0）=====
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+/usr/bin/gcc-ar
+/usr/bin/gcc-ranlib
+/usr/bin/gcov-tool
+
+===== 2. 当前解释器来源 =====
+lrwxrwxrwx. 1 root root 10 Nov  5 19:33 /opt/corex311/bin/python3 -> python3.11
+3.11.6 (main, Nov  5 2026, 19:32:49) [GCC 13.3.0]
+/opt/python-3.11.6
+/opt/corex311
+
+===== 3. 当前 libpython 是否为共享库 =====
+
+===== 4. 构建依赖（make/cmake/openssl/zlib 等）=====
+/usr/bin/make
+/usr/local/bin/cmake
+/usr/include/openssl/ssl.h
+/usr/include/zlib.h
+
+===== 5. 磁盘（CPython 源码+构建+两个安装目录）=====
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         804G  705G   59G  93% /
+overlay         804G  705G   59G  93% /
+
+===== 6. 是否已有 CPython 源码 =====
+
+===== 7. 32 上的 PGO 实现参考（是否可复用脚本）=====
+(32 侧见下)
+
+### exit: 0
