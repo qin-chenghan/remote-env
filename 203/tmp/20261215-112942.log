@@ -1,0 +1,183 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-15T03:29:42Z
+### 本轮只读：彻查环境是否真的消失（OS/内核/分区/目录时间线/天数栈）。全程不写。
+
+========== A. 系统基础 ==========
+-- 当前 OS 与内核 --
+NAME="openEuler"
+VERSION="24.03 (LTS-SP4)"
+ID="openEuler"
+VERSION_ID="24.03"
+Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.x86_64 #1 SMP Mon Dec 29 23:07:38 CST 2025 x86_64 x86_64 x86_64 GNU/Linux
+-- 上次启动时间 --
+2026-12-11 16:58:29
+         system boot  2026-12-11 16:58
+
+-- 内核版本清单（是否换过内核）--
+kernel-headers-6.6.0-159.4.21.175.oe2403sp4.x86_64
+-- 已安装内核在 /boot 的痕迹 --
+total 461748
+-rw-------. 1 root root 42151936 Dec 11 17:00 initramfs-6.6.0-132.0.0.111.oe2403sp3.x86_64kdump.img
+-rw-------. 1 root root 42303488 Dec  8 15:35 initramfs-6.6.0-185.0.0.167.20261126.2a80c778b568.oe2403sp5.x86_64kdump.img
+-rw-------. 1 root root 35135456 Dec  8 14:45 initramfs-6.6.0-185.0.0.167.20261126.2a80c778b568.oe2403sp5.x86_64.img
+-rw-r--r--. 1 root root   241988 Nov 27 00:54 config-6.6.0-185.0.0.167.20261126.2a80c778b568.oe2403sp5.x86_64
+-rw-r--r--. 1 root root   331004 Nov 27 00:54 symvers-6.6.0-185.0.0.167.20261126.2a80c778b568.oe2403sp5.x86_64.gz
+-rw-r--r--. 1 root root  7209259 Nov 27 00:54 System.map-6.6.0-185.0.0.167.20261126.2a80c778b568.oe2403sp5.x86_64
+-rw-r--r--. 1 root root 14725600 Nov 27 00:54 vmlinuz-6.6.0-185.0.0.167.20261126.2a80c778b568.oe2403sp5.x86_64
+-rw-------. 1 root root 42112000 Nov 23 15:38 initramfs-6.6.0-159.4.21.175.oe2403sp4.x86_64kdump.img
+-rw-------. 1 root root 34946043 Nov 13 09:31 initramfs-6.6.0-159.4.21.175.oe2403sp4.x86_64.img
+-rw-------. 1 root root 43341312 Nov 13 09:29 initramfs-6.6.0-145.3.38.169.oe2403sp3.x86_64kdump.img
+drwx------. 2 root root     4096 Nov 13 09:29 grub2
+
+========== B. 分区与挂载（是否换盘/重装）==========
+-- 当前挂载 --
+/dev/mapper/openeuler-root on / type ext4 (rw,relatime,seclabel,stripe=128)
+/dev/mapper/openeuler-home on /home type ext4 (rw,relatime,seclabel,stripe=128)
+-- blkid --
+/dev/mapper/openeuler-root: UUID="6bf3c2a8-39b6-4032-801c-30f74df72f65" BLOCK_SIZE="4096" TYPE="ext4"
+/dev/sda3: UUID="gCOyNZ-WfoN-KRQs-qgfw-aMx9-MMIj-xK040m" TYPE="LVM2_member" PARTUUID="9e18895a-0302-4168-9de8-36b3bd28f611"
+/dev/mapper/openeuler-swap: UUID="bfa9b13d-bfaa-4b8f-8914-b7f835f078ab" TYPE="swap"
+/dev/sdd2: UUID="b2eccd5d-5fd5-4f55-b731-fdf7cae26e36" BLOCK_SIZE="4096" TYPE="ext4" PARTUUID="842df0c6-38ac-4cb2-8854-c0958ba41d7c"
+/dev/sdd3: UUID="ju1fH8-TDKk-vCxp-H5Vr-cXKE-sOOC-RywmLQ" TYPE="LVM2_member" PARTUUID="cc45711d-15df-4c83-80cb-4f49ac15f696"
+/dev/sdd1: UUID="8A44-E8F4" BLOCK_SIZE="512" TYPE="vfat" PARTUUID="63b17d8f-6fb5-4ca4-8c82-2bcec3cc134b"
+/dev/sdb: UUID="019ad1af-6c09-4753-be09-46f2613908cf" BLOCK_SIZE="4096" TYPE="ext4"
+/dev/mapper/ubuntu--vg-e2bwork: LABEL="e2bwork" UUID="a3a168a1-f2cf-427e-ad81-20d2bd1f92a2" BLOCK_SIZE="4096" TYPE="ext4"
+/dev/mapper/ubuntu--vg-ubuntu--lv: UUID="0c1aba28-98ee-494d-a8e0-873197d3cd02" BLOCK_SIZE="4096" TYPE="ext4"
+/dev/sde1: UUID="b85abc13-7aa6-42d3-872c-a009a72bdf1e" BLOCK_SIZE="4096" TYPE="xfs" PARTUUID="ba17e208-01"
+-- df --
+Filesystem                     Type      Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root     ext4       69G   61G  4.1G  94% /
+devtmpfs                       devtmpfs  4.0M     0  4.0M   0% /dev
+tmpfs                          tmpfs     361G   80K  361G   1% /dev/shm
+tmpfs                          tmpfs     4.0M     0  4.0M   0% /sys/fs/cgroup
+efivarfs                       efivarfs  128K   46K   77K  38% /sys/firmware/efi/efivars
+tmpfs                          tmpfs     145G  182M  144G   1% /run
+tmpfs                          tmpfs     361G   21M  361G   1% /tmp
+/dev/sda2                      ext4      974M  451M  456M  50% /boot
+/dev/sdb                       ext4      1.1T  2.6G  1.1T   1% /data-hdd
+-- 文件系统创建/挂载时间 --
+/opt  create/birth=2026-03-02 19:50:45.176007104 +0800  modify=2026-12-08 15:51:53.449629002 +0800
+/home  create/birth=2026-03-02 19:48:12.000000000 +0800  modify=2026-12-15 11:26:33.359125063 +0800
+/data  create/birth=2026-04-21 18:49:25.765665170 +0800  modify=2026-11-21 16:55:13.419109946 +0800
+/  create/birth=2026-03-02 19:48:13.000000000 +0800  modify=2026-11-23 12:23:48.199160027 +0800
+
+========== C. /opt 时间线（找 corex 何时消失）==========
+total 44
+drwxr-xr-x. 11 root   root   4096 2026-12-08 15:51:53.449629002 +0800 .
+dr-xr-xr-x. 31 root   root   4096 2026-11-23 12:23:48.199160027 +0800 ..
+drwx------. 10 root   root   4096 2026-09-10 16:56:43.737615029 +0800 clabagent
+drwxr-xr-x.  6 consul consul 4096 2026-11-21 14:22:09.896813632 +0800 consul
+drwx--x--x.  4 root   root   4096 2026-08-14 15:42:48.992680671 +0800 containerd
+lrwxrwxrwx.  1 root   root     19 2026-11-21 14:21:37.172812576 +0800 e2b-infra -> /data-ssd/e2b-infra
+lrwxrwxrwx.  1 root   root     21 2026-11-21 15:18:25.481922548 +0800 e2b-scripts -> /data-ssd/e2b-scripts
+lrwxrwxrwx.  1 root   root     13 2026-11-21 15:17:01.212919829 +0800 fqy -> /data-ssd/fqy
+drwxr-xr-x.  3 root   root   4096 2026-04-14 15:08:11.302261282 +0800 hygon
+lrwxrwxrwx.  1 root   root     25 2026-11-21 15:17:02.642919875 +0800 kas-bin-2630fit -> /data-ssd/kas-bin/2630fit
+drwxr-xr-x.  2 root   root   4096 2026-12-08 15:51:53.449629002 +0800 kas-bin-c1208
+lrwxrwxrwx.  1 root   root     21 2026-11-21 15:17:02.646919876 +0800 kas-bin-c59 -> /data-ssd/kas-bin/c59
+lrwxrwxrwx.  1 root   root     20 2026-11-21 15:17:02.644919875 +0800 kas-bin-zc -> /data-ssd/kas-bin/zc
+lrwxrwxrwx.  1 root   root     15 2026-03-02 21:39:25.658146687 +0800 maca -> /opt/maca-3.3.0
+drwxr-xr-x. 15 root   root   4096 2026-03-02 21:39:27.133146640 +0800 maca-3.3.0
+drwxr-xr-x.  6 root   root   4096 2026-03-02 20:46:24.220105836 +0800 mxdriver
+drwxr-xr-x.  6 nomad  nomad  4096 2026-11-21 14:22:11.983813700 +0800 nomad
+drwxr-xr-x.  3 root   root   4096 2026-09-24 16:36:37.438970982 +0800 perf-host
+-- 是否有 corex 残留（任何形式）--
+-- 全盘 corex 相关（限深度，只看目录）--
+/var/log/iluvatarcorex
+/usr/local/corex-5.0.0
+
+========== D. 天数栈现状 ==========
+-- /usr/local/corex --
+lrwxrwxrwx. 1 root root 23 2026-09-24 15:59:14.324933195 +0800 /usr/local/corex -> /usr/local/corex-5.0.0/
+-- ixsmi 还能用吗 --
+Timestamp    Tue Dec 15 11:29:43 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:10:00.0     | 500MHz    1600MHz    |
+-- 驱动模块 --
+i2c_piix4              32768  0
+iluvatar             1802240  16
+ixgbe                 495616  0
+mdio                   16384  1 ixgbe
+dca                    16384  2 igb,ixgbe
+-- /dev/iluvatar* --
+crw-rw-rw-. 1 root root 240, 0 Dec 11 16:58 /dev/iluvatar0
+crw-rw-rw-. 1 root root 240, 1 Dec 11 16:58 /dev/iluvatar1
+crw-rw-rw-. 1 root root 240, 2 Dec 11 16:58 /dev/iluvatar2
+crw-rw-rw-. 1 root root 240, 3 Dec 11 16:58 /dev/iluvatar3
+-- launcher / 驱动 rpm --
+publicsuffix-list-20241002-1.oe2403sp4.noarch
+lua-posix-36.1-1.oe2403sp4.x86_64
+python3-six-1.16.0-3.oe2403sp4.noarch
+
+========== E. venv 与 python 痕迹 ==========
+-- 任何叫 corex311 / cpython-vllm 的目录 --
+-- /opt/python* --
+-- 历史 server.log 里记录的解释器路径 --
+-- /home/qch/scripts/litehost_perf/vllmBench/203opt/logs/server.log
+INFO 10-31 09:46:53 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/baseline_093041/logs/server.log
+INFO 11-10 09:30:45 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/base/logs/server.log
+INFO 10-27 20:32:54 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/base-timeline-1119/logs/server.log
+INFO 11-19 11:46:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/e2e-analysis-base1/logs/server.log
+INFO 11-26 15:08:49 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/opt/logs/server.log
+INFO 10-27 21:49:25 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/smoke-timeline-20261119-114005/logs/server.log
+INFO 11-19 11:40:23 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/taskset_baseline_umdoff2/logs/server.log
+INFO 10-27 16:44:28 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/taskset_baseline_umdoff/logs/server.log
+INFO 10-27 11:50:41 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- /home/qch/scripts/litehost_perf/vllmBench/taskset_baseline_umdon2/logs/server.log
+INFO 10-27 15:25:44 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+
+========== F. shell 历史里的线索 ==========
+-- /root/.bash_history (最后 40 条含 pip/corex/vllm/rm 的) --
+827:docker -H unix:///var/run/docker-old.sock rm vllm_011_py312
+857:source /opt/corex311/bin/activate
+864:export PYTHON_BIN=/opt/corex311/bin/python3
+868:bash ./litehost_perf/vllmBench_lite.sh
+897:source /opt/corex311/bin/activate
+911:export PYTHON_BIN=/opt/corex311/bin/python3
+915:bash ./litehost_perf/vllmBench_lite.sh
+930:tail -40 /home/z00992651/vllmBench/litehost_20261214_161408/logs/bench_bs8_in128_out128.log
+931:ls /home/z00992651/vllmBench/
+932:ls /home/z00992651/vllmBench/litehost_20261214_155733/summary.csv 2>/dev/null && echo "15:57 完成" || echo "15:57 没完成"
+933:ls /home/z00992651/vllmBench/litehost_20261214_160027/summary.csv 2>/dev/null && echo "16:00 完成" || echo "16:00 没完成"
+934:ail -25 /home/z00992651/vllmBench/litehost_20261214_160027/logs/bench_bs8_in128_out128.log
+935:tail -25 /home/z00992651/vllmBench/litehost_20261214_160027/logs/bench_bs8_in128_out128.log
+937:grep -iE "litehost|control|worker" /home/z00992651/vllmBench/litehost_20261214_155733/logs/server.log | tail -15
+939:grep -iE "litehost|control|worker" /home/z00992651/vllmBench/litehost_20261214_161408/logs/server.log | tail -15
+941:cat /home/z00992651/vllmBench/litehost_20261214_161408/session.json
+950:ls -la /home/z00992651/vllmBench/litehost_20261214_160027/
+951:ls -la /home/z00992651/vllmBench/litehost_20261214_160027/logs/
+952:tail -20 /home/z00992651/vllmBench/litehost_20261214_160027/logs/server.log
+999:tail -15 /home/z00992651/vllmBench/litehost_20261215_111619/logs/bench_bs8_in128_out128.log
+
+========== G. 审计：近期谁动过 /opt ==========
+-- /opt 下最近修改的文件（7 天内）--
+/opt
+/opt/kas-bin-c1208
+-- /var/log 下 auth/sudo 记录（若有）--
+-rw-------. 1 root root 3026115 Dec 15 11:26 /var/log/secure
+-rw-------. 1 root root 4195317 Dec  3 03:43 /var/log/secure-20261203
+-rw-------. 1 root root 4225389 Nov 14 03:17 /var/log/secure-20261114
+
+========== H. 集群调度痕迹（是否被重建过节点）==========
+/opt/clabagent
+/opt/consul
+/opt/nomad
+-- hostname 与机器标识 --
+localhost.localdomain
+6d4243971f334440b5ee3d87dc6c89f8
+
+### exit: 0
