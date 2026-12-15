@@ -1,0 +1,65 @@
+### server: 203
+### time:   2026-12-15T03:43:30Z
+### 本轮只读：确认第二个 dockerd 是否活着、容器状态、能否直接用。
+
+== 1. 两个 dockerd 进程现状 ==
+932555 dockerd --config-file=/tmp/docker-old-daemon.json -H unix:///var/run/docker-old.sock --pidfile=/var/run/docker-old.pid --exec-root=/tmp/docker-old-exec --iptables=false --ip-forward=false --bridge=none
+3998371 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+-- socket 文件 --
+srw-rw----. 1 root docker 0 Dec 14 15:07 /var/run/docker-old.sock
+srw-rw----. 1 root docker 0 Dec 15 11:24 /var/run/docker.sock
+
+== 2. 第二个 daemon 是否可用 ==
+ Containers: 16
+  Running: 1
+ Images: 72
+ Server Version: 25.0.5
+ Docker Root Dir: /home/docker
+
+== 3. 第二个 daemon 上的容器 ==
+ov-perf|ov-kp-hg:51ba2f244e0887f1672229ffbacff12a2f996aa4|Exited (0) 3 weeks ago
+ov-perf-retained-e2b8dc3bbb|ov-kp-hg:51ba2f244e0887f1672229ffbacff12a2f996aa4|Exited (0) 3 weeks ago
+ov-perf-minio|ov-perf-minio:RELEASE.2025-10-15T17-29-55Z|Exited (0) 3 weeks ago
+corex5-py311|438486a0cac3|Up 20 hours
+nvbw-build|nvidia/cuda:13.0.2-devel-ubuntu22.04|Exited (255) 6 weeks ago
+corex5-v0.23.0|corex:5.0.0|Exited (137) 3 weeks ago
+local-registry|registry:2|Exited (255) 2 months ago
+vllm026_qwen|vllm0.26_fj:latest|Exited (255) 6 weeks ago
+vllm011_qwen|vllm0.11_fj:latest|Exited (137) 3 months ago
+vllm011_kperf|vllm0.11_fj:latest|Exited (137) 4 months ago
+vllm_metax_0.19|cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.19.0-maca.ai3.5.3.502-torch2.8-py312-kylinv11-amd64|Exited (137) 2 months ago
+vllm_011_ysl|cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.11.0-maca.ai3.3.0.11-torch2.6-py312-kylinv11-amd64|Exited (255) 8 months ago
+oc-22|7b4b6722a80d|Exited (255) 8 months ago
+oc|1e8198c4a969|Exited (255) 8 months ago
+mx-qwen3|3d38ee649092|Exited (137) 2 months ago
+
+== 4. 第二个 daemon 上的镜像 ==
+REPOSITORY                                                                TAG                                                       IMAGE ID       CREATED         SIZE
+ov-kp-hg                                                                  51ba2f244e0887f1672229ffbacff12a2f996aa4                  36241a480545   3 weeks ago     1.3GB
+ov-kp-hg                                                                  9e89a5b530951bfb62032874dc5007ea5b652651                  bf7500fb4552   3 weeks ago     1.3GB
+ov-perf-minio                                                             RELEASE.2025-10-15T17-29-55Z                              166a5487c306   3 weeks ago     285MB
+ov-kp-hg                                                                  2da7db30d9ca061acb6d06e0ebffb2591a0c237c                  ad965dd7458c   4 weeks ago     1.3GB
+ov-perf-base                                                              2da7db30d9ca061acb6d06e0ebffb2591a0c237c                  ae4344611422   4 weeks ago     1.3GB
+ov-perf-base                                                              51ba2f244e0887f1672229ffbacff12a2f996aa4                  ae4344611422   4 weeks ago     1.3GB
+ov-perf-base                                                              9e89a5b530951bfb62032874dc5007ea5b652651                  ae4344611422   4 weeks ago     1.3GB
+corex5-py311                                                              source-x86-20261105                                       438486a0cac3   5 weeks ago     24.5GB
+debian                                                                    trixie                                                    51e269e6af18   5 weeks ago     120MB
+curlimages/curl                                                           latest                                                    08dd54208921   6 weeks ago     24.2MB
+corex                                                                     5.0.0                                                     2db49dd661c8   3 months ago    21.3GB
+vllm0.23_corex500                                                         latest                                                    2db49dd661c8   3 months ago    21.3GB
+10.150.9.98:80/infra_test/vllm                                            0.23.0_py3.12-corex.5.0.0-ubuntu24.04-x86_64_20260902-0   2db49dd661c8   3 months ago    21.3GB
+127.0.0.1:5000/ubuntu-aenv-latency-bench                                  24.04-x86_64                                              16ad0607de1f   3 months ago    78.1MB
+
+== 5. corex5-py311 容器详情 ==
+running | sha256:438486a0cac34c0f6802d9af065b2e9ca67b7ef1ec9504f0b2432d108e1c9fb1 | /data/output->/output /usr/src->/usr/src /dev->/dev /home->/home /lib/modules->/lib/modules /home/z30059427/corex5-py311-x86_64-20261105->/mnt/corex311-bundle /usr/local/corex-5.0.0/lib64->/opt/corex-host 
+
+== 6. 容器内 /opt/corex311 是否在（只读 exec）==
+  /opt/corex311 -> Python 3.11.6
+bash: -c: line 5: syntax error near unexpected token `vllm.__version__'
+bash: -c: line 5: `    echo "  vllm: $($p/bin/python3 -c \"import vllm;print(vllm.__version__)\" 2>/dev/null)"'
+
+== 7. 该 daemon 的 docker CLI 便捷方式（是否有别名/环境变量）==
+-- DOCKER_HOST 是否已设 --
+DOCKER_HOST=<未设置>
+
+### exit: 0
