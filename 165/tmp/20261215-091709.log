@@ -1,0 +1,55 @@
+### server: 165
+### time:   2026-12-15T01:17:09Z
+### script: 频率上限 + Python 采样占比（只读）
+
+== 1. CPU 频率上限 ==
+-- 型号与当前频率 --
+型号名称：                          Kunpeng-920
+BIOS 型号名称：                     HUAWEI Kunpeng 920 5250 To be filled by O.E.M. CPU @ 2.6GHz
+每个核的线程数：                    1
+每个座的核数：                      48
+座：                                4
+-- cpufreq 上限 --
+
+== 2. perf 数据里 Python 采样占比 ==
+-- libpython 合计 --
+  38.00%
+-- 前 15 条 --
+     6.76%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyEval_EvalFrameDefault
+     1.79%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] unicodekeys_lookup_unicode
+     1.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_Malloc
+     1.40%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyType_Lookup
+     1.23%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_GenericGetAttrWithDict
+     0.91%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_Free
+     0.90%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyType_IsSubtype
+     0.80%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _Py_dict_lookup
+     0.62%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyObject_IsInstance
+     0.50%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] listiter_next
+     0.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyObject_GC_Del
+     0.48%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyFrame_ClearExceptCode
+     0.44%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] ascii_decode
+     0.41%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] tupledealloc
+     0.41%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_LookupAttr
+-- 全部类别前 20 --
+     6.76%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyEval_EvalFrameDefault
+     1.79%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] unicodekeys_lookup_unicode
+     1.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_Malloc
+     1.40%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyType_Lookup
+     1.33%  VLLM::Worker_TP  libc.so.6                                            [.] pthread_mutex_lock
+     1.23%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_GenericGetAttrWithDict
+     1.11%  VLLM::Worker_TP  [kernel.kallsyms]                                    [k] eventfd_write
+     0.91%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _PyObject_Free
+     0.90%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyType_IsSubtype
+     0.80%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] _Py_dict_lookup
+     0.75%  VLLM::Worker_TP  libjemalloc.so.2                                     [.] operator new(unsigned long)
+     0.69%  VLLM::Worker_TP  libc.so.6                                            [.] 0x0000000000083e18
+     0.67%  VLLM::Worker_TP  libc.so.6                                            [.] pthread_rwlock_unlock
+     0.64%  VLLM::Worker_TP  libtorch_python.so                                   [.] torch::jit::toIValue(pybind11::handle, c10::Type::SingletonOrSharedTypePtr<c10::Type> const&, std::optional<int>)
+     0.62%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyObject_IsInstance
+     0.55%  VLLM::Worker_TP  [kernel.kallsyms]                                    [k] finish_task_switch
+     0.51%  VLLM::Worker_TP  [kernel.kallsyms]                                    [k] el0_svc_common.constprop.0
+     0.50%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] listiter_next
+     0.50%  VLLM::Worker_TP  libtorch_python.so                                   [.] torch::jit::createStackForSchema(c10::FunctionSchema const&, torch::jit::tuple_slice const&, pybind11::kwargs const&, std::optional<c10::IValue>)
+     0.49%  VLLM::Worker_TP  libpython3.12.so.1.0                                 [.] PyObject_GC_Del
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/165/tmp/20261215-091709.log
