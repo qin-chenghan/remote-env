@@ -11,89 +11,50 @@ mkdir -p "$DIR/tmp"
 
 {
   echo "### server: $SERVER"
-  echo "### host:   $(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 本轮只读：彻查环境是否真的消失（OS/内核/分区/目录时间线/天数栈）。全程不写。"
+  echo "### 本轮只读：定位 z 今天 11:16 用的 vllm 环境 + 12-08 谁动了 /opt。"
 
   echo
-  echo "========== A. 系统基础 =========="
-  echo "-- 当前 OS 与内核 --"
-  cat /etc/os-release 2>/dev/null | head -4
-  uname -a
-  echo "-- 上次启动时间 --"
-  uptime -s; who -b 2>/dev/null
+  echo "== 1. z 今天的采集记录 =="
+  ls -la --time-style=full-iso /home/z00992651/vllmBench/ 2>/dev/null | tail -10
+  echo "-- 最新那轮的 config/server.log --"
+  L=$(ls -dt /home/z00992651/vllmBench/*/ 2>/dev/null | head -1)
+  echo "最新目录: $L"
+  cat "$L/config.txt" 2>/dev/null | head -20
+  echo "-- server.log 第一行（含 python 路径线索）--"
+  head -3 "$L/logs/server.log" 2>/dev/null
 
   echo
-  echo "-- 内核版本清单（是否换过内核）--"
-  rpm -qa 2>/dev/null | grep -E '^kernel-(core|modules|default|headers)' | sort | head -20
-  echo "-- 已安装内核在 /boot 的痕迹 --"
-  ls -lt /boot 2>/dev/null | head -12
+  echo "== 2. z 的环境（他一定有个能跑的 python）=="
+  ls -la --time-style=full-iso /home/z00992651/ 2>/dev/null | head -20
+  echo "-- 他目录下的 venv/conda --"
+  find /home/z00992651 -maxdepth 3 -type d \( -name '*venv*' -o -name '*conda*' -o -name '*corex*' -o -name 'bin' \) 2>/dev/null | head -15
 
   echo
-  echo "========== B. 分区与挂载（是否换盘/重装）=========="
-  echo "-- 当前挂载 --"
-  mount 2>/dev/null | grep -E ' / | /opt | /home | /data ' | head -10
-  echo "-- blkid --"
-  blkid 2>/dev/null | head -10
-  echo "-- df --"
-  df -hT 2>/dev/null | head -10
-  echo "-- 文件系统创建/挂载时间 --"
-  stat -c '%n  create/birth=%w  modify=%y' /opt /home /data / 2>/dev/null
+  echo "== 3. 全盘再找一遍 vllm（放宽条件）=="
+  find / -xdev -maxdepth 7 -type d -name 'vllm' 2>/dev/null | grep -v 'vllm_topdown' | head -10
+  echo "-- 找 vllm 的可执行入口 --"
+  find / -xdev -maxdepth 7 -type f -name 'vllm' -perm -u+x 2>/dev/null | head -10
 
   echo
-  echo "========== C. /opt 时间线（找 corex 何时消失）=========="
-  ls -la --time-style=full-iso /opt 2>/dev/null | head -30
-  echo "-- 是否有 corex 残留（任何形式）--"
-  find /opt -maxdepth 2 -iname '*corex*' -o -maxdepth 2 -iname '*iluvatar*' 2>/dev/null | head -10
-  echo "-- 全盘 corex 相关（限深度，只看目录）--"
-  find / -xdev -maxdepth 4 -iname '*corex*' -type d 2>/dev/null | head -10
+  echo "== 4. 正在跑的 GPU 进程（谁在使用）=="
+  /usr/local/corex/bin/ixsmi 2>/dev/null | head -20
+  echo "-- 进程 --"
+  ps -ef 2>/dev/null | grep -E 'vllm|api_server|python' | grep -v grep | head -10
 
   echo
-  echo "========== D. 天数栈现状 =========="
-  echo "-- /usr/local/corex --"
-  ls -la --time-style=full-iso /usr/local/corex 2>/dev/null | head -10
-  echo "-- ixsmi 还能用吗 --"
-  /usr/local/corex/bin/ixsmi 2>/dev/null | head -8
-  echo "-- 驱动模块 --"
-  lsmod 2>/dev/null | grep -iE 'iluvatar|ix' | head -5
-  echo "-- /dev/iluvatar* --"
-  ls -l /dev/iluvatar* 2>/dev/null | head -6
-  echo "-- launcher / 驱动 rpm --"
-  rpm -qa 2>/dev/null | grep -iE 'corex|iluvatar|ix-|iluvatar' | head -10
+  echo "== 5. /opt 在 12-08 的变更：查 secure 日志 =="
+  echo "-- 12-08 当天的登录与 sudo --"
+  zgrep -hE 'Dec  8' /var/log/secure* 2>/dev/null | grep -E 'session opened|sudo|COMMAND' | head -25
 
   echo
-  echo "========== E. venv 与 python 痕迹 =========="
-  echo "-- 任何叫 corex311 / cpython-vllm 的目录 --"
-  find / -xdev -maxdepth 4 -type d \( -name 'corex311*' -o -name '*cpython-vllm*' \) 2>/dev/null | head -10
-  echo "-- /opt/python* --"
-  ls -d /opt/python* 2>/dev/null | head
-  echo "-- 历史 server.log 里记录的解释器路径 --"
-  for L in /home/qch/scripts/litehost_perf/vllmBench/*/logs/server.log; do
-    [ -f "$L" ] || continue
-    echo "-- $L"
-    head -1 "$L" 2>/dev/null
-  done | head -20
+  echo "== 6. /opt 的 inode 层面信息（是否被 rename）=="
+  ls -lai --time-style=full-iso /opt 2>/dev/null | head -25
 
   echo
-  echo "========== F. shell 历史里的线索 =========="
-  for h in /root/.bash_history /home/hc/.bash_history /home/qch/.bash_history; do
-    [ -f "$h" ] || continue
-    echo "-- $h (最后 40 条含 pip/corex/vllm/rm 的) --"
-    grep -nE 'pip install|corex311|vllm|rm -rf|apt|yum|dnf|install' "$h" 2>/dev/null | tail -20
-  done
-
-  echo
-  echo "========== G. 审计：近期谁动过 /opt =========="
-  echo "-- /opt 下最近修改的文件（7 天内）--"
-  find /opt -maxdepth 2 -mtime -7 2>/dev/null | head -15
-  echo "-- /var/log 下 auth/sudo 记录（若有）--"
-  ls -lt /var/log/secure* /var/log/auth.log* 2>/dev/null | head -3
-
-  echo
-  echo "========== H. 集群调度痕迹（是否被重建过节点）=========="
-  ls -d /opt/clabagent /opt/nomad /opt/consul 2>/dev/null
-  echo "-- hostname 与机器标识 --"
-  hostname; cat /etc/machine-id 2>/dev/null
+  echo "== 7. 回收站/备份痕迹 =="
+  ls -la /opt/.trash* /opt/*.bak /opt/*.old 2>/dev/null | head -5
+  find /home/qch /home/z00992651 -maxdepth 3 -iname '*corex*' 2>/dev/null | head -10
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
