@@ -1,0 +1,193 @@
+### server: 184
+### time:   2026-12-15T06:51:05Z
+### 只读：不写任何文件。
+
+===== 1. z 的构建目录结构 =====
+total 109396
+drwxr-xr-x. 17 computinglab_collector_monitor computinglab_collector_monitor     4096 Dec 10 20:44 .
+drwx------.  3 root                           root                               4096 Dec 10 20:41 ..
+-rw-r--r--.  1 computinglab_collector_monitor computinglab_collector_monitor    24428 Oct  2  2023 aclocal.m4
+-rwxr-xr-x.  1 root                           root                           19364128 Dec 10 20:44 _bootstrap_python
+drwxr-xr-x.  5 root                           root                               4096 Dec 10 20:44 build
+-rwxr-xr-x.  1 computinglab_collector_monitor computinglab_collector_monitor    49348 Oct  2  2023 config.guess
+-rw-r--r--.  1 root                           root                             779920 Dec 10 20:41 config.log
+-rwxr-xr-x.  1 root                           root                              56154 Dec 10 20:41 config.status
+-rwxr-xr-x.  1 computinglab_collector_monitor computinglab_collector_monitor    35276 Oct  2  2023 config.sub
+-rwxr-xr-x.  1 computinglab_collector_monitor computinglab_collector_monitor   729857 Oct  2  2023 configure
+-rw-r--r--.  1 computinglab_collector_monitor computinglab_collector_monitor   221397 Oct  2  2023 configure.ac
+drwxr-xr-x. 19 computinglab_collector_monitor computinglab_collector_monitor     4096 Oct  2  2023 Doc
+-rw-r--r--.  1 computinglab_collector_monitor computinglab_collector_monitor      181 Oct  2  2023 .editorconfig
+drwxr-xr-x.  2 computinglab_collector_monitor computinglab_collector_monitor     4096 Oct  2  2023 Grammar
+drwxr-xr-x.  4 computinglab_collector_monitor computinglab_collector_monitor     4096 Oct  2  2023 Include
+-rwxr-xr-x.  1 computinglab_collector_monitor computinglab_collector_monitor    15358 Oct  2  2023 install-sh
+drwxr-xr-x. 38 computinglab_collector_monitor computinglab_collector_monitor     4096 Dec 10 20:44 Lib
+-rw-r--r--.  1 root                           root                           45365466 Dec 10 20:44 libpython3.11.a
+-rwxr-xr-x.  2 root                           root                           22342752 Dec 10 20:44 libpython3.11.so
+-- 大小 --
+308M	/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6
+
+===== 2. 是否已编译（有无 python 可执行与 .so）=====
+-rwxr-xr-x. 2 root root 22342752 Dec 10 20:44 /home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/libpython3.11.so
+-rwxr-xr-x. 2 root root 22342752 Dec 10 20:44 /home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/libpython3.11.so.1.0
+-rwxr-xr-x. 1 root root    72280 Dec 10 20:44 /home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/python
+Python 3.11.6
+
+===== 3. 配置痕迹：Makefile 里的 PGO/LTO 参数 =====
+CONFIGURE_CFLAGS=	
+CONFIGURE_CFLAGS_NODIST= -fno-semantic-interposition -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden
+PY_CFLAGS=	$(BASECFLAGS) $(OPT) $(CONFIGURE_CFLAGS) $(CFLAGS) $(EXTRA_CFLAGS)
+PY_CFLAGS_NODIST=$(CONFIGURE_CFLAGS_NODIST) $(CFLAGS_NODIST) -I$(srcdir)/Include/internal
+
+===== 4. configure 的实际参数（config.log 或 Makefile）=====
+  $ ./configure --prefix=/home/z00992651/opt/python-3.11.6 --enable-shared --enable-optimizations --with-ensurepip=install LDFLAGS=-Wl,-rpath,/home/z00992651/opt/python-3.11.6/lib
+--build=aarch64-linux-gnu
+--disable-test-modules
+--enable-checking=release
+--enable-clocale=gnu
+--enable-framework
+--enable-languages=c,ada,c++,go,d,fortran,objc,obj-c++,m2
+--enable-libphobos-checking=release
+--enable-libstdcxx-time=yes
+--enable-link-serialization=2
+--enable-loadable-sqlite-extensions
+--enable-objc-gc=auto
+--enable-offload-targets=nvptx-none=/build/gcc-13-Nz4ro4/gcc-13-13.3.0/debian/tmp-nvptx/usr
+--enable-optimizations
+--enable-profiling
+--enable-pystats
+--enable-shared
+--enable-threads=posix
+--enable-universalsdk
+--enable-wasm-dynamic-linking
+--enable-wasm-pthreads
+
+===== 5. gcov_bridge 在源码树里吗 =====
+-- LIBRARY_OBJS 是否含 gcov_bridge --
+
+===== 6. .gcda 数量与覆盖范围 =====
+255
+     86 Modules
+     55 Python
+     44 Objects
+     13 libmpdec
+      9 _sqlite
+      9 Parser
+      7 _io
+      7 cjkcodecs
+      6 _ctypes
+      4 Programs
+
+===== 7. pgo_runtime.py 是什么 =====
+  180 /home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/pgo_runtime.py
+  216 /home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/pgo_api.py
+  396 total
+"""Training-only, cooperative process control. No signal callback or polling thread.
+Only one capture window. Business-idle + PyDLL/GIL is NOT a guarantee that all
+native threads are stopped; all output is PILOT_ONLY until separate review.
+"""
+from __future__ import annotations
+import ctypes, json, os, sys, threading, time, traceback
+from pathlib import Path
+from common import dump, sha, inside
+from profile_control import ProfileControl
+_CONTROL=None
+_ROLE=None
+_CFG=None
+_ORIGINAL_CORE_ENTRY=None
+
+def config():
+    global _CFG
+    if _CFG is None:
+        _CFG=json.loads(Path(os.environ['CPY311_PGO_CONFIG']).read_text())
+    return _CFG
+
+def route_quarantine(label):
+    cfg=config();d=Path(cfg['quarantine'])/(label+'-'+str(os.getpid()))
+    d.mkdir(parents=True,exist_ok=True)
+    os.environ['GCOV_PREFIX']=str(d)
+    os.environ['GCOV_PREFIX_STRIP']=str(cfg['strip'])
+    os.environ['GCOV_ERROR_FILE']=str(d/'gcov-errors.log')
+    return d
+
+def live_identity(role):
+    cfg=config();rt=cfg['runtime'];mapped=set()
+    for line in Path('/proc/self/maps').read_text().splitlines():
+        v=line.split(maxsplit=5)
+        if len(v)==6 and v[5].startswith('/'):mapped.add(v[5])
+    libs=sorted(p for p in mapped if '/libpython' in p)
+    if sys.version_info[:3]!=(3,11,6) or sys.implementation.name!='cpython':raise RuntimeError('WRONG_CPYTHON')
+    if str(Path(sys.prefix))!=rt['venv'] or str(Path(sys.base_prefix))!=rt['prefix']:raise RuntimeError('WRONG_G0_PREFIX')
+    if Path('/proc/self/exe').resolve()!=Path(rt['base_python']).resolve():raise RuntimeError('WRONG_G0_EXECUTABLE')
+    if libs!=[rt['libpython']]:raise RuntimeError('WRONG_G0_LIBPYTHON: '+repr(libs))
+    if sha(rt['libpython'])!=rt['libpython_sha256']:raise RuntimeError('G0_LIB_HASH_CHANGED')
+    if any('liblitehost.so' in x for x in mapped):raise RuntimeError('LITEHOST_MUST_BE_OFF_IN_PILOT')
+
+===== 8. pgo_api.py 里是否含 Reset/Dump =====
+6:from common import dump
+7:from pgo_runtime import config, role_prepare, role_arm, role_dump, install_engine_entry
+53:        if action not in ('prepare','arm','dump'):raise RuntimeError('UNKNOWN_ACTION')
+54:        expected={'prepare':'new','arm':'ready','dump':'armed'}[action]
+74:            if action=='dump':
+81:            api={'prepare':role_prepare,'arm':role_arm,'dump':role_dump}[action]('api')
+90:                self.phase='dumped' # remain closed+paused until external verification and cleanup
+93:            dump(Path(self.cfg['evidence'])/('api-control-'+action+'.json'),result)
+119:        if action not in ('hello','prepare','arm','dump'):return JSONResponse({'status':'DENIED'},status_code=404)
+191:    dump(Path(c.cfg['evidence'])/'api-adapter.json', {
+196:        'middleware_stack_reset_or_rebuilt_by_adapter': False,
+212:    parser=api.FlexibleArgumentParser(description='vLLM OpenAI-Compatible RESTful API server (G0 profile pilot).')
+
+===== 9. g30061491 目录下有什么（构建脚本/文档）=====
+total 85836
+drwxrwxr-x+ 60 root root       12288 Oct 27 10:51 .
+drwxr-xr-x+ 59 root root        4096 Dec 14 10:49 ..
+drwxrwsr-x+  5 root root        4096 Jan  1  2020 cpy311_vllm_deb_v1
+-rw-rw-r--+  1 root root       88005 Oct 23 16:24 cpy311_vllm_deb_v1.tar.gz
+drwxrwsr-x+  5 root oeaware     4096 Oct 23 17:12 cpy311_vllm_deb_v2_ldd_fix
+-rw-rw-r--+  1 root root       90826 Oct 23 16:56 cpy311_vllm_deb_v2_ldd_fix.tar.gz
+drwxrwx---+ 44 root root        4096 Oct 26 14:52 cpy311_vllm_pgo
+drwxrwsr-x+  4 root root        4096 Jan  1  2024 cpy311_vllm_pgo_s10a_v1_graph_phases
+-rw-rw-r--+  1 root root      874840 Oct 22 12:26 cpy311_vllm_pgo_s10a_v1_graph_phases.tar.gz
+drwxrwxr-x+  3 root root        4096 Oct 23 11:37 cpy311_vllm_pgo_s10b_v1_worker_pgo
+-rw-rw-r--+  1 root root     3679408 Oct 23 11:36 cpy311_vllm_pgo_s10b_v1_worker_pgo.tar.gz
+drwxrwsr-x+  4 root root        4096 Oct  1 08:00 cpy311_vllm_pgo_s10c_v1_w1_runtime
+-rw-rw-r--+  1 root root      402274 Oct 23 12:29 cpy311_vllm_pgo_s10c_v1_w1_runtime.tar.gz
+drwxrwxr-x+  5 root root        4096 Oct 23 13:11 cpy311_vllm_pgo_s10d_v1_v1_w1_paired
+-rw-rw-r--+  1 root root      913903 Oct 23 13:11 cpy311_vllm_pgo_s10d_v1_v1_w1_paired.tar.gz
+drwxrwxr-x+  3 root root        4096 Oct 23 13:59 cpy311_vllm_pgo_s10e_v1_decision_audit
+-rw-rw-r--+  1 root root       25396 Oct 23 13:58 cpy311_vllm_pgo_s10e_v1_decision_audit.tar.gz
+drwxrwsr-x+  2 root oeaware     4096 Oct 14 16:35 cpy311_vllm_pgo_s1_v1
+-rw-rw-r--+  1 root root       16314 Oct 14 16:16 cpy311_vllm_pgo_s1_v1.tar.gz
+
+===== 10. qch 的 pgo-doctor.py =====
+#!/opt/corex311/bin/python3
+"""Diagnose and guard cpython-vllm-rebase state.
+
+Usage:
+    pgo-doctor.py            # same as doctor
+    pgo-doctor.py doctor     # read-only report + next step
+    pgo-doctor.py on         # switch to PGO if safe (auto-repairs a stale index)
+    pgo-doctor.py off        # rollback to base (index or --transaction)
+    pgo-doctor.py repair     # rebuild a consistent transaction, end on base
+    pgo-doctor.py fix-stdev  # re-record st_dev after a container restart
+    pgo-doctor.py fix-perms  # drop group/world write from the venv dirs
+
+repair handles the common half-failed state: entries already restored to the
+base interpreter, but the transaction snapshot no longer matches the current
+site-packages (a package was installed/removed, or a file inside
+site-packages was rewritten by another tool).  The rollback refuses to
+"verify" that transaction, so the index stays pointed at it and every later
+switch/rollback is blocked.  repair moves the stale index aside and runs a
+fresh --roundtrip switch, which snapshots the venv as it is now.
+
+Environment: PGO_VENV (default /opt/corex311), PGO_STATE
+(default /root/.local/state/cpython-vllm-rebase).
+"""
+
+import glob
+import hashlib
+import importlib.metadata as md
+import json
+import os
+import re
+
+### exit: 0
