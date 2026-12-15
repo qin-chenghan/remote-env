@@ -1,0 +1,485 @@
+### server: 184
+### time:   2026-12-15T06:59:08Z
+### 只读：确认 G1 的 PGO 类型与完整构建参数
+
+===== 1. experiment.json 完整内容 =====
+{
+  "schema": "cpy311-vllm-pgo-step1-v1",
+  "status": "PASS_WITH_WARNINGS",
+  "scope": "environment registration only; NOT performance/ABI/GPU certification",
+  "reference_python": "/opt/corex311/bin/python",
+  "reference_base": "/opt/python-3.11.6",
+  "system_python": "3.12 (excluded; unchanged)",
+  "client_python": "/opt/corex311/bin/python",
+  "control_python": "/opt/corex311/bin/python",
+  "compiler": "/usr/bin/gcc",
+  "compiler_version": "13.3.0",
+  "cpython_version": "3.11.6",
+  "litehost": "/home/g30061491/litehost_perf",
+  "model": "/home/model/Qwen3-32B-W8A8",
+  "wheelhouse": null,
+  "planned_workload": {
+    "tp": 4,
+    "gpus": "0,1,2,3",
+    "server_cpus": "80-159,240-319",
+    "max_concurrency": 8,
+    "input_len": 128,
+    "output_len": 128,
+    "formal_requests": 100,
+    "warmups": 16,
+    "verification_seed": 42,
+    "host_link_percent": 0,
+    "host_measure": "lite"
+  },
+  "groups": {
+    "D0": {
+      "pgo": "default",
+      "lto": false
+    },
+    "V0": {
+      "pgo": "vllm",
+      "lto": false
+    },
+    "D1": {
+      "pgo": "default",
+      "lto": true
+    },
+    "V1": {
+      "pgo": "vllm",
+      "lto": true
+    }
+  },
+  "primary_metric": "four_rank_mean_total_H_s (all_formal)",
+  "errors": [],
+  "warnings": [
+    "WHEELHOUSE_NOT_AUDITED_YET: not required for step 1"
+  ],
+  "fingerprints": {
+    "python_binaries": [
+      {
+        "path": "/opt/python-3.11.6/bin/python3.11",
+        "realpath": "/opt/python-3.11.6/bin/python3.11",
+        "size": 72264,
+        "sha256": "274d03d533b1ebeb39615d6c8284b2e3a48124e6da6b774212621c43c898365b"
+      },
+      {
+        "path": "/opt/python-3.11.6/lib/libpython3.11.so.1.0",
+        "realpath": "/opt/python-3.11.6/lib/libpython3.11.so.1.0",
+        "size": 22326256,
+        "sha256": "7683ac062a7c1bf6d9d64f28183dc3e36da3e9e4c47934c35656785f0d8a802e"
+      }
+    ],
+    "litehost": [
+      {
+        "path": "/home/g30061491/litehost_perf/vllmBench_lite.sh",
+        "realpath": "/home/g30061491/litehost_perf/vllmBench_lite.sh",
+        "size": 12844,
+        "sha256": "c4725efa5415c2907409c85602274b143b37ab8722fe9d85d6f4f713ee3405df"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/lhctl.py",
+        "realpath": "/home/g30061491/litehost_perf/lhctl.py",
+        "size": 7600,
+        "sha256": "0fd605c9bc7d1cb6f6fd0e0ef511527560635a272311758a43a9ccba1d7cafa2"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/lh_common.py",
+        "realpath": "/home/g30061491/litehost_perf/lh_common.py",
+        "size": 2467,
+        "sha256": "62440d1382fd32c62e00b4755151e301d5b4fc8f1c447c7bb65a4910c5d1f568"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/lh_runtime.py",
+        "realpath": "/home/g30061491/litehost_perf/lh_runtime.py",
+        "size": 9741,
+        "sha256": "05e837e3288262fc84b6741ffc54e35dfd53378d32c20e17e818e61f27febdc4"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/light_host_worker.py",
+        "realpath": "/home/g30061491/litehost_perf/light_host_worker.py",
+        "size": 2709,
+        "sha256": "6e5f14db814b14d6b0b73f223f69ba7db94a63e7e1f45853819adca38da35149"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/bench_driver.py",
+        "realpath": "/home/g30061491/litehost_perf/bench_driver.py",
+        "size": 6332,
+        "sha256": "2e28f423a62bb15fcc5510fb8fa14695605c55d94d4d49ff4cd9ae8d2f544a5d"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/procutil.py",
+        "realpath": "/home/g30061491/litehost_perf/procutil.py",
+        "size": 1696,
+        "sha256": "59a77754fc25440ce669efd2c1cb42354d62e4dcce7d17aa2342a80b1b0c2058"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/analyze_litehost.py",
+        "realpath": "/home/g30061491/litehost_perf/analyze_litehost.py",
+        "size": 10954,
+        "sha256": "87430746e8560306a5d46f4cf1a8ec785443d81a20afee67354f2573391fa234"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/liblitehost.so",
+        "realpath": "/home/g30061491/litehost_perf/liblitehost.so",
+        "size": 72152,
+        "sha256": "b70d07e38c4e1f2665d6aa407a82e751209fb9af67e0ca70a5a74e0bd1e3048d"
+      },
+      {
+        "path": "/home/g30061491/litehost_perf/liblitehost.build.json",
+        "realpath": "/home/g30061491/litehost_perf/liblitehost.build.json",
+        "size": 671,
+        "sha256": "094083eb805504351d5f98ddd1d08ce6b98e84a82115b358405394ddd922b98b"
+      }
+    ],
+    "model_small_files": [
+      {
+        "path": "/home/model/Qwen3-32B-W8A8/config.json",
+        "realpath": "/home/model/Qwen3-32B-W8A8/config.json",
+        "size": 1744,
+        "sha256": "91989e93a0c7dae21810716af0f744004d3eb8520bdff5cb72059e9898b5655a"
+      },
+      {
+        "path": "/home/model/Qwen3-32B-W8A8/generation_config.json",
+        "realpath": "/home/model/Qwen3-32B-W8A8/generation_config.json",
+        "size": 214,
+        "sha256": "81e8e13e77962857509cc06a9960bb68f8b7893096a60357627b2dfaa72d78fe"
+      },
+      {
+        "path": "/home/model/Qwen3-32B-W8A8/tokenizer_config.json",
+        "realpath": "/home/model/Qwen3-32B-W8A8/tokenizer_config.json",
+        "size": 9706,
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+      },
+      {
+        "path": "/home/model/Qwen3-32B-W8A8/model.safetensors.index.json",
+        "realpath": "/home/model/Qwen3-32B-W8A8/model.safetensors.index.json",
+        "size": 97428,
+        "sha256": "60577fbe59f8485e8373fd09ebb47d7abbe52c51818444c70b4147eaa601a621"
+      }
+    ]
+  },
+  "commands": {
+    "freeze_before": 0,
+    "pip_freeze": 0,
+    "pip_check": 0
+  }
+}
+
+===== 2. latest_step*.json 里的 G1 记录 =====
+--- latest_d0_build.json ---
+{
+  "status": "PASS_D0_STDLIB_WITH_WARNINGS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage2a/20261014T090542Z_73fe60bc",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage2a/20261014T090542Z_73fe60bc.tar.gz",
+  "action": "build"
+}
+
+--- latest_deb_release.json ---
+{
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/deb-release/20261023T085654Z_74b24fe0",
+  "status": "PASS_V1_DEB_PACKAGED_WITH_LIMITATIONS",
+  "action": "package",
+  "deb_dir": "/home/g30061491/cpy311_vllm_pgo/deb-release/20261023T085654Z_74b24fe0/dist",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/deb-release/20261023T085654Z_74b24fe0.tar.gz"
+}
+
+--- latest_step10a.json ---
+{
+  "status": "COMPLETE_GRAPH_PHASE_DIAGNOSTIC_REVIEW_REQUIRED",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage10a/20261022T043320Z_8f8f4845",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage10a/20261022T043320Z_8f8f4845.tar.gz"
+}
+
+--- latest_step10b.json ---
+{
+  "status": "PASS_W1_PGO_LTO_STDLIB_WITH_LIMITATIONS",
+  "action": "build",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage10b/20261023T033826Z_5be74191",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage10b/20261023T033826Z_5be74191.tar.gz"
+}
+
+--- latest_step10c.json ---
+{
+  "status": "PASS_W1_TP4_ROLE_CENSUS_WITH_LIMITATIONS",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043501Z_51643a86",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage10c/20261023T043501Z_51643a86.tar.gz"
+}
+
+--- latest_step10d.json ---
+{
+  "status": "COMPLETE_V1_W1_TIMING_OUTPUT_REVIEW_REQUIRED",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage10d/20261023T051209Z_bbabd7d4",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage10d/20261023T051209Z_bbabd7d4.tar.gz"
+}
+
+--- latest_step10e.json ---
+{
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage10e/20261023T055910Z_5f304693",
+  "status": "COMPLETE_EXISTING_EVIDENCE_DECISION_REVIEW",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage10e/20261023T055910Z_5f304693.tar.gz"
+}
+
+--- latest_step1.json ---
+{
+  "status": "PASS_WITH_WARNINGS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage1/20261014T082124Z_480d728a",
+  "experiment": "/home/g30061491/cpy311_vllm_pgo/stage1/20261014T082124Z_480d728a/experiment.json"
+}
+
+--- latest_step2a.json ---
+{
+  "status": "PASS_D0_STDLIB_WITH_WARNINGS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage2a/20261014T090542Z_73fe60bc",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage2a/20261014T090542Z_73fe60bc.tar.gz",
+  "action": "build"
+}
+
+--- latest_step2b.json ---
+{
+  "status": "PASS_D0_DEPENDENCIES_CPU",
+  "action": "install",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage2b/20261015T014303Z_7a07aff2",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage2b/20261015T014303Z_7a07aff2.tar.gz"
+}
+
+--- latest_step2c.json ---
+{
+  "status": "PASS_D0_TP4_LITEHOST",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage2c/20261015T043147Z_6420a057",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage2c/20261015T043147Z_6420a057.tar.gz"
+}
+
+--- latest_step3a.json ---
+{
+  "status": "PASS_G0_PROFILE_PILOT",
+  "action": "build",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage3a/20261015T061601Z_dbd9897a",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage3a/20261015T061601Z_dbd9897a.tar.gz"
+}
+
+--- latest_step3b.json ---
+{
+  "status": "PASS_G0_TP4_PROFILE_PILOT_WITH_LIMITATIONS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage3b/20261015T102812Z_b9c21bfd",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage3b/20261015T102812Z_b9c21bfd.tar.gz"
+}
+
+--- latest_step3c.json ---
+{
+  "status": "PASS_G0_TRAINING_CAPTURE_WITH_LIMITATIONS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage3c/20261015T113438Z_9a991064",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage3c/20261015T113438Z_9a991064.tar.gz"
+}
+
+--- latest_step3d.json ---
+{
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage3d/20261015T122415Z_d4acd6c2",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage3d/20261015T122415Z_d4acd6c2.tar.gz",
+  "status": "PASS_V0_STDLIB_WITH_LIMITATIONS"
+}
+
+--- latest_step3e.json ---
+{
+  "status": "PASS_V0_TP4_LITEHOST_WITH_LIMITATIONS",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage3e/20261015T125445Z_4cc254e7",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage3e/20261015T125445Z_4cc254e7.tar.gz"
+}
+
+--- latest_step4a.json ---
+{
+  "status": "COMPLETE_D0_V0_TIMING_OUTPUT_REVIEW_REQUIRED",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage4a/20261016T030121Z_27a7a76c",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage4a/20261016T030121Z_27a7a76c.tar.gz"
+}
+
+--- latest_step5a.json ---
+{
+  "status": "COMPLETE_NATIVE_HOST_ATTRIBUTION_REVIEW_REQUIRED",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage5a/20261016T065119Z_e4e1cc51",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage5a/20261016T065119Z_e4e1cc51.tar.gz"
+}
+
+--- latest_step5b.json ---
+{
+  "status": "COMPLETE_OFFLINE_LEAF_RECOVERY_REVIEW_REQUIRED",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage5b/20261016T073153Z_e743c7ea",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage5b/20261016T073153Z_e743c7ea.tar.gz"
+}
+
+--- latest_step5c.json ---
+{
+  "status": "COMPLETE_OFFLINE_NATIVE_WAIT_REVIEW_REQUIRED",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage5c/20261016T085434Z_e146ba16",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage5c/20261016T085434Z_e146ba16.tar.gz"
+}
+
+--- latest_step6a.json ---
+{
+  "status": "COMPLETE_WAIT_SPLIT_REVIEW_REQUIRED",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage6a/20261019T084242Z_2a7a972b",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage6a/20261019T084242Z_2a7a972b.tar.gz"
+}
+
+--- latest_step7a.json ---
+{
+  "status": "COMPLETE_D0_SIX_ROLE_RESOURCE_REVIEW_REQUIRED",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage7a/20261019T101152Z_12ea94da",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage7a/20261019T101152Z_12ea94da.tar.gz"
+}
+
+--- latest_step7b.json ---
+{
+  "status": "PASS_D1_PGO_LTO_STDLIB_WITH_LIMITATIONS",
+  "action": "finish",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage7b/20261019T123554Z_773b3b61",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage7b/20261019T123554Z_773b3b61.tar.gz"
+}
+
+--- latest_step7c.json ---
+{
+  "status": "PASS_D1_TP4_ROLE_CENSUS_WITH_LIMITATIONS",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage7c/20261020T012316Z_ff302a59",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage7c/20261020T012316Z_ff302a59.tar.gz"
+}
+
+--- latest_step7d.json ---
+{
+  "status": "COMPLETE_UMD_LTO_SCREEN_REVIEW_REQUIRED",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage7d/20261020T021802Z_2256f615",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage7d/20261020T021802Z_2256f615.tar.gz"
+}
+
+--- latest_step8a.json ---
+{
+  "status": "PASS_G1_LTO_PROFILE_PILOT_WITH_LIMITATIONS",
+  "action": "build",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8a/20261020T032332Z_93f44857",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage8a/20261020T032332Z_93f44857.tar.gz"
+}
+
+--- latest_step8b.json ---
+{
+  "status": "PASS_G1_LTO_TRAINING_CAPTURE_WITH_LIMITATIONS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T082859Z_8ac8a9f7",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T082859Z_8ac8a9f7.tar.gz"
+}
+
+--- latest_step8c.json ---
+{
+  "status": "PASS_V1_PGO_LTO_STDLIB_WITH_LIMITATIONS",
+  "action": "build",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8c/20261020T094152Z_9d02555a",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage8c/20261020T094152Z_9d02555a.tar.gz"
+}
+
+--- latest_step8d.json ---
+{
+  "status": "PASS_V1_TP4_ROLE_CENSUS_WITH_LIMITATIONS",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8d/20261020T101912Z_896ae330",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage8d/20261020T101912Z_896ae330.tar.gz"
+}
+
+--- latest_step8e.json ---
+{
+  "status": "COMPLETE_D1_V1_TIMING_OUTPUT_REVIEW_REQUIRED",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8e/20261020T112150Z_48ecf300",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage8e/20261020T112150Z_48ecf300.tar.gz"
+}
+
+--- latest_step8f.json ---
+{
+  "status": "COMPLETE_D1_V1_CONFIRMATION_OUTPUT_REVIEW_REQUIRED",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8f/20261021T005526Z_ebb40f98",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage8f/20261021T005526Z_ebb40f98.tar.gz"
+}
+
+--- latest_step9a.json ---
+{
+  "status": "COMPLETE_D1_V1_NATIVE_MECHANISM_REVIEW_REQUIRED",
+  "action": "run",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage9a/20261021T095400Z_906b4f63",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage9a/20261021T095400Z_906b4f63.tar.gz"
+}
+
+--- latest_step9b.json ---
+{
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage9b/20261021T103734Z_bb0a9eeb",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage9b/20261021T103734Z_bb0a9eeb.tar.gz",
+  "status": "COMPLETE_OFFLINE_INLINE_SOURCE_REVIEW_REQUIRED",
+  "version": "cpy311_vllm_pgo_s9b_v1_inline_source"
+}
+
+--- latest_step9c.json ---
+{
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage9c/20261022T015928Z_db1fb2c3",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage9c/20261022T015928Z_db1fb2c3.tar.gz",
+  "status": "COMPLETE_CPU_GETATTR_WITNESS_REVIEW_REQUIRED",
+  "version": "cpy311_vllm_pgo_s9c_v2_torch_identity"
+}
+
+
+===== 3. G1 的 config.log 里 configure 参数 =====
+-- CFLAGS/LDFLAGS 关键项 --
+CFLAGS=''
+LDFLAGS='-Wl,-rpath,/home/g30061491/cpy311_vllm_pgo/install/G1/20261020T032332Z_93f44857/lib'
+PGO_PROF_GEN_FLAG='-fprofile-generate'
+PGO_PROF_USE_FLAG='-fprofile-use -fprofile-correction'
+
+===== 4. G1 的 Makefile PGO 参数 =====
+CFLAGS_NODIST = -fprofile-generate -fprofile-update=atomic
+LDFLAGS_NODIST = -fprofile-generate -fprofile-update=atomic -v
+CONFIGURE_CFLAGS_NODIST= -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden
+PROFILE_TASK=	-m test --pgo --timeout=$(TESTTIMEOUT)
+
+===== 5. control 目录（构建控制记录）=====
+total 192
+drwxrwx---+ 2 root root   4096 Oct 20 11:38 .
+drwxrwx---+ 5 root root   4096 Oct 20 11:23 ..
+-rw-rw----+ 1 root root    888 Oct 20 11:23 gcov_bridge.c
+-rw-rw----+ 1 root root   2776 Oct 20 11:23 gcov_bridge.o
+-rwxrwx---+ 1 root root  74472 Oct 20 11:38 libsentinel.so
+-rw-rw----+ 1 root root 116019 Oct 20 11:23 Makefile.pre-generation
+
+===== 6. G1 安装产物 =====
+total 24
+drwxrwxr-x+ 3 root root 4096 Oct 20 11:31 .
+drwxrwxr-x+ 9 root root 4096 Oct 23 11:41 ..
+drwxrwxr-x+ 6 root root 4096 Oct 20 11:31 20261020T032332Z_93f44857
+
+===== 7. stage 里是否有构建驱动脚本 =====
+/home/g30061491/cpy311_vllm_pgo/stage1/:
+20261014T082124Z_480d728a
+20261014T082124Z_480d728a.tar.gz
+
+/home/g30061491/cpy311_vllm_pgo/stage10a/:
+20261022T042707Z_b5e2152d
+20261022T042707Z_b5e2152d.tar.gz
+20261022T043320Z_8f8f4845
+20261022T043320Z_8f8f4845.tar.gz
+
+/home/g30061491/cpy311_vllm_pgo/stage10b/:
+20261023T033738Z_3190ebce
+20261023T033738Z_3190ebce.tar.gz
+20261023T033826Z_5be74191
+20261023T033826Z_5be74191.tar.gz
+
+/home/g30061491/cpy311_vllm_pgo/stage10c/:
+20261023T043018Z_ad92ca58
+20261023T043018Z_ad92ca58.tar.gz
+20261023T043041Z_c243e0ac
+
+===== 8. 32 的 libpython 与 G1 产物是否同一文件 =====
+-- 对应 32 的 --
+  /opt/cpython-vllm/v1/lib/libpython3.11.so -> 见先前检查
+
+### exit: 0
