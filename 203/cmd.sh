@@ -12,53 +12,48 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 本轮只读：看 z 的 start_corex.sh、当前容器与镜像，确定他用的环境形态。"
+  echo "### 本轮只读：确认第二个 dockerd 是否活着、容器状态、能否直接用。"
 
   echo
-  echo "== 1. z 的 start_corex.sh 全文 =="
-  cat /home/z00992651/start_corex.sh 2>&1
+  echo "== 1. 两个 dockerd 进程现状 =="
+  pgrep -af 'dockerd' 2>/dev/null | head -5
+  echo "-- socket 文件 --"
+  ls -l /var/run/docker.sock /var/run/docker-old.sock 2>&1
 
   echo
-  echo "== 2. 当前所有容器（运行中 + 已停止，含镜像名）=="
-  docker ps -a --format '{{.Names}}|{{.Image}}|{{.Status}}|{{.Ports}}' 2>&1 | head -25
+  echo "== 2. 第二个 daemon 是否可用 =="
+  docker -H unix:///var/run/docker-old.sock info 2>&1 | grep -E 'Server Version|Docker Root Dir|Containers|Running|Images' | head -8
 
   echo
-  echo "== 3. 镜像清单（全量）=="
-  docker images --format '{{.Repository}}:{{.Tag}}|{{.ID}}|{{.Size}}|{{.CreatedSince}}' 2>&1 | head -40
-  echo "-- 按名字过滤 corex/vllm/iluvatar --"
-  docker images 2>&1 | grep -iE 'corex|vllm|iluvatar|py311' | head -10
+  echo "== 3. 第二个 daemon 上的容器 =="
+  docker -H unix:///var/run/docker-old.sock ps -a --format '{{.Names}}|{{.Image}}|{{.Status}}' 2>&1 | head -15
 
   echo
-  echo "== 4. 运行中容器的详细信息（找 vllm 的）=="
-  for c in $(docker ps --format '{{.Names}}' 2>/dev/null); do
-    img=$(docker inspect "$c" --format '{{.Config.Image}}' 2>/dev/null)
-    echo "-- $c  image=$img"
-    docker exec "$c" bash -lc 'ls -d /opt/corex311 /opt/corex311-cpython-vllm 2>/dev/null; for p in /opt/corex311 /opt/corex311-cpython-vllm; do [ -x "$p/bin/python3" ] && echo "   $p -> $($p/bin/python3 -V 2>&1)"; done; echo "   vllm: $($p/bin/python3 -c "import vllm;print(vllm.__version__)" 2>/dev/null)"' 2>/dev/null | head -8
-  done
+  echo "== 4. 第二个 daemon 上的镜像 =="
+  docker -H unix:///var/run/docker-old.sock images 2>&1 | head -15
 
   echo
-  echo "== 5. z 今天那轮的 config.txt（记录的实际启动参数）=="
-  for d in /home/z00992651/vllmBench/litehost_20261215_11*/; do
-    echo "-- $d"
-    cat "$d/config.txt" 2>/dev/null | head -12
-    echo
-  done
+  echo "== 5. corex5-py311 容器详情 =="
+  docker -H unix:///var/run/docker-old.sock inspect corex5-py311 --format '{{.State.Status}} | {{.Config.Image}} | {{range .Mounts}}{{.Source}}->{{.Destination}} {{end}}' 2>&1 | head -5
 
   echo
-  echo "== 6. z 最新一轮的 server.log 前 30 行（看解释器/容器线索）=="
-  L=$(ls -dt /home/z00992651/vllmBench/litehost_20261215_11*/ 2>/dev/null | head -1)
-  echo "目录: $L"
-  head -30 "$L/logs/server.log" 2>/dev/null | grep -iE 'python|container|corex|prefix|version' | head -10
+  echo "== 6. 容器内 /opt/corex311 是否在（只读 exec）=="
+  docker -H unix:///var/run/docker-old.sock exec corex5-py311 bash -lc '
+    for p in /opt/corex311 /opt/corex311-cpython-vllm; do
+      [ -x "$p/bin/python3" ] && echo "  $p -> $($p/bin/python3 -V 2>&1)"
+    done
+    echo "  vllm: $($p/bin/python3 -c \"import vllm;print(vllm.__version__)\" 2>/dev/null)"
+    echo "  /home/qch 可见: $([ -d /home/qch/scripts/litehost_perf ] && echo yes || echo no)"
+    echo "  /home/z00992651 可见: $([ -d /home/z00992651 ] && echo yes || echo no)"
+    echo "  /home/hc 模型可见: $([ -d /home/hc/modules/Qwen3-32B-W8A8 ] && echo yes || echo no)"
+    echo "  GPU: $(ls /dev/iluvatar* 2>/dev/null | tr \"\n\" \" \")"
+  ' 2>&1 | head -12
 
   echo
-  echo "== 7. z 目录下的 litehost_perf（他可能自建了一套）=="
-  ls -la /home/z00992651/litehost_perf/ 2>/dev/null | head -20
-  echo "-- 他的 bench 脚本 --"
-  ls /home/z00992651/litehost_perf/*.sh 2>/dev/null | head -10
-
-  echo
-  echo "== 8. 是否有 bash 别名/函数指向 corex 路径 =="
-  grep -rn 'corex311\|corex.*image\|corex5' /home/z00992651/*.sh /root/.bashrc /root/.bash_profile 2>/dev/null | head -10
+  echo "== 7. 该 daemon 的 docker CLI 便捷方式（是否有别名/环境变量）=="
+  grep -rn 'docker-old' /root/.bashrc /root/.bash_profile /home/z00992651/.bashrc 2>/dev/null | head -5
+  echo "-- DOCKER_HOST 是否已设 --"
+  echo "DOCKER_HOST=${DOCKER_HOST:-<未设置>}"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
