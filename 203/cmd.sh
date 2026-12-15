@@ -12,9 +12,10 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 本轮【写入】：投放独立启动器并启动 203 base 采集"
+  echo "### 本轮写入：投放启动器，后台拉起 base 采集，立即返回（不等采集）。"
 
-  T=/home/qch/scripts/litehost_perf/launch_1215_base.sh
+  S=/home/qch/scripts/litehost_perf
+  T="$S/launch_1215_base.sh"
   base64 -d > "$T" <<'B64EOF'
 IyEvdXNyL2Jpbi9lbnYgYmFzaAojIDIwMyBiYXNlIOmHh+mbhuWQr+WKqOWZqO+8iOeLrOeri+S6
 jiBjbWQuc2jvvIzlkI7lj7Dov5DooYzvvIkKc2V0IC11byBwaXBlZmFpbApEPSJkb2NrZXIgLUgg
@@ -38,13 +39,32 @@ aF9saXRlX2ZpbmFsX2Jhc2Uuc2gnID4vZGV2L251bGwgMj4mMSAmJiBlY2hvIFJVTk5JTkcgfHwg
 ZWNobyAiTk9UIFJVTk5JTkciCg==
 B64EOF
   chmod +x "$T"
-  echo "-- 投放完成 --"
+  echo "-- 投放 --"
   ls -l "$T"
   bash -n "$T" && echo "语法OK"
 
   echo
-  echo "===== 执行启动器 ====="
-  bash "$T"
+  echo "-- 快速预检 --"
+  D="docker -H unix:///var/run/docker-old.sock"
+  $D exec corex5-py311 bash -lc 'ss -ltn 2>/dev/null | grep -q ":8848 " && echo "8848=占用" || echo "8848=空闲"' 2>&1 | tail -1
+  df -h /home | awk 'NR==2{print "/home 可用 "$4}'
+
+  echo
+  echo "-- 已有 base 在跑？ --"
+  if pgrep -f 'vllmBench_lite_final_base.sh' >/dev/null 2>&1; then
+    echo "RUNNING（不重复启动）"
+  else
+    echo "none -> 后台启动"
+    setsid nohup bash "$T" > /dev/null 2>&1 < /dev/null &
+    echo "launcher 已分离，pid=$!"
+  fi
+
+  echo
+  echo "-- 3 秒后确认 --"
+  sleep 3
+  tail -6 "$S/1215-final-base-launch.log" 2>/dev/null || echo "(日志尚未生成)"
+  echo -n "base 进程: "
+  pgrep -f 'vllmBench_lite_final_base.sh' >/dev/null 2>&1 && echo RUNNING || echo "启动中/未起"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
