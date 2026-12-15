@@ -1,0 +1,123 @@
+### server: 203
+### time:   2026-12-15T03:32:24Z
+### 本轮只读：定位 z 今天 11:16 用的 vllm 环境 + 12-08 谁动了 /opt。
+
+== 1. z 今天的采集记录 ==
+drwxr-xr-x.  5 root root 4096 2026-12-14 16:15:25.961661680 +0800 litehost_20261214_161408
+drwxr-xr-x.  3 root root 4096 2026-12-14 16:31:40.378583568 +0800 litehost_20261214_163135
+drwxr-xr-x.  5 root root 4096 2026-12-14 16:42:08.845533189 +0800 litehost_20261214_164051
+drwxr-xr-x.  5 root root 4096 2026-12-14 17:00:07.943446686 +0800 litehost_20261214_165851
+drwxr-xr-x.  5 root root 4096 2026-12-15 11:17:36.943168063 +0800 litehost_20261215_111619
+drwxr-xr-x.  5 root root 4096 2026-12-15 11:21:46.710148041 +0800 litehost_20261215_112029
+drwxr-xr-x.  5 root root 4096 2026-12-15 11:27:26.411120810 +0800 litehost_20261215_112609
+drwxr-xr-x.  3 root root 4096 2026-12-15 11:27:02.000122767 +0800 litehost_20261215_112701
+drwxr-xr-x.  5 root root 4096 2026-12-15 11:30:36.414105579 +0800 litehost_20261215_112919
+drwxr-xr-x.  6 root root 4096 2026-12-14 15:37:50.662842470 +0800 litehost_gap_20261214_153453
+-- 最新那轮的 config/server.log --
+最新目录: /home/z00992651/vllmBench/litehost_20261215_112919/
+-- server.log 第一行（含 python 路径线索）--
+INFO 12-15 11:29:24 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-15 11:29:24 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-15 11:29:24 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+
+== 2. z 的环境（他一定有个能跑的 python）==
+total 28
+drwxr-xr-x.  5 root root 4096 2026-12-14 15:44:39.993809657 +0800 .
+drwxr-xr-x. 41 root root 4096 2026-12-15 11:26:33.359125063 +0800 ..
+-rw-r--r--.  1 root root    8 2026-12-15 11:29:19.331111758 +0800 lite_cases.txt
+drwxr-xr-x.  7 root root 4096 2026-12-14 15:17:42.186939345 +0800 litehost_perf
+drwxr-xr-x.  2 root root 4096 2026-12-14 15:17:59.805937933 +0800 lite_verify_20261214_151751
+-rwxr-xr-x.  1 root root 1524 2026-12-15 11:20:16.333155286 +0800 start_corex.sh
+drwxr-xr-x. 14 root root 4096 2026-12-15 11:29:19.543111741 +0800 vllmBench
+-- 他目录下的 venv/conda --
+
+== 3. 全盘再找一遍 vllm（放宽条件）==
+-- 找 vllm 的可执行入口 --
+
+== 4. 正在跑的 GPU 进程（谁在使用）==
+Timestamp    Tue Dec 15 11:32:25 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:10:00.0     | 500MHz    1600MHz    |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:13:00.0     | 500MHz    1600MHz    |
+| N/A  34C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:19:00.0     | 500MHz    1600MHz    |
+| N/A  31C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:1C:00.0     | 500MHz    1600MHz    |
+| N/A  31C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
+-- 进程 --
+root        9236       1  0 Dec11 ?        00:21:30 python3 main/agent.py
+root        9243       1  0 Dec11 ?        00:00:14 /usr/bin/python3 -Es /usr/sbin/tuned -l -P
+
+== 5. /opt 在 12-08 的变更：查 secure 日志 ==
+-- 12-08 当天的登录与 sudo --
+Dec  8 00:00:47 localhost sshd[1906559]: pam_unix(sshd:session): session opened for user computinglab_collector_monitor(uid=1000) by computinglab_collector_monitor(uid=0)
+Dec  8 00:00:49 localhost sudo[1906747]: computinglab_collector_monitor : TTY=pts/2 ; PWD=/home/computinglab_collector_monitor ; USER=root ; COMMAND=/bin/su - root -c 'for IFACE in $(awk -F: "/^[a-zA-Z0-9]+:/{gsub(/ /,\\"\\");print \\$1}" /proc/net/dev); do [ "$IFACE" = "lo" ] && continue; RX1=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$2}" /proc/net/dev); TX1=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$10}" /proc/net/dev); sleep 1; RX2=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$2}" /proc/net/dev); TX2=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$10}" /proc/net/dev); RX_Mbps=$(echo "scale=1; ($RX2-$RX1)*8/1024/1024" | bc); TX_Mbps=$(echo "scale=1; ($TX2-$TX1)*8/1024/1024" | bc); if [ $(echo "$RX_Mbps > 10 || $TX_Mbps > 10" | bc) -eq 1 ]; then echo "网卡 $IFACE 传输速率超标：接收 = $RX_Mbps Mbps | 发送 = $TX_Mbps Mbps"; break; fi; done'
+Dec  8 00:00:49 localhost sudo[1906747]: pam_unix(sudo:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=1000)
+Dec  8 00:00:49 localhost su[1906750]: pam_unix(su-l:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=0)
+Dec  8 00:00:55 localhost sudo[1906747]: pam_unix(sudo:session): session closed for user root
+Dec  8 00:08:08 localhost sshd[1907212]: pam_unix(sshd:session): session opened for user computinglab_collector_monitor(uid=1000) by computinglab_collector_monitor(uid=0)
+Dec  8 00:08:09 localhost sudo[1907283]: computinglab_collector_monitor : TTY=pts/2 ; PWD=/home/computinglab_collector_monitor ; USER=root ; COMMAND=/bin/su - root -c who
+Dec  8 00:08:09 localhost sudo[1907283]: pam_unix(sudo:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=1000)
+Dec  8 00:08:09 localhost su[1907286]: pam_unix(su-l:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=0)
+Dec  8 00:08:09 localhost sudo[1907283]: pam_unix(sudo:session): session closed for user root
+Dec  8 00:08:17 localhost sshd[1907556]: pam_unix(sshd:session): session opened for user computinglab_collector_monitor(uid=1000) by computinglab_collector_monitor(uid=0)
+Dec  8 00:08:18 localhost sudo[1907624]: computinglab_collector_monitor : TTY=pts/2 ; PWD=/home/computinglab_collector_monitor ; USER=root ; COMMAND=/bin/su - root -c 'find / -mindepth 1 -maxdepth 2 -type d | grep autotest_data'
+Dec  8 00:08:18 localhost sudo[1907624]: pam_unix(sudo:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=1000)
+Dec  8 00:08:18 localhost su[1907627]: pam_unix(su-l:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=0)
+Dec  8 00:08:19 localhost sudo[1907624]: pam_unix(sudo:session): session closed for user root
+Dec  8 00:10:42 localhost sshd[1907949]: pam_unix(sshd:session): session opened for user computinglab_collector_monitor(uid=1000) by computinglab_collector_monitor(uid=0)
+Dec  8 00:10:44 localhost sudo[1908138]: computinglab_collector_monitor : TTY=pts/2 ; PWD=/home/computinglab_collector_monitor ; USER=root ; COMMAND=/bin/su - root -c 'for IFACE in $(awk -F: "/^[a-zA-Z0-9]+:/{gsub(/ /,\\"\\");print \\$1}" /proc/net/dev); do [ "$IFACE" = "lo" ] && continue; RX1=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$2}" /proc/net/dev); TX1=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$10}" /proc/net/dev); sleep 1; RX2=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$2}" /proc/net/dev); TX2=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$10}" /proc/net/dev); RX_Mbps=$(echo "scale=1; ($RX2-$RX1)*8/1024/1024" | bc); TX_Mbps=$(echo "scale=1; ($TX2-$TX1)*8/1024/1024" | bc); if [ $(echo "$RX_Mbps > 10 || $TX_Mbps > 10" | bc) -eq 1 ]; then echo "网卡 $IFACE 传输速率超标：接收 = $RX_Mbps Mbps | 发送 = $TX_Mbps Mbps"; break; fi; done'
+Dec  8 00:10:44 localhost sudo[1908138]: pam_unix(sudo:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=1000)
+Dec  8 00:10:44 localhost su[1908141]: pam_unix(su-l:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=0)
+Dec  8 00:10:45 localhost sudo[1908138]: pam_unix(sudo:session): session closed for user root
+Dec  8 00:20:43 localhost sshd[1908582]: pam_unix(sshd:session): session opened for user computinglab_collector_monitor(uid=1000) by computinglab_collector_monitor(uid=0)
+Dec  8 00:20:45 localhost sudo[1908771]: computinglab_collector_monitor : TTY=pts/2 ; PWD=/home/computinglab_collector_monitor ; USER=root ; COMMAND=/bin/su - root -c 'for IFACE in $(awk -F: "/^[a-zA-Z0-9]+:/{gsub(/ /,\\"\\");print \\$1}" /proc/net/dev); do [ "$IFACE" = "lo" ] && continue; RX1=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$2}" /proc/net/dev); TX1=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$10}" /proc/net/dev); sleep 1; RX2=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$2}" /proc/net/dev); TX2=$(awk -v iface="$IFACE" "\\$0~iface{gsub(/:/,\\"\\");print \\$10}" /proc/net/dev); RX_Mbps=$(echo "scale=1; ($RX2-$RX1)*8/1024/1024" | bc); TX_Mbps=$(echo "scale=1; ($TX2-$TX1)*8/1024/1024" | bc); if [ $(echo "$RX_Mbps > 10 || $TX_Mbps > 10" | bc) -eq 1 ]; then echo "网卡 $IFACE 传输速率超标：接收 = $RX_Mbps Mbps | 发送 = $TX_Mbps Mbps"; break; fi; done'
+Dec  8 00:20:45 localhost sudo[1908771]: pam_unix(sudo:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=1000)
+Dec  8 00:20:45 localhost su[1908774]: pam_unix(su-l:session): session opened for user root(uid=0) by computinglab_collector_monitor(uid=0)
+Dec  8 00:20:50 localhost sudo[1908771]: pam_unix(sudo:session): session closed for user root
+
+== 6. /opt 的 inode 层面信息（是否被 rename）==
+total 44
+ 655361 drwxr-xr-x. 11 root   root   4096 2026-12-08 15:51:53.449629002 +0800 .
+      2 dr-xr-xr-x. 31 root   root   4096 2026-11-23 12:23:48.199160027 +0800 ..
+ 658227 drwx------. 10 root   root   4096 2026-09-10 16:56:43.737615029 +0800 clabagent
+ 661899 drwxr-xr-x.  6 consul consul 4096 2026-11-21 14:22:09.896813632 +0800 consul
+1054211 drwx--x--x.  4 root   root   4096 2026-08-14 15:42:48.992680671 +0800 containerd
+ 661870 lrwxrwxrwx.  1 root   root     19 2026-11-21 14:21:37.172812576 +0800 e2b-infra -> /data-ssd/e2b-infra
+ 661916 lrwxrwxrwx.  1 root   root     21 2026-11-21 15:18:25.481922548 +0800 e2b-scripts -> /data-ssd/e2b-scripts
+ 661912 lrwxrwxrwx.  1 root   root     13 2026-11-21 15:17:01.212919829 +0800 fqy -> /data-ssd/fqy
+1050514 drwxr-xr-x.  3 root   root   4096 2026-04-14 15:08:11.302261282 +0800 hygon
+ 661913 lrwxrwxrwx.  1 root   root     25 2026-11-21 15:17:02.642919875 +0800 kas-bin-2630fit -> /data-ssd/kas-bin/2630fit
+ 661917 drwxr-xr-x.  2 root   root   4096 2026-12-08 15:51:53.449629002 +0800 kas-bin-c1208
+ 661915 lrwxrwxrwx.  1 root   root     21 2026-11-21 15:17:02.646919876 +0800 kas-bin-c59 -> /data-ssd/kas-bin/c59
+ 661914 lrwxrwxrwx.  1 root   root     20 2026-11-21 15:17:02.644919875 +0800 kas-bin-zc -> /data-ssd/kas-bin/zc
+ 656537 lrwxrwxrwx.  1 root   root     15 2026-03-02 21:39:25.658146687 +0800 maca -> /opt/maca-3.3.0
+ 655623 drwxr-xr-x. 15 root   root   4096 2026-03-02 21:39:27.133146640 +0800 maca-3.3.0
+ 655362 drwxr-xr-x.  6 root   root   4096 2026-03-02 20:46:24.220105836 +0800 mxdriver
+ 661906 drwxr-xr-x.  6 nomad  nomad  4096 2026-11-21 14:22:11.983813700 +0800 nomad
+ 661871 drwxr-xr-x.  3 root   root   4096 2026-09-24 16:36:37.438970982 +0800 perf-host
+
+== 7. 回收站/备份痕迹 ==
+/home/qch/transfer/corex-drv-5.0.0-x86_64
+/home/qch/transfer/corex-drv-5.0.0-x86_64/.corex_version
+/home/qch/transfer/corex-drv-5.0.0-x86_64/corex
+/home/qch/transfer/corex-drv-5.0.0-x86_64/corex-driver-installer
+/home/qch/transfer/corex-driver-linux64-5.0.0_x86_64.run
+/home/qch/transfer/litehost_perf/build_corex.py
+/home/qch/scripts/_new440/corex
+/home/qch/scripts/_new440/corex-docker-installer
+/home/qch/scripts/litehost_perf/build_corex.py
+/home/z00992651/start_corex.sh
+
+### exit: 0
