@@ -1,0 +1,115 @@
+### server: 203
+### time:   2026-12-15T03:24:06Z
+### 本轮【写入】：
+###   1) 恢复 docker socket
+###   2) vacuum journal 到 200M
+###   3) 删除旧 /var/log/messages-*（保留最近 3 份）
+### 不改 /data 下任何东西。
+
+===== 执行前状态 =====
+/dev/mapper/openeuler-root   69G   65G  231M 100% /
+-- journal --
+Archived and active journals take up 1.2G in the file system.
+-- messages 轮转文件 --
+ 87M -rw-------. 1 root root  87M Dec 15 11:24 /var/log/messages
+ 12M -rw-------. 1 root root  12M Nov 16 03:50 /var/log/messages-20261116
+ 81M -rw-------. 1 root root  81M Nov 17 03:06 /var/log/messages-20261117
+163M -rw-------. 1 root root 163M Nov 18 03:16 /var/log/messages-20261118
+164M -rw-------. 1 root root 164M Nov 19 03:37 /var/log/messages-20261119
+162M -rw-------. 1 root root 162M Nov 20 03:28 /var/log/messages-20261120
+159M -rw-------. 1 root root 159M Nov 21 03:06 /var/log/messages-20261121
+206M -rw-------. 1 root root 206M Nov 22 03:49 /var/log/messages-20261122
+232M -rw-------. 1 root root 232M Nov 23 03:27 /var/log/messages-20261123
+313M -rw-------. 1 root root 313M Nov 24 03:49 /var/log/messages-20261124
+196M -rw-------. 1 root root 196M Nov 25 03:31 /var/log/messages-20261125
+138M -rw-------. 1 root root 138M Nov 26 03:25 /var/log/messages-20261126
+141M -rw-------. 1 root root 141M Nov 27 03:48 /var/log/messages-20261127
+138M -rw-------. 1 root root 138M Nov 28 03:27 /var/log/messages-20261128
+138M -rw-------. 1 root root 138M Nov 29 03:18 /var/log/messages-20261129
+-- /data/log 归属（只读确认，不动）--
+drwxr-xr-x. 11 root root 4096 Aug 22 14:13 /data/log
+drwxr-xr-x.  2 root root 4096 Aug 22 10:29 /data/log/CubeMaster
+-rw-r--r--. 1 root root 16762857512 Nov 21 11:35 /data/log/CubeMaster/cubemaster-req.log
+
+===== 步骤 1：恢复 docker socket =====
+srw-rw----. 1 root docker 0 Dec 15 11:24 /run/docker.sock
+-- docker 可用性 --
+harbor-log	goharbor/harbor-log:v2.13.0	127.0.0.1:1514->10514/tcp
+postgres	postgres:latest	0.0.0.0:5432->5432/tcp, :::5432->5432/tcp
+
+===== 步骤 2：vacuum journal 到 200M =====
+Deleted archived journal /run/log/journal/6d4243971f334440b5ee3d87dc6c89f8/system@cf11eaabd542458aa1a386879790d927-000000000025a169-0006628877f1b6b1.journal (97.6M).
+Deleted archived journal /run/log/journal/6d4243971f334440b5ee3d87dc6c89f8/system@cf11eaabd542458aa1a386879790d927-00000000002a470c-0006628e88f803fa.journal (97.8M).
+Deleted archived journal /run/log/journal/6d4243971f334440b5ee3d87dc6c89f8/system@cf11eaabd542458aa1a386879790d927-00000000002eee27-000662949ca601c8.journal (101.4M).
+Vacuuming done, freed 1.0G of archived journals from /run/log/journal/6d4243971f334440b5ee3d87dc6c89f8.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Archived and active journals take up 161.7M in the file system.
+
+===== 步骤 3：清理旧 messages 日志 =====
+-- 删除前保留清单（按时间，保留最近 3 份）--
+共 30 份轮转文件
+  保留: /var/log/messages-20261215
+  保留: /var/log/messages-20261214
+  保留: /var/log/messages-20261213
+  删除: /var/log/messages-20261212
+    -> 已删
+  删除: /var/log/messages-20261211
+    -> 已删
+  删除: /var/log/messages-20261210
+    -> 已删
+  删除: /var/log/messages-20261209
+    -> 已删
+  删除: /var/log/messages-20261208
+    -> 已删
+  删除: /var/log/messages-20261207
+    -> 已删
+  删除: /var/log/messages-20261206
+    -> 已删
+  删除: /var/log/messages-20261205
+    -> 已删
+  删除: /var/log/messages-20261204
+    -> 已删
+  删除: /var/log/messages-20261203
+    -> 已删
+  删除: /var/log/messages-20261202
+    -> 已删
+  删除: /var/log/messages-20261201
+    -> 已删
+  删除: /var/log/messages-20261130
+    -> 已删
+  删除: /var/log/messages-20261129
+    -> 已删
+  删除: /var/log/messages-20261128
+    -> 已删
+  删除: /var/log/messages-20261127
+    -> 已删
+  删除: /var/log/messages-20261126
+    -> 已删
+  删除: /var/log/messages-20261125
+    -> 已删
+  删除: /var/log/messages-20261124
+    -> 已删
+  删除: /var/log/messages-20261123
+    -> 已删
+  删除: /var/log/messages-20261122
+    -> 已删
+  删除: /var/log/messages-20261121
+    -> 已删
+  删除: /var/log/messages-20261120
+    -> 已删
+  删除: /var/log/messages-20261119
+    -> 已删
+  删除: /var/log/messages-20261118
+    -> 已删
+  删除: /var/log/messages-20261117
+    -> 已删
+  删除: /var/log/messages-20261116
+    -> 已删
+
+===== 执行后状态 =====
+/dev/mapper/openeuler-root   69G   61G  4.1G  94% /
+Archived and active journals take up 161.7M in the file system.
+-- 可用空间 --
+avail=4.1G
+
+### exit: 0
