@@ -9,56 +9,44 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+B=/home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+
 {
   echo "### server: $SERVER"
-  echo "### host:   $(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo
-  echo "### 本轮只读：摸清 203 的 base 采集环境，为创建 final_base 脚本做准备。"
+  echo "### 本轮只读：读 203 现有 base 脚本的关键配置，确认 python/绑核/case 口径。"
 
   echo
-  echo "== 1. 架构与系统 =="
-  uname -m; uname -r; cat /etc/os-release 2>/dev/null | head -3
+  echo "== 1. 关键变量 =="
+  grep -nE '^(MODEL_PATH|TEST_ID|PREFIX|PYTHON_BIN|GPU_LIST|GPUS_PER_INSTANCE|PORT|NUM_PROMPTS|NUM_WARMUPS|MAX_CONCURRENCY|CASE_INTERVAL|CPU_RANGE|HOST_MEASURE|HOST_PATH|MIMALLOC|HOST_TOOLKIT|BASE_DIR|RUN_DIR)=' "$B"
 
   echo
-  echo "== 2. /home/qch/scripts/litehost_perf 目录 =="
-  ls -la /home/qch/scripts/litehost_perf 2>&1 | head -40
+  echo "== 2. CASES =="
+  sed -n '/^CASES=(/,/^)/p' "$B"
 
   echo
-  echo "== 3. 现有的 bench 脚本 =="
-  ls -la /home/qch/scripts/litehost_perf/*.sh 2>/dev/null | head -20
+  echo "== 3. 服务端优化开关与 PYTHONPATH 注入 =="
+  sed -n '/^SERVER_EXTRA_ENV=(/,/^)/p' "$B"
+  grep -n 'PYTHONPATH\|LD_PRELOAD\|MIMALLOC\|HUGE' "$B" | head -20
 
   echo
-  echo "== 4. venv 情况 =="
-  ls -d /opt/corex311* 2>/dev/null
-  for p in /opt/corex311 /opt/corex311-cpython-vllm; do
-    [ -x "$p/bin/python3" ] && echo "$p -> $($p/bin/python3 -V 2>&1)"
+  echo "== 4. 脚本头部注释（了解来源与口径）=="
+  head -25 "$B"
+
+  echo
+  echo "== 5. python 实际位置 =="
+  P=$(grep -m1 -oP '^PYTHON_BIN=\"\$\{PYTHON_BIN:-\K[^}]+' "$B"); echo "脚本内 PYTHON_BIN 解析: $P"
+  for c in /opt/corex311/bin/python3 /opt/corex311-cpython-vllm/bin/python3 /usr/bin/python3; do
+    [ -x "$c" ] && echo "存在: $c -> $($c -V 2>&1)"
   done
+  echo "-- /opt 下的 corex 目录 --"
+  ls -d /opt/*corex* /opt/*vllm* 2>/dev/null | head
 
   echo
-  echo "== 5. 容器 =="
-  docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>/dev/null | head -10
-
-  echo
-  echo "== 6. 显卡 =="
-  which ixsmi 2>/dev/null || echo "无 ixsmi"
-  ls /dev/iluvatar* 2>/dev/null | head -10
-
-  echo
-  echo "== 7. mimalloc 是否存在 =="
-  find /home /opt /usr/local -maxdepth 6 -name 'libmimalloc.so*' 2>/dev/null | head -10
-
-  echo
-  echo "== 8. hugetext 是否存在 =="
-  ls -d /home/*/hugetext* /home/qch/hugetext* 2>/dev/null | head -5
-
-  echo
-  echo "== 9. litehost toolkit 是否就绪 =="
-  ls /home/qch/scripts/litehost_perf/{lhctl.py,bench_driver.py,liblitehost.so,analyze_litehost.py,procutil.py} 2>&1
-
-  echo
-  echo "== 10. NUMA 拓扑 =="
-  lscpu 2>/dev/null | grep -iE 'numa|^CPU\(s\)' | head -8
+  echo "== 6. 上一轮 base 数据的配置快照 =="
+  ls -dt /home/qch/scripts/litehost_perf/vllmBench/*/ 2>/dev/null | head -3
+  LAST=$(ls -dt /home/qch/scripts/litehost_perf/vllmBench/*/ 2>/dev/null | head -1)
+  if [ -n "$LAST" ]; then echo "-- $LAST --"; cat "$LAST/config.txt" 2>/dev/null | head -30; fi
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
