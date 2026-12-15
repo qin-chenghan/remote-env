@@ -1,0 +1,57 @@
+### server: 184
+### time:   2026-12-15T07:00:20Z
+### 只读：G1 安装产物 SHA256 对比 32
+
+===== 1. G1 安装产物清单 =====
+total 37752
+drwxrwxr-x+  4 root root     4096 Oct 20 11:31 .
+drwxrwxr-x+  6 root root     4096 Oct 20 11:31 ..
+lrwxrwxrwx.  1 root root       20 Oct 20 11:31 libpython3.11.so -> libpython3.11.so.1.0
+-rwxrwxr-x+  1 root root 38602472 Oct 20 11:31 libpython3.11.so.1.0
+-rwxrwxr-x+  1 root root    69344 Oct 20 11:31 libpython3.so
+drwxrwxr-x+  2 root root     4096 Oct 20 11:31 pkgconfig
+drwxrwxr-x+ 39 root root     4096 Oct 20 11:31 python3.11
+
+===== 2. libpython SHA256 =====
+07c552297d0e388707352470bff5098c7788f89efc26fdc2c565949a49309dc4  /home/g30061491/cpy311_vllm_pgo/install/G1/20261020T032332Z_93f44857/lib/libpython3.11.so.1.0
+32 侧: 6a91d44596bd096c393464288914f1e2c112b567e6f1e3007a2596d45a2e0358  (21548040 bytes)
+
+===== 3. 文件大小对比 =====
+38602472 /home/g30061491/cpy311_vllm_pgo/install/G1/20261020T032332Z_93f44857/lib/libpython3.11.so.1.0
+
+===== 4. G1 install 里的 python 可执行 =====
+total 84
+-rwxrwxr-x+ 1 root root   160 Oct 20 11:31 2to3-3.11
+-rwxrwxr-x+ 1 root root   158 Oct 20 11:31 idle3.11
+-rwxrwxr-x+ 1 root root   288 Oct 20 11:33 pip3.11
+-rwxrwxr-x+ 1 root root   143 Oct 20 11:31 pydoc3.11
+-rwxrwxr-x+ 1 root root 79032 Oct 20 11:31 python3.11
+-rwxrwxr-x+ 1 root root  3065 Oct 20 11:31 python3.11-config
+5e55fd036dc2bfada48ec258c66611b203e9300a04fdc1e9c4911c773e8cf129  /home/g30061491/cpy311_vllm_pgo/install/G1/20261020T032332Z_93f44857/bin/python3.11
+32 侧 python 大小见先前检查（72264 附近）
+
+===== 5. G1 install 里的 sysconfig 记录 =====
+/home/g30061491/cpy311_vllm_pgo/install/G1/20261020T032332Z_93f44857/lib/python3.11/_sysconfigdata__linux_aarch64-linux-gnu.py
+ 'PROFILE_TASK': '-m test --pgo --timeout=1200',
+ 'PY_CFLAGS_NODIST': '-fno-semantic-interposition -flto -fuse-linker-plugin '
+
+===== 6. G1 source 是否被改过（有 pgo 补丁痕迹吗）=====
+(空=无定制文件，纯标准编译)
+-- Modules/config.c 是否改过（之前发现它是新文件）--
+
+===== 7. latest_step 中 G1 的记录 =====
+--- latest_step8a.json ---
+{
+  "status": "PASS_G1_LTO_PROFILE_PILOT_WITH_LIMITATIONS",
+  "action": "build",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8a/20261020T032332Z_93f44857",
+  "archive": "/home/g30061491/cpy311_vllm_pgo/stage8a/20261020T032332Z_93f44857.tar.gz"
+}
+--- latest_step8b.json ---
+{
+  "status": "PASS_G1_LTO_TRAINING_CAPTURE_WITH_LIMITATIONS",
+  "report_dir": "/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T082859Z_8ac8a9f7",
+  "upload": "/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T082859Z_8ac8a9f7.tar.gz"
+}
+
+### exit: 0
