@@ -12,59 +12,36 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 本轮写入：投放启动器，后台拉起 base 采集，立即返回（不等采集）。"
+  echo "### 本轮写入：投放独立启动脚本 start_base_1215.sh，执行后立即返回。"
 
-  S=/home/qch/scripts/litehost_perf
-  T="$S/launch_1215_base.sh"
+  T=/home/qch/scripts/litehost_perf/start_base_1215.sh
   base64 -d > "$T" <<'B64EOF'
-IyEvdXNyL2Jpbi9lbnYgYmFzaAojIDIwMyBiYXNlIOmHh+mbhuWQr+WKqOWZqO+8iOeLrOeri+S6
-jiBjbWQuc2jvvIzlkI7lj7Dov5DooYzvvIkKc2V0IC11byBwaXBlZmFpbApEPSJkb2NrZXIgLUgg
-dW5peDovLy92YXIvcnVuL2RvY2tlci1vbGQuc29jayIKQ1Q9Y29yZXg1LXB5MzExClM9L2hvbWUv
-cWNoL3NjcmlwdHMvbGl0ZWhvc3RfcGVyZgpMT0c9IiRTLzEyMTUtZmluYWwtYmFzZS1sYXVuY2gu
-bG9nIgpQSURGPSIkUy8xMjE1LWZpbmFsLWJhc2UucGlkIgoKZWNobyAiPT09IOmihOajgCAkKGRh
-dGUgJyslRiAlVCcpID09PSIKZWNobyAtbiAicG9ydCA4ODQ4OiAiCiREIGV4ZWMgIiRDVCIgYmFz
-aCAtbGMgJ3NzIC1sdG4gMj4vZGV2L251bGwgfCBncmVwIC1xICI6ODg0OCAiICYmIGVjaG8gQlVT
-WSB8fCBlY2hvIEZSRUUnIDI+JjEgfCB0YWlsIC0xCmVjaG8gIkdQVSBmcmVlIE1pQjoiCiREIGV4
-ZWMgIiRDVCIgYmFzaCAtbGMgJ2l4c21pIC0tcXVlcnktZ3B1PW1lbW9yeS5mcmVlIC0tZm9ybWF0
-PWNzdixub2hlYWRlcixub3VuaXRzIDI+JjEgfCBoZWFkIC00JwplY2hvIC1uICIvaG9tZSBhdmFp
-bDogIgpkZiAtaCAvaG9tZSB8IGF3ayAnTlI9PTJ7cHJpbnQgJDR9JwoKaWYgcGdyZXAgLWYgJ3Zs
-bG1CZW5jaF9saXRlX2ZpbmFsX2Jhc2Uuc2gnID4vZGV2L251bGwgMj4mMTsgdGhlbgogIGVjaG8g
-IkVSUk9SOiDlt7LmnIkgYmFzZSDph4fpm4blnKjot5HvvIzpgIDlh7oiCiAgZXhpdCAyCmZpCgpl
-Y2hvICI9PT0g5ZCv5YqoICQoZGF0ZSAnKyVGICVUJykgPT09Igpub2h1cCAkRCBleGVjICIkQ1Qi
-IGJhc2ggLWxjICJiYXNoICRTL3ZsbG1CZW5jaF9saXRlX2ZpbmFsX2Jhc2Uuc2giID4gIiRMT0ci
-IDI+JjEgJgpMUD0kIQplY2hvICIkTFAiID4gIiRQSURGIgplY2hvICJsYXVuY2hlcl9waWQ9JExQ
-ICBsb2c9JExPRyIKc2xlZXAgNDUKZWNobyAiPT09IDQ1cyDlkI7nirbmgIEgPT09Igp0YWlsIC01
-ICIkTE9HIiAyPi9kZXYvbnVsbAplY2hvIC1uICLov5vnqIs6ICIKcGdyZXAgLWYgJ3ZsbG1CZW5j
-aF9saXRlX2ZpbmFsX2Jhc2Uuc2gnID4vZGV2L251bGwgMj4mMSAmJiBlY2hvIFJVTk5JTkcgfHwg
-ZWNobyAiTk9UIFJVTk5JTkciCg==
+IyEvdXNyL2Jpbi9lbnYgYmFzaApzZXQgLXVvIHBpcGVmYWlsCkQ9ImRvY2tlciAtSCB1bml4Oi8v
+L3Zhci9ydW4vZG9ja2VyLW9sZC5zb2NrIgpTPS9ob21lL3FjaC9zY3JpcHRzL2xpdGVob3N0X3Bl
+cmYKTE9HPSIkUy8xMjE1LWZpbmFsLWJhc2UtbGF1bmNoLmxvZyIKCmVjaG8gIj09PSDpooTmo4Ag
+JChkYXRlICcrJUYgJVQnKSA9PT0iCiREIGV4ZWMgY29yZXg1LXB5MzExIGJhc2ggLWxjICdzcyAt
+bHRuIDI+L2Rldi9udWxsIHwgZ3JlcCAtcSAiOjg4NDggIiAmJiBlY2hvICI4ODQ4PeWNoOeUqCIg
+fHwgZWNobyAiODg0OD3nqbrpl7IiJyAyPiYxIHwgdGFpbCAtMQokRCBleGVjIGNvcmV4NS1weTMx
+MSBiYXNoIC1sYyAnaXhzbWkgLS1xdWVyeS1ncHU9bWVtb3J5LmZyZWUgLS1mb3JtYXQ9Y3N2LG5v
+aGVhZGVyLG5vdW5pdHMgMj4mMSB8IGhlYWQgLTQnIDI+JjEgfCB0ciAnXG4nICcgJzsgZWNobwpk
+ZiAtaCAvaG9tZSB8IGF3ayAnTlI9PTJ7cHJpbnQgIi9ob21lIOWPr+eUqCAiJDR9JwoKaWYgcGdy
+ZXAgLWYgJ3ZsbG1CZW5jaF9saXRlX2ZpbmFsX2Jhc2Uuc2gnID4vZGV2L251bGwgMj4mMTsgdGhl
+bgogIGVjaG8gIuW3suaciSBiYXNlIOmHh+mbhuWcqOi3ke+8jOS4jemHjeWkjeWQr+WKqCIKICBl
+eGl0IDAKZmkKCmVjaG8gIj09PSDlkK/liqggJChkYXRlICcrJUYgJVQnKSA9PT0iCnNldHNpZCBu
+b2h1cCAkRCBleGVjIGNvcmV4NS1weTMxMSBiYXNoIC1sYyAiYmFzaCAkUy92bGxtQmVuY2hfbGl0
+ZV9maW5hbF9iYXNlLnNoIiBcCiAgPiAiJExPRyIgMj4mMSA8IC9kZXYvbnVsbCAmCmVjaG8gImRl
+dGFjaGVkIHBpZD0kISIKc2xlZXAgOAplY2hvICI9PT0gOHMg5ZCOID09PSIKdGFpbCAtNCAiJExP
+RyIgMj4vZGV2L251bGwKZWNobyAtbiAi6L+b56iLOiAiOyBwZ3JlcCAtZiAndmxsbUJlbmNoX2xp
+dGVfZmluYWxfYmFzZS5zaCcgPi9kZXYvbnVsbCAyPiYxICYmIGVjaG8gUlVOTklORyB8fCBlY2hv
+IOacqui1two=
 B64EOF
   chmod +x "$T"
-  echo "-- 投放 --"
   ls -l "$T"
   bash -n "$T" && echo "语法OK"
 
   echo
-  echo "-- 快速预检 --"
-  D="docker -H unix:///var/run/docker-old.sock"
-  $D exec corex5-py311 bash -lc 'ss -ltn 2>/dev/null | grep -q ":8848 " && echo "8848=占用" || echo "8848=空闲"' 2>&1 | tail -1
-  df -h /home | awk 'NR==2{print "/home 可用 "$4}'
-
-  echo
-  echo "-- 已有 base 在跑？ --"
-  if pgrep -f 'vllmBench_lite_final_base.sh' >/dev/null 2>&1; then
-    echo "RUNNING（不重复启动）"
-  else
-    echo "none -> 后台启动"
-    setsid nohup bash "$T" > /dev/null 2>&1 < /dev/null &
-    echo "launcher 已分离，pid=$!"
-  fi
-
-  echo
-  echo "-- 3 秒后确认 --"
-  sleep 3
-  tail -6 "$S/1215-final-base-launch.log" 2>/dev/null || echo "(日志尚未生成)"
-  echo -n "base 进程: "
-  pgrep -f 'vllmBench_lite_final_base.sh' >/dev/null 2>&1 && echo RUNNING || echo "启动中/未起"
+  echo "===== 执行（8 秒内返回）====="
+  bash "$T"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
