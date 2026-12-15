@@ -1,0 +1,42 @@
+### server: 203
+### time:   2026-12-15T03:17:05Z
+### 本轮只读：确认 203 跑 vLLM 的容器/解释器/工具包调用方式。
+
+== 1. 容器列表（全部，含已停止）==
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+-- 是否有 docker --
+/usr/bin/docker
+
+== 2. 宿主 vs 容器内 /opt/corex311 ==
+ls: cannot access '/opt/corex311': No such file or directory
+
+== 3. 上次 base 是怎么调起来的（历史命令）==
+/home/qch/scripts/litehost_perf/timeline_ixsys_base.sh:21:#   docker exec corex5-py311 bash -lc
+-- 驱动脚本 --
+/home/qch/scripts/kill.sh
+/home/qch/scripts/timeline_ixsys.sh
+/home/qch/scripts/timeline.sh
+/home/qch/scripts/vllmBench_lite.sh
+
+== 4. HOME 与工作目录习惯 ==
+HOME=/root  PWD=/home/qch/tools/remote-env/203
+/home/qch/scripts/litehost_perf/vllmBench
+
+== 5. 模型路径在容器内可见吗 ==
+
+== 6. 显卡与 NUMA 对应（绑核依据）==
+Timestamp    Tue Dec 15 11:17:05 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:10:00.0     | 1600MHz   1600MHz    |
+| N/A  40C   P0       N/A / N/A    | 28660MiB / 32768MiB  | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:13:00.0     | 1600MHz   1600MHz    |
+| N/A  40C   P0       147W / 350W  | 28658MiB / 32768MiB  | 0%        Default    |
+iluvatar 设备 numa:
+
+### exit: 1
