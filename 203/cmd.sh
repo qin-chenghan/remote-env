@@ -1,66 +1,26 @@
 #!/usr/bin/env bash
-# Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
 set -uo pipefail
-
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-
 {
-  echo "### server: $SERVER"
+  echo "### server: $(basename "$DIR")"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 本轮只读：查 opt 所需的全部前置条件（venv/PGO/插件/mimalloc/hugetext）。"
-
-  base64 -d > /tmp/probe_opt203.sh <<'B64EOF'
+  echo "### 本轮只读：查 transfer 下的 opt 包内容 + corex311-manifest"
+  base64 -d > /tmp/probe_zips.sh <<'B64EOF'
 IyEvdXNyL2Jpbi9lbnYgYmFzaApzZXQgLXVvIHBpcGVmYWlsCkQ9ImRvY2tlciAtSCB1bml4Oi8v
-L3Zhci9ydW4vZG9ja2VyLW9sZC5zb2NrIgpDVD1jb3JleDUtcHkzMTEKZWNobyAiPT09PT0gMS4g
-dmVudiDmuIXljZUgPT09PT0iCiREIGV4ZWMgJENUIGJhc2ggLWxjICdscyAtZCAvb3B0L2NvcmV4
-MzExKiAyPi9kZXYvbnVsbDsgZm9yIHAgaW4gL29wdC9jb3JleDMxMSAvb3B0L2NvcmV4MzExLWNw
-eXRob24tdmxsbTsgZG8gWyAteCAiJHAvYmluL3B5dGhvbjMiIF0gJiYgZWNobyAiJHAgLT4gJCgk
-cC9iaW4vcHl0aG9uMyAtViAyPiYxKSI7IGRvbmUnCmVjaG8KZWNobyAiPT09PT0gMi4gUEdPIHZl
-bnYg6YeM55qEIHZsbG0g6KGl5LiB77yIaG9zdCBvcHQgLyBjb21wYWN0IGdyZWVkeSAvIHNsb3Rf
-bmF0aXZl77yJPT09PT0iCiREIGV4ZWMgJENUIGJhc2ggLWxjICcKUD0vb3B0L2NvcmV4MzExLWNw
-eXRob24tdmxsbQppZiBbIC14ICIkUC9iaW4vcHl0aG9uMyIgXTsgdGhlbgogIGVjaG8gIlBHTyB2
-ZW52IOWtmOWcqCIKICAiJFAvYmluL3B5dGhvbjMiIC1jICJpbXBvcnQgdmxsbSxvcztwcmludChc
-InZsbG06XCIsdmxsbS5fX3ZlcnNpb25fXywgb3MucGF0aC5kaXJuYW1lKHZsbG0uX19maWxlX18p
-KSIgMj4mMSB8IHRhaWwgLTIKICBTPSQoIiRQL2Jpbi9weXRob24zIiAtYyAiaW1wb3J0IHZsbG0s
-b3M7cHJpbnQob3MucGF0aC5kaXJuYW1lKHZsbG0uX19maWxlX18pKSIgMj4vZGV2L251bGwpCiAg
-ZWNobyAiLS0gaG9zdCBvcHQg6KGl5LiB55eV6L+5IC0tIgogIGdyZXAgLXJsICJWTExNX0hPU1Rf
-T1BUIiAiJFMiIDI+L2Rldi9udWxsIHwgaGVhZCAtNQogIGVjaG8gIi0tIGNvbXBhY3RfZ3JlZWR5
-IOaUr+aMgSAtLSIKICBncmVwIC1ybiAiY29tcGFjdF9ncmVlZHkiICIkUy9jb25maWciLyoucHkg
-Mj4vZGV2L251bGwgfCBoZWFkIC0zCiAgZWNobyAiLS0gVE9SQ0hfTU9EVUxFX0FUVFJfRkFTVFBB
-VEggLS0iCiAgZ3JlcCAtcm4gIlRPUkNIX01PRFVMRV9BVFRSX0ZBU1RQQVRIIiAiJFMiIDI+L2Rl
-di9udWxsIHwgaGVhZCAtMwplbHNlCiAgZWNobyAiUEdPIHZlbnYg5LiN5a2Y5ZyoOiAkUCIKZmkn
-CmVjaG8KZWNobyAiPT09PT0gMy4g5o+S5Lu255uu5b2V77yIdjEvdjIg5ZKMIHFra3bvvIk9PT09
-PSIKZm9yIHAgaW4gL2hvbWUvcWNoLzEyMDFhbmFseXNpcy9wcmVmaWxsX2Z1c2UvcGx1Z2luIC9o
-b21lL3FjaC8xMjA0YW5hbHlzaXMvcWtrdi9wbHVnaW47IGRvCiAgZWNobyAiLS0gJHAiCiAgJEQg
-ZXhlYyAkQ1QgYmFzaCAtbGMgIlsgLWQgJyRwJyBdICYmIGxzIC1sYSAnJHAnIHwgaGVhZCAtOCB8
-fCBlY2hvICcgIOS4jeWtmOWcqCciCmRvbmUKZWNobwplY2hvICI9PT09PSA0LiDlhbbku5bnlKjm
-iLfnm67lvZXkuIvmmK/lkKbmnInmj5Lku7blia/mnKwgPT09PT0iCiREIGV4ZWMgJENUIGJhc2gg
-LWxjICdmb3IgZCBpbiAvaG9tZS8qLzEyMDFhbmFseXNpcyAvaG9tZS8qLzEyMDRhbmFseXNpcyAv
-aG9tZS8qL3ByZWZpbGxfZnVzZSAvaG9tZS8qL3Fra3Y7IGRvIFsgLWQgIiRkIiBdICYmIGVjaG8g
-IiAgJGQiOyBkb25lIDI+L2Rldi9udWxsIHwgaGVhZCAtMTAnCmVjaG8KZWNobyAiPT09PT0gNS4g
-bWltYWxsb2MgPT09PT0iCiREIGV4ZWMgJENUIGJhc2ggLWxjICdmaW5kIC9ob21lIC9vcHQgL3Vz
-ci9sb2NhbCAtbWF4ZGVwdGggNiAtbmFtZSAibGlibWltYWxsb2Muc28qIiAyPi9kZXYvbnVsbCB8
-IGhlYWQgLTU7IGVjaG8gIi0tIGFwdC9ycG0g5YyFIC0tIjsgcnBtIC1xYSAyPi9kZXYvbnVsbCB8
-IGdyZXAgLWkgbWltYWxsb2MgfCBoZWFkIC0zJwplY2hvCmVjaG8gIj09PT09IDYuIGh1Z2V0ZXh0
-ID09PT09IgokRCBleGVjICRDVCBiYXNoIC1sYyAnZm9yIGQgaW4gL2hvbWUvKi9odWdldGV4dCog
-L2hvbWUvKi8qL2h1Z2V0ZXh0KiAvaG9tZS9oYy9odWdldGV4dCo7IGRvIFsgLWQgIiRkIiBdICYm
-IGVjaG8gIiAgJGQiOyBkb25lIDI+L2Rldi9udWxsIHwgaGVhZCAtMTA7IGVjaG8gIi0tIOWFqOeb
-mOaJviBzaXRlY3VzdG9taXplIOW4piBodWdldGV4dCAtLSI7IGZpbmQgL2hvbWUgLW1heGRlcHRo
-IDUgLW5hbWUgInNpdGVjdXN0b21pemUucHkiIC1wYXRoICIqaHVnZXRleHQqIiAyPi9kZXYvbnVs
-bCB8IGhlYWQgLTUnCmVjaG8KZWNobyAiPT09PT0gNy4gMzIg55qE5o+S5Lu25Y6L57yp5YyF5piv
-5ZCm5ZyoIHRyYW5zZmVyID09PT09IgokRCBleGVjICRDVCBiYXNoIC1sYyAnbHMgLWxhIC9ob21l
-L3FjaC90cmFuc2Zlci8qLnppcCogL2hvbWUvcWNoL3RyYW5zZmVyLyoudGFyKiAyPi9kZXYvbnVs
-bCB8IGhlYWQgLTgnCg==
+L3Zhci9ydW4vZG9ja2VyLW9sZC5zb2NrIgpDVD1jb3JleDUtcHkzMTEKZm9yIHogaW4gL2hvbWUv
+cWNoL3RyYW5zZmVyLzIwM29wdC56aXAxIC9ob21lL3FjaC90cmFuc2Zlci9vcHQuemlwMTsgZG8K
+ICBlY2hvICI9PT09PSAkeiA9PT09PSIKICAkRCBleGVjICRDVCBiYXNoIC1sYyAibHMgLWxoICck
+eic7IGZpbGUgJyR6JzsgZWNobyAnLS0g5YmNIDMwIOadoeebriAtLSc7ICh1bnppcCAtbCAnJHon
+IDI+L2Rldi9udWxsIHwgaGVhZCAtMzUpIHx8ICh0YXIgdHp2ZiAnJHonIDI+L2Rldi9udWxsIHwg
+aGVhZCAtMzApIHx8IGVjaG8gJ+mDveS4jeaYryB6aXAvdGFyJyIKICBlY2hvCmRvbmUKZWNobyAi
+PT09PT0gL29wdC9jb3JleDMxMS1tYW5pZmVzdCA9PT09PSIKJEQgZXhlYyAkQ1QgYmFzaCAtbGMg
+J2xzIC1sYSAvb3B0L2NvcmV4MzExLW1hbmlmZXN0IHwgaGVhZCAtMTA7IGhlYWQgLTMwIC9vcHQv
+Y29yZXgzMTEtbWFuaWZlc3QvKiAyPi9kZXYvbnVsbCB8IGhlYWQgLTQwJwo=
 B64EOF
-  chmod +x /tmp/probe_opt203.sh
-  bash /tmp/probe_opt203.sh
+  bash /tmp/probe_zips.sh
 } 2>&1 | tee "$OUT"
-
-STATUS=${PIPESTATUS[0]}
-printf '\n### exit: %s\n' "$STATUS" | tee -a "$OUT"
+printf '\n### exit: %s\n' "${PIPESTATUS[0]}" | tee -a "$OUT"
 echo "结果已写入: $OUT"
