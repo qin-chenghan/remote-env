@@ -1,0 +1,110 @@
+### server: 184
+### time:   2026-12-15T06:58:26Z
+### 只读：查 G1 构建目录（32 的 PGO 来源）
+
+===== 1. build 目录结构 =====
+total 80
+drwxrwx---+ 11 root root 4096 Nov 17 10:53 .
+drwxrwx---+ 44 root root 4096 Oct 26 14:52 ..
+drwxrwx---+  3 root root 4096 Oct 14 17:05 D0
+drwxrwx---+  3 root root 4096 Oct 19 19:38 D1
+drwxrwxr-x+  3 root root 4096 Oct 15 14:16 G0
+drwxrwx---+  3 root root 4096 Oct 20 11:23 G1
+drwxrwxr-x+  3 root root 4096 Oct 15 20:24 V0
+drwxrwxr-x+  3 root root 4096 Oct 20 17:42 V1
+drwxr-xr-x.  3 root root 4096 Nov 14 16:33 V2-ssh
+drwxr-xr-x.  7 root root 4096 Nov 24 19:43 V3-ssh
+drwxrwxr-x+  3 root root 4096 Oct 23 11:38 W1
+
+===== 2. 那个具体构建目录 =====
+total 40
+drwxrwx---+  5 root root 4096 Oct 20 11:23 .
+drwxrwx---+  3 root root 4096 Oct 20 11:23 ..
+drwxrwx---+  2 root root 4096 Oct 20 11:38 control
+drwxrwx---+ 10 root root 4096 Oct 20 11:38 obj
+drwxrwx---+  3 root root 4096 Oct 20 11:23 source
+-- 大小 --
+542M	/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857
+
+===== 3. 构建脚本（.sh / .py）=====
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/python-gdb.py
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/python-config.py
+
+===== 4. 构建日志 =====
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/build
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/python-config.py
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/python-config
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/config.status
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/pybuilddir.txt
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/pyconfig.h
+/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/obj/config.log
+
+===== 5. 执行的主脚本内容 =====
+
+===== 6. source 目录（是否还是原始源码）=====
+total 1516
+drwxrwxr-x+ 16 computinglab_collector_monitor computinglab_collector_monitor   4096 Oct  2  2023 .
+drwxrwx---+  3 root                           root                             4096 Oct 20 11:23 ..
+-rw-rw-r--+  1 computinglab_collector_monitor computinglab_collector_monitor  24428 Oct  2  2023 aclocal.m4
+-rwxrwxr-x+  1 computinglab_collector_monitor computinglab_collector_monitor  49348 Oct  2  2023 config.guess
+-rwxrwxr-x+  1 computinglab_collector_monitor computinglab_collector_monitor  35276 Oct  2  2023 config.sub
+-rwxrwxr-x+  1 computinglab_collector_monitor computinglab_collector_monitor 729857 Oct  2  2023 configure
+-rw-rw-r--+  1 computinglab_collector_monitor computinglab_collector_monitor 221397 Oct  2  2023 configure.ac
+drwxrwxr-x+ 19 computinglab_collector_monitor computinglab_collector_monitor   4096 Oct  2  2023 Doc
+-rw-rw-r--+  1 computinglab_collector_monitor computinglab_collector_monitor    181 Oct  2  2023 .editorconfig
+
+===== 7. 是否有 build 完成后的安装目录 =====
+total 72
+drwxrwxr-x+  9 root root 4096 Oct 23 11:41 .
+drwxrwx---+ 44 root root 4096 Oct 26 14:52 ..
+drwxrwxr-x+  3 root root 4096 Oct 14 17:15 D0
+drwxrwx---+  3 root root 4096 Oct 19 20:36 D1
+drwxrwxr-x+  3 root root 4096 Oct 15 14:17 G0
+drwxrwxr-x+  3 root root 4096 Oct 20 11:31 G1
+drwxrwxr-x+  3 root root 4096 Oct 15 20:25 V0
+drwxrwxr-x+  3 root root 4096 Oct 20 17:44 V1
+drwxrwxr-x+  3 root root 4096 Oct 23 11:41 W1
+
+===== 8. groups / experiment.json（构建参数）=====
+{
+  "schema": "cpy311-vllm-pgo-step1-v1",
+  "status": "PASS_WITH_WARNINGS",
+  "scope": "environment registration only; NOT performance/ABI/GPU certification",
+  "reference_python": "/opt/corex311/bin/python",
+  "reference_base": "/opt/python-3.11.6",
+  "system_python": "3.12 (excluded; unchanged)",
+  "client_python": "/opt/corex311/bin/python",
+  "control_python": "/opt/corex311/bin/python",
+  "compiler": "/usr/bin/gcc",
+  "compiler_version": "13.3.0",
+  "cpython_version": "3.11.6",
+  "litehost": "/home/g30061491/litehost_perf",
+  "model": "/home/model/Qwen3-32B-W8A8",
+  "wheelhouse": null,
+  "planned_workload": {
+    "tp": 4,
+    "gpus": "0,1,2,3",
+    "server_cpus": "80-159,240-319",
+    "max_concurrency": 8,
+    "input_len": 128,
+    "output_len": 128,
+    "formal_requests": 100,
+    "warmups": 16,
+    "verification_seed": 42,
+    "host_link_percent": 0,
+    "host_measure": "lite"
+  },
+  "groups": {
+    "D0": {
+      "pgo": "default",
+      "lto": false
+    },
+    "V0": {
+      "pgo": "vllm",
+      "lto": false
+    },
+    "D1": {
+      "pgo": "default",
+      "lto": true
+
+### exit: 0
