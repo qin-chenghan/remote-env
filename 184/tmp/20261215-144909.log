@@ -1,0 +1,73 @@
+### server: 184
+### host:   controller
+### time:   2026-12-15T06:49:09Z
+### 只读：不写任何文件，不启服务，不占 GPU。
+
+===== 1. 是否有 PGO 解释器 =====
+
+===== 2. gcov_bridge 源码或对象 =====
+(空=不存在)
+
+===== 3. CPython 源码树 =====
+/home/g30061491/Python-3.11.6.tar.xz
+/home/s00806700/Python-3.11.6.tar.xz
+/home/wy00937119/Python-3.11.6.tar.xz
+/home/wy00937119/Python-3.12.11
+/home/wy00937119/Python-3.12.11.tgz
+/home/z00992651/Python-3.11.6.tar.xz
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6
+/home/s00806700/old_script/Python-3.11.6
+/home/s00806700/tmp/Python-3.11.6
+
+===== 4. PGO profile 数据（.gcda/.gcno）=====
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/pegen.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/parser.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/myreadline.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/action_helpers.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/tokenizer.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/pegen_errors.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/peg_api.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/string_parser.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Parser/token.gcda
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Python/pystrtod.gcda
+(空=无)
+
+===== 5. 构建脚本或文档 =====
+/home/qch/scripts/pgo-doctor.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/pgo_runtime.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/pgo_api.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/pgo_runtime.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/pgo_api.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_astfix_all/pgo_runtime.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_astfix_all/pgo_api.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v1/pgo_runtime.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v1/pgo_api.py
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_apifix/pgo_runtime.py
+
+===== 6. libpython 是否共享库 =====
+
+===== 7. GCC 版本 =====
+gcc (GCC) 12.3.1 (openEuler 12.3.1-111.oe2403sp3)
+/usr/bin/gcov-tool
+/usr/bin/gcc-ar
+/usr/bin/gcc-ranlib
+
+===== 8. /opt 顶层（看有无 pgo 相关目录名）=====
+total 16024
+drwxr-xr-x. 13 root                           root        4096 Nov 30 10:41 .
+dr-xr-xr-x. 26 root                           root        4096 Nov 30 12:36 ..
+drwxr-xr-x.  3 root                           root        4096 Nov  2 13:12 agentenv-multinode
+drwxr-xr-x.  6 root                           root        4096 Nov 30 10:41 apache-maven-3.9.9
+drwxr-xr-x.  2 kingbase                       kingbase    4096 Nov 30 10:44 bin
+drwxr-xr-x. 10 computinglab_collector_monitor users       4096 Feb 12  2025 bisheng-jdk-21.0.6
+drwx--x--x.  4 root                           root        4096 Sep  8  2025 containerd
+-rw-r--r--.  1 root                           root     7239827 Mar 19  2026 e2b-infra
+drwx------.  5 memcached                      oeaware     4096 Sep 20 16:33 include
+drwxr-xr-x.  5 memcached                      oeaware    12288 Nov 30 10:42 lib
+-rw-r--r--.  1 root                           root     9102945 Aug 18  2024 maven399.tar.gz
+drwxr-xr-x.  6 root                           root        4096 Sep  8 20:03 mxdriver
+drwxr-xr-x.  6 root                           root        4096 Oct 17  2025 openEuler
+drwxr-xr-x.  4 root                           root        4096 Nov 13 09:13 patch_workspace
+drwxr-xr-x.  9 memcached                      oeaware     4096 Sep 20 16:33 share
+
+### exit: 0
