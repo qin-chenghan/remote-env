@@ -1,0 +1,35 @@
+### server: 203
+### time:   2026-12-15T06:36:47Z
+### 只读：审计 corex5-py311 环境是否被我改动过
+===== 1. 我是否写过 vllm 包内文件（按时间查）=====
+(空=今天没改过 vllm 包内文件)
+
+===== 2. vllm 包内是否有插件/补丁痕迹 =====
+(空=无插件代码)
+
+===== 3. site-packages 下是否有 kpaffinity/prefill_fuse/qkkv =====
+  无
+
+===== 4. dist-info 是否多出条目（entry_points 被改的痕迹）=====
+drwxr-xr-x.   3 root root     4096 11-05_19:46 websockets-16.0.dist-info
+drwxr-xr-x.   2 root root     4096 11-05_19:46 wheel-0.45.1.dist-info
+drwxr-xr-x.   3 root root     4096 11-05_19:46 xgrammar-0.2.1.dist-info
+drwxr-xr-x.   3 root root     4096 11-05_19:46 xxhash-3.6.0.dist-info
+drwxr-xr-x.   3 root root     4096 11-05_19:46 yarl-1.22.0.dist-info
+
+===== 5. 我今天在容器内创建过的东西 =====
+/home/qch/scripts/litehost_perf
+/home/qch/scripts/litehost_perf/vllmBench-final
+/home/qch/scripts/litehost_perf/1215-final-base-launch.log
+/home/qch/scripts/litehost_perf/vllmBench_lite_final_base.sh
+/home/qch/scripts/litehost_perf/start_base_1215.sh
+
+===== 6. vllm 版本与安装时间（确认包没被动）=====
+drwxr-xr-x. 38 root root 4096 2026-11-19_11:39 /opt/corex311/lib/python3.11/site-packages/vllm
+drwxr-xr-x.  2 root root 4096 2026-11-05_19:33 /opt/corex311/lib/python3.11/site-packages/vllm-0.23.0+corex.5.0.0.dist-info
+bash: line 1: /opt/corex311/lib/python3.11/site-packages/../../bin/python3: No such file or directory
+
+===== 7. 是否有 PYTHONPATH 污染（当前 shell）=====
+PYTHONPATH=<未设置>
+
+### exit: 0
