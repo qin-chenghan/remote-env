@@ -1,0 +1,89 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-15T03:02:55Z
+
+### 本轮只读：摸清 203 的 base 采集环境，为创建 final_base 脚本做准备。
+
+== 1. 架构与系统 ==
+x86_64
+6.6.0-132.0.0.111.oe2403sp3.x86_64
+NAME="openEuler"
+VERSION="24.03 (LTS-SP4)"
+ID="openEuler"
+
+== 2. /home/qch/scripts/litehost_perf 目录 ==
+total 344
+drwxr-xr-x.  6 root root  4096 Nov 26 15:13 .
+drwxr-xr-x. 10 root root  4096 Nov  4 09:18 ..
+-rw-r--r--.  1 root root 12719 Oct 27 11:46 analyze_litehost.py
+-rw-r--r--.  1 root root  6332 Oct 27 11:46 bench_driver.py
+-rw-r--r--.  1 root root  9147 Oct 27 11:46 build_corex.py
+-rw-r--r--.  1 root root    84 Nov 25 17:31 cases_9.txt
+-rw-r--r--.  1 root root  1682 Oct 27 11:46 collect_results.py
+drwxr-xr-x.  2 root root  4096 Oct 13 18:24 docs
+-rw-r--r--.  1 root root  2764 Oct 27 11:46 lh_common.py
+-rw-r--r--.  1 root root  7600 Oct 27 11:46 lhctl.py
+-rw-r--r--.  1 root root  7525 Oct 27 11:46 lh_diagnostics.py
+-rw-r--r--.  1 root root 10404 Oct 27 11:46 lh_runtime.py
+-rw-------.  1 root root   743 Oct 27 11:46 liblitehost.build.json
+-rw-r--r--.  1 root root 43580 Oct 13 18:52 liblitehost.build.log
+-rw-r--r--.  1 root root   978 Oct 27 11:46 liblitehost.exports.txt
+-rwxr-xr-x.  1 root root 22440 Oct 27 11:46 liblitehost.so
+-rw-r--r--.  1 root root  4598 Oct 27 11:46 liblitehost.wrappers.cpp
+-rw-r--r--.  1 root root  3047 Oct 27 11:46 light_host_worker.py
+-rw-r--r--.  1 root root  3288 Oct 13 08:27 litehost.c
+-rw-r--r--.  1 root root   407 Oct 13 08:27 litehost_internal.h
+-rw-r--r--.  1 root root   344 Oct 13 08:27 Makefile
+-rw-r--r--.  1 root root  1696 Oct 27 11:46 procutil.py
+drwxr-xr-x.  2 root root  4096 Nov 25 12:38 __pycache__
+-rw-r--r--.  1 root root  9625 Oct 13 18:25 README.md
+-rw-r--r--.  1 root root  1559 Oct 13 08:45 SHA256SUMS
+drwxr-xr-x.  2 root root  4096 Oct 13 18:24 tests
+-rwxr-xr-x.  1 root root 21991 Nov 25 19:10 timeline_ixsys_base.sh
+-rw-r--r--.  1 root root  4595 Oct 13 08:27 verify_torch.py
+drwxr-xr-x. 13 root root  4096 Nov 26 15:08 vllmBench
+-rwxr-xr-x.  1 root root 19689 Nov 26 15:07 vllmBench_lite_base.sh
+-rwxr-xr-x.  1 root root 13017 Nov 10 09:27 vllmBench_lite_base.sh.bak-20261125-123710
+-rwxr-xr-x.  1 root root 18955 Nov 25 19:10 vllmBench_lite_base_timeline.sh
+-rwxr-xr-x.  1 root root 18192 Nov 19 11:40 vllmBench_lite_base_timeline.sh.bak-20261125-123710
+-rwxr-xr-x.  1 root root 12826 Oct 28 14:28 vllmBench_lite.sh
+
+== 3. 现有的 bench 脚本 ==
+-rwxr-xr-x. 1 root root 21991 Nov 25 19:10 /home/qch/scripts/litehost_perf/timeline_ixsys_base.sh
+-rwxr-xr-x. 1 root root 19689 Nov 26 15:07 /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+-rwxr-xr-x. 1 root root 18955 Nov 25 19:10 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline.sh
+-rwxr-xr-x. 1 root root 12826 Oct 28 14:28 /home/qch/scripts/litehost_perf/vllmBench_lite.sh
+
+== 4. venv 情况 ==
+
+== 5. 容器 ==
+
+== 6. 显卡 ==
+/usr/local/corex/bin/ixsmi
+/dev/iluvatar0
+/dev/iluvatar1
+/dev/iluvatar2
+/dev/iluvatar3
+
+== 7. mimalloc 是否存在 ==
+
+== 8. hugetext 是否存在 ==
+
+== 9. litehost toolkit 是否就绪 ==
+/home/qch/scripts/litehost_perf/analyze_litehost.py
+/home/qch/scripts/litehost_perf/bench_driver.py
+/home/qch/scripts/litehost_perf/lhctl.py
+/home/qch/scripts/litehost_perf/liblitehost.so
+/home/qch/scripts/litehost_perf/procutil.py
+
+== 10. NUMA 拓扑 ==
+CPU(s):                               256
+NUMA node(s):                         8
+NUMA node0 CPU(s):                    0-15,128-143
+NUMA node1 CPU(s):                    16-31,144-159
+NUMA node2 CPU(s):                    32-47,160-175
+NUMA node3 CPU(s):                    48-63,176-191
+NUMA node4 CPU(s):                    64-79,192-207
+NUMA node5 CPU(s):                    80-95,208-223
+
+### exit: 0
