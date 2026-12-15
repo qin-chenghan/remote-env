@@ -1,0 +1,110 @@
+### server: 203
+### time:   2026-12-15T03:20:03Z
+### 本轮只读：定位 / 磁盘占用大头 + docker 容器现状，为清理做准备。
+
+== 1. 顶层目录占用（/ 所在文件系统）==
+65G	/
+20G	/data
+19G	/usr
+14G	/opt
+5.6G	/var
+5.2G	/root
+647M	/mnt
+42M	/fc-kernels
+39M	/etc
+12M	/fc-envd
+4.4M	/fc-versions
+1.2M	/fc-busybox
+16K	/lost+found
+8.0K	/workspace
+8.0K	/log
+4.0K	/srv
+4.0K	/media
+4.0K	/fc-vm
+4.0K	/afs
+
+== 2. docker 数据目录明细 ==
+72K	/var/lib/docker/containerd
+72K	/var/lib/docker/buildkit
+40K	/var/lib/docker/network
+40K	/var/lib/docker/image
+28K	/var/lib/docker/volumes
+20K	/var/lib/docker/plugins
+20K	/var/lib/docker/builder
+8.0K	/var/lib/docker/overlay2
+4.0K	/var/lib/docker/trust
+4.0K	/var/lib/docker/tmp
+-- docker 系统占用 --
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+
+== 3. 日志占用 ==
+390M	/var/log/clabagent
+313M	/var/log/messages-20261124
+253M	/var/log/messages-20261214
+253M	/var/log/messages-20261213
+250M	/var/log/messages-20261215
+239M	/var/log/messages-20261212
+237M	/var/log/messages-20261211
+236M	/var/log/messages-20261210
+232M	/var/log/messages-20261123
+206M	/var/log/messages-20261122
+-- journal 大小 --
+Archived and active journals take up 1.2G in the file system.
+
+== 4. 大文件 Top20（/ 分区，>200M）==
+15.6G	/data/log/CubeMaster/cubemaster-req.log
+2.3G	/opt/maca-3.3.0/lib/libmcFlashAttn.so
+1.8G	/usr/local/services/cubetoolbox/cubebox_os_image/rfs-9d74d823c8d1eec3a2f0fde3/rfs-9d74d823c8d1eec3a2f0fde3.ext4
+1.8G	/data/CubeMaster/storage/rfs-9d74d823c8d1eec3a2f0fde3/rfs-9d74d823c8d1eec3a2f0fde3.ext4
+1.0G	/usr/local/services/cubetoolbox/cubebox_os_image/rfs-cd53d3b42a459a90c9a1d952/rfs-cd53d3b42a459a90c9a1d952.ext4
+1.0G	/swapfile
+1.0G	/data/CubeMaster/storage/rfs-cd53d3b42a459a90c9a1d952/rfs-cd53d3b42a459a90c9a1d952.ext4
+0.9G	/opt/maca-3.3.0/lib/libmcblasLt_static.a
+0.8G	/opt/maca-3.3.0/lib/libmcblasLt.so
+0.7G	/usr/local/cuda-13.3/targets/x86_64-linux/lib/libcublasLt_static.a
+0.6G	/opt/maca-3.3.0/lib/libmcfft_static_nocallback.a
+0.6G	/opt/maca-3.3.0/lib/libmcfft_static.a
+0.6G	/opt/maca-3.3.0/lib/libmcfft.so
+0.5G	/opt/maca-3.3.0/lib/mcdnn/mcdnn_xcore1000_fp16_infer1.mcfb
+0.5G	/opt/maca-3.3.0/lib/mcdnn/mcdnn_xcore1000_int8_infer1.mcfb
+0.5G	/opt/maca-3.3.0/lib/mcdnn/mcdnn_xcore1000_bf16_infer1.mcfb
+0.5G	/data/log/Cubelet/Cubelet-stat.log.1
+0.5G	/data/log/Cubelet/Cubelet-stat.log.2
+0.5G	/data/log/Cubelet/Cubelet-stat.log.3
+0.5G	/usr/local/cuda-13.3/targets/x86_64-linux/lib/libcublasLt.so.13.6.0.2
+
+== 5. 运行中的容器（含端口）==
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+
+== 6. 已停止容器与悬空镜像 ==
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?
+
+== 7. /home 占用（次大头）==
+705G	/home
+319G	/home/c00913906
+206G	/home/docker
+81G	/home/hc
+20G	/home/cyx
+19G	/home/f00955680
+19G	/home/f00889637
+12G	/home/r00813794
+6.4G	/home/xiexiuqi
+3.9G	/home/qch
+
+== 8. docker.socket 状态 ==
+● docker.socket - Docker Socket for the API
+     Loaded: loaded (/usr/lib/systemd/system/docker.socket; disabled; preset: disabled)
+     Active: active (running) since Fri 2026-12-11 16:59:16 CST; 3 days ago
+   Triggers: ● docker.service
+     Listen: /run/docker.sock (Stream)
+      Tasks: 0 (limit: 3355442)
+     Memory: 0B ()
+     CGroup: /system.slice/docker.socket
+
+Dec 11 16:59:16 localhost systemd[1]: Starting Docker Socket for the API...
+Dec 11 16:59:16 localhost systemd[1]: Listening on Docker Socket for the API.
+ls: cannot access '/run/docker.sock': No such file or directory
+ls: cannot access '/var/run/docker.sock': No such file or directory
+
+### exit: 2
