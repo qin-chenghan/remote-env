@@ -1,0 +1,31 @@
+### server: 203
+### time:   2026-12-15T03:56:07Z
+### 本轮只读：查 opt 所需的全部前置条件（venv/PGO/插件/mimalloc/hugetext）。
+===== 1. venv 清单 =====
+/opt/corex311
+/opt/corex311-manifest
+/opt/corex311 -> Python 3.11.6
+
+===== 2. PGO venv 里的 vllm 补丁（host opt / compact greedy / slot_native）=====
+PGO venv 不存在: /opt/corex311-cpython-vllm
+
+===== 3. 插件目录（v1/v2 和 qkkv）=====
+-- /home/qch/1201analysis/prefill_fuse/plugin
+  不存在
+-- /home/qch/1204analysis/qkkv/plugin
+  不存在
+
+===== 4. 其他用户目录下是否有插件副本 =====
+
+===== 5. mimalloc =====
+-- apt/rpm 包 --
+
+===== 6. hugetext =====
+-- 全盘找 sitecustomize 带 hugetext --
+
+===== 7. 32 的插件压缩包是否在 transfer =====
+-rw-r--r--. 1 root root 19255993 Oct 31 16:14 /home/qch/transfer/203opt.zip1
+-rw-r--r--. 1 root root        0 Oct 23 16:35 /home/qch/transfer/litehost_perf - 副本.md.zip
+-rw-r--r--. 1 root root 18947816 Oct 31 17:07 /home/qch/transfer/opt.zip1
+
+### exit: 0
