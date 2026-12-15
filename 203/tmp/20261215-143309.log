@@ -1,0 +1,46 @@
+### server: 203
+### time:   2026-12-15T06:33:09Z
+### 本轮只读：确认容器内 vllm 进程归属 + 我的 base 是否完成
+===== 1. 我自己的 base 采集状态 =====
+-- 启动日志 --
+  all_formal       four_rank_mean_total_H_s=42.815596
+  graph_formal     four_rank_mean_total_H_s=36.689161
+  no_graph_formal  four_rank_mean_total_H_s=6.126435
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 42.815596 s G_total=12.538799s H+G=55.354396s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-15 13:04:16] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench-final/1215-final-base_20261215_115249/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench-final/1215-final-base_20261215_115249/host_summary/report.txt
+-- 数据目录 --
+  1215-final-base_20261215_115249: json=9 H=OK size=128M
+-- 我的进程还在吗 --
+  已结束
+
+===== 2. 容器内所有 vllm 进程 =====
+root     4057428 3997285  0 14:19 pts/7    00:00:00 docker -H unix:///var/run/docker-old.sock exec -it corex5-py311 bash -c  source /opt/corex311/bin/activate  # --- ixsmi 修复(每次执行,幂等): 包装脚本带库路径 --- cat > /usr/local/bin/ixsmi <<INNER #!/bin/bash export LD_LIBRARY_PATH=/home/qch/transfer/corex-drv-5.0.0-x86_64/corex/lib64:\$LD_LIBRARY_PATH exec /home/qch/transfer/corex-drv-5.0.0-x86_64/corex/bin/ixsmi "\$@" INNER chmod +x /usr/local/bin/ixsmi  # --- 压测 --- cd /home/z00992651 export MODEL_PATH=/home/hc/modules/Qwen3-32B-W8A8 export TEST_ID=litehost_$(date +%Y%m%d_%H%M%S) export PYTHON_BIN=/opt/corex311/bin/python3 export HOST_MEASURE=lite export HOST_LINK_PERCENT=0 export CASES_FILE=/home/z00992651/lite_cases.txt bash ./litehost_perf/vllmBench_lite.sh 
+root     4057493  939193  0 14:19 pts/8    00:00:00 bash ./litehost_perf/vllmBench_lite.sh
+root     4057532 4057493  4 14:19 ?        00:00:39 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+root     4060589 4057493 13 14:29 ?        00:00:26 /opt/corex311/bin/python3 /home/z00992651/litehost_perf/bench_driver.py --backend vllm --num_prompts 100 --num-warmups 16 --max-concurrency 8 --dataset_name random --random_input_len 128 --random_output_len 2048 --host 127.0.0.1 --port 8849 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --ignore_eos --top_p 1 --top_k -1 --temperature 0 --seed 42 --save-result --result-dir /home/z00992651/vllmBench/litehost_20261215_141951 --result_filename bs8_in128_out2048.json
+
+===== 3. 进程属主与启动时间 =====
+4057428 3997285 root     Tue Dec 15 14:19:50 2026 docker -H unix:///var/run/docker-old.sock exec -it corex5-py311 bash -c  source /opt/corex311/bin/activate  # --- ixsmi 修复(每次执行,幂等): 包装脚本带库路径 --- cat > /usr/local/bin/ixsmi <<INNER #!/bin/bash export LD_LIBRARY_PATH=/home/qch/transfer/corex-drv-5.0.0-x86_64/corex/lib64:\$LD_LIBRARY_PATH exec /home/qch/transfer/corex-drv-5.0.0-x86_64/corex/bin/ixsmi "\$@" INNER chmod +x /usr/local/bin/ixsmi  # --- 压测 --- cd /home/z00992651 export MODEL_PATH=/home/hc/modules/Qwen3-32B-W8A8 export TEST_ID=litehost_$(date +%Y%m%d_%H%M%S) export PYTHON_BIN=/opt/corex311/bin/python3 export HOST_MEASURE=lite export HOST_LINK_PERCENT=0 export CASES_FILE=/home/z00992651/lite_cases.txt bash ./litehost_perf/vllmBench_lite.sh 
+4057493  939193 root     Tue Dec 15 14:19:51 2026 bash ./litehost_perf/vllmBench_lite.sh
+4057532 4057493 root     Tue Dec 15 14:19:51 2026 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+4060589 4057493 root     Tue Dec 15 14:29:58 2026 /opt/corex311/bin/python3 /home/z00992651/litehost_perf/bench_driver.py --backend vllm --num_prompts 100 --num-warmups 16 --max-concurrency 8 --dataset_name random --random_input_len 128 --random_output_len 2048 --host 127.0.0.1 --port 8849 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --ignore_eos --top_p 1 --top_k -1 --temperature 0 --seed 42 --save-result --result-dir /home/z00992651/vllmBench/litehost_20261215_141951 --result_filename bs8_in128_out2048.json
+
+===== 4. 端口占用 =====
+  无 884x 端口
+
+===== 5. GPU 显存 =====
+30532 MiB, 2236 MiB
+30534 MiB, 2234 MiB
+30622 MiB, 2146 MiB
+30532 MiB, 2236 MiB
+
+===== 6. 其他用户的采集目录是否有新数据 =====
+total 68
+drwxr-xr-x.  5 root root 4096 12-15_14:29 litehost_20261215_141951
+drwxr-xr-x. 17 root root 4096 12-15_14:19 .
+drwxr-xr-x.  4 root root 4096 12-15_11:56 litehost_20261215_115514
+drwxr-xr-x.  6 root root 4096 12-15_11:50 litehost_20261215_114755
+drwxr-xr-x.  5 root root 4096 12-15_11:30 litehost_20261215_112919
+
+### exit: 0
