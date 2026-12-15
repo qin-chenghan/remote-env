@@ -12,56 +12,45 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 本轮只读：确认 corex 容器与容器内解释器，为建 final_base 脚本做准备。"
+  echo "### 本轮只读：定位 203 的 vLLM 安装位置（无 corex 容器、宿主无 /opt/corex311）。"
 
   echo
-  echo "== 1. 全部容器 =="
-  docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>&1 | head -20
+  echo "== 1. 找 vllm 安装 =="
+  find /opt /usr/local /home/hc /home/qch -maxdepth 5 -name 'vllm' -type d 2>/dev/null | head -10
+  echo "-- 找 site-packages 下的 vllm 目录 --"
+  find / -xdev -maxdepth 8 -type d -name 'vllm' -path '*site-packages*' 2>/dev/null | head -8
 
   echo
-  echo "== 2. corex 容器内解释器与 venv =="
-  for c in $(docker ps --format '{{.Names}}' 2>/dev/null); do
-    h=$(docker exec "$c" bash -lc 'ls -d /opt/corex311 /opt/corex311-cpython-vllm 2>/dev/null | tr "\n" " "' 2>/dev/null)
-    if [ -n "$h" ]; then
-      echo "-- 容器 $c: $h"
-      docker exec "$c" bash -lc '
-        for p in /opt/corex311 /opt/corex311-cpython-vllm; do
-          [ -x "$p/bin/python3" ] && echo "   $p -> $($p/bin/python3 -V 2>&1)"
-        done
-        echo "   mount /home/qch: $([ -d /home/qch/scripts/litehost_perf ] && echo yes || echo no)"
-        echo "   mount /home/hc: $([ -d /home/hc/modules/Qwen3-32B-W8A8 ] && echo yes || echo no)"
-        echo "   /dev/iluvatar*: $(ls /dev/iluvatar* 2>/dev/null | tr "\n" " ")"
-        echo "   ixsys: $(ls -l /usr/local/corex/bin/ixsys 2>/dev/null || echo none)"
-      ' 2>&1 | head -12
-    fi
+  echo "== 2. 找 python 环境（含 vllm 的）=="
+  for p in /usr/bin/python3 /usr/local/bin/python3 /opt/*/bin/python3 /home/hc/*/bin/python3; do
+    [ -x "$p" ] || continue
+    v=$("$p" -c 'import vllm;print(vllm.__version__)' 2>/dev/null)
+    [ -n "$v" ] && echo "  $p -> vllm $v"
   done
 
   echo
-  echo "== 3. GPU NUMA 归属（绑核依据）=="
-  for d in 0 1 2 3; do
-    f=$(ls -d /sys/bus/pci/devices/*/ 2>/dev/null | while read -r p; do
-      if [ -e "$p/iluvatar" ] || grep -ql iluvatar "$p/vendor" 2>/dev/null; then :; fi
-    done)
-    :
-  done
-  for d in /dev/iluvatar[0-3]; do
-    [ -e "$d" ] || continue
-    base=$(basename "$d")
-    numa=$(cat "/sys/class/iluvatar/$base/device/numa_node" 2>/dev/null || echo "?")
-    echo "  $base -> numa_node=$numa"
-  done
-  echo "-- 系统 NUMA 布局 --"
-  lscpu 2>/dev/null | grep -E 'NUMA node[0-9]+ CPU' | head -8
+  echo "== 3. 上一轮 base 数据里的解释器线索 =="
+  L=/home/qch/scripts/litehost_perf/vllmBench/e2e-analysis-base1
+  ls "$L" 2>/dev/null | head -8
+  echo "-- server.log 前几行（看启动用的解释器）--"
+  head -5 "$L/logs/server.log" 2>/dev/null
+  echo "-- server.process.json --"
+  cat "$L/server.process.json" 2>/dev/null | head -5
+  echo "-- control 目录 --"
+  ls "$L/control" 2>/dev/null | head; cat "$L/control/"*.json 2>/dev/null | head -10
 
   echo
-  echo "== 4. 现有 base 脚本的调用方式（历史驱动脚本）=="
-  ls -la /home/qch/scripts/*.sh 2>/dev/null | head -10
-  echo "-- timeline.sh 里的调用模式 --"
-  grep -nE 'docker exec|bash .*vllmBench' /home/qch/scripts/timeline.sh 2>/dev/null | head -6
+  echo "== 4. 现役 base 脚本头 20 行（含 PREFIX/PYTHON_BIN）=="
+  sed -n '1,45p' /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
 
   echo
-  echo "== 5. litehost toolkit 的 liblitehost.so 架构 =="
-  file /home/qch/scripts/litehost_perf/liblitehost.so 2>&1
+  echo "== 5. 系统 python 是否有 vllm =="
+  /usr/bin/python3 -c 'import vllm;print("vllm", vllm.__version__, vllm.__file__)' 2>&1 | head -3
+
+  echo
+  echo "== 6. 环境模块 / conda =="
+  ls /opt 2>/dev/null | head -15
+  ls -d /home/hc/*venv* /home/hc/*conda* /home/hc/miniconda* 2>/dev/null | head -5
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
