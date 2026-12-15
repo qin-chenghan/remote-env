@@ -1,0 +1,131 @@
+### server: 203
+### time:   2026-12-15T04:30:19Z
+### 本轮只读：查 transfer 下的 opt 包内容 + corex311-manifest
+===== /home/qch/transfer/203opt.zip1 =====
+-rw-r--r--. 1 root root 19M Oct 31 16:14 /home/qch/transfer/203opt.zip1
+bash: line 1: file: command not found
+-- 前 30 条目 --
+Archive:  /home/qch/transfer/203opt.zip1
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/
+     1040  2026-10-31 10:34   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in1024_out2048.json
+     1039  2026-10-31 10:45   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in2048_out1024.json
+     1033  2026-10-31 11:00   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in2048_out2048.json
+     1034  2026-10-31 10:12   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in1024_out128.json
+     1036  2026-10-31 10:37   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in2048_out128.json
+       85  2026-10-31 10:47   home/qch/scripts/litehost_perf/vllmBench/203opt/bench.process.json
+     2697  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/summary.csv
+        0  2026-10-31 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/
+      200  2026-10-31 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank2.ready.json
+      200  2026-10-31 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank0.ready.json
+      200  2026-10-31 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank1.ready.json
+      200  2026-10-31 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank3.ready.json
+      844  2026-10-31 09:46   home/qch/scripts/litehost_perf/vllmBench/203opt/session.json
+     1040  2026-10-31 09:56   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in128_out1024.json
+     1040  2026-10-31 10:09   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in128_out2048.json
+     1037  2026-10-31 09:49   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in128_out128.json
+        0  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/
+    10467  2026-10-31 10:45   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in2048_out1024.log
+     9918  2026-10-31 10:34   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in1024_out2048.log
+     9750  2026-10-31 10:12   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in1024_out128.log
+    10537  2026-10-31 11:00   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in2048_out2048.log
+     9914  2026-10-31 10:20   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in1024_out1024.log
+     6548  2026-10-31 09:56   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in128_out1024.log
+     6552  2026-10-31 10:09   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in128_out2048.log
+    10463  2026-10-31 10:37   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in2048_out128.log
+     6544  2026-10-31 09:49   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/bench_bs8_in128_out128.log
+       42  2026-10-31 09:46   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/preflight.log
+       67  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/summary_build.log
+   220587  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/logs/server.log
+        0  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/host_summary/
+   108998  2026-10-31 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/host_summary/summary.json
+
+===== /home/qch/transfer/opt.zip1 =====
+-rw-r--r--. 1 root root 19M Oct 31 17:07 /home/qch/transfer/opt.zip1
+bash: line 1: file: command not found
+-- 前 30 条目 --
+Archive:  /home/qch/transfer/opt.zip1
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/
+     1036  2026-10-27 22:37   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in1024_out2048.json
+     1036  2026-10-27 22:49   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in2048_out1024.json
+     1034  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in2048_out2048.json
+     1027  2026-10-27 22:15   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in1024_out128.json
+     1032  2026-10-27 22:41   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in2048_out128.json
+       85  2026-10-27 22:51   home/qch/scripts/litehost_perf/vllmBench/opt/bench.process.json
+     2891  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/summary.csv
+        0  2026-10-27 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/
+      200  2026-10-27 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank2.ready.json
+      200  2026-10-27 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank0.ready.json
+      200  2026-10-27 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank1.ready.json
+      200  2026-10-27 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank3.ready.json
+      866  2026-10-27 21:49   home/qch/scripts/litehost_perf/vllmBench/opt/session.json
+     1030  2026-10-27 21:59   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in128_out1024.json
+     1037  2026-10-27 22:12   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in128_out2048.json
+     1028  2026-10-27 21:51   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in128_out128.json
+        0  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/logs/
+    10487  2026-10-27 22:49   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in2048_out1024.log
+     9885  2026-10-27 22:37   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in1024_out2048.log
+     9770  2026-10-27 22:15   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in1024_out128.log
+    10557  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in2048_out2048.log
+     9881  2026-10-27 22:23   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in1024_out1024.log
+     6568  2026-10-27 21:59   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in128_out1024.log
+     6572  2026-10-27 22:12   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in128_out2048.log
+    10483  2026-10-27 22:41   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in2048_out128.log
+     6564  2026-10-27 21:51   home/qch/scripts/litehost_perf/vllmBench/opt/logs/bench_bs8_in128_out128.log
+       42  2026-10-27 21:49   home/qch/scripts/litehost_perf/vllmBench/opt/logs/preflight.log
+       89  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/logs/summary_build.log
+   222999  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/logs/server.log
+        0  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/host_summary/
+   109023  2026-10-27 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/host_summary/summary.json
+
+===== /opt/corex311-manifest =====
+total 32
+drwxr-xr-x. 2 root root  4096 Nov  5 19:46 .
+drwxr-xr-x. 1 root root  4096 Nov  5 19:46 ..
+-rw-r--r--. 1 root root  3829 Nov  5 19:46 requirements.txt
+-rw-r--r--. 1 root root 13425 Nov  5 19:46 verify_corex311.py
+==> /opt/corex311-manifest/requirements.txt <==
+apache-tvm-ffi==0.1.11+corex.5.0.0
+cupy-cuda11x==11.4.0+corex.5.0.0
+cupy-cuda12x==11.4.0+corex.5.0.0
+cupy==11.4.0+corex.5.0.0
+flash-attn==2.8.3+corex.5.0.0
+ixformer==0.7.0+corex.5.0.0
+pynvml==11.5.3+corex.5.0.0
+ray==2.52.1+corex.5.0.0
+torch==2.10.0+corex.5.0.0
+torchaudio==2.10.0+corex.5.0.0
+torchdebug==5.0.0+corex.5.0.0
+torchvision==0.25.0+corex.5.0.0
+triton==3.2.0+corex.5.0.0
+vllm==0.23.0+corex.5.0.0
+agent-detector==2.0.0
+aiohappyeyeballs==2.6.1
+aiohttp==3.13.3
+aiosignal==1.4.0
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anthropic==0.71.0
+anyio==4.12.1
+astor==0.8.1
+attrs==25.4.0
+blake3==1.0.8
+cachetools==7.0.1
+cbor2==5.8.0
+certifi==2026.1.4
+cffi==2.0.0
+charset-normalizer==3.4.4
+
+==> /opt/corex311-manifest/verify_corex311.py <==
+#!/usr/bin/env python3
+"""Record CPython/CoreX ABI, package checks, and an explicit CPU/device smoke."""
+from __future__ import annotations
+
+import argparse
+import importlib
+import importlib.metadata
+
+### exit: 0
