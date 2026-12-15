@@ -1,0 +1,118 @@
+### server: 203
+### time:   2026-12-15T03:27:27Z
+### 本轮只读：定位 203 的 vLLM 安装位置（无 corex 容器、宿主无 /opt/corex311）。
+
+== 1. 找 vllm 安装 ==
+/home/qch/tools/vllm_topdown/vllm
+/home/qch/tools/vllm_topdown/docs/api/vllm
+-- 找 site-packages 下的 vllm 目录 --
+
+== 2. 找 python 环境（含 vllm 的）==
+
+== 3. 上一轮 base 数据里的解释器线索 ==
+bench.process.json
+bs8_in1024_out1024.json
+bs8_in128_out128.json
+bs8_in1_out2048.json
+bs8_in2048_out1.json
+config.txt
+control
+host_summary
+-- server.log 前几行（看启动用的解释器）--
+INFO 11-26 15:08:49 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 11-26 15:08:49 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 11-26 15:08:49 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-26 15:08:49 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+-- server.process.json --
+{
+  "pid": 1962725,
+  "starttime": "25749136",
+  "pgid": 1962725,
+  "sid": 1962725
+-- control 目录 --
+rank0.ready.json
+rank1.ready.json
+rank2.ready.json
+rank3.ready.json
+{
+  "version": "0.5.0-launch",
+  "session_id": "f27aa1fb43854318bf4b85d36e8c8444",
+  "rank": 0,
+  "pid": 1962939,
+  "native_hash": "1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d"
+}
+{
+  "version": "0.5.0-launch",
+  "session_id": "f27aa1fb43854318bf4b85d36e8c8444",
+
+== 4. 现役 base 脚本头 20 行（含 PREFIX/PYTHON_BIN）==
+#!/usr/bin/env bash
+# Adapted from the uploaded vllmBench_lite.sh. Keep one server for all cases.
+# Defaults retained: warmups=16, cache OFF, CPUs 192-255 (NUMA node 3), backend=vllm.
+# Requires the matching files in this slim folder (included in the ZIP).
+
+#
+# ---- 基线版（以 vllmBench_lite_opt.sh 的 r14 骨架倒推）----
+#   流程与 opt 脚本一致，仅默认关闭全部优化：
+#     PREFIX=/opt/corex311          基线 venv（无 PGO、无 r14 补丁）
+#     HOST_PATH=off                 VLLM_HOST_OPT* 全 off
+#     MIMALLOC=off                  不注入 mimalloc
+#     COMPILATION_CONFIG_EXTRA={}   不带 compact / 采样小图
+#     TORCH_MODULE_ATTR_FASTPATH    不设置（并从调用方环境剥离）
+#   各开关仍可用环境变量覆盖，便于在基线 venv 上做单项对照。
+set -uo pipefail
+
+MODEL_PATH="${MODEL_PATH:-/home/hc/modules/Qwen3-32B-W8A8}"
+TEST_ID="${TEST_ID:-"vllmBase_$(date +%Y%m%d_%H%M%S)"}"
+PREFIX="${PREFIX:-/opt/corex311}"
+PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
+GPU_LIST="${GPU_LIST:-0,1,2,3}"
+GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-4}"
+PORT="${PORT:-8848}"
+NUM_PROMPTS="${NUM_PROMPTS:-100}"
+NUM_WARMUPS="${NUM_WARMUPS:-16}"
+MAX_CONCURRENCY="${MAX_CONCURRENCY:-8}"
+CASE_INTERVAL="${CASE_INTERVAL:-60}"
+CPU_RANGE="${CPU_RANGE-0-15,128-143}"
+HOST_MEASURE="${HOST_MEASURE:-lite}"         # lite | off (never enable Torch Profiler here)
+HOST_LINK_PERCENT="${HOST_LINK_PERCENT:-0}" # 5 means 5%, computed offline
+HOST_TIMEOUT="${HOST_TIMEOUT:-120}"
+HOST_MAX_SCOPES="${HOST_MAX_SCOPES:-200000}"
+HOST_DRY_RUN="${HOST_DRY_RUN:-0}"
+
+# ------------------------------------------------------------------
+# 优化开关组（全部可用环境变量覆盖）。基线默认全关；若把 PREFIX 指向 r14
+# venv，可用 HOST_PATH=on 做同环境对照。
+#   HOST_PATH=on|off  整组 Host 路径优化。off 时所有子项显式 off（补丁仍在源码里，
+#                     但走原厂设备计算路径）。
+#   MIMALLOC=on|off   是否注入 mimalloc 3.6.1（LD_PRELOAD）。
+# ------------------------------------------------------------------
+HOST_PATH="${HOST_PATH:-off}"
+MIMALLOC="${MIMALLOC:-off}"
+
+# Host 路径子项：单项优先于总开关。
+
+== 5. 系统 python 是否有 vllm ==
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'vllm'
+
+== 6. 环境模块 / conda ==
+clabagent
+consul
+containerd
+e2b-infra
+e2b-scripts
+fqy
+hygon
+kas-bin-2630fit
+kas-bin-c1208
+kas-bin-c59
+kas-bin-zc
+maca
+maca-3.3.0
+mxdriver
+nomad
+
+### exit: 2
