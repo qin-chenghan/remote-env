@@ -1,0 +1,21 @@
+### server: 203
+### time:   2026-12-15T03:52:47Z
+### 本轮写入：投放独立启动脚本 start_base_1215.sh，执行后立即返回。
+-rwxr-xr-x. 1 root root 977 Dec 15 11:52 /home/qch/scripts/litehost_perf/start_base_1215.sh
+语法OK
+
+===== 执行（8 秒内返回）=====
+=== 预检 2026-12-15 11:52:47 ===
+8848=空闲
+32702 32702 32702 32702 
+/home 可用 59G
+=== 启动 2026-12-15 11:52:49 ===
+detached pid=4025173
+=== 8s 后 ===
+[2026-12-15 11:52:49] GPU 1: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-15 11:52:49] GPU 2: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-15 11:52:49] GPU 3: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-15 11:52:49] 服务 PID=4025238；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-final/1215-final-base_20261215_115249/logs/server.log
+进程: RUNNING
+
+### exit: 0
