@@ -1,0 +1,254 @@
+### server: 184
+### time:   2026-12-15T06:57:04Z
+### 只读：找 _PyPGO_* 的 C 实现
+
+===== 1. API_ADAPTER.patch 全文 =====
+180 /home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix/API_ADAPTER.patch
+--- cpy311_vllm_pgo_s3b_v1/common.py
++++ cpy311_vllm_pgo_s3b_v2_apifix/common.py
+@@ -2,7 +2,7 @@
+ from __future__ import annotations
+ import hashlib,json,os,re,tarfile,time,uuid
+ from pathlib import Path
+-VERSION='cpy311_vllm_pgo_s3b_v1'
++VERSION='cpy311_vllm_pgo_s3b_v2_apifix'
+ 
+ def read(p):
+     return json.loads(Path(p).read_text(encoding='utf-8'))
+--- cpy311_vllm_pgo_s3b_v1/http_control.py
++++ cpy311_vllm_pgo_s3b_v2_apifix/http_control.py
+@@ -18,3 +18,24 @@
+         raise RuntimeError('CONTROL_FAILED: '+repr(data))
+     if data.get('run_id')!=cfg['run_id']:raise RuntimeError('CONTROL_RUN_ID_MISMATCH')
+     return data
++
++
++class _NoHealthRedirect(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self, req, fp, code, msg, headers, newurl):
++        return None
++
++
++def get_health(config):
++    """Read native /health over loopback HTTP, without token, proxy, or redirects."""
++    cfg=json.loads(Path(config).read_text()) if not isinstance(config,dict) else config
++    port=int(cfg['port'])
++    if not 1<=port<=65535:raise ValueError('PORT_RANGE')
++    url=f'http://127.0.0.1:{port}/health'
++    req=urllib.request.Request(url,method='GET')
++    opener=urllib.request.build_opener(urllib.request.ProxyHandler({}),_NoHealthRedirect())
++    with opener.open(req,timeout=cfg['control_timeout']) as response:
++        code=response.getcode()
++        response.read(4096)
++    if code!=200:raise RuntimeError('API_HEALTH_NOT_READY: '+str(code))
++    return {'status':'PASS','http_status':200,'method':'GET','path':'/health',
++            'url':url,'token_sent':False,'redirects_allowed':False}
+--- cpy311_vllm_pgo_s3b_v1/pgo_api.py
++++ cpy311_vllm_pgo_s3b_v2_apifix/pgo_api.py
+@@ -1,7 +1,7 @@
+ """Loopback authenticated phase route + HTTP request admission tracking.
+ No installed source edits. All hooks exist only in the G0 training service.
+ """
+-import asyncio, hmac, time
++import asyncio, hmac, time, types
+ from pathlib import Path
+ from common import dump
+ from pgo_runtime import config, role_prepare, role_arm, role_dump, install_engine_entry
+@@ -104,6 +104,13 @@
+ def attach_app(app):
+     from starlette.requests import Request
+     from starlette.responses import JSONResponse
++    # Never bypass Starlette's late-registration guard or rebuild a live stack.
++    if getattr(app, 'middleware_stack', None) is not None:
++        raise RuntimeError('PGO_API_ATTACH_TOO_LATE: middleware must precede native bootstrap')
++    if hasattr(app.state, '_cpy311_pgo_attachment'):
++        raise RuntimeError('PGO_API_DUPLICATE_ATTACHMENT')
++    if any(getattr(r, 'path', '').startswith(CONTROL_PREFIX) for r in app.routes):
++        raise RuntimeError('PGO_API_CONTROL_ROUTE_COLLISION')
+     cfg=config();c=Coordinator(cfg)
+     app.add_middleware(AdmissionMiddleware,gate=c.gate)
+     async def endpoint(request):
+@@ -119,13 +126,86 @@
+     # Request must be a real class in the signature, not an unresolved local string annotation.
+     endpoint.__annotations__['request']=Request
+     app.add_api_route(CONTROL_PREFIX+'{action}',endpoint,methods=['POST'],include_in_schema=False)
++    app.state._cpy311_pgo_attachment = c
+     return app
++
++
++def _verify_admission(app):
++    """Check identity and the already-created chain; never build or clear the stack."""
++    c = getattr(app.state, '_cpy311_pgo_attachment', None)
++    if not isinstance(c, Coordinator):
++        raise RuntimeError('PGO_API_ATTACHMENT_LOST')
++    registrations = [m for m in app.user_middleware if m.cls is AdmissionMiddleware]
++    if len(registrations) != 1 or registrations[0].kwargs.get('gate') is not c.gate:
++        raise RuntimeError('PGO_API_ADMISSION_REGISTRATION_CHANGED')
++    if app.middleware_stack is not None:
++        node = app.middleware_stack; seen = set(); gates = []
++        while node is not None and id(node) not in seen:
++            seen.add(id(node))
++            if isinstance(node, AdmissionMiddleware):
++                gates.append(node)
++            node = getattr(node, 'app', None)
++        if len(gates) != 1 or gates[0].gate is not c.gate:
++            raise RuntimeError('PGO_API_ADMISSION_NOT_IN_NATIVE_STACK')
++
++
++def build_app_with_admission(original, *args, **kwargs):
++    """Run the recorded native builder, attaching BEFORE its final bootstrap.
++
++    A per-call function globals mapping redirects just the recorded bootstrap
++    boundary. There is no installed-source edit, global FastAPI monkey patch,
++    replacement application, middleware_stack assignment, or lifespan wrapper.
++    Native build_app may eagerly build the stack; by then the gate is registered.
++    Unsupported builder shapes fail closed rather than returning an ungated app.
++    """
++    boundary = 'sagemaker_standards_bootstrap'
++    if not isinstance(original, types.FunctionType) or boundary not in original.__code__.co_names:
++        raise RuntimeError('PGO_API_NATIVE_BUILD_BOUNDARY_MISSING')
++    bootstrap = original.__globals__.get(boundary)
++    if not callable(bootstrap):
++        raise RuntimeError('PGO_API_NATIVE_BOOTSTRAP_NOT_CALLABLE')
++    attached = []
++
++    def before_bootstrap(app, *ba, **bk):
++        if attached:
++            raise RuntimeError('PGO_API_NATIVE_BOOTSTRAP_CALLED_TWICE')
++        attach_app(app)
++        attached.append(app)
++        result = bootstrap(app, *ba, **bk)
++        if result is not app:
++            raise RuntimeError('PGO_API_NATIVE_BOOTSTRAP_REPLACED_APPLICATION')
++        _verify_admission(app)
++        return result
++
++    namespace = dict(original.__globals__)
++    namespace[boundary] = before_bootstrap
++    cloned = types.FunctionType(original.__code__, namespace, original.__name__,
++                                original.__defaults__, original.__closure__)
++    cloned.__kwdefaults__ = original.__kwdefaults__
++    cloned.__annotations__ = dict(original.__annotations__)
++    result = cloned(*args, **kwargs)
++    if len(attached) != 1 or result is not attached[0]:
++        raise RuntimeError('PGO_API_NATIVE_BUILD_NOT_ATTACHED')
++    _verify_admission(result)
++    c = result.state._cpy311_pgo_attachment
++    dump(Path(c.cfg['evidence'])/'api-adapter.json', {
++        'status': 'PASS', 'run_id': c.cfg['run_id'],
++        'registration': 'BEFORE_NATIVE_SAGEMAKER_BOOTSTRAP',
++        'native_app_identity_preserved': True,
++        'native_lifespan_not_replaced': True,
++        'middleware_stack_reset_or_rebuilt_by_adapter': False,
++        'native_stack_already_built_at_return': result.middleware_stack is not None,
++        'admission_registrations': 1,
++        'control_route': CONTROL_PREFIX+'{action}',
++    })
++    print('API_ADMISSION=REGISTERED_BEFORE_NATIVE_BOOTSTRAP; native app/lifespan retained', flush=True)
++    return result
+ 
+ def launch():
+     import vllm.entrypoints.openai.api_server as api
+     cfg=config();install_engine_entry()
+     original=api.build_app
+-    def build_app(*args,**kwargs):return attach_app(original(*args,**kwargs))
++    def build_app(*args,**kwargs):return build_app_with_admission(original,*args,**kwargs)
+     api.build_app=build_app
+     # Exactly the CLI bootstrap in the supplied CoreX api_server.py; no runpy main-file confusion.
+     api.cli_env_setup()
+--- cpy311_vllm_pgo_s3b_v1/stage3b.py
++++ cpy311_vllm_pgo_s3b_v2_apifix/stage3b.py
+@@ -8,7 +8,7 @@
+                     selected_env,gate_identity,bundle)
+ from processes import OwnedProcess,proc_evidence,gate_live,proc_stat,same
+ from audit import CORE_FILES,flatten,window_gate,profile_snapshot,arc_counts
+-from http_control import post_control
++from http_control import post_control,get_health
+ CONTROL=Path('/opt/corex311/bin/python')
+ LIMITATIONS=[
+  'PILOT_ONLY_NOT_AUTHORIZED_FOR_PROFILE_USE_OR_MERGE',
+@@ -196,8 +196,15 @@
+         while time.monotonic()<deadline:
+             if self.server.poll() is not None:raise RuntimeError('SERVER_EXITED_DURING_INIT')
+             try:
+-                cfg={**self.cfg,'control_timeout':2};hello=post_control(cfg,'hello')
+-                if hello.get('phase')=='new':break
++                cfg={**self.cfg,'control_timeout':2}
++                health=get_health(cfg)
++                hello=post_control(cfg,'hello')
++                if hello.get('phase')=='new':
++                    dump(self.out/'api-health-ready.json',{
++                        **health,'run_id':self.rid,'observed_ns':time.monotonic_ns(),
++                        'control_hello':'PASS','control_phase':'new'})
++                    print('API_HEALTH_READY=HTTP_200; authenticated hello=PASS; before prepare/requests',flush=True)
++                    break
+             except Exception:pass
+             self.server.refresh();time.sleep(2)
+         else:raise TimeoutError('G0_TP4_SERVICE_READY_TIMEOUT')
+
+===== 2. 构建树里搜 _PyPGO =====
+
+===== 3. libpython3.11.so 里的符号 =====
+-- 用 strings 兜底 --
+
+===== 4. 构建树里新增/修改的 C 文件（与官方 3.11.6 不同）=====
+/home/z00992651/opt/build-python311.S6OHdm/Python-3.11.6/Modules/config.c
+-- 找带 pgo/gcov/bridge 名字的 --
+
+===== 5. Makefile 里 LIBRARY_OBJS / 链接项 =====
+430:# by default. The default is "-m test --pgo". To run more tests, use
+431:# PROFILE_TASK="-m test --pgo-extended"
+432:PROFILE_TASK=	-m test --pgo --timeout=$(TESTTIMEOUT)
+434:# report files for gcov / lcov coverage report
+625:LIBRARY_OBJS_OMIT_FROZEN=	\
+633:LIBRARY_OBJS=	\
+634:		$(LIBRARY_OBJS_OMIT_FROZEN) \
+783:# Compile and run with gcov
+879:$(LIBRARY): $(LIBRARY_OBJS)
+881:	$(AR) $(ARFLAGS) $@ $(LIBRARY_OBJS)
+883:libpython$(LDVERSION).so: $(LIBRARY_OBJS) $(DTRACE_OBJS)
+885:		$(BLDSHARED) -Wl,-h$(INSTSONAME) -o $(INSTSONAME) $(LIBRARY_OBJS) $(MODLIBS) $(SHLIBS) $(LIBC) $(LIBM); \
+888:		$(BLDSHARED) -o $@ $(LIBRARY_OBJS) $(MODLIBS) $(SHLIBS) $(LIBC) $(LIBM); \
+894:libpython$(LDVERSION).dylib: $(LIBRARY_OBJS)
+895:	 $(CC) -dynamiclib -Wl,-single_module $(PY_CORE_LDFLAGS) -undefined dynamic_lookup -Wl,-install_name,$(prefix)/lib/libpython$(LDVERSION).dylib -Wl,-compatibility_version,$(VERSION) -Wl,-current_version,$(VERSION) -o $@ $(LIBRARY_OBJS) $(DTRACE_OBJS) $(SHLIBS) $(LIBC) $(LIBM); \
+
+===== 6. Modules 或 Python 目录下单列的文件 =====
+
+===== 7. z 的 python-3.11.6 安装产物里有没有头文件暴露接口 =====
+
+===== 8. s3b_v2 的 DESIGN_AND_SOURCES.md =====
+# 修复依据与边界
+
+## 输入证据
+
+- 用户提供的失败定位：模型加载和35/35 Graph Capture完成；pgo_api.py中晚注册 AdmissionMiddleware 触发Starlette异常。本轮未收到那份新的完整server.log，不宣称逐行核验了新日志。
+- 原Stage3B包SHA256：9c55556c7b627181ae4f900639223e4fdda66b38bbd876d556b597762b6f2d9e。
+- Stage3A报告中CoreX `api_server.py` 的SHA256：9cfeb75383d0d677fb7ccff09a8500f55d5141b260e0d752b9182664f411b09c。已与原training-source-snapshot.json一致性核对。
+- 该本地分支的 build_app 先创建FastAPI并注册原路由/中间件，最后调用 sagemaker_standards_bootstrap(app) 再返回。修复点以这份用户源码为准，不用最新上游vLLM替换厂商源码。
+
+## 修复方法
+
+旧式 attach_app(original_build_app(...)) 太晚。新适配器克隆原函数code/defaults/closure，但为本次调用复制globals映射，仅把 sagemaker_standards_bootstrap 名称指向“先attach再调用原bootstrap”的边界包装。原函数源码未修改，也不改变模块全局的该bootstrap。
+
+这一位置已经在原CORS、认证、Scaling等注册之后，又在最终bootstrap可能建立stack之前。适配器从不将middleware_stack置None、不强行重建stack，不创建代理FastAPI或重新组织lifespan。未知构建形状/已建栈/替换app时失败关闭，避免声称对任意vLLM分支都兼容。
+
+保留Admission、AdmissionMiddleware、Coordinator、authorized的AST；hash在tests/preserved_gate_ast.json。GCC/profile运行时、RPC、benchmark AST和审计模块逐字节保留；各文件旧新hash见CHANGE_AUDIT.json。
+
+健康门禁是唯一额外的启动验收：真实GET /health 200后再hello，成功后才prepare和真实请求。该探测不携带秘密、不走代理或重定向，只在采集开始前运行。
+
+## 外部框架核对（不是替换本地源码的依据）
+
+Starlette 0.52.1 的add_middleware检查middleware_stack是否非None，非None即抛出用户报告的异常；这不等价于证明原生lifespan已经运行过。
+
+https://raw.githubusercontent.com/Kludex/starlette/0.52.1/starlette/applications.py
+https://starlette.dev/middleware/
+
+原生lifespan语义/测试方法：
+https://starlette.dev/lifespan/
+
+## 测试替身的界限
+
+tests/recorded_build_app.py.txt是用户快照中的原build_app函数片段。回归测试执行这段原函数和真实FastAPI/Starlette，但用小型替身代替vLLM router、engine和SageMaker bootstrap的外部工作；其中bootstrap替身特意提前build middleware stack，以复现本次条件。该测试不是实机CoreX bootstrap或TP4验证。
+
+实际目标ASGI版本：参考报告记录FastAPI0.129.0、Starlette0.52.1。此容器现有可执行测试版本为FastAPI0.128.2、Starlette0.50.0。未能在本容器获取目标版本；不将本地测试冒充完全一致依赖环境测试。selftest_api.sh在用户已有参考环境运行，无需重装任何包。
+
+### exit: 0
