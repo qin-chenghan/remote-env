@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读现状**（不装包、不建密钥）。确认 203 上 sshpass/expect 可用性 + 读 192 现状。
-# 密码经环境变量 SSHPASS 传入，每次用完即散，不写 ~/.ssh、不装 authorized_keys。
-# 运行：SSHPASS='xxxx' bash 203/cmd.sh
+# 本次：**只读**。查 203 上驱动/toolkit 安装包与已装用户态，供判断 192 该从哪拿。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -10,47 +8,32 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-H192=141.61.11.192
-: "${SSHPASS:?需先提供 192 root 密码：SSHPASS=xxx bash 203/cmd.sh}"
-export SSHPASS
-
-REMOTE='echo "whoami=$(whoami) host=$(hostname) arch=$(uname -m)";
-  echo "--- OS ---"; grep -E "^PRETTY_NAME|^VERSION=" /etc/os-release 2>/dev/null | head -2;
-  echo "--- docker ---"; docker --version 2>&1; docker info --format "RootDir: {{.DockerRootDir}} | Images: {{.Images}} | Driver: {{.Driver}}" 2>&1 | head -2;
-  echo "--- 现有 corex 镜像 ---"; docker images --format "{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}" 2>&1 | grep -iE "corex|REPOSITORY" | head -10;
-  echo "--- 磁盘 ---"; df -h / /home /data 2>/dev/null | grep -vE "^tmpfs|^devtmpfs";
-  echo "--- DockerRootDir 空间 ---"; D=$(docker info --format "{{.DockerRootDir}}" 2>/dev/null); echo "root=$D"; df -h "$D" 2>/dev/null | tail -1;
-  echo "--- GPU 驱动 ---"; ls /dev/iluvatar* 2>/dev/null | head -6; (which ixsmi >/dev/null 2>&1 && ixsmi 2>&1 | grep -E "BI-V|MiB" | head -8) || echo "ixsmi 不可用"'
-
 {
-  echo "### server: $SERVER (203) user=$(whoami)"
+  echo "### server: $SERVER user=$(whoami)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：探 sshpass/expect + 读 192 现状"
+  echo "### 只读：驱动/toolkit 来源核对"
 
   echo
-  echo "===== 1. 工具 ====="
-  echo "sshpass: $(command -v sshpass || echo 无)"
-  echo "expect : $(command -v expect  || echo 无)"
-  echo "dnf 可装? : $(dnf info sshpass >/dev/null 2>&1 && echo yes || echo no)"
+  echo "===== 1. /home/qch/transfer 下的 run/deb/rpm 安装包 ====="
+  find /home/qch/transfer -maxdepth 2 -type f \( -iname '*.run' -o -iname '*.deb' -o -iname '*.rpm' \) 2>/dev/null | xargs -r ls -lh 2>/dev/null | head -40
 
   echo
-  echo "===== 2. 连通性 ====="
-  ping -c 2 -W 2 "$H192" 2>&1 | tail -2
-  (timeout 5 bash -c "cat < /dev/null > /dev/tcp/$H192/22" && echo "22通") 2>&1 || echo "22不通"
+  echo "===== 2. 全盘找 corex 安装包（限深度）====="
+  find /home /root /opt /tmp -maxdepth 4 -type f \( -iname 'corex-*installer*' -o -iname 'corex-toolkit*' -o -iname 'corex-driver*' \) 2>/dev/null | head -20
 
   echo
-  echo "===== 3. 读 192 现状（优先 sshpass，其次 expect）====="
-  if command -v sshpass >/dev/null 2>&1; then
-    sshpass -e ssh -o StrictHostKeyChecking=no -o ConnectTimeout=8 root@$H192 "$REMOTE" 2>&1 | head -60
-  elif command -v expect >/dev/null 2>&1; then
-    expect -c "
-      set timeout 20
-      spawn ssh -o StrictHostKeyChecking=no root@$H192 {$(echo "$REMOTE" | tr '\n' ';')}
-      expect { -re yes/no {send \"yes\r\"; exp_continue} -re assword {send \"\$env(SSHPASS)\r\"; exp_continue} eof }
-    " 2>&1 | sed 's/\r//g' | head -60
-  else
-    echo "203 无 sshpass 也无 expect，需先装其一（dnf install -y sshpass）"
-  fi
+  echo "===== 3. 已装 corex 用户态 ====="
+  ls -d /usr/local/corex* 2>/dev/null
+  echo "-- corex 版本目录大小 --"
+  du -sh /usr/local/corex-5.0.0 /usr/local/corex 2>/dev/null
+
+  echo
+  echo "===== 4. 驱动 .run 是否就位 ====="
+  ls -lh /home/qch/transfer/corex-driver-linux64-5.0.0_x86_64.run 2>/dev/null
+
+  echo
+  echo "===== 5. ixsys / ixsmi 二进制位置 ====="
+  which ixsmi ixsys 2>/dev/null; ls -l /usr/local/corex/bin/ixsmi /usr/local/corex/bin/ixsys 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
