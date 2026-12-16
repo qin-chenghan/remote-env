@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读/连通性**。验证 192→184 免密；列 /home/models 下 Qwen3-32B / Qwen3-8B 确切路径与大小；确认184目标目录。
+# 本次：**写入(向 184 传数据)**。192->184 后台 scp 搬 Qwen3-8B / Qwen3-32B 到 184:/home/models/141.61.11.192.bak。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -10,45 +10,53 @@ mkdir -p "$DIR/tmp"
 
 H184=141.61.11.184
 DST=/home/models/141.61.11.192.bak
+SRC1=/home/models/Qwen3-8B
+SRC2=/home/models/Qwen3-32B
+LOG=/tmp/mv_models_192to184.log
+SSHOPT="-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8"
 
 {
   echo "### server: $SERVER host=$(hostname) user=$(whoami)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 验证免密 + 列待搬模型"
+  echo "### 写入：后台 scp 搬 Qwen3-8B/32B -> 184:$DST"
 
   echo
-  echo "===== 1. 免密验证 192->184 ====="
-  ssh -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=accept-new root@$H184 'echo "免密OK $(whoami)@$(hostname)"' 2>&1 | head -3
+  echo "===== 1. 免密硬判定（返回码）====="
+  if ssh $SSHOPT root@$H184 'command -v scp >/dev/null && echo REMOTE_OK' 2>/dev/null | grep -q REMOTE_OK; then
+    echo "免密 OK"
+  else
+    echo "ERROR: 192->184 免密不通，停止（先配密钥）"; exit 5
+  fi
 
   echo
-  echo "===== 2. 192 /home/models 全览 ====="
-  ls -la /home/models 2>/dev/null | head -30
+  echo "===== 2. 源确认 / 目标确认 ====="
+  du -sh "$SRC1" "$SRC2" 2>/dev/null
+  ssh $SSHOPT root@$H184 "mkdir -p '$DST'; ls -ld '$DST'; df -h /home | tail -1" 2>/dev/null | grep -vE 'Authorized|urllib3|warnings.warn'
 
   echo
-  echo "===== 3. 精确匹配 Qwen3-32B / Qwen3-8B ====="
-  for pat in 'Qwen3-32B' 'Qwen3-8B*' 'Qwen3*32B*' 'Qwen3*8B*'; do
-    echo "-- 匹配 $pat --"
-    ls -d /home/models/*${pat}* 2>/dev/null
-  done
+  echo "===== 3. 是否已有残留进程 ====="
+  pgrep -af 'scp .*Qwen3' 2>/dev/null || echo "无残留 scp"
 
   echo
-  echo "===== 4. 这两个模型的真实大小 ====="
-  for p in /home/models/*Qwen3-32B* /home/models/*Qwen3-8B*; do
-    [ -e "$p" ] || continue
-    echo "-- $p --"; du -sh "$p" 2>/dev/null; ls "$p" 2>/dev/null | head -5
-  done
+  echo "===== 4. 后台启动搬迁（setsid 脱离，日志 $LOG）====="
+  : > "$LOG"
+  setsid nohup bash -c "
+    set -e
+    echo \"[start] \$(date '+%F %T')\" >> $LOG
+    scp -r $SSHOPT '$SRC1' root@$H184:'$DST/' >> $LOG 2>&1
+    echo \"[8B done] \$(date '+%F %T')\" >> $LOG
+    scp -r $SSHOPT '$SRC2' root@$H184:'$DST/' >> $LOG 2>&1
+    echo \"[32B done] \$(date '+%F %T')\" >> $LOG
+    echo \"[all done] \$(date '+%F %T')\" >> $LOG
+  " >/dev/null 2>&1 &
+  sleep 3
+  echo "-- 后台 pid --"; pgrep -af 'scp .*Qwen3' | head
+  echo "-- 日志头 --"; cat "$LOG"
 
   echo
-  echo "===== 5. rsync 是否可用（优先用它断点续传）====="
-  command -v rsync 2>/dev/null || echo "192 无 rsync"
-
-  echo
-  echo "===== 6. 184 目标目录 $DST ====="
-  ssh -o BatchMode=yes -o ConnectTimeout=8 root@$H184 "ls -ld $DST 2>/dev/null; df -h /home | tail -1; command -v rsync >/dev/null && echo '184 有 rsync' || echo '184 无 rsync'" 2>&1 | head -6
-
-  echo
-  echo "===== 7. 192 /home/models 所在盘余量 ====="
-  df -h /home/models 2>/dev/null | tail -1
+  echo "===== 5. 进度查询方式（稍后另跑）====="
+  echo "192: tail -5 $LOG ; ps aux | grep -c '[s]cp .*Qwen3'"
+  echo "184: du -sh $DST/Qwen3-*"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
