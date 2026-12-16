@@ -1,0 +1,30 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:21:32Z
+### 只读：查镜像里有没有现成 py3.11 venv
+
+===== 1. 容器内 /opt 全览 =====
+total 20
+drwxr-xr-x. 1 root root 4096 Sep 24 16:40 .
+drwxr-xr-x. 1 root root 4096 Dec 16 15:12 ..
+drwxr-xr-x. 2 root root 4096 Dec 16 15:01 corex-host
+drwxr-xr-x. 1 root root 4096 Sep  8 13:15 pip
+
+===== 2. /opt/corex311 是否存在 =====
+无 /opt/corex311
+-- /opt/python-* --
+-- 系统 python3.11 --
+
+===== 3. 镜像内 python 版本分布 =====
+python3 -> /usr/local/bin/python3 : Python 3.12.11
+python3.12 -> /usr/local/bin/python3.12 : Python 3.12.11
+
+===== 4. 宿主机 /usr/bin/python3.11 =====
+/usr/bin/python3.11
+Python 3.11.6
+-rwxr-xr-x. 1 root root 14536 Aug  3 19:14 /usr/bin/python3.11
+
+===== 5. set_proxy.sh 是否存在 =====
+-rwxr-xr-x. 1 root root 1074 Dec 16 11:25 /home/qch/env/set_proxy.sh
+有代理脚本
+
+### exit: 0
