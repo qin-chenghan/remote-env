@@ -1,47 +1,67 @@
 #!/usr/bin/env bash
+# Agent: 每次覆盖本文件，命令写进下方的标记区间。
+# 本次：**只读**。确认 x86 corex 镜像 corex5-py311 现状（是否还在、可否 save 传出）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+
+D="docker -H unix:///var/run/docker.sock"
+SV="sudo docker -H unix:///var/run/docker.sock"
+
 {
-  echo "### server: $(basename "$DIR")"
+  echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：PGO 前置第二轮（代理/网络/libpython/依赖）"
-  base64 -d > /tmp/pgo2_203.sh <<'B64EOF'
-IyEvdXNyL2Jpbi9lbnYgYmFzaApzZXQgLXVvIHBpcGVmYWlsCkQ9ImRvY2tlciAtSCB1bml4Oi8v
-L3Zhci9ydW4vZG9ja2VyLW9sZC5zb2NrIgpDVD1jb3JleDUtcHkzMTEKZWNobyAiPT09PT0gMS4g
-c2V0X3Byb3h5LnNoIOWGheWuuSA9PT09PSIKY2F0IC9ob21lL3FjaC9lbnYvc2V0X3Byb3h5LnNo
-IDI+L2Rldi9udWxsIHx8IGVjaG8gIuS4jeWtmOWcqCIKZWNobwplY2hvICI9PT09PSAyLiDku6Pn
-kIblvIDlhbPlkI4gcGlwIOaYr+WQpuWPr+eUqCA9PT09PSIKJEQgZXhlYyAkQ1QgYmFzaCAtbGMg
-J3NvdXJjZSAvaG9tZS9xY2gvZW52L3NldF9wcm94eS5zaCAyPi9kZXYvbnVsbDsgZWNobyAicHJv
-eHk9JHtodHRwc19wcm94eTotbm9uZX0iOyB0aW1lb3V0IDIwIHBpcCBkb3dubG9hZCAtLW5vLWRl
-cHMgLWQgL3RtcC9waXBfdGVzdCBzaXggMj4mMSB8IHRhaWwgLTM7IHJtIC1yZiAvdG1wL3BpcF90
-ZXN0JwplY2hvCmVjaG8gIj09PT09IDMuIHB5dGhvbi5vcmcg5piv5ZCm5Y+v6L6+ID09PT09Igok
-RCBleGVjICRDVCBiYXNoIC1sYyAnc291cmNlIC9ob21lL3FjaC9lbnYvc2V0X3Byb3h5LnNoIDI+
-L2Rldi9udWxsOyB0aW1lb3V0IDIwIGN1cmwgLXNJIGh0dHBzOi8vd3d3LnB5dGhvbi5vcmcvZnRw
-L3B5dGhvbi8zLjExLjYvUHl0aG9uLTMuMTEuNi50Z3ogMj4mMSB8IGhlYWQgLTMnCmVjaG8KZWNo
-byAiPT09PT0gNC4gbGlicHl0aG9uIOWunumZheS9jee9riA9PT09PSIKJEQgZXhlYyAkQ1QgYmFz
-aCAtbGMgJ2xzIC1sIC9vcHQvcHl0aG9uLTMuMTEuNi9saWIvbGlicHl0aG9uMy4xMSouc28qIDI+
-L2Rldi9udWxsIHwgaGVhZCAtMzsgZWNobyAiLS0iOyBmaW5kIC9vcHQgLW1heGRlcHRoIDMgLW5h
-bWUgImxpYnB5dGhvbjMuMTEqLnNvKiIgMj4vZGV2L251bGwgfCBoZWFkIC01JwplY2hvCmVjaG8g
-Ij09PT09IDUuIHB5dGhvbi1kZXYg5L6d6LWW5a6M5pW05oCnID09PT09IgokRCBleGVjICRDVCBi
-YXNoIC1sYyAnZm9yIGggaW4gL3Vzci9pbmNsdWRlL29wZW5zc2wvc3NsLmggL3Vzci9pbmNsdWRl
-L3psaWIuaCAvdXNyL2luY2x1ZGUvZmZpLmggL3Vzci9pbmNsdWRlL3JlYWRsaW5lL3JlYWRsaW5l
-LmggL3Vzci9pbmNsdWRlL3NxbGl0ZTMuaCAvdXNyL2luY2x1ZGUvYnpsaWIuaCAvdXNyL2luY2x1
-ZGUvbHptYS5oIC91c3IvaW5jbHVkZS91dWlkL3V1aWQuaDsgZG8gWyAtZiAiJGgiIF0gJiYgZWNo
-byAiT0sgICAkaCIgfHwgZWNobyAiTUlTUyAkaCI7IGRvbmUnCmVjaG8KZWNobyAiPT09PT0gNi4g
-cmVxdWlyZW1lbnRzLnR4dCDooYzmlbDkuI7lhbPplK7ljIUgPT09PT0iCiREIGV4ZWMgJENUIGJh
-c2ggLWxjICd3YyAtbCAvb3B0L2NvcmV4MzExLW1hbmlmZXN0L3JlcXVpcmVtZW50cy50eHQ7IGdy
-ZXAgLUUgIl4odmxsbXx0b3JjaHxpeGZvcm1lcnxudW1weSk9PSIgL29wdC9jb3JleDMxMS1tYW5p
-ZmVzdC9yZXF1aXJlbWVudHMudHh0JwplY2hvCmVjaG8gIj09PT09IDcuIOW9k+WJjSB2ZW52IOaY
-r+WQpuW4piBpbmNsdWRl77yI5aS05paH5Lu277yJPT09PT0iCiREIGV4ZWMgJENUIGJhc2ggLWxj
-ICdscyAvb3B0L2NvcmV4MzExL2luY2x1ZGUvcHl0aG9uMy4xMS9QeXRob24uaCAyPi9kZXYvbnVs
-bCAmJiBlY2hvICJ2ZW52IOaciSBQeXRob24uaCIgfHwgZWNobyAidmVudiDml6AgUHl0aG9uLmgi
-OyBscyAvb3B0L3B5dGhvbi0zLjExLjYvaW5jbHVkZS9weXRob24zLjExL1B5dGhvbi5oIDI+L2Rl
-di9udWxsICYmIGVjaG8gImJhc2Ug5pyJIFB5dGhvbi5oIicK
-B64EOF
-  bash /tmp/pgo2_203.sh
+  echo "### 只读：确认 corex5-py311 x86 镜像"
+
+  echo
+  echo "===== 1. 默认 docker 是否可用（免 sudo / 需 sudo）====="
+  $D info --format 'Root Dir: {{.DockerRootDir}} | Images: {{.Images}} | Containers: {{.Containers}}' 2>&1 | head -3
+  echo "-- 若上面失败，试 sudo --"
+  $SV info --format 'Root Dir: {{.DockerRootDir}} | Images: {{.Images}} | Containers: {{.Containers}}' 2>&1 | head -3
+
+  echo
+  echo "===== 2. 镜像清单（grep corex）====="
+  { $D images --format '{{.Repository}}:{{.Tag}} | {{.ID}} | {{.Size}}' 2>/dev/null || $SV images --format '{{.Repository}}:{{.Tag}} | {{.ID}} | {{.Size}}' 2>/dev/null; } | grep -iE 'corex|REPOSITORY' | head -20
+
+  echo
+  echo "===== 3. corex5-py311 详细（含 RepoTags / Created / Size）====="
+  { $D images --format '{{.Repository}}:{{.Tag}} | {{.ID}} | {{.Size}} | {{.CreatedAt}}' 2>/dev/null || $SV images --format '{{.Repository}}:{{.Tag}} | {{.ID}} | {{.Size}} | {{.CreatedAt}}' 2>/dev/null; } | grep -iE 'py311' | head -20
+
+  echo
+  echo "===== 4. inspect 目标镜像 ====="
+  for IMG in corex5-py311:source-x86-20261105 corex5-py311; do
+    echo "-- $IMG --"
+    $D image inspect "$IMG" --format 'ID={{.Id}}
+RepoDigests={{.RepoDigests}}
+Size={{.Size}} (~{{div .Size 1000000000}}GB)
+Created={{.Created}}' 2>&1 | head -8 || \
+    $SV image inspect "$IMG" --format 'ID={{.Id}}
+Size={{.Size}}
+Created={{.Created}}' 2>&1 | head -8
+  done
+
+  echo
+  echo "===== 5. 其他 docker socket（旧库 corex-old）====="
+  ls -l /var/run/docker*.sock 2>/dev/null
+  for S in /var/run/docker-old.sock /var/run/docker2.sock; do
+    [ -S "$S" ] && { echo "-- $S --"; docker -H "unix://$S" images --format '{{.Repository}}:{{.Tag}} | {{.Size}}' 2>/dev/null | grep -i corex | head; }
+  done
+
+  echo
+  echo "===== 6. 磁盘余量（决定能否 docker save 落盘）====="
+  df -h / /home /data-hdd 2>/dev/null | grep -vE '^tmpfs|^devtmpfs'
+  echo "-- /home/docker 占用 --"
+  du -sh /home/docker 2>/dev/null
+
+  echo
+  echo "===== 7. GPU 设备与驱动 ====="
+  ls /dev/iluvatar* 2>/dev/null | head
+  which ixsmi >/dev/null 2>&1 && ixsmi 2>&1 | grep -E 'BI-V|MiB' | head -8 || echo "ixsmi 不可用"
 } 2>&1 | tee "$OUT"
-printf '\n### exit: %s\n' "${PIPESTATUS[0]}" | tee -a "$OUT"
+
+STATUS=${PIPESTATUS[0]}
+printf '\n### exit: %s\n' "$STATUS" | tee -a "$OUT"
 echo "结果已写入: $OUT"
