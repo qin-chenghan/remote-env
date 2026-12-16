@@ -1,0 +1,48 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:07:03Z
+### 只读：install 进度
+
+===== 1. 进程（看阶段：apt/configure/make/pip/verify）=====
+    259       29:54 Ss   bash -lc      export PIP_INDEX_URL=https://pypi.org/simple     export PIP_TRUSTED_HOST=pypi.org     source /home/qch/env/set_proxy.sh     echo '[start] '$(date '+%F %T')' step1: install_in_container' >> /home/qch/env/install_corex311.log     bash /mnt/corex311-bundle/install_in_container.sh >> /home/qch/env/install_corex311.log 2>&1     echo '[done] rc='$?' '$(date '+%F %T') >> /home/qch/env/install_corex311.log   
+    271       29:53 S    bash /mnt/corex311-bundle/install_in_container.sh
+  18159       16:27 S    /opt/corex311/bin/python -m pip -q install --only-binary=:all: --find-links /mnt/corex311-bundle/vendor --requirement /mnt/corex311-bundle/requirements.txt
+
+===== 2. 日志尾 =====
+changing mode of /opt/python-3.11.6/bin/pydoc3.11 to 755
+rm /opt/python-3.11.6/lib/python3.11/lib-dynload/_sysconfigdata__linux_x86_64-linux-gnu.py
+rm -r /opt/python-3.11.6/lib/python3.11/lib-dynload/__pycache__
+Creating directory /opt/python-3.11.6/share/man
+Creating directory /opt/python-3.11.6/share/man/man1
+/usr/bin/install -c -m 644 ./Misc/python.man \
+	/opt/python-3.11.6/share/man/man1/python3.11.1
+if test "xinstall" != "xno"  ; then \
+	case install in \
+		upgrade) ensurepip="--altinstall --upgrade" ;; \
+		install|*) ensurepip="--altinstall" ;; \
+	esac; \
+	LD_LIBRARY_PATH=/opt/build-python311.t60RAZ/Python-3.11.6:/opt/corex-host:/usr/local/corex/lib64:/usr/local/openmpi/lib:/usr/local/lib ./python -E -m ensurepip \
+		$ensurepip --root=/ ; \
+fi
+Looking in links: /tmp/tmpej8o_jra
+Processing /tmp/tmpej8o_jra/setuptools-65.5.0-py3-none-any.whl
+Processing /tmp/tmpej8o_jra/pip-23.2.1-py3-none-any.whl
+Installing collected packages: setuptools, pip
+  WARNING: The script pip3.11 is installed in '/opt/python-3.11.6/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed pip-23.2.1 setuptools-65.5.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+Installing the 14 bundled vendor wheels.
+Resolving the pinned ordinary dependencies from the configured pip index.
+
+===== 3. 阶段标志 =====
+drwxr-xr-x. 5 root root 4096 Dec 16 15:50 /opt/corex311
+drwxr-xr-x. 6 root root 4096 Dec 16 15:50 /opt/python-3.11.6
+activate
+activate.csh
+activate.fish
+Activate.ps1
+ixllm
+
+===== 4. 是否完成（日志是否有 done/rc）=====
+
+### exit: 0
