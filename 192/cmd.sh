@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。续跑进度量化：line 号 / 已下载包数 / 缓存大小。
+# 本次：**写入(docker commit)**。验证 py3.11 venv 能用 → commit 成持久镜像。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,36 +8,33 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
-L=/home/qch/env/resume_corex311.log
+NEWIMG=corex5-py311:py3116-env-x86-20261105
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：续跑进度(量化)"
+  echo "### 写入：验证 venv + docker commit 持久化"
 
   echo
-  echo "===== 1. 进度一行看 ====="
+  echo "===== 1. 验证 py3.11 venv ====="
   docker exec "$CT" bash -lc '
-    L=/home/qch/env/resume_corex311.log
-    echo "进程: $(pgrep -f "pip install.*requirements" >/dev/null && echo RUNNING || echo STOPPED)"
-    echo "requirements 行号(最大): $(grep -oP "requirements.txt \(line \K[0-9]+" $L 2>/dev/null | sort -n | tail -1) / 180"
-    echo "已 Collecting 包数: $(grep -c "^Collecting " $L 2>/dev/null)"
-    echo "已下载完包数: $(grep -c "^  Downloading " $L 2>/dev/null)"
-    echo "dist-info 数: $(ls -d /opt/corex311/lib/python3.11/site-packages/*.dist-info 2>/dev/null | wc -l)"
-    echo "日志最后修改: $(date -r $L +%T 2>/dev/null)  现在: $(date +%T)"
-  '
+    source /opt/corex311/bin/activate
+    echo "python: $(python -V 2>&1)"
+    python -c "import torch; print(\"torch \"+torch.__version__); print(\"device_count=\"+str(torch.cuda.device_count())); print(\"avail=\"+str(torch.cuda.is_available()))" 2>&1 | head -6
+    python -c "import vllm; print(\"vllm \"+vllm.__version__)" 2>&1 | head -3
+    python -c "import ixformer; print(\"ixformer ok\")" 2>&1 | head -3
+  ' 2>&1 | head -20
 
   echo
-  echo "===== 2. 阶段标志 ====="
-  docker exec "$CT" bash -lc "grep -nE '\[resume|Installing collected|Successfully installed|pip check|verification|resume done|ERROR|Traceback' $L 2>/dev/null | tail -8"
+  echo "===== 2. docker commit 成持久镜像（含 /opt/corex311）====="
+  docker commit "$CT" "$NEWIMG" 2>&1 | tail -2
+  echo "-- 新镜像 --"
+  docker images --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' | grep py3116-env
 
   echo
-  echo "===== 3. 日志真正尾部（压缩掉 \r 进度条）====="
-  docker exec "$CT" bash -lc "tail -c 4000 $L 2>/dev/null | tr '\r' '\n' | grep -vE '^\s*$' | tail -7"
-
-  echo
-  echo "===== 4. 产物 ====="
-  docker exec "$CT" bash -lc "ls -l /opt/corex311/corex311-cpu-verification.json /opt/corex311-manifest 2>/dev/null"
+  echo "===== 3. 说明后续如何用（重建容器时用新镜像）====="
+  echo "容器当前还是运行中的 corex5-py311（基于 source-x86 镜像 + commit 内容现在也在新镜像里）"
+  echo "以后重建容器用 $NEWIMG 即可带 /opt/corex311"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
