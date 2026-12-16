@@ -1,44 +1,36 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。测 192->203 通道；并看 activation 里 MODEL_PATH 问题（之前那轮还没跑）。
+# 本次：**写入**。更新 base 脚本（MODEL_PATH 硬设）+ dry-run 复核；并接收 x86 liblitehost.so（若已 scp 到 /home/qch/env）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-H203=141.61.11.203
 D=/home/qch/scripts/litehost_perf
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：192->203 通道 + activation MODEL_PATH"
+  echo "### 写入：更新 base 脚本(MODEL_PATH 硬设) + 装 x86 liblitehost.so"
 
   echo
-  echo "===== 1. 192->203 通道 ====="
-  timeout 5 bash -c 'cat < /dev/null > /dev/tcp/141.61.11.203/22' 2>&1 && echo "203:22 可达" || echo "203:22 不可达"
-  echo "-- 能否免密 ssh 203 --"
-  timeout 6 ssh -o BatchMode=yes -o StrictHostKeyChecking=no root@$H203 'echo 免密OK' 2>&1 | head -3
+  echo "===== 1. 部署更新后的 base 脚本 ====="
+  cp -f "$DIR/vllmBench_lite_base.sh" "$D/vllmBench_lite_base.sh"
+  chmod +x "$D/vllmBench_lite_base.sh"
+  grep -nE '^MODEL_PATH=' "$D/vllmBench_lite_base.sh"
+  echo "-- 确认无优化点字样 --"
+  grep -nE 'HOST_PATH|MIMALLOC|PLUGINS|VLLM_HOST_OPT|VLLM_PREFILL_FUSE|VLLM_FUSE_|HUGE_ROOT|HUGE_LIBS|hugetext' "$D/vllmBench_lite_base.sh" || echo "无优化点字样（干净）"
 
   echo
-  echo "===== 2. 容器 activation 里的 MODEL_PATH ====="
-  docker exec corex5-py311 bash -lc 'echo "MODEL_PATH=${MODEL_PATH:-未设}"'
-  echo "-- /root/.bashrc activation 段（95-135）--"
-  docker exec corex5-py311 bash -lc "sed -n '95,140p' /root/.bashrc"
-  echo "-- 找 MODEL_PATH 写入处 --"
-  docker exec corex5-py311 bash -lc "grep -rn 'MODEL_PATH' /opt/corex311/bin/activate /etc/profile.d/ /etc/environment 2>/dev/null | head"
-  echo "-- /etc/environment (宿主) --"
-  cat /etc/environment 2>/dev/null | head
-  echo "-- 宿主 MODEL_PATH env --"
-  echo "MODEL_PATH=${MODEL_PATH:-未设}"
+  echo "===== 2. 计划：x86 liblitehost.so 是否已到 ====="
+  ls -l /home/qch/env/liblitehost.so 2>/dev/null && file /home/qch/env/liblitehost.so 2>/dev/null || echo "还没收到 /home/qch/env/liblitehost.so（等你从 203 scp）"
+  echo "-- 当前 $D/liblitehost.so 架构 --"
+  file "$D/liblitehost.so" 2>/dev/null
 
   echo
-  echo "===== 3. build_corex.py 用法 + Makefile ====="
-  cat "$D/Makefile" 2>/dev/null
-  head -40 "$D/build_corex.py" 2>/dev/null
-  echo "-- main --"
-  grep -nE 'argparse|add_argument|def main|__main__' "$D/build_corex.py" 2>/dev/null | head -12
+  echo "===== 3. dry-run base 脚本（容器内）====="
+  docker exec corex5-py311 bash -lc "cd $D && HOST_DRY_RUN=1 TEST_ID=dryrun_base2 bash ./vllmBench_lite_base.sh" 2>&1 | tail -8
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}

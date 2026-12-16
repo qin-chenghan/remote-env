@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-MODEL_PATH="${MODEL_PATH:-/home/models/Qwen3-32B-W8A8}"
+MODEL_PATH="/home/models/Qwen3-32B-W8A8"
 TEST_ID="${TEST_ID:-base_$(date +%Y%m%d_%H%M%S)}"
 PREFIX="${PREFIX:-/opt/corex311}"
 PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
