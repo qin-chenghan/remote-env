@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。看 /home/z30059427/corex5-py311-x86_64-20261105 全貌（vendor wheel 清单 + requirements + 是否有现成 venv）。
+# 本次：**只读**。读 bundle 的 README + install_in_container.sh + deploy_x86.py 用法，确定 192 怎么跑。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -12,29 +12,27 @@ B=/home/z30059427/corex5-py311-x86_64-20261105
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：corex5-py311-x86_64 bundle 全貌"
+  echo "### 只读：bundle 使用说明"
 
   echo
-  echo "===== 1. 顶层 ====="
-  ls -la "$B" 2>/dev/null
-  echo "-- 各子项大小 --"; du -sh "$B"/* 2>/dev/null | sort -h
+  echo "===== README.md ====="
+  cat "$B/README.md" 2>/dev/null
 
   echo
-  echo "===== 2. vendor 下 wheel 清单 ====="
-  ls -la "$B/vendor" 2>/dev/null | grep -iE '\.whl' | awk '{print $5, $9}' | sort -h | tail -40
-  echo "-- wheel 总数 --"; ls "$B/vendor"/*.whl 2>/dev/null | wc -l
+  echo "===== install_in_container.sh ====="
+  cat "$B/install_in_container.sh" 2>/dev/null
 
   echo
-  echo "===== 3. requirements.txt 内容 ====="
-  cat "$B/requirements.txt" 2>/dev/null | head -60
+  echo "===== deploy_x86.py 头部（用法/docstring/参数）====="
+  head -60 "$B/deploy_x86.py" 2>/dev/null
 
   echo
-  echo "===== 4. 是否有现成 /opt/corex311 或 python311 (bundle 里) ====="
-  ls -ld "$B"/python* "$B"/corex311* "$B"/*.tar* 2>/dev/null | head
+  echo "===== verify_corex311.py 头部 ====="
+  head -30 "$B/verify_corex311.py" 2>/dev/null
 
   echo
-  echo "===== 5. bundle 大小（决定 scp 量）====="
-  du -sh "$B" 2>/dev/null
+  echo "===== configure_activation.py 头部 ====="
+  head -25 "$B/configure_activation.py" 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
