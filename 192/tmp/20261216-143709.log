@@ -1,0 +1,30 @@
+### server: 192 host=localhost.localdomain user=root
+### time:   2026-12-16T06:37:09Z
+### 写入：后台 scp 搬 Qwen3-8B/32B -> 184:/home/models/141.61.11.192.bak
+
+===== 1. 免密硬判定（返回码）=====
+免密 OK
+
+===== 2. 源确认 / 目标确认 =====
+16G	/home/models/Qwen3-8B
+62G	/home/models/Qwen3-32B
+drwxr-xr-x. 2 root root 4096 Dec 16 13:46 /home/models/141.61.11.192.bak
+/dev/nvme0n1p6  6.9T  4.1T  2.5T  62% /home
+
+===== 3. 是否已有残留进程 =====
+无残留 scp
+
+===== 4. 后台启动搬迁（setsid 脱离，日志 /tmp/mv_models_192to184.log）=====
+-- 后台 pid --
+157094 bash -c      set -e     echo "[start] $(date '+%F %T')" >> /tmp/mv_models_192to184.log     scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 '/home/models/Qwen3-8B' root@141.61.11.184:'/home/models/141.61.11.192.bak/' >> /tmp/mv_models_192to184.log 2>&1     echo "[8B done] $(date '+%F %T')" >> /tmp/mv_models_192to184.log     scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 '/home/models/Qwen3-32B' root@141.61.11.184:'/home/models/141.61.11.192.bak/' >> /tmp/mv_models_192to184.log 2>&1     echo "[32B done] $(date '+%F %T')" >> /tmp/mv_models_192to184.log     echo "[all done] $(date '+%F %T')" >> /tmp/mv_models_192to184.log   
+157097 scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 /home/models/Qwen3-8B root@141.61.11.184:/home/models/141.61.11.192.bak/
+-- 日志头 --
+[start] 2026-12-16 14:37:12
+
+Authorized users only. All activities may be monitored and reported.
+
+===== 5. 进度查询方式（稍后另跑）=====
+192: tail -5 /tmp/mv_models_192to184.log ; ps aux | grep -c '[s]cp .*Qwen3'
+184: du -sh /home/models/141.61.11.192.bak/Qwen3-*
+
+### exit: 0
