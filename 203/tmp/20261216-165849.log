@@ -1,0 +1,83 @@
+### server: 203 host=localhost.localdomain arch=x86_64
+### time:   2026-12-16T08:58:49Z
+### 只读：203 找 x86 liblitehost.so
+
+===== 1. 全盘找 liblitehost.so =====
+/home/qch/transfer/litehost_perf/liblitehost.so
+/home/qch/scripts/litehost_perf/liblitehost.so
+/home/qch/tools/remote-env/litehost_toolkit/liblitehost.so
+/home/z00992651/litehost_perf/liblitehost.so
+/home/z30059427/litehost_perf/liblitehost.so
+
+===== 2. 逐一看架构 =====
+-- /home/qch/transfer/litehost_perf/liblitehost.so --
+/home/qch/transfer/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=956eb042d42b3361b0cdbed40e43238eb9714d7d, not stripped
+-rw-r--r--. 1 root root 72152 Oct 23 16:34 /home/qch/transfer/litehost_perf/liblitehost.so
+-- /home/qch/scripts/litehost_perf/liblitehost.so --
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+-rwxr-xr-x. 1 root root 22440 Oct 27 11:46 /home/qch/scripts/litehost_perf/liblitehost.so
+-- /home/qch/tools/remote-env/litehost_toolkit/liblitehost.so --
+/home/qch/tools/remote-env/litehost_toolkit/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=956eb042d42b3361b0cdbed40e43238eb9714d7d, not stripped
+-rwxr-xr-x. 1 root root 72152 Nov 23 11:15 /home/qch/tools/remote-env/litehost_toolkit/liblitehost.so
+-- /home/z00992651/litehost_perf/liblitehost.so --
+/home/z00992651/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+-rwxr-xr-x. 1 root root 22440 Dec 14 15:17 /home/z00992651/litehost_perf/liblitehost.so
+-- /home/z30059427/litehost_perf/liblitehost.so --
+/home/z30059427/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+-rwxr-xr-x. 1 root root 22440 Oct 22 11:28 /home/z30059427/litehost_perf/liblitehost.so
+
+===== 3. 找 litehost_perf 目录（含 lhctl.py / vllmBench_lite.sh）=====
+/home/qch/transfer/litehost_perf/lhctl.py
+/home/qch/scripts/litehost_perf/lhctl.py
+/home/qch/tools/remote-env/litehost_toolkit/lhctl.py
+/home/z00992651/litehost_perf/lhctl.py
+/home/z30059427/litehost_perf/lhctl.py
+/home/qch/9case/vllmBench/vllmBase_9case_20261125_173151/litehost
+/home/qch/transfer/litehost_perf
+/home/qch/scripts/litehost_perf
+/home/qch/tools/remote-env/litehost_toolkit
+/home/qch/1125analysis/vllm_base/litehost
+/home/qch/opt203/runs/base/litehost
+/home/qch/opt203/runs/opt/litehost
+/home/z00992651/vllmBench/litehost_gap_20261214_153453
+/home/z00992651/vllmBench/litehost_gap_20261214_153453/litehost
+/home/z00992651/vllmBench/litehost_20261214_165851
+/home/z00992651/vllmBench/litehost_20261214_165851/litehost
+/home/z00992651/vllmBench/litehost_20261215_141951
+/home/z00992651/vllmBench/litehost_20261215_141951/litehost
+/home/z00992651/vllmBench/litehost_20261214_164051
+/home/z00992651/vllmBench/litehost_20261214_164051/litehost
+
+===== 4. ls 提到的目录 =====
+-- /home/qch/scripts/litehost_perf --
+-rw-r--r--.  1 root root  7600 Oct 27 11:46 lhctl.py
+-rw-------.  1 root root   743 Oct 27 11:46 liblitehost.build.json
+-rw-r--r--.  1 root root 43580 Oct 13 18:52 liblitehost.build.log
+-rw-r--r--.  1 root root   978 Oct 27 11:46 liblitehost.exports.txt
+-rwxr-xr-x.  1 root root 22440 Oct 27 11:46 liblitehost.so
+-rw-r--r--.  1 root root  4598 Oct 27 11:46 liblitehost.wrappers.cpp
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+-- /home/qch/transfer/litehost_perf --
+-rw-r--r--. 1 root root  7600 Oct 23 16:34 lhctl.py
+-rw-r--r--. 1 root root   671 Oct 23 16:34 liblitehost.build.json
+-rw-r--r--. 1 root root 43580 Oct 23 16:34 liblitehost.build.log
+-rw-r--r--. 1 root root   854 Oct 23 16:34 liblitehost.exports.txt
+-rw-r--r--. 1 root root 72152 Oct 23 16:34 liblitehost.so
+-rw-r--r--. 1 root root     0 Oct 23 16:34 liblitehost.wrappers.cpp
+/home/qch/transfer/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=956eb042d42b3361b0cdbed40e43238eb9714d7d, not stripped
+-- /home/z30059427/litehost_perf --
+-rw-r--r--.  1 root root  7600 Oct 15 18:07 lhctl.py
+-rw-------.  1 root root   743 Oct 22 11:28 liblitehost.build.json
+-rw-r--r--.  1 root root     0 Dec 11 17:46 liblitehost.build.log
+-rw-r--r--.  1 root root   978 Oct 22 11:28 liblitehost.exports.txt
+-rwxr-xr-x.  1 root root 22440 Oct 22 11:28 liblitehost.so
+-rw-r--r--.  1 root root  4598 Oct 22 11:28 liblitehost.wrappers.cpp
+/home/z30059427/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+
+===== 5. 找 x86 的 liblitehost 其它副本（不叫.so 也算）=====
+/home/qch/scripts/litehost_perf/litehost.c
+/home/qch/tools/remote-env/litehost_toolkit/litehost.c
+/home/z00992651/litehost_perf/litehost.c
+/home/z30059427/litehost_perf/litehost.c
+
+### exit: 0
