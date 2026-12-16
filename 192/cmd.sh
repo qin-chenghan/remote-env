@@ -25,7 +25,7 @@ L=/tmp/cx-drv-install.log
   echo
   echo "===== 2. 安装：yes | run --without-vgpu --disable-itrfs ====="
   : > "$L"
-  yes | bash "$RUN" --without-vgpu --disable-itrfs --tmpdir=/tmp 2>&1 | tee "$L" | tail -50
+  yes | bash "$RUN" --without-vgpu --disable-itrfs 2>&1 | tee "$L" | tail -50
   rc=${PIPESTATUS[1]}
   echo "installer exit=$rc"
 
