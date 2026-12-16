@@ -1,0 +1,246 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:52:52Z
+### 只读：多流/buffer size 有效性 + 绑核 NUMA
+
+===== 1. 多流：itr_multi_compute_engine 当前值 =====
+1
+-- 所有 iluvatar 模块参数 --
+ecc_reserve_en
+itr_adjust_aip_pte_size
+itr_cp_hung_timeout_ms
+itr_disable_codec
+itr_disable_dynamic_dma_remap
+itr_disable_fixed_map
+itr_disable_kthread_affinity
+itr_disable_probe_warmreset
+itr_disable_pte_prefetch
+itr_disable_wc
+itr_dis_ipf_wc
+itr_enable_vmm_va
+itr_enhance_tlb_inval
+itr_fw_timeout
+itr_jpu_event_mode
+itr_limit_perf
+itr_multi_compute_engine
+itr_p2p_disable_link_port
+itr_p2p_disable_switch_port
+itr_pgt_engine
+-- 各参数值（挑相关）--
+itr_multi_compute_engine=1
+-- dmesg 里 multi engine 相关 --
+dmesg 无相关
+
+===== 2. buffer size：driver 是否读 UMD_MAXCOMMANDBUFFER* =====
+-- /usr/local/corex-5.0.0/lib64/libcuda.so.1 --
+IXUMD_MAX_LIMIT_REACHED
+UMD_MAXCOMMANDBUFFERNUMBER
+UMD_MAXCOMMANDBUFFERSIZE
+
+===== 3. 多流/buffer env 是否会被容器/宿主的 vLLM 进程继承 =====
+（静态检查：这两项在 32 脚本里是服务端 env，看宿 env/默认）
+UMD_MAXCOMMANDBUFFERNUMBER(host env)=未设
+UMD_MAXCOMMANDBUFFERSIZE(host env)=未设
+-- 容器 corex5-py311 里的 env --
+UMD_MAXCOMMANDBUFFERNUMBER=256
+UMD_MAXCOMMANDBUFFERSIZE=16384
+
+===== 4. 绑核：CPU 拓扑（socket/NUMA/兄弟线程）=====
+-- lscpu -e 摘要（前 8 + 后 8 行）--
+CPU NODE SOCKET CORE ONLINE
+  0    0      0    0    yes
+  1    0      0    1    yes
+  2    0      0    2    yes
+  3    0      0    3    yes
+  4    0      0    4    yes
+248    1      1  120    yes
+249    1      1  121    yes
+250    1      1  122    yes
+251    1      1  123    yes
+252    1      1  124    yes
+253    1      1  125    yes
+254    1      1  126    yes
+255    1      1  127    yes
+-- node1 的 CPU 列表（GPU 在 node1）--
+64-127,192-238,240-255
+-- 每核的 sibling（看是否 SMT 兄弟对）--
+cpu64 siblings=64,192
+cpu65 siblings=65,193
+cpu192 siblings=64,192
+cpu193 siblings=65,193
+cpu238 siblings=110,238
+cpu240 siblings=112,240
+cpu255 siblings=127,255
+-- 4 卡 NUMA --
+0000:85:00.0 numa=1
+0000:88:00.0 numa=1
+0000:e5:00.0 numa=1
+0000:e8:00.0 numa=1
+-- 当前是否有 CPU 被其它进程占用（top 5 %CPU）--
+208 13.3 node
+  2  1.3 dockerd
+210  1.1 node
+ 48  0.3 sshd
+222  0.2 containerd
+209  0.1 node
+-- loadavg --
+0.22 0.16 0.24 1/2751 274943
+
+===== 5. litehost_perf 位置 + performance-env.sh（原版常态配置）=====
+drwxr-xr-x. 6 root root 4096 Oct 20 13:46 /home/qch/env/litehost_perf
+-- /home/qch/env/litehost_perf/performance-env.sh --
+#!/bin/bash
+# Source before starting Python and every worker. Default: OPT-7 enabled.
+CX_SPIKE_ARM=${CX_SPIKE_ARM:-jit_opt7_on}
+case "$CX_SPIKE_ARM" in
+  stock|evaluator|jit_opt7_off|jit_opt7_on) ;;
+  *) printf "Invalid CX_SPIKE_ARM: %s\n" "$CX_SPIKE_ARM" >&2; return 2 2>/dev/null || exit 2 ;;
+esac
+export CX_SPIKE_ARM
+while IFS= read -r cx_spike_name; do
+  case "$cx_spike_name" in CINDERX_*|PYTHONJIT*|SPIKE_*|JIT_*) unset "$cx_spike_name" ;; esac
+done < <(compgen -e)
+unset cx_spike_name AUTO_JIT PYTHONMALLOC
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+if [[ "$CX_SPIKE_ARM" == stock ]]; then
+  export CINDERX_PLUGIN_ENABLE=0 CINDERX_EVAL_MODE=stock CINDERX_JIT_MODE=off
+  export PYTHONHASHSEED=0 PYTHONNOUSERSITE=1
+elif [[ "$CX_SPIKE_ARM" == evaluator ]]; then
+  # Plugin loaded and frame evaluator installed, but nothing is compiled.
+  # Isolates the fixed cost of taking over the eval loop from the cost of
+  # running JIT code. No SPIKE_* flags: they only steer the compiler.
+  export CINDERX_PLUGIN_ENABLE=1 CINDERX_EVAL_MODE=cinder CINDERX_JIT_MODE=off
+  export CINDERX_OSR_ENABLED=0
+  export PYTHONHASHSEED=0 PYTHONNOUSERSITE=1
+else
+  export CINDERX_EVAL_MODE=cinder
+  export CINDERX_JIT_MODE=execute
+  export CINDERX_OSR_ENABLED=0
+  export CINDERX_PLUGIN_ENABLE=1
+  export MKL_NUM_THREADS=1
+  export NUMEXPR_NUM_THREADS=1
+  export OMP_NUM_THREADS=1
+  export OPENBLAS_NUM_THREADS=1
+  export PYTHONHASHSEED=0
+  export PYTHONJITAUTO=2
+  export PYTHONJITGENERATOR=1
+  export PYTHONNOUSERSITE=1
+  export SPIKE_ARRIDX=1
+  export SPIKE_ARRTC=1
+  export SPIKE_ATTRDICT=1
+  export SPIKE_ATTRINLINE=1
+  export SPIKE_BINTYPED=1
+  export SPIKE_BIPIN=1
+  export SPIKE_BOXDIRECT=1
+  export SPIKE_CALLBYCODE=1
+  export SPIKE_CALLDIRECT=1
+  export SPIKE_CALLFAST=1
+  export SPIKE_CALLSLIM=1
+  export SPIKE_CLSATTR=1
+  export SPIKE_CMPJUMP=1
+  export SPIKE_CMPTYPED=1
+  export SPIKE_COLDSINK=1
+  export SPIKE_CTOR=1
+  export SPIKE_CTORDIRECT=1
+  export SPIKE_DEFPIN=1
+  export SPIKE_DELATTR=1
+  export SPIKE_DEOPTSINK=1
+  export SPIKE_DESPEC=1
+  export SPIKE_DICTGET311=1
+  export SPIKE_DICTHINT=1
+  export SPIKE_DICTSUB=1
+  export SPIKE_DIRECTENTRY=1
+  export SPIKE_EARLYQUICKEN=8
+  export SPIKE_ENTRYCACHE=1
+  export SPIKE_EXCHANDLER=1
+  export SPIKE_FCMP=1
+  export SPIKE_FLOATFL=1
+  export SPIKE_FLOATFLASM=1
+  export SPIKE_FLOATSPEC=1
+  export SPIKE_FORKGRACE=1
+  export SPIKE_FRAMENOREF=1
+  export SPIKE_FRAMEPHI=1
+  export SPIKE_GENAUTO=1
+  export SPIKE_GENCLOSE=1
+  export SPIKE_GENCREATE=1
+  export SPIKE_GENDIRECT=1
+  export SPIKE_GENFAST=1
+  export SPIKE_GENLIFE=1
+  export SPIKE_GENPOOL=1
+  export SPIKE_GENPROTO=1
+  export SPIKE_GENRESUME=1
+  export SPIKE_GENYF=1
+  export SPIKE_GENYFASM=1
+  export SPIKE_GENYFWALK=1
+  export SPIKE_GETATTRDFL=1
+  export SPIKE_GLOBALINLINE=1
+  export SPIKE_GLOBALMOD=1
+  export SPIKE_GRACEMS=100
+  export SPIKE_HINTSTORE=1
+  export SPIKE_HIRCSE=1
+  export SPIKE_ICINLINE=1
+  export SPIKE_IMPORTCOUNT=1
+  export SPIKE_IMPORTFROM=1
+  export SPIKE_IMPORTNAME=1
+  export SPIKE_INLINEFRAME=1
+  export SPIKE_INLINEFRAMECELL=1
+  export SPIKE_INT64ARITH=1
+  export SPIKE_INTACC=1
+  export SPIKE_INTBITSPEC=1
+  export SPIKE_IPTYPED=1
+  export SPIKE_ISINSTCACHE=1
+  export SPIKE_ISINSTFAST=1
+  export SPIKE_ISINSTGEN=1
+  export SPIKE_ISINSTINLINE=1
+  export SPIKE_ITERINLINE=1
+  export SPIKE_IVINLINE=1
+  export SPIKE_KINDDEMOTE=1
+  export SPIKE_KWONLYFAST=1
+  export SPIKE_KWSTATIC=1
+  export SPIKE_LACVARASM=1
+  export SPIKE_LACVARPEEK=1
+  export SPIKE_LADESCRASM=1
+  export SPIKE_LMMAT=1
+  export SPIKE_LMMEGAWB=1
+  export SPIKE_LMPEEKASM=1
+  export SPIKE_LMPIN=1
+  export SPIKE_LONGSPEC=1
+  export SPIKE_MEGACACHE=1
+  export SPIKE_METHODPEEK=1
+  export SPIKE_MOREOPS=1
+  export SPIKE_MORTAL311=1
+  export SPIKE_NOFDC=1
+  export SPIKE_NOFRAMELOCAL=1
+  export SPIKE_NOGENOBSERVE=1
+  export SPIKE_NOINSTR=1
+  export SPIKE_NOTFAST=1
+  export SPIKE_NOTRACECHECK=1
+  export SPIKE_PHIUNBOX=1
+  export SPIKE_PHIUNBOXF=1
+  export SPIKE_RANGEITER=1
+  export SPIKE_RCBFAST=1
+  export SPIKE_ROIBYCODE=1
+  export SPIKE_ROIEXC=1
+  export SPIKE_ROIGATE=1
+  export SPIKE_SELCC=1
+  export SPIKE_SLICEFAST=1
+  export SPIKE_SLOTS=1
+  export SPIKE_SPLITMAT=1
+  export SPIKE_STRCHR=1
+  export SPIKE_STRLITEQ=1
+  export SPIKE_STRSPEC=1
+  export SPIKE_STRSUB=1
+  export SPIKE_SUBSCR=1
+  export SPIKE_SUPERCACHE=1
+  export SPIKE_SUPERGLOBAL=1
+  export SPIKE_TMRECV=1
+  export SPIKE_TRDESCR=1
+  export SPIKE_TRUTHY=1
+  export SPIKE_TSTATEDIRECT=1
+  export SPIKE_TYPERECV=1
+  export SPIKE_UEQ=1
+  export SPIKE_VARARGSFAST=1
+  export SPIKE_VCDIRECT=1
+  if [[ "$CX_SPIKE_ARM" == jit_opt7_off ]]; then export SPIKE_DICTGET311=0; fi
+fi
+
+### exit: 0
