@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:37:09Z
+### 写入：容器内建 py3.11 venv（install_in_container.sh）
+
+===== 1. 容器内准备 =====
+0
+x86_64
+drwxr-xr-x. 2 root root 4096 Jul 14  2025 /mnt
+/home/qch/env/corex5-py311-x86_64-20261105
+
+===== 2. 软链 /mnt/corex311-bundle -> bundle =====
+lrwxrwxrwx. 1 root root 42 Dec 16 15:37 /mnt/corex311-bundle -> /home/qch/env/corex5-py311-x86_64-20261105
+
+===== 3. 改 pip index 用 pypi（aliyun 经代理不通）=====
+
+===== 4. 后台跑 install_in_container.sh（带代理 + pypi 源）=====
+-- 容器内进程 --
+259 bash -lc      export PIP_INDEX_URL=https://pypi.org/simple     export PIP_TRUSTED_HOST=pypi.org     source /home/qch/env/set_proxy.sh     echo '[start] '$(date '+%F %T')' step1: install_in_container' >> /home/qch/env/install_corex311.log     bash /mnt/corex311-bundle/install_in_container.sh >> /home/qch/env/install_corex311.log 2>&1     echo '[done] rc='$?' '$(date '+%F %T') >> /home/qch/env/install_corex311.log   
+271 bash /mnt/corex311-bundle/install_in_container.sh
+378 bash -lc pgrep -af 'install_in_container|configure|make|pip' | head
+-- 日志头 --
+[start] 2026-12-16 15:37:09 step1: install_in_container
+/mnt/corex311-bundle/Python-3.11.6.tar.xz: OK
+Installing missing Ubuntu build dependencies (5 packages).
+
+===== 5. 查询方式 =====
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/env/install_corex311.log'  （宿主也挂 /home，日志在容器 /tmp 不持久，下次脚本会再打 tail）
+
+### exit: 0
