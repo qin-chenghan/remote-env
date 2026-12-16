@@ -1,0 +1,77 @@
+### server: 192 host=localhost.localdomain kernel=6.6.0-145.3.22.153.oe2403sp3.x86_64
+### time:   2026-12-16T06:57:13Z
+### 只读：抓 help + 解包看非交互参数
+
+===== 1. 完整 help（全部）=====
+Corex Driver Installer.
+Usage: [COMMAND] [OPTIONS] ...
+
+Options:
+  --kernel-source-path=<KERNEL_SOURCE_PATH>
+    Set <KERNEL_SOURCE_PATH> as the driver installation to use <path> as the kernel source directory when building the Corex kernel module. Required for systems where the kernel source is installed to a non-standard location.
+
+  --disable-dkms
+    DKMS infrastructure can automatically build a new kernel module when changing kernels. this option will bypass DKMS detect and disable use of it.
+
+  --no-systemd
+    Disable the use of 'systemd' when installing drivers (default: false).
+    
+  --with-vgpu
+    Build driver with VGPU support (default: true").
+
+  --without-vgpu
+    Build driver without VGPU support (default: false").
+
+  --disable-itrfs
+    Not compiling and installing itrfs (default: false).
+
+  --disable-itr-peer-mem-drv
+    Not compiling and installing itr_peer_mem_drv (default: false).
+
+  --add-modprobe-parameter=<MODPROBE_PARAMETER>
+    Add parameters for modprobe *.ko, <MODPROBE_PARAMETER> is a string that will be added to the modprobe command line, Specify multiple parameters separated by spaces.
+
+  --add-build-parameter=<BUILD_PARAMETER>
+    Add parameters for building IluvatarCorex Driver source code, <BUILD_PARAMETER> is a string that will be added to the build command line, Specify multiple parameters separated by spaces.
+
+  --install-path=<INSTALL_PATH>
+    Install the Corex Driver to the <INSTALL_PATH> directory. If this flag is not provided, the default path of <default_installpath> is used.
+
+  --module-signing-secret-key=<MODULE_SIGNING_SECRET_KEY>
+    Specify a path to a private key to use for signing the kernel module. The corresponding public key must also be provided.
+
+  --module-signing-public-key=<MODULE_SIGNING_PUBLIC_KEY>
+    Specify a path to a public key to use for verifying the signature of the kernel module. The corresponding private key must also be provided.
+
+Extras:
+  --tmpdir=<path>
+    Performs any temporary actions within <path> instead of /tmp. Useful in cases where /tmp cannot be used (doesn't exist, is full, is mounted with 'noexec', etc.).
+
+  --help
+    Prints this help message.
+
+
+===== 2. noexec 解包 =====
+Creating directory /tmp/cx-drv-ext
+Verifying archive integrity...     0%    46%    93%  100%   All good.
+Uncompressing Corex Driver     0%    46%    93%  100%  
+-- 解包结构 --
+total 1228
+drwxr-xr-x.  7 root root     220 Sep  3 00:53 .
+drwxrwxrwt. 10 root root     220 Dec 16 14:57 ..
+drwxr-xr-x.  2 root root      80 Sep  3 00:53 bin
+drwxr-xr-x.  2 root root      60 Sep  3 00:53 conf
+drwxr-xr-x.  4 root root     120 Sep  3 00:53 corex
+-rwxr-xr-x.  1 root root 1242352 Sep  3 00:18 corex-driver-installer
+-rw-rw-r--.  1 root root       6 Sep  3 00:53 .corex_version
+drwxr-xr-x.  2 root root     160 Sep  3 00:53 firmware
+drwxr-xr-x.  5 root root     160 Sep  3 00:53 kernel
+-rw-rw-r--.  1 root root      54 Sep  3 00:53 .manifest
+-rw-rw-r--.  1 root root       9 Sep  3 00:53 .size
+
+===== 3. 安装脚本里的非交互/关键参数 grep =====
+installer=/tmp/cx-drv-ext/corex-driver-installer
+
+===== 4. dkms 相关流程提示 =====
+
+### exit: 0
