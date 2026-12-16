@@ -1,0 +1,26 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T06:52:40Z
+### 只读：搬迁进度
+
+===== 1. 进程状态 =====
+-- bash 编排进程还在? --
+
+===== 2. 日志（最近 15 行）=====
+[start] 2026-12-16 14:37:12
+
+Authorized users only. All activities may be monitored and reported.
+[8B done] 2026-12-16 14:39:33
+
+Authorized users only. All activities may be monitored and reported.
+[32B done] 2026-12-16 14:48:53
+[all done] 2026-12-16 14:48:53
+
+===== 3. 192 源与盘（搬走会释放）=====
+/dev/mapper/openeuler-home  365G  345G  1.2G 100% /home
+
+===== 4. 184 已到大小 =====
+62G	/home/models/141.61.11.192.bak/Qwen3-32B
+16G	/home/models/141.61.11.192.bak/Qwen3-8B
+/dev/nvme0n1p6  6.9T  4.2T  2.5T  64% /home
+
+### exit: 0
