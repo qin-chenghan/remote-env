@@ -1,46 +1,44 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。看驱动解包结构（是不是 makeself/有无交互、kernel 源码、conf）。
+# 本次：**写入(装驱动)**。Makeself 包，用 yes 喂 y 自动接受 EULA/确认；不带 vgpu、不带 itrfs。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-EXT=/tmp/cx-drv-ext
+
+RUN=/home/qch/env/corex-driver-linux64-5.0.0_x86_64.run
+L=/tmp/cx-drv-install.log
 
 {
-  echo "### server: $SERVER host=$(hostname)"
+  echo "### server: $SERVER host=$(hostname) kernel=$(uname -r)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：驱动解包结构"
+  echo "### 写入：装 corex 驱动（yes 喂 y，非交互）"
 
   echo
-  echo "===== 1. bin / conf / kernel / corex 结构 ====="
-  for d in bin conf kernel corex firmware; do
-    echo "-- $d --"; ls -la "$EXT/$d" 2>/dev/null
-  done
+  echo "===== 1. 前置 ====="
+  echo "kernel-devel build: $(ls -ld /lib/modules/$(uname -r)/build 2>&1)"
+  df -h / /tmp | grep -vE '^tmpfs'
+  lsmod | grep -i iluvatar || echo "iluvatar 未加载（干净）"
 
   echo
-  echo "===== 2. .manifest / .corex_version ====="
-  cat "$EXT/.corex_version" 2>/dev/null; echo
-  cat "$EXT/.manifest" 2>/dev/null; echo
+  echo "===== 2. 安装：yes | run --without-vgpu --disable-itrfs ====="
+  : > "$L"
+  yes | bash "$RUN" --without-vgpu --disable-itrfs --tmpdir=/tmp 2>&1 | tee "$L" | tail -50
+  rc=${PIPESTATUS[1]}
+  echo "installer exit=$rc"
 
   echo
-  echo "===== 3. corex-driver-installer 是什么（file / 是不是脚本）====="
-  file "$EXT/corex-driver-installer" 2>/dev/null
-  head -c 200 "$EXT/corex-driver-installer" 2>/dev/null | strings | head -5
-
-  echo
-  echo "===== 4. 安装器内嵌的交互提示字符串（提取 Y/N/license/prompt）====="
-  strings "$EXT/corex-driver-installer" 2>/dev/null | grep -iE 'y/n|yes/no|accept|license|proceed|continue|\[Y|press|confirm|install\?|Do you' | head -25
-
-  echo
-  echo "===== 5. 打包器类型（makeself? 看 run 头部）====="
-  head -c 3000 /home/qch/env/corex-driver-linux64-5.0.0_x86_64.run 2>/dev/null | strings | grep -iE 'makeself|MS_Printf|label=|script=' | head
-
-  echo
-  echo "===== 6. kernel 目录里的内核源码形态 ====="
-  find "$EXT/kernel" -maxdepth 2 2>/dev/null | head -20
+  echo "===== 3. 装后验证 ====="
+  echo "-- ko 文件 --"
+  find /lib/modules/$(uname -r) -name 'iluvatar*.ko*' 2>/dev/null | xargs -r ls -lh 2>/dev/null
+  echo "-- dkms --"; dkms status 2>/dev/null | grep -iE 'iluvatar|corex' || echo "无 dkms 记录"
+  echo "-- 加载 --"; modprobe iluvatar 2>&1; lsmod | grep -iE 'iluvatar' || echo "未加载"
+  echo "-- /dev --"; ls -l /dev/iluvatar* 2>/dev/null || echo "无 /dev/iluvatar*"
+  echo "-- corex 用户态 --"; ls -d /usr/local/corex* 2>/dev/null
+  echo "-- ixsmi --"; (which ixsmi && ixsmi 2>&1 | grep -E 'BI-V|MiB|Error|could not' | head -10) 2>&1 || echo "ixsmi 不可用"
+  echo "-- 安装日志尾 --"; tail -15 "$L"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
