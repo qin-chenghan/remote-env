@@ -1,0 +1,28 @@
+### server: 203 user=root
+### time:   2026-12-16T03:43:53Z
+### 只读：驱动/toolkit 来源核对
+
+===== 1. /home/qch/transfer 下的 run/deb/rpm 安装包 =====
+-rwxr-xr-x. 1 root root 8.6M Sep 24 13:47 /home/qch/transfer/corex-driver-linux64-5.0.0_x86_64.run
+
+===== 2. 全盘找 corex 安装包（限深度）=====
+/home/qch/transfer/corex-drv-5.0.0-x86_64/corex-driver-installer
+/home/qch/transfer/corex-driver-linux64-5.0.0_x86_64.run
+/home/qch/scripts/_new440/corex-docker-installer
+/home/r00813794/tianshu/container/corex-docker-installer-4.4.0-10.2-ubuntu20.04-llm-py3.10-x86_64.run.zip
+
+===== 3. 已装 corex 用户态 =====
+/usr/local/corex
+/usr/local/corex-5.0.0
+-- corex 版本目录大小 --
+18M	/usr/local/corex-5.0.0
+0	/usr/local/corex
+
+===== 4. 驱动 .run 是否就位 =====
+-rwxr-xr-x. 1 root root 8.6M Sep 24 13:47 /home/qch/transfer/corex-driver-linux64-5.0.0_x86_64.run
+
+===== 5. ixsys / ixsmi 二进制位置 =====
+/usr/local/corex/bin/ixsmi
+-rwxr-xr-x. 1 root root 1410544 Sep 24 15:59 /usr/local/corex/bin/ixsmi
+
+### exit: 2
