@@ -1,0 +1,20 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:04:15Z
+### 写入：docker tag + 起容器验证
+
+===== 1. 打 tag =====
+tag OK: 438486a0cac3 -> corex5-py311:source-x86-20261105
+corex5-py311:source-x86-20261105 438486a0cac3 24.5GB
+
+===== 2. 起临时容器验证 torch 认卡（按 203 容器的挂载/env）=====
+PY: /usr/local/bin/python3 / Python 3.12.11
+--- torch ---
+/bin/bash: line 4: /opt/corex311/bin/python: No such file or directory
+--- vllm ---
+/bin/bash: line 6: /opt/corex311/bin/python: No such file or directory
+
+===== 3. 镜像 entrypoint/默认 cmd =====
+Entrypoint=[] Cmd=[/bin/bash] Env=LD_LIBRARY_PATH=/opt/corex-host:/usr/local/corex/lib64:/usr/local/openmpi/lib:/usr/local/lib PATH=/usr/local/corex/bin:/usr/local/lib/python3.12/site-packages/bin:/usr/local/openmpi/bin:/usr/local/openmpi/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin DEBIAN_FRONTEND=noninteractive PYTHONPATH=/usr/local/lib/python3.12/site-packages LANG=en_US.utf8 LC_ALL=en_US.utf8 PIP_CONSTRAINT=/opt/pip/constraints.txt COREX_VERSION=5.0.0 
+
+
+### exit: 0
