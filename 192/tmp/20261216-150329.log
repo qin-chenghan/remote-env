@@ -1,0 +1,58 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:03:29Z
+### 只读：load 进度 + ixsmi(带lib) 
+
+===== 1. load 进度 =====
+-- 日志尾 --
+[load start] 2026-12-16 15:02:06
+Loaded image ID: sha256:438486a0cac34c0f6802d9af065b2e9ca67b7ef1ec9504f0b2432d108e1c9fb1
+[load done] rc=0 2026-12-16 15:03:03
+
+===== 2. 目标镜像是否已进 docker =====
+<none>:<none> 438486a0cac3 24.5GB
+-- 全部 <none> --
+438486a0cac3 24.5GB 5 weeks ago
+a27e3d1bab32 76GB 6 months ago
+16e554e019ad 664MB 2 years ago
+88b9bc0e0095 371MB 2 years ago
+ba79a546a062 173MB 2 years ago
+8b2b67539f03 173MB 2 years ago
+
+===== 3. ixsmi（带 /usr/local/corex-5.0.0/lib64）=====
+-rwxr-xr-x. 1 root root 15415320 Dec 16 15:01 /usr/local/corex-5.0.0/lib64/libcuda.so.1
+-rwxr-xr-x. 1 root root   518920 Dec 16 15:01 /usr/local/corex-5.0.0/lib64/libixml.so
+Timestamp    Wed Dec 16 15:03:29 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:85:00.0     | 500MHz    1600MHz    |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:88:00.0     | 500MHz    1600MHz    |
+| N/A  35C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:E5:00.0     | 500MHz    1600MHz    |
+| N/A  37C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:E8:00.0     | 500MHz    1600MHz    |
+| N/A  36C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+
+===== 4. 设备/模块 =====
+crw-rw-rw-. 1 root root 510, 0 Dec 16 15:01 /dev/iluvatar0
+crw-rw-rw-. 1 root root 510, 1 Dec 16 15:01 /dev/iluvatar1
+crw-rw-rw-. 1 root root 510, 2 Dec 16 15:01 /dev/iluvatar2
+crw-rw-rw-. 1 root root 510, 3 Dec 16 15:01 /dev/iluvatar3
+iluvatar             1802240  0
+
+### exit: 0
