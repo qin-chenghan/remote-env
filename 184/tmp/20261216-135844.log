@@ -1,0 +1,23 @@
+### server: 184 host=controller user=root
+### time:   2026-12-16T05:58:44Z
+### 写入：向 /root/.ssh/authorized_keys 追加 192 公钥
+
+===== 1. 前置 =====
+已备份现有 authorized_keys
+
+===== 2. 是否已存在 =====
+已追加公钥
+
+===== 3. 结果 =====
+-rw-------. 1 root root 3715 Dec 16 13:58 /root/.ssh/authorized_keys
+-- 公钥行数 --
+11
+-- 尾部 3 行 --
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCK/MS2bcp0w7E3PgkY4u5pAJRFgoHGMWLL7sDCipdazYYng6e3DZ2t1zRftRB789DyZbJmn489vgP+8nTzEKBcrU+22gAyd0rfPwvQi3211uP3WhcuoARAOzCpoFt5gH++c7nr9beucHvHXb5wIJwuztrvJbetHWRcZyrByy6lBoRLldj/zHUVIQYByIklXuLB0w9rctJLhaosh/VosBGJ4H+ETfaYNB6R/sY8DAiDe5V3fE3LcVd2zhx0m3eiqqpbbyAvQy97kwOLQ3bLe8JyNTIhRXAtR0jsl6PZoIkrhL2f77vzwln42wrNzNKUyG8DqObIz5dA+mrCG0UeW0+0B3LUz8lv8IrUZnHpShhK41JIXevxeHsJ1tSA7YIoiJi1ceNOCdn0DicCoW/WP1B6TWplUM3+kqbFfbDXFRZsvF+CL8Zk5U0Fc0fRsk7mEt3NbtkDYXekZzkQY1rVBQWfgneZ7BZ0AUV5Ex3+2r6j5eUV62Ct+8Ix9/Bj2fgcGvgN0uBwcbbbb8+sACUspgZqB1CBGtxZzeEOJjQUKeB15eXfqot7rCR07683zzksvh0miZGas3nyRs7XsqqYmPCeOqGBsITm5C3zUAH85SQjh2CG1dn3FLUzzegXDrkqlDcJmL40FCtGRy6GmlVCmzz+adV4EgHB9bzbWCg4g0wsCw== liangrongdong@huawei.com
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKRMvsf2TX6SQTCcn4USjm6dUDK6XcQBx8MCFBMBiHA1 china\h00897124@DESKTOP-BRH1TM9
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEKuFYhx9mi3n/aJQHFxZrKwXDtRpZsN0l5Urm1CTa/W root@localhost.localdomain
+
+===== 4. faillock 清一下（之前密码试错记录，避免干扰）=====
+已重置 root faillock
+
+### exit: 0
