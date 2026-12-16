@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。装 x86 liblitehost.so → 单 case(128/128) 冒烟运行 base 脚本。
+# 本次：**只读**。看 lhctl.py 里 "Wrong native build" 校验逻辑 + build.json 结构。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,42 +8,37 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 D=/home/qch/scripts/litehost_perf
-CT=corex5-py311
-L=$D/smoke_base.log
-CASES=$D/cases_smoke.txt
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：装 x86 so + 单 case 冒烟"
+  echo "### 只读：Wrong native build 校验逻辑"
 
   echo
-  echo "===== 1. 装 x86 liblitehost.so ====="
-  cp -f /home/qch/env/liblitehost.so "$D/liblitehost.so"
-  chmod +x "$D/liblitehost.so"
-  file "$D/liblitehost.so"
-  md5sum "$D/liblitehost.so" /home/qch/env/liblitehost.so
+  echo "===== 1. lhctl.py 里这条报错 + 相关校验 ====="
+  grep -n "Wrong native build" "$D"/*.py 2>/dev/null
+  echo "-- 上下文 --"
+  grep -rn "Wrong native build" "$D" 2>/dev/null | head
+  echo "-- lhctl.py 相关函数 --"
+  grep -nE 'native|build\.json|BuildID|build_id|liblitehost|check_native|def check' "$D/lhctl.py" "$D/lh_common.py" "$D/lh_runtime.py" 2>/dev/null | head -30
 
   echo
-  echo "===== 2. 准备单 case 文件 ====="
-  echo "128 128" > "$CASES"
-  cat "$CASES"
+  echo "===== 2. 192 当前 liblitehost.build.json ====="
+  cat "$D/liblitehost.build.json" 2>/dev/null
 
   echo
-  echo "===== 3. 后台启动单 case 冒烟（容器内，base 脚本）====="
-  TID="smoke-base_$(date +%Y%m%d_%H%M%S)"
-  echo "TEST_ID=$TID"
-  : > "$L"
-  docker exec -d "$CT" bash -lc "cd $D && TEST_ID=$TID CASES_FILE=$CASES CASE_INTERVAL=10 bash ./vllmBench_lite_base.sh > $L 2>&1"
-  sleep 8
-  echo "-- 容器内进程 --"
-  docker exec "$CT" bash -lc "pgrep -af 'vllmBench_lite_base|api_server' | head -5"
-  echo "-- 日志头 --"
-  tail -15 "$L" 2>/dev/null
+  echo "===== 3. liblitehost.build.log 尾部 ====="
+  tail -20 "$D/liblitehost.build.log" 2>/dev/null
 
   echo
-  echo "===== 4. 查询方式 ====="
-  echo "进度: tail -f $L"
+  echo "===== 4. 203 的 build.json（x86 那次的）——从 203 再读====="
+  echo "（本脚本在 192，看不到 203，下面省略；203 上 /home/qch/scripts/litehost_perf/liblitehost.build.json = 743 字节）"
+
+  echo
+  echo "===== 5. liblitehost.so 的 BuildID ====="
+  readelf -n "$D/liblitehost.so" 2>/dev/null | grep -i 'Build ID' | head -2
+  echo "-- .so 内是否有版本/构建标识字符串 --"
+  strings -a "$D/liblitehost.so" 2>/dev/null | grep -iE 'build|version|sha|LIGHTHOST' | head -8
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
