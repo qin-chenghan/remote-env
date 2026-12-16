@@ -1,59 +1,61 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。确认 G1 产物与 32 libpython 是否同一份。
+# 本次：**只读**。查 184 sshd 配置，定位 scp/密码登录被 denied 的原因。
 set -uo pipefail
-
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-I=/home/g30061491/cpy311_vllm_pgo/install/G1/20261020T032332Z_93f44857
-
 {
-    echo "### server: $SERVER"
-    echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "### 只读：G1 安装产物 SHA256 对比 32"
+  echo "### server: $SERVER host=$(hostname) user=$(whoami)"
+  echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  echo "### 只读：sshd 配置与登录限制"
 
-    echo
-    echo "===== 1. G1 安装产物清单 ====="
-    ls -la "$I/lib/" 2>/dev/null | head -10
-    echo
-    echo "===== 2. libpython SHA256 ====="
-    sha256sum "$I/lib/libpython3.11.so.1.0" 2>/dev/null
-    echo "32 侧: 6a91d44596bd096c393464288914f1e2c112b567e6f1e3007a2596d45a2e0358  (21548040 bytes)"
+  echo
+  echo "===== 1. sshd 实际生效配置（sshd -T 是最终值）====="
+  (sshd -T 2>/dev/null || /usr/sbin/sshd -T 2>/dev/null) | grep -iE '^(permitrootlogin|passwordauthentication|pubkeyauthentication|kbdinteractiveauthentication|challengeresponseauthentication|usepam|allowusers|denyusers|allowgroups|denygroups|port|listenaddress|permitemptypasswords)' | head -20
 
-    echo
-    echo "===== 3. 文件大小对比 ====="
-    stat -c '%s %n' "$I/lib/libpython3.11.so.1.0" 2>/dev/null
+  echo
+  echo "===== 2. 关键配置文件路径与内容（grep 非注释行）====="
+  for f in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
+    [ -f "$f" ] || continue
+    echo "--- $f ---"
+    grep -vE '^\s*#|^\s*$' "$f" 2>/dev/null | grep -iE 'permitrootlogin|passwordauth|pubkey|kbdinteractive|usepam|allowusers|denyusers|allowgroups|denygroups|port|match|permitempty' | head -20
+  done
 
-    echo
-    echo "===== 4. G1 install 里的 python 可执行 ====="
-    ls -l "$I/bin/" 2>/dev/null | head -8
-    sha256sum "$I/bin/python3.11" 2>/dev/null
-    echo "32 侧 python 大小见先前检查（72264 附近）"
+  echo
+  echo "===== 3. Match 段（可能对某用户/来源限制）====="
+  grep -rniE '^\s*match' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/ 2>/dev/null | head
 
-    echo
-    echo "===== 5. G1 install 里的 sysconfig 记录 ====="
-    find "$I" -name "_sysconfigdata_*.py" 2>/dev/null | head -2
-    grep -hE "'PROFILE_TASK'|'PY_CFLAGS_NODIST'" "$I"/lib/python3.11/_sysconfigdata_*.py 2>/dev/null | head -4
+  echo
+  echo "===== 4. root 账户状态 / 是否锁定 ====="
+  passwd -S root 2>/dev/null
+  grep -E '^root:' /etc/shadow 2>/dev/null | cut -d: -f1,2 | sed 's/:.*/: [hash present or locked]/'
+  echo "-- root shell --"; getent passwd root
 
-    echo
-    echo "===== 6. G1 source 是否被改过（有 pgo 补丁痕迹吗）====="
-    S=/home/g30061491/cpy311_vllm_pgo/build/G1/20261020T032332Z_93f44857/source/Python-3.11.6
-    find "$S" -maxdepth 2 -name '*pgo*' -o -maxdepth 2 -name '*bridge*' -o -maxdepth 2 -name '*gcov*' 2>/dev/null | head -5
-    echo "(空=无定制文件，纯标准编译)"
-    echo "-- Modules/config.c 是否改过（之前发现它是新文件）--"
-    ls -l "$S/Modules/config.c" 2>/dev/null
+  echo
+  echo "===== 5. PAM 是否限制（access.conf / faillock）====="
+  grep -vE '^\s*#|^\s*$' /etc/security/access.conf 2>/dev/null | head
+  echo "-- faillock（可能因失败次数被锁）--"
+  faillock --user root 2>/dev/null | head || echo "无 faillock 或未锁"
+  echo "-- pam sshd 里的限制项 --"
+  grep -vE '^\s*#|^\s*$' /etc/pam.d/sshd 2>/dev/null | grep -iE 'deny|fail|access|tally' | head
 
-    echo
-    echo "===== 7. latest_step 中 G1 的记录 ====="
-    for f in /home/g30061491/cpy311_vllm_pgo/latest_step*.json; do
-        if grep -q "G1" "$f" 2>/dev/null; then
-            echo "--- $(basename $f) ---"; cat "$f"
-        fi
-    done
+  echo
+  echo "===== 6. sshd 服务运行 / 监听端口 ====="
+  ss -ltnp 2>/dev/null | grep -E ':22|sshd' | head
+  systemctl is-active sshd 2>/dev/null || systemctl is-active ssh 2>/dev/null
+  echo "-- sshd 版本 --"; ssh -V 2>&1
+
+  echo
+  echo "===== 7. 最近 sshd 登录失败日志（看拒绝原因）====="
+  (journalctl -u sshd --no-pager -n 40 2>/dev/null || journalctl -u ssh --no-pager -n 40 2>/dev/null || tail -40 /var/log/secure 2>/dev/null) | grep -iE 'denied|failed|invalid|refused|not allowed|authentication|Accepted|Failed password' | tail -25
+
+  echo
+  echo "===== 8. 磁盘（184 作为接收端余量）====="
+  df -h / /home 2>/dev/null | grep -vE '^tmpfs'
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
