@@ -1,0 +1,120 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:11:24Z
+### 只读：vllmBench 数据来源 + 冒烟进度
+
+===== 1. vllmBench 目录清单（时间/大小）=====
+total 104
+drwxr-xr-x. 26 root root 4096 2026-12-16 17:09 .
+drwxr-xr-x.  6 root root 4096 2026-12-16 17:05 ..
+drwxr-xr-x.  3 root root 4096 2026-10-16 09:56 litehost_gap_20261016_095619
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:00 litehost_gap_20261016_100009
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:01 litehost_gap_20261016_100155
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:01 litehost_gap_20261016_100156
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:02 litehost_gap_20261016_100201
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:02 litehost_gap_20261016_100210
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:02 litehost_gap_20261016_100211
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:02 litehost_gap_20261016_100212
+drwxr-xr-x.  6 root root 4096 2026-10-16 10:06 litehost_gap_20261016_100415
+drwxr-xr-x.  6 root root 4096 2026-10-16 10:14 litehost_gap_20261016_101132
+drwxr-xr-x.  4 root root 4096 2026-10-16 10:20 litehost_gap_20261016_101934
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:21 litehost_gap_20261016_102108
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:26 litehost_gap_20261016_102641
+drwxr-xr-x.  3 root root 4096 2026-10-16 10:26 litehost_gap_20261016_102642
+drwxr-xr-x.  6 root root 4096 2026-10-16 10:34 litehost_gap_20261016_103217
+drwxr-xr-x.  6 root root 4096 2026-10-16 10:39 litehost_gap_20261016_103653
+drwxr-xr-x.  6 root root 4096 2026-10-16 10:55 litehost_gap_20261016_105313
+drwxr-xr-x.  3 root root 4096 2026-10-16 11:15 litehost_gap_20261016_111559
+drwxr-xr-x.  3 root root 4096 2026-10-16 11:21 litehost_gap_20261016_112152
+drwxr-xr-x.  6 root root 4096 2026-10-19 13:57 litehost_gap_20261019_135445
+drwxr-xr-x.  6 root root 4096 2026-10-19 14:13 litehost_gap_20261019_141047
+drwxr-xr-x.  4 root root 4096 2026-10-19 14:18 litehost_gap_20261019_141731
+drwxr-xr-x.  6 root root 4096 2026-10-20 15:18 litehost_gap_20261020_151615
+drwxr-xr-x.  6 root root 4096 2026-12-16 17:11 smoke-base_20261216_170928
+-- 总数与总大小 --
+24
+18M	/home/qch/scripts/litehost_perf/vllmBench
+
+===== 2. 这些是否来自 zip（zip 清单里有没有 vllmBench）=====
+        0  10-20-2026 15:16   litehost_perf/vllmBench/
+        0  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102642/
+      881  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102642/session.json
+        0  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102642/logs/
+       42  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102642/logs/preflight.log
+        0  10-16-2026 10:02   litehost_perf/vllmBench/litehost_gap_20261016_100201/
+      881  10-16-2026 10:02   litehost_perf/vllmBench/litehost_gap_20261016_100201/session.json
+        0  10-16-2026 10:02   litehost_perf/vllmBench/litehost_gap_20261016_100201/logs/
+       42  10-16-2026 10:02   litehost_perf/vllmBench/litehost_gap_20261016_100201/logs/preflight.log
+        0  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102641/
+      881  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102641/session.json
+        0  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102641/logs/
+       42  10-16-2026 10:26   litehost_perf/vllmBench/litehost_gap_20261016_102641/logs/preflight.log
+        0  10-16-2026 10:00   litehost_perf/vllmBench/litehost_gap_20261016_100009/
+      881  10-16-2026 10:00   litehost_perf/vllmBench/litehost_gap_20261016_100009/session.json
+-- zip 里 vllmBench 条目数 --
+387
+
+===== 3. 样例目录时间戳（确认是别人的历史）=====
+-- /home/qch/scripts/litehost_perf/vllmBench/litehost_gap_20261016_095619/ --
+2026-10-16 09:56:19.000000000 +0800
+logs
+session.json
+-- /home/qch/scripts/litehost_perf/vllmBench/litehost_gap_20261016_100009/ --
+2026-10-16 10:00:09.000000000 +0800
+logs
+session.json
+-- /home/qch/scripts/litehost_perf/vllmBench/litehost_gap_20261016_100155/ --
+2026-10-16 10:01:55.000000000 +0800
+logs
+session.json
+-- /home/qch/scripts/litehost_perf/vllmBench/litehost_gap_20261016_100156/ --
+2026-10-16 10:01:56.000000000 +0800
+logs
+session.json
+-- /home/qch/scripts/litehost_perf/vllmBench/litehost_gap_20261016_100201/ --
+2026-10-16 10:02:01.000000000 +0800
+logs
+session.json
+
+===== 4. 冒烟进度（最新 smoke-base 目录）=====
+latest=/home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928
+-- 冒烟主日志尾 --
+[2026-12-16 17:11:08] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=313.885 TTFT_mean=278.156ms TPOT_mean=22.592ms ITL_mean=22.592ms
+===== LiteHost：四 rank、所有 case 的 H 与 H+G =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in128_out128  run_id=6a69e86b51a54de7af1c491970ddbdf2
+  rank0 pid=19968 formal=1692 warmup_excluded=262 T_total=40.027036s S_total=37.560655s H_total=2.466381s G_total=0.744622s H+G=3.211003s
+  rank1 pid=19969 formal=1692 warmup_excluded=262 T_total=40.130623s S_total=37.744495s H_total=2.386128s G_total=0.641005s H+G=3.027133s
+  rank2 pid=19970 formal=1692 warmup_excluded=262 T_total=40.133599s S_total=37.748647s H_total=2.384951s G_total=0.638029s H+G=3.022981s
+  rank3 pid=19971 formal=1692 warmup_excluded=262 T_total=40.125791s S_total=37.718232s H_total=2.407559s G_total=0.645834s H+G=3.053393s
+  all_formal       four_rank_mean_total_H_s=2.411255
+  graph_formal     four_rank_mean_total_H_s=1.822424
+  no_graph_formal  four_rank_mean_total_H_s=0.588831
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 2.411255 s G_total=0.667373s H+G=3.078627s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-16 17:11:08] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928/host_summary/report.txt
+-- 服务日志尾 --
+(APIServer pid=19684) INFO:     Waiting for application shutdown.
+(APIServer pid=19684) INFO:     Application shutdown complete.
+(APIServer pid=19684) /opt/python-3.11.6/lib/python3.11/asyncio/runners.py:118: ResourceWarning: Unclosed context <zmq.Context() at 0x7fc802d00a10>
+(APIServer pid=19684)   return self._loop.run_until_complete(task)
+(APIServer pid=19684) ResourceWarning: Enable tracemalloc to get the object allocation traceback
+(APIServer pid=19684) sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+/opt/python-3.11.6/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/opt/python-3.11.6/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+-- 进程 --
+21232 bash -lc pgrep -af 'vllmBench_lite_base|api_server' | head -5
+-- case json 有没有出来 --
+-rw-------. 1 root root   78 Dec 16 17:10 /home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928/bench.process.json
+-rw-r--r--. 1 root root 1032 Dec 16 17:11 /home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928/bs8_in128_out128.json
+-rw-------. 1 root root   78 Dec 16 17:09 /home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928/server.process.json
+-rw-------. 1 root root  867 Dec 16 17:09 /home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170928/session.json
+
+### exit: 0
