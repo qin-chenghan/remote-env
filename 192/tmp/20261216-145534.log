@@ -1,0 +1,51 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T06:55:34Z
+### 只读：待装文件与镜像 tar 检查
+
+===== 1. /home/qch/env 文件 =====
+total 23G
+-rw-r--r--. 1 root root  23G Dec 16 12:28 corex5-py311-x86.tar
+-rw-r--r--. 1 root root 8.6M Dec 16 14:04 corex-driver-linux64-5.0.0_x86_64.run
+-rwxr-xr-x. 1 root root 1.1K Dec 16 11:25 set_proxy.sh
+-- .run / .tar 精确 --
+-rw-r--r--. 1 root root  23G Dec 16 12:28 /home/qch/env/corex5-py311-x86.tar
+-rw-r--r--. 1 root root 8.6M Dec 16 14:04 /home/qch/env/corex-driver-linux64-5.0.0_x86_64.run
+
+===== 2. 镜像 tar 完整性（列 manifest，不 load）=====
+TAR=/home/qch/env/corex5-py311-x86.tar
+-- tar 顶层结构（前 15）--
+blobs/
+blobs/sha256/
+blobs/sha256/0210e7f3f1c1185102d3467918c851621a5342521a18fe0de7462b2d27096ece
+blobs/sha256/057b6e153767b8fe97a1a7a8fdd85c3f99375ee40ce3c59b663f64e1e259981c
+blobs/sha256/0829d99bcdb1ed304e6a99359ffd0dc9b73c778391ef3107061656878e7d5bdb
+blobs/sha256/0b7d5171d4c8a17dadf2b4bcb6c78681eda0129291d0e9eb6ce803216942a527
+blobs/sha256/0d2802c0ba92de631a221e7765b4fa7d66ccdb518a8f1f3b4827661e2be6d8d1
+blobs/sha256/107cbdaeec042e6154640c94972c638f4e2fee795902b149e8ce9acbd03d59d7
+blobs/sha256/1992faa52ae5007cfd62d3112541f55f1296a8abe8aa8d1b573da4cf2ed34b31
+blobs/sha256/2ceb0e9b51d4516e3096254986a163694e73bfda9895b9020532a19f0646b0e4
+blobs/sha256/2ed4fd1eb0cdea0cc5c62d41d762e23df0f0c7e406b041a334a7e137f8e4eed7
+blobs/sha256/31bb35da386e38d52c44ea1caafb6ca71e38ef56c141cafcd754fc5629e55d15
+blobs/sha256/438486a0cac34c0f6802d9af065b2e9ca67b7ef1ec9504f0b2432d108e1c9fb1
+blobs/sha256/43a3c5e2fe4da87bf17f07a715d2d10e3b91f3a241d0c07487e6aa635c1fa143
+blobs/sha256/48e9a21b7b123653e14a22ddf3dc503b47aae5c28a9aa60be3b22ebd54f1c757
+-- manifest.json --
+[{"Config":"blobs/sha256/438486a0cac34c0f6802d9af065b2e9ca67b7ef1ec9504f0b2432d108e1c9fb1","RepoTags":null,"Layers":["blobs/sha256/107cbdaeec042e6154640c94972c638f4e2fee795902b149e8ce9acbd03d59d7","blobs/sha256/0210e7f3f1c1185102d3467918c851621a5342521a18fe0de7462b2d27096ece","blobs/sha256/dab038c723f79bc8c18ec98ed977bbdfad22540e202803c3f7295e062325031f","blobs/sha256/5cd9a3a1361572ab3065cd58e9192c71048b3831263bef8ee759ef2916e8ed72","blobs/sha256/a3a7688b99d1d59ff36ad94be1c5afc9a5fed664b9e5e7262
+
+===== 3. 磁盘余量 =====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+/dev/mapper/openeuler-home  365G  269G   78G  78% /home
+
+===== 4. docker 现状（load 前）=====
+Docker version 18.09.0, build bf4e130
+RootDir: /home/docker | Images: 28 | Version: 18.09.0
+
+===== 5. 驱动前置复核 =====
+kernel=6.6.0-145.3.22.153.oe2403sp3.x86_64
+lrwxrwxrwx. 1 root root 52 Jul 20 19:59 /lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64/build -> /usr/src/kernels/6.6.0-145.3.22.153.oe2403sp3.x86_64
+/usr/sbin/dkms
+/usr/bin/gcc
+/usr/bin/make
+
+### exit: 0
