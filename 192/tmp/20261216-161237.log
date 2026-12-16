@@ -1,0 +1,22 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:12:37Z
+### 只读：测国内 pip 源(经代理)
+
+===== 1. 当前 pip 进程还在? =====
+
+===== 2. 测国内源（容器内经代理）=====
+https://pypi.tuna.tsinghua.edu.cn/simple/ -> 200
+https://mirrors.aliyun.com/pypi/simple/ -> FAIL
+https://mirrors.cloud.tencent.com/pypi/simple/ -> FAIL
+https://pypi.mirrors.ustc.edu.cn/simple/ -> FAIL
+https://mirrors.huaweicloud.com/repository/pypi/simple/ -> FAIL
+
+===== 3. 测国内源（直连，不走代理，看是否更快）=====
+直连 https://pypi.tuna.tsinghua.edu.cn/simple/ -> FAIL
+直连 https://mirrors.aliyun.com/pypi/simple/ -> FAIL
+
+===== 4. 当前 pip 进度（已装 dist-info 数）=====
+dist-info 数: 16
+requirements 行数: 180
+
+### exit: 0
