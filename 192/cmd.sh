@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入(装驱动)**。Makeself 包，用 yes 喂 y 自动接受 EULA/确认；不带 vgpu、不带 itrfs。
+# 本次：**写入(load 镜像)**。先确认 ixsmi 认卡，再后台 docker load 23G 镜像。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,37 +8,36 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-RUN=/home/qch/env/corex-driver-linux64-5.0.0_x86_64.run
-L=/tmp/cx-drv-install.log
+TAR=/home/qch/env/corex5-py311-x86.tar
+L=/tmp/docker_load.log
 
 {
-  echo "### server: $SERVER host=$(hostname) kernel=$(uname -r)"
+  echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：装 corex 驱动（yes 喂 y，非交互）"
+  echo "### 写入：确认 ixsmi + 后台 docker load"
 
   echo
-  echo "===== 1. 前置 ====="
-  echo "kernel-devel build: $(ls -ld /lib/modules/$(uname -r)/build 2>&1)"
-  df -h / /tmp | grep -vE '^tmpfs'
-  lsmod | grep -i iluvatar || echo "iluvatar 未加载（干净）"
+  echo "===== 1. ixsmi 认卡（用绝对路径）====="
+  /usr/local/corex/bin/ixsmi 2>&1 | grep -E 'BI-V|MiB|Error|could not|Iluvatar' | head -15
 
   echo
-  echo "===== 2. 安装：yes | run --without-vgpu --disable-itrfs ====="
+  echo "===== 2. 镜像 tar / 空间 ====="
+  ls -lh "$TAR" 2>&1
+  df -h /home | tail -1
+  echo "-- 当前 docker 镜像数 --"; docker images 2>/dev/null | wc -l
+
+  echo
+  echo "===== 3. 后台 docker load（日志 $L）====="
+  if [ ! -f "$TAR" ]; then echo "ERROR: tar 不存在"; exit 3; fi
   : > "$L"
-  yes | bash "$RUN" --without-vgpu --disable-itrfs 2>&1 | tee "$L" | tail -50
-  rc=${PIPESTATUS[1]}
-  echo "installer exit=$rc"
+  setsid nohup bash -c "date '+[load start] %F %T' >> $L; docker load -i $TAR >> $L 2>&1; echo \"[load done] rc=\$? \$(date '+%F %T')\" >> $L" >/dev/null 2>&1 &
+  sleep 5
+  echo "-- load 进程 --"; pgrep -af 'docker load' | head
+  echo "-- 日志头 --"; cat "$L"
 
   echo
-  echo "===== 3. 装后验证 ====="
-  echo "-- ko 文件 --"
-  find /lib/modules/$(uname -r) -name 'iluvatar*.ko*' 2>/dev/null | xargs -r ls -lh 2>/dev/null
-  echo "-- dkms --"; dkms status 2>/dev/null | grep -iE 'iluvatar|corex' || echo "无 dkms 记录"
-  echo "-- 加载 --"; modprobe iluvatar 2>&1; lsmod | grep -iE 'iluvatar' || echo "未加载"
-  echo "-- /dev --"; ls -l /dev/iluvatar* 2>/dev/null || echo "无 /dev/iluvatar*"
-  echo "-- corex 用户态 --"; ls -d /usr/local/corex* 2>/dev/null
-  echo "-- ixsmi --"; (which ixsmi && ixsmi 2>&1 | grep -E 'BI-V|MiB|Error|could not' | head -10) 2>&1 || echo "ixsmi 不可用"
-  echo "-- 安装日志尾 --"; tail -15 "$L"
+  echo "===== 4. 查询方式 ====="
+  echo "进度: tail -f $L ; docker images | grep -i corex"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
