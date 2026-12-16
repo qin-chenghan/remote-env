@@ -1,0 +1,40 @@
+### server: 203 user=root
+### time:   2026-12-16T03:49:03Z
+### 只读：驱动装出的用户态构成
+
+===== 1. /usr/local/corex 与 corex-5.0.0 结构 =====
+lrwxrwxrwx. 1 root root   23 Sep 24 15:59 /usr/local/corex -> /usr/local/corex-5.0.0/
+drwxr-xr-x. 4 root root 4096 Sep 24 15:59 /usr/local/corex-5.0.0
+-- corex 指向 --
+/usr/local/corex-5.0.0
+-- corex-5.0.0 顶层 --
+total 56
+drwxr-xr-x. 3 root root  4096 Sep 24 15:59 bin
+-rw-r--r--. 1 root root 25966 Sep 24 15:59 copyright
+-rw-r--r--. 1 root root 17490 Sep 24 15:59 EULA.txt
+lrwxrwxrwx. 1 root root     5 Sep 24 15:59 lib -> lib64
+drwxr-xr-x. 2 root root  4096 Sep 24 15:59 lib64
+-- 各子目录大小 --
+0	/usr/local/corex-5.0.0/lib
+20K	/usr/local/corex-5.0.0/EULA.txt
+28K	/usr/local/corex-5.0.0/copyright
+2.5M	/usr/local/corex-5.0.0/bin
+16M	/usr/local/corex-5.0.0/lib64
+
+===== 2. lib64 内容（容器挂 /opt/corex-host 就指这里）=====
+total 16M
+lrwxrwxrwx. 1 root root   12 Sep 24 15:59 libcuda.so -> libcuda.so.1
+-rwxr-xr-x. 1 root root  15M Sep 24 15:59 libcuda.so.1
+-rwxr-xr-x. 1 root root 507K Sep 24 15:59 libixml.so
+16M	/usr/local/corex-5.0.0/lib64
+
+===== 3. 内核模块 iluvatar.ko 位置 / 大小 =====
+-rw-r--r--. 1 root root 15M Nov 18 15:16 /lib/modules/6.6.0-159.4.21.175.oe2403sp4.x86_64/updates/iluvatar.ko
+-- 当前加载 --
+iluvatar             1802240  0
+
+===== 4. /dev/iluvatar* 与 ixsmi 实测 =====
+
+===== 5. 驱动是否 registry 记录（便于判断装了啥）=====
+
+### exit: 1
