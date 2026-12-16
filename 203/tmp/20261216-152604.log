@@ -1,0 +1,33 @@
+### server: 203 host=localhost.localdomain
+### time:   2026-12-16T07:26:04Z
+### 只读：找 vendor 目录/requirements-py311
+
+===== 1. 找 corex5-py311 vendor / requirements =====
+/home/z30059427/corex5-py311-x86_64-20261105/requirements.txt
+/home/hc/go/src/cmd/vendor
+/home/hc/go/src/vendor
+/home/lw/gperftools/vendor
+/home/z30059427/corex5-py311-x86_64-20261105/vendor
+
+===== 2. /home/z30059427 附近（32 的 bundle 来源）在 203 有没有 =====
+drwxr-xr-x. 6 root root 4096 Nov 12 18:21 /home/z30059427
+corex5-py311-x86_64-20261105
+corex_host_fastpath-0.1.0.dev6-cp312-cp312-linux_x86_64.whl
+corex_host_fastpath-0.1.0.dev7-cp312-cp312-linux_x86_64.whl
+host-opt-pr-validation-20261106-r14
+host-opt-three-pr-validation-r14-arm64-py311-20261112.zip
+litehost_perf
+litehost_perf.zip
+vllmBench
+worker.log
+/home/z30059427/corex5-py311-x86_64-20261105
+
+===== 3. 找 cp311 x86_64 wheel 集合（vendor 式目录）=====
+/home/z30059427/corex5-py311-x86_64-20261105/vendor/torch-2.10.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl
+/home/hc/cuda-samples/python/3_FrameworkInterop/customPyTorchKernel/requirements.txt
+/home/z30059427/corex5-py311-x86_64-20261105/requirements.txt
+
+===== 4. 203 自己有没有 x86 py3.11 venv 可参考 =====
+/home/c00913906/OpenViking-0.4.1/ov-perf-client/pyvenv.cfg : version = 3.11.6
+
+### exit: 0
