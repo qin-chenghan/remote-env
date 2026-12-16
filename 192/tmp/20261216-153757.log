@@ -1,0 +1,30 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:37:57Z
+### 只读：install 进度
+
+===== 1. 容器内进程 =====
+259 bash -lc      export PIP_INDEX_URL=https://pypi.org/simple     export PIP_TRUSTED_HOST=pypi.org     source /home/qch/env/set_proxy.sh     echo '[start] '$(date '+%F %T')' step1: install_in_container' >> /home/qch/env/install_corex311.log     bash /mnt/corex311-bundle/install_in_container.sh >> /home/qch/env/install_corex311.log 2>&1     echo '[done] rc='$?' '$(date '+%F %T') >> /home/qch/env/install_corex311.log   
+271 bash /mnt/corex311-bundle/install_in_container.sh
+315 apt-get update -qq
+318 /usr/lib/apt/methods/http
+319 /usr/lib/apt/methods/http
+321 /usr/lib/apt/methods/gpgv
+
+===== 2. 全量日志 =====
+[start] 2026-12-16 15:37:09 step1: install_in_container
+/mnt/corex311-bundle/Python-3.11.6.tar.xz: OK
+Installing missing Ubuntu build dependencies (5 packages).
+
+===== 3. 是否卡 apt（看进程状态/最近修改）=====
+-rw-r--r--. 1 root root 161 15:37:09 /home/qch/env/install_corex311.log
+15:37:57
+    315       00:47 S    apt-get update -qq
+    318       00:47 S    /usr/lib/apt/methods/http
+    319       00:47 S    /usr/lib/apt/methods/http
+    321       00:46 S    /usr/lib/apt/methods/gpgv
+
+===== 4. 容器内 /opt 现状 =====
+corex-host
+pip
+
+### exit: 0
