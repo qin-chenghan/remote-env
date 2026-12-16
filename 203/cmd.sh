@@ -1,38 +1,40 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。找 py3.11 建 venv 所需的 vendor 目录 + requirements-py311.txt（供 192 复制流程用）。
+# 本次：**只读**。看 /home/z30059427/corex5-py311-x86_64-20261105 全貌（vendor wheel 清单 + requirements + 是否有现成 venv）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+B=/home/z30059427/corex5-py311-x86_64-20261105
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：找 vendor 目录/requirements-py311"
+  echo "### 只读：corex5-py311-x86_64 bundle 全貌"
 
   echo
-  echo "===== 1. 找 corex5-py311 vendor / requirements ====="
-  find /home -maxdepth 4 \( -iname 'requirements-py311*' -o -iname 'requirements*.txt' \) 2>/dev/null | grep -iE 'corex|py311|vendor|52211' | head -15
-  find /home -maxdepth 5 -type d -iname 'vendor' 2>/dev/null | head -10
+  echo "===== 1. 顶层 ====="
+  ls -la "$B" 2>/dev/null
+  echo "-- 各子项大小 --"; du -sh "$B"/* 2>/dev/null | sort -h
 
   echo
-  echo "===== 2. /home/z30059427 附近（32 的 bundle 来源）在 203 有没有 ====="
-  ls -ld /home/z30059427 2>/dev/null && ls /home/z30059427 2>/dev/null | head
-  find /home -maxdepth 4 -type d -iname 'corex5-py311*' 2>/dev/null | head
+  echo "===== 2. vendor 下 wheel 清单 ====="
+  ls -la "$B/vendor" 2>/dev/null | grep -iE '\.whl' | awk '{print $5, $9}' | sort -h | tail -40
+  echo "-- wheel 总数 --"; ls "$B/vendor"/*.whl 2>/dev/null | wc -l
 
   echo
-  echo "===== 3. 找 cp311 x86_64 wheel 集合（vendor 式目录）====="
-  find /home -maxdepth 6 -type f -iname 'torch-*cp311*x86_64.whl' 2>/dev/null | head -5
-  find /home -maxdepth 6 -type f -iname 'requirements*.txt' 2>/dev/null | xargs -r grep -lE 'vllm|torch|triton' 2>/dev/null | head -5
+  echo "===== 3. requirements.txt 内容 ====="
+  cat "$B/requirements.txt" 2>/dev/null | head -60
 
   echo
-  echo "===== 4. 203 自己有没有 x86 py3.11 venv 可参考 ====="
-  find /home /opt -maxdepth 4 -name 'pyvenv.cfg' 2>/dev/null | while read f; do
-    v=$(grep -iE '^version' "$f" 2>/dev/null); echo "$f : $v"
-  done | grep -iE '3\.11' | head
+  echo "===== 4. 是否有现成 /opt/corex311 或 python311 (bundle 里) ====="
+  ls -ld "$B"/python* "$B"/corex311* "$B"/*.tar* 2>/dev/null | head
+
+  echo
+  echo "===== 5. bundle 大小（决定 scp 量）====="
+  du -sh "$B" 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
