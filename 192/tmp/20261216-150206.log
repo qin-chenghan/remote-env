@@ -1,0 +1,23 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:02:06Z
+### 写入：确认 ixsmi + 后台 docker load
+
+===== 1. ixsmi 认卡（用绝对路径）=====
+
+===== 2. 镜像 tar / 空间 =====
+-rw-r--r--. 1 root root 23G Dec 16 12:28 /home/qch/env/corex5-py311-x86.tar
+/dev/mapper/openeuler-home  365G  269G   78G  78% /home
+-- 当前 docker 镜像数 --
+15
+
+===== 3. 后台 docker load（日志 /tmp/docker_load.log）=====
+-- load 进程 --
+176562 bash -c date '+[load start] %F %T' >> /tmp/docker_load.log; docker load -i /home/qch/env/corex5-py311-x86.tar >> /tmp/docker_load.log 2>&1; echo "[load done] rc=$? $(date '+%F %T')" >> /tmp/docker_load.log
+176565 docker load -i /home/qch/env/corex5-py311-x86.tar
+-- 日志头 --
+[load start] 2026-12-16 15:02:06
+
+===== 4. 查询方式 =====
+进度: tail -f /tmp/docker_load.log ; docker images | grep -i corex
+
+### exit: 0
