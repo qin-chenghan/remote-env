@@ -1,59 +1,46 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。挪 litehost_perf -> /home/qch/scripts；保存原版；部署 192 base 脚本；dry-run。
+# 本次：**只读**。看 liblitehost 构建方式 + 容器 activation 里的 MODEL_PATH/env。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+D=/home/qch/scripts/litehost_perf
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：挪目录 + 保存原版 + 部署 base 脚本"
+  echo "### 只读：构建 liblitehost + activation env"
 
   echo
-  echo "===== 1. 挪 litehost_perf -> /home/qch/scripts ====="
-  mkdir -p /home/qch/scripts
-  if [ -d /home/qch/env/litehost_perf ] && [ ! -e /home/qch/scripts/litehost_perf ]; then
-    mv /home/qch/env/litehost_perf /home/qch/scripts/litehost_perf && echo "moved OK"
-  elif [ -d /home/qch/scripts/litehost_perf ]; then
-    echo "已在 /home/qch/scripts/litehost_perf"
-  else
-    echo "ERROR: 找不到 litehost_perf"; exit 3
-  fi
-  D=/home/qch/scripts/litehost_perf
-  ls -ld "$D"
+  echo "===== 1. Makefile ====="
+  cat "$D/Makefile" 2>/dev/null
 
   echo
-  echo "===== 2. 保存原版 vllmBench_lite.sh 为参考 ====="
-  if [ -f "$D/vllmBench_lite.sh" ] && [ ! -f "$D/vllmBench_lite_orig.sh" ]; then
-    cp -a "$D/vllmBench_lite.sh" "$D/vllmBench_lite_orig.sh"
-    echo "已保存原版 -> $D/vllmBench_lite_orig.sh"
-  fi
-  ls -l "$D"/vllmBench_lite*.sh
+  echo "===== 2. build_corex.py 用法（头部 + main）====="
+  head -50 "$D/build_corex.py" 2>/dev/null
+  echo "-- main/argparse --"
+  grep -nE 'argparse|add_argument|def main|__main__|subprocess|gcc|g\+\+|cc ' "$D/build_corex.py" 2>/dev/null | head -20
 
   echo
-  echo "===== 3. 部署 192 base 脚本 ====="
-  SRC="$DIR/vllmBench_lite_base.sh"
-  [ -f "$SRC" ] || { echo "ERROR: 仓库里没有 $SRC"; exit 4; }
-  cp -f "$SRC" "$D/vllmBench_lite_base.sh"
-  chmod +x "$D/vllmBench_lite_base.sh"
-  ls -l "$D/vllmBench_lite_base.sh"
+  echo "===== 3. liblitehost.build.json（上次怎么编的）====="
+  cat "$D/liblitehost.build.json" 2>/dev/null | head -40
 
   echo
-  echo "===== 4. 检查 liblitehost.so 架构（zip 来自 184=aarch64，可能是 arm 的）====="
-  file "$D/liblitehost.so" 2>&1
-  echo "-- 构建工具 + 源码 --"
-  command -v gcc g++ make 2>/dev/null
-  ls -l "$D/Makefile" "$D/litehost.c" "$D/liblitehost.wrappers.cpp" "$D/build_corex.py" 2>/dev/null
+  echo "===== 4. 容器 activation 里的 MODEL_PATH / 环境 ====="
+  docker exec corex5-py311 bash -lc 'echo "MODEL_PATH=${MODEL_PATH:-未设}"; echo "COREX_MODEL_PATH=${COREX_MODEL_PATH:-未设}"'
+  echo "-- /root/.bashrc 里 activation 段 --"
+  docker exec corex5-py311 bash -lc "sed -n '95,130p' /root/.bashrc 2>/dev/null"
+  echo "-- configure_activation 写的东西（找 MODEL_PATH）--"
+  grep -rnE 'MODEL_PATH|COREX_MODEL' /opt/corex311/bin/activate /etc/profile.d/*.sh 2>/dev/null | head
+  docker exec corex5-py311 bash -lc "grep -rnE 'MODEL_PATH' /opt/corex311/bin/activate /etc/profile.d/ 2>/dev/null | head"
 
   echo
-  echo "===== 5. dry-run base 脚本（用容器里的 /opt/corex311 不能直接跑宿主的python，先看宿主可否）====="
-  echo "-- /opt/corex311 在宿主是否存在? --"; ls -ld /opt/corex311 2>&1 | head -1
-  echo "-- dry-run(容器内) --"
-  docker exec corex5-py311 bash -lc "cd $D && HOST_DRY_RUN=1 TEST_ID=dryrun_base bash ./vllmBench_lite_base.sh" 2>&1 | tail -15
+  echo "===== 5. 192 上实际的模型路径 ====="
+  ls -ld /home/models/Qwen3-32B-W8A8 2>/dev/null
+  ls -ld /home/model 2>/dev/null || echo "无 /home/model"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
