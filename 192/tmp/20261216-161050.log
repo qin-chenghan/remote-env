@@ -1,0 +1,37 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:10:50Z
+### 只读：pip 推进 + 完成标志
+
+===== 1. 进程 =====
+    259       33:40 Ss   bash -lc      export PIP_INDEX_URL=https://pypi.org/simple     export PIP_TRUSTED_HOST=pypi.org     source /home/qch/env/set_proxy.sh     echo '[start] '$(date '+%F %T')' step1: install_in_container' >> /home/qch/env/install_corex311.log     bash /mnt/corex311-bundle/install_in_container.sh >> /home/qch/env/install_corex311.log 2>&1     echo '[done] rc='$?' '$(date '+%F %T') >> /home/qch/env/install_corex311.log   
+    271       33:40 S    bash /mnt/corex311-bundle/install_in_container.sh
+  18159       20:14 S    /opt/corex311/bin/python -m pip -q install --only-binary=:all: --find-links /mnt/corex311-bundle/vendor --requirement /mnt/corex311-bundle/requirements.txt
+
+===== 2. 完成标志 =====
+
+===== 3. site-packages 进度（包数 + 大小）=====
+包目录数: 40
+大小: 3.3G
+-- 临时解包/缓存 --
+36M	/root/.cache/pip
+4.8G	/tmp
+-- 最近新增目录 --
+apache_tvm_ffi-0.1.11+corex.5.0.0.dist-info
+tvm_ffi
+cupy-11.4.0+corex.5.0.0.dist-info
+cupyx
+cupy_backends
+
+===== 4. 日志尾 =====
+  WARNING: The script pip3.11 is installed in '/opt/python-3.11.6/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed pip-23.2.1 setuptools-65.5.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+Installing the 14 bundled vendor wheels.
+Resolving the pinned ordinary dependencies from the configured pip index.
+
+===== 5. 当前时间（对比日志修改时间）=====
+16:10:50
+-rw-r--r--. 1 root root 1125003 15:50:36 /home/qch/env/install_corex311.log
+
+### exit: 0
