@@ -1,0 +1,32 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:23:27Z
+### 只读：续跑进度
+
+===== 1. 进程 =====
+  18496       07:24 bash -lc bash /home/qch/env/resume_corex311.sh > /home/qch/env/resume_corex311.log 2>&1
+  18503       07:24 bash /home/qch/env/resume_corex311.sh
+  18509       07:24 /opt/corex311/bin/python -m pip install --retries 10 --timeout 120 --only-binary=:all: --find-links /mnt/corex311-bundle/vendor --requirement /mnt/corex311-bundle/requirements.txt
+
+===== 2. 完成标志 =====
+3:[resume start] 2026-12-16 16:16:03
+
+===== 3. 已装 dist-info 数（目标 ~180+14）=====
+16
+
+===== 4. 日志尾 =====
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 133.4/133.4 kB 461.1 kB/s eta 0:00:00
+Collecting outlines-core==0.2.14 (from -r /mnt/corex311-bundle/requirements.txt (line 112))
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/f7/69/e0be45d4c8ad7d301cdc9917d22ff39211da1e830f92fb07b29c9221b5c4/outlines_core-0.2.14-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 423.3 kB/s eta 0:00:00
+Collecting outlines==1.2.12 (from -r /mnt/corex311-bundle/requirements.txt (line 113))
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/b4/c4/d2e66cad1965afbd0e679dd10b02d03129322438a91ecf9e71b84d2a185f/outlines-1.2.12-py3-none-any.whl (102 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 102.3/102.3 kB 599.4 kB/s eta 0:00:00
+Collecting packaging==26.0 (from -r /mnt/corex311-bundle/requirements.txt (line 114))
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/b7/b9/c538f279a4e237a006a2c98387d081e9eb060d203d8ed34467cc0f0b9b53/packaging-26.0-py3-none-any.whl (74 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 74.4/74.4 kB 501.9 kB/s eta 0:00:00
+Collecting pandas==2.3.2 (from -r /mnt/corex311-bundle/requirements.txt (line 115))
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/8b/ef/0e2ffb30b1f7fbc9a588bd01e3c14a0d96854d09a887e15e30cc19961227/pandas-2.3.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (12.4 MB)
+
+===== 5. manifest / verification 产物 =====
+
+### exit: 2
