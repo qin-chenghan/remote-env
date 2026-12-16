@@ -1,0 +1,20 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:12:28Z
+### 写入：重建 corex5-py311 加 --ipc=host
+
+===== 1. 停删旧容器（仅此名）=====
+corex5-py311
+corex5-py311
+
+===== 2. 重建（--privileged --ipc=host）=====
+294d49c7813ea7bcc206a936e613373624e643a2be6eb59ae59b36e4814f36ec
+
+===== 3. 验证 ipc/shm 与 GPU =====
+IpcMode=host ShmSize=67108864 Privileged=true
+-- 容器内 /dev/shm --
+tmpfs           126G     0  126G   0% /dev/shm
+-- torch --
+count=4
+avail=True
+
+### exit: 0
