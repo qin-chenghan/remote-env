@@ -1,0 +1,27 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:05:05Z
+### 写入：装 x86 so + 单 case 冒烟
+
+===== 1. 装 x86 liblitehost.so =====
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+1e5da48811cac88afb2e969a665bd430  /home/qch/scripts/litehost_perf/liblitehost.so
+1e5da48811cac88afb2e969a665bd430  /home/qch/env/liblitehost.so
+
+===== 2. 准备单 case 文件 =====
+128 128
+
+===== 3. 后台启动单 case 冒烟（容器内，base 脚本）=====
+TEST_ID=smoke-base_20261216_170505
+-- 容器内进程 --
+19649 bash -lc pgrep -af 'vllmBench_lite_base|api_server' | head -5
+-- 日志头 --
+[2026-12-16 17:05:05] PREFIX=/opt/corex311
+[2026-12-16 17:05:05] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-16 17:05:05] TEST_ID=smoke-base_20261216_170505 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-16 17:05:05] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170505
+ERROR: ValueError: Wrong native build; run make in THIS package
+
+===== 4. 查询方式 =====
+进度: tail -f /home/qch/scripts/litehost_perf/smoke_base.log
+
+### exit: 0
