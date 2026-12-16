@@ -1,0 +1,99 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:07:36Z
+### 只读：Wrong native build 校验逻辑
+
+===== 1. lhctl.py 里这条报错 + 相关校验 =====
+/home/qch/scripts/litehost_perf/lhctl.py:33:    if build['version']!=VERSION or build['library_sha256']!=digest(ROOT/'liblitehost.so'):raise ValueError('Wrong native build; run make in THIS package')
+-- 上下文 --
+/home/qch/scripts/litehost_perf/smoke_base.log:5:ERROR: ValueError: Wrong native build; run make in THIS package
+/home/qch/scripts/litehost_perf/lhctl.py:33:    if build['version']!=VERSION or build['library_sha256']!=digest(ROOT/'liblitehost.so'):raise ValueError('Wrong native build; run make in THIS package')
+/home/qch/scripts/litehost_perf/vllmBench/smoke-base_20261216_170505/logs/preflight.log:1:ERROR: ValueError: Wrong native build; run make in THIS package
+-- lhctl.py 相关函数 --
+/home/qch/scripts/litehost_perf/lhctl.py:32:    build=read_json(ROOT/'liblitehost.build.json')
+/home/qch/scripts/litehost_perf/lhctl.py:33:    if build['version']!=VERSION or build['library_sha256']!=digest(ROOT/'liblitehost.so'):raise ValueError('Wrong native build; run make in THIS package')
+/home/qch/scripts/litehost_perf/lhctl.py:35:    session={'version':VERSION,'session_id':uuid.uuid4().hex,'token':uuid.uuid4().hex+uuid.uuid4().hex,'run_dir':str(run_dir),'control_dir':control,'timeout':timeout,'max_scopes':max_scopes,'native_hash':build['library_sha256'],'source_check':check}
+/home/qch/scripts/litehost_perf/lhctl.py:43:    if any(s['session_id']!=session['session_id'] or s['native_hash']!=session['native_hash'] or s['state'] not in ('idle','complete') for s in status):raise ValueError('Invalid session/native hash/previous case state')
+/home/qch/scripts/litehost_perf/lhctl.py:44:    case={'version':VERSION,'session_id':session['session_id'],'run_id':uuid.uuid4().hex,'case_id':case_id,'status':'preparing','expected_requests':n,'input_len':input_len,'output_len':output_len,'native_hash':session['native_hash']}
+/home/qch/scripts/litehost_perf/lh_runtime.py:12:    def __init__(self,session_file,rank,native_hash):
+/home/qch/scripts/litehost_perf/lh_runtime.py:13:        self.session=read_json(session_file);self.rank=int(rank);self.pid=os.getpid();self.native_hash=native_hash
+/home/qch/scripts/litehost_perf/lh_runtime.py:15:        self.diagnostics=Diagnostics(self.rank,native_hash) if diagnostics_enabled() else None
+/home/qch/scripts/litehost_perf/lh_runtime.py:21:    def identity(self):return {'version':VERSION,'session_id':self.session['session_id'],'rank':self.rank,'pid':self.pid,'native_hash':self.native_hash}
+/home/qch/scripts/litehost_perf/lh_runtime.py:42:            tid=threading.get_native_id()
+/home/qch/scripts/litehost_perf/lh_runtime.py:65:    def after(self,ctx,label,native,error=''):
+/home/qch/scripts/litehost_perf/lh_runtime.py:74:                    if native is None:self.errors.append('No native result')
+/home/qch/scripts/litehost_perf/lh_runtime.py:76:                        row=dict(native);row.update(session_id=self.session['session_id'],case_id=self.case['case_id'],run_id=self.case['run_id'],rank=self.rank,pid=self.pid,tid=ctx['tid'],iteration=ctx['iteration'],formal_iteration=len(self.rows)+1,phase=ctx['phase'],scope=label,scheduled_requests=len(ctx['scheduled']),scheduled_tokens=sum(ctx['scheduled'].values()),finished_requests=len(ctx['finished']),total_ns=native['end_ns']-native['start_ns'],error=error)
+
+===== 2. 192 当前 liblitehost.build.json =====
+{
+  "version": "0.5.0-launch",
+  "library_sha256": "d5360e276e48aded3eb26555f5361a8d5f009101cfc681d5d67b4892b0a495ec",
+  "header": "/usr/local/corex-5.0.0/include/cuda_runtime_api.h",
+  "header_sha256": "39aab426c74d43d5e82348668561aea15f757db1e804caa541cbd36049ccd751",
+  "runtime": "/usr/local/corex-5.0.0/lib64/libcudart.so.10.2.89",
+  "mapping": {
+    "ixStreamSynchronize": [
+      "ixStreamSynchronize",
+      1,
+      1
+    ],
+    "ixEventSynchronize": [
+      "ixEventSynchronize",
+      1,
+      2
+    ],
+    "ixDeviceSynchronize": [
+      "ixDeviceSynchronize",
+      0,
+      3
+    ],
+    "ixGraphLaunch": [
+      "ixGraphLaunch",
+      2,
+      0
+    ],
+    "ixLaunchKernel": [
+      "ixLaunchKernel",
+      6,
+      4
+    ]
+  }
+}
+
+===== 3. liblitehost.build.log 尾部 =====
+0000000000001ba0 T cudaStreamSynchronize_ptsz
+00000000000017a0 T cudaThreadSynchronize
+00000000000022c4 T cuEventSynchronize
+0000000000002574 T cuGraphLaunch
+0000000000002660 T cuGraphLaunch_ptsz
+0000000000002170 T cuStreamSynchronize
+0000000000002420 T cuStreamSynchronize_ptsz
+0000000000002830 T ixDeviceSynchronize
+00000000000027c0 T ixEventSynchronize
+0000000000002890 T ixGraphLaunch
+0000000000002900 T ixLaunchKernel
+0000000000002750 T ixStreamSynchronize
+0000000000001050 T litehost_abi_version
+0000000000001090 T litehost_begin
+0000000000001060 T litehost_build_version
+0000000000001190 T litehost_end
+0000000000001080 T litehost_launch_threshold_ns
+0000000000001070 T litehost_launch_timing
+
+rc=0
+
+===== 4. 203 的 build.json（x86 那次的）——从 203 再读=====
+（本脚本在 192，看不到 203，下面省略；203 上 /home/qch/scripts/litehost_perf/liblitehost.build.json = 743 字节）
+
+===== 5. liblitehost.so 的 BuildID =====
+  GNU                  0x00000014	NT_GNU_BUILD_ID (unique build ID bitstring)
+    Build ID: 415a486346a1984278d8128887a91639e703fe78
+-- .so 内是否有版本/构建标识字符串 --
+litehost_abi_version
+litehost_build_version
+litehost_build_version
+litehost_abi_version
+.note.gnu.build-id
+.gnu.version
+.gnu.version_r
+
+### exit: 0
