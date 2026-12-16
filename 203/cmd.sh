@@ -1,42 +1,36 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。在 203 找 x86 liblitehost.so（或 litehost_perf 目录）。
+# 本次：**只读**。读 203 x86 litehost 的 build.json + so sha256（供 192 同步）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+D=/home/qch/scripts/litehost_perf
 
 {
-  echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
+  echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：203 找 x86 liblitehost.so"
+  echo "### 只读：203 x86 build.json + so sha256"
 
   echo
-  echo "===== 1. 全盘找 liblitehost.so ====="
-  find /home /opt /usr/local /root -maxdepth 6 -name 'liblitehost.so' 2>/dev/null | head -20
+  echo "===== 1. liblitehost.build.json ====="
+  cat "$D/liblitehost.build.json" 2>/dev/null
 
   echo
-  echo "===== 2. 逐一看架构 ====="
-  for f in $(find /home /opt /usr/local /root -maxdepth 6 -name 'liblitehost.so' 2>/dev/null | head -20); do
-    echo "-- $f --"; file "$f" 2>/dev/null; ls -l "$f" 2>/dev/null
-  done
+  echo "===== 2. so sha256 + file ====="
+  sha256sum "$D/liblitehost.so" 2>/dev/null
+  ls -l "$D/liblitehost.so"
+  file "$D/liblitehost.so"
 
   echo
-  echo "===== 3. 找 litehost_perf 目录（含 lhctl.py / vllmBench_lite.sh）====="
-  find /home /opt -maxdepth 5 -name 'lhctl.py' 2>/dev/null | head -15
-  find /home /opt -maxdepth 5 -type d -name 'litehost*' 2>/dev/null | head -15
+  echo "===== 3. VERSION 定义 ====="
+  grep -n 'VERSION' "$D/lh_common.py" 2>/dev/null | head -5
 
   echo
-  echo "===== 4. ls 提到的目录 ====="
-  for d in /home/qch/scripts/litehost_perf /home/qch/litehost_perf_opt /home/qch/litehost_perf /home/qch/transfer/litehost_perf /home/z30059427/litehost_perf /home/z30059427/litehost_perf_py312; do
-    [ -d "$d" ] && { echo "-- $d --"; ls -l "$d" 2>/dev/null | grep -E 'liblitehost|vllmBench|lhctl|litehost.c' | head -6; [ -f "$d/liblitehost.so" ] && file "$d/liblitehost.so"; }
-  done
-
-  echo
-  echo "===== 5. 找 x86 的 liblitehost 其它副本（不叫.so 也算）====="
-  find /home -maxdepth 6 -name 'litehost.c' 2>/dev/null | head -10
+  echo "===== 4. lhctl.py check (25-45 行) ====="
+  sed -n '25,45p' "$D/lhctl.py" 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
