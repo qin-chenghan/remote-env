@@ -1,0 +1,56 @@
+### server: 192 host=localhost.localdomain kernel=6.6.0-145.3.22.153.oe2403sp3.x86_64
+### time:   2026-12-16T06:56:20Z
+### 写入：装 corex 驱动 5.0.0
+
+===== 1. 装前状态 =====
+iluvatar 未加载
+无 corex 用户态
+无 /dev/iluvatar*
+-- run 包 --
+-rw-r--r--. 1 root root 8.6M Dec 16 14:04 /home/qch/env/corex-driver-linux64-5.0.0_x86_64.run
+
+===== 2. 运行驱动安装器（--silent，自动编 ko）=====
+-- 先看 help --
+Corex Driver Installer.
+Usage: [COMMAND] [OPTIONS] ...
+
+Options:
+  --kernel-source-path=<KERNEL_SOURCE_PATH>
+    Set <KERNEL_SOURCE_PATH> as the driver installation to use <path> as the kernel source directory when building the Corex kernel module. Required for systems where the kernel source is installed to a non-standard location.
+
+  --disable-dkms
+    DKMS infrastructure can automatically build a new kernel module when changing kernels. this option will bypass DKMS detect and disable use of it.
+
+  --no-systemd
+    Disable the use of 'systemd' when installing drivers (default: false).
+    
+  --with-vgpu
+    Build driver with VGPU support (default: true").
+
+  --without-vgpu
+    Build driver without VGPU support (default: false").
+
+  --disable-itrfs
+
+-- 执行安装 --
+Verifying archive integrity...     0%    46%    93%  100%   All good.
+Uncompressing Corex Driver     0%    46%    93%  100%  
+The following argument was not expected: --silent
+Run with --help for more information.
+installer exit=109
+
+===== 3. 装后验证 =====
+-- 内核模块文件 --
+-- 尝试加载 --
+modprobe: FATAL: Module iluvatar not found in directory /lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64
+仍未加载
+-- 设备节点 --
+无 /dev/iluvatar*
+-- 用户态 --
+-- ixsmi --
+which: no ixsmi in (/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/root/bin)
+ixsmi 不可用
+-- dkms 状态 --
+dkms 无 corex 记录
+
+### exit: 0
