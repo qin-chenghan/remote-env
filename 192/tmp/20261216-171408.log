@@ -1,0 +1,60 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:14:08Z
+### 写入：清理 vllmBench 旧数据 + 后台启动 base 9 case
+
+===== 1. 清理前确认 =====
+litehost_gap_20261016_095619
+litehost_gap_20261016_100009
+litehost_gap_20261016_100155
+litehost_gap_20261016_100156
+litehost_gap_20261016_100201
+litehost_gap_20261016_100210
+litehost_gap_20261016_100211
+litehost_gap_20261016_100212
+litehost_gap_20261016_100415
+litehost_gap_20261016_101132
+litehost_gap_20261016_101934
+litehost_gap_20261016_102108
+litehost_gap_20261016_102641
+litehost_gap_20261016_102642
+litehost_gap_20261016_103217
+litehost_gap_20261016_103653
+litehost_gap_20261016_105313
+litehost_gap_20261016_111559
+litehost_gap_20261016_112152
+litehost_gap_20261019_135445
+litehost_gap_20261019_141047
+litehost_gap_20261019_141731
+litehost_gap_20261020_151615
+smoke-base_20261216_170928
+-- 计数 --
+24
+-- 残留进程（应为空）--
+无
+
+===== 2. 清理：删 vllmBench 下所有旧目录（zip 自带 + 冒烟） =====
+清理后：
+total 8
+drwxr-xr-x. 2 root root 4096 Dec 16 17:14 .
+drwxr-xr-x. 6 root root 4096 Dec 16 17:05 ..
+
+===== 3. 后台启动 base 9 case 采集 =====
+TEST_ID=1216-base_20261216_171408
+-- 容器内进程 --
+21241 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=1216-base_20261216_171408 bash ./vllmBench_lite_base.sh > /home/qch/scripts/litehost_perf/base_run.log 2>&1
+21248 bash ./vllmBench_lite_base.sh
+21266 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+21405 bash -lc pgrep -af 'vllmBench_lite_base|api_server' | head -6
+-- 日志头 --
+[2026-12-16 17:14:09] PREFIX=/opt/corex311
+[2026-12-16 17:14:09] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-16 17:14:09] TEST_ID=1216-base_20261216_171408 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-16 17:14:09] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408
+[2026-12-16 17:14:09] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-16 17:14:09] 服务 PID=21266；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/logs/server.log
+
+===== 4. 查询方式 =====
+进度: tail -f /home/qch/scripts/litehost_perf/base_run.log
+结果: /home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/
+
+### exit: 0
