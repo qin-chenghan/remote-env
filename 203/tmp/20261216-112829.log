@@ -1,0 +1,18 @@
+### server: 203 (203) user=root
+### time:   2026-12-16T03:28:29Z
+### 只读：探 sshpass/expect + 读 192 现状
+
+===== 1. 工具 =====
+sshpass: 无
+expect : 无
+dnf 可装? : no
+
+===== 2. 连通性 =====
+2 packets transmitted, 2 received, 0% packet loss, time 1059ms
+rtt min/avg/max/mdev = 0.103/0.175/0.248/0.072 ms
+22通
+
+===== 3. 读 192 现状（优先 sshpass，其次 expect）=====
+203 无 sshpass 也无 expect，需先装其一（dnf install -y sshpass）
+
+### exit: 0
