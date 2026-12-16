@@ -1,0 +1,21 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T06:53:30Z
+### 只读：校验源与目标一致性
+
+===== Qwen3-8B =====
+-- 192 源: files=16 bytes=16397460489 --
+-- 184 dst: files=16 bytes=16397460489 --
+-- 192 源 du --
+16G	/home/models/Qwen3-8B
+
+===== Qwen3-32B =====
+-- 192 源: files=28 bytes=65540299108 --
+-- 184 dst: files=28 bytes=65540299108 --
+-- 192 源 du --
+62G	/home/models/Qwen3-32B
+
+===== 待删后可释放 =====
+删 /home/models/Qwen3-8B + Qwen3-32B 预计释放约 78G
+/dev/mapper/openeuler-home  365G  345G  1.2G 100% /home
+
+### exit: 0
