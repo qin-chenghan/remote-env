@@ -1,39 +1,46 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。抓完整 help + 解包看安装脚本的非交互参数（不执行安装，避免交互卡住）。
+# 本次：**只读**。看驱动解包结构（是不是 makeself/有无交互、kernel 源码、conf）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-
-RUN=/home/qch/env/corex-driver-linux64-5.0.0_x86_64.run
 EXT=/tmp/cx-drv-ext
 
 {
-  echo "### server: $SERVER host=$(hostname) kernel=$(uname -r)"
+  echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：抓 help + 解包看非交互参数"
+  echo "### 只读：驱动解包结构"
 
   echo
-  echo "===== 1. 完整 help（全部）====="
-  bash "$RUN" --help 2>&1 | tail -80
+  echo "===== 1. bin / conf / kernel / corex 结构 ====="
+  for d in bin conf kernel corex firmware; do
+    echo "-- $d --"; ls -la "$EXT/$d" 2>/dev/null
+  done
 
   echo
-  echo "===== 2. noexec 解包 ====="
-  rm -rf "$EXT"; mkdir -p "$EXT"
-  bash "$RUN" --noexec --target "$EXT" 2>&1 | tail -5
-  echo "-- 解包结构 --"; ls -la "$EXT" 2>/dev/null
+  echo "===== 2. .manifest / .corex_version ====="
+  cat "$EXT/.corex_version" 2>/dev/null; echo
+  cat "$EXT/.manifest" 2>/dev/null; echo
 
   echo
-  echo "===== 3. 安装脚本里的非交互/关键参数 grep ====="
-  IS=$(ls "$EXT"/*installer* 2>/dev/null | head -1); echo "installer=$IS"
-  grep -nE 'silent|noninteractive|non-interactive|accept|--install|unattended|auto|yes|y/n|read ' "$IS" 2>/dev/null | head -40
+  echo "===== 3. corex-driver-installer 是什么（file / 是不是脚本）====="
+  file "$EXT/corex-driver-installer" 2>/dev/null
+  head -c 200 "$EXT/corex-driver-installer" 2>/dev/null | strings | head -5
 
   echo
-  echo "===== 4. dkms 相关流程提示 ====="
-  grep -nE 'dkms|kernel-source|make |insmod|modprobe' "$IS" 2>/dev/null | head -20
+  echo "===== 4. 安装器内嵌的交互提示字符串（提取 Y/N/license/prompt）====="
+  strings "$EXT/corex-driver-installer" 2>/dev/null | grep -iE 'y/n|yes/no|accept|license|proceed|continue|\[Y|press|confirm|install\?|Do you' | head -25
+
+  echo
+  echo "===== 5. 打包器类型（makeself? 看 run 头部）====="
+  head -c 3000 /home/qch/env/corex-driver-linux64-5.0.0_x86_64.run 2>/dev/null | strings | grep -iE 'makeself|MS_Printf|label=|script=' | head
+
+  echo
+  echo "===== 6. kernel 目录里的内核源码形态 ====="
+  find "$EXT/kernel" -maxdepth 2 2>/dev/null | head -20
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
