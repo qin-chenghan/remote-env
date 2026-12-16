@@ -1,0 +1,47 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:08:34Z
+### 只读：Error 1001 诊断
+
+===== 1. 用 --privileged 起容器，看 /dev 与 libcuda =====
+--- /dev/iluvatar* ---
+crw-rw-rw-. 1 root root 510, 0 Dec 16 15:01 /dev/iluvatar0
+crw-rw-rw-. 1 root root 510, 1 Dec 16 15:01 /dev/iluvatar1
+crw-rw-rw-. 1 root root 510, 2 Dec 16 15:01 /dev/iluvatar2
+crw-rw-rw-. 1 root root 510, 3 Dec 16 15:01 /dev/iluvatar3
+--- /opt/corex-host ---
+total 15564
+lrwxrwxrwx. 1 root root       12 Dec 16 15:01 libcuda.so -> libcuda.so.1
+-rwxr-xr-x. 1 root root 15415320 Dec 16 15:01 libcuda.so.1
+-rwxr-xr-x. 1 root root   518920 Dec 16 15:01 libixml.so
+--- ldd libcuda ---
+	linux-vdso.so.1 (0x00007ffc40368000)
+	librt.so.1 => /lib/x86_64-linux-gnu/librt.so.1 (0x00007f29ec3ed000)
+	libdl.so.2 => /lib/x86_64-linux-gnu/libdl.so.2 (0x00007f29ec3e8000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f29eb582000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f29eb499000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f29ec3ba000)
+	libpthread.so.0 => /lib/x86_64-linux-gnu/libpthread.so.0 (0x00007f29ec3b3000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f29eb287000)
+--- ixsmi in container ---
+--- torch init (privileged) ---
+count=4
+avail=True
+init_ok
+Iluvatar BI-V150
+
+===== 2. 对比：203 那容器启动参数（本机有没有类似可参考的容器）=====
+vllm_011_gc | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.11.0-maca.ai3.3.0.11-torch2.6-py312-kylinv11-amd64 | Exited (255) 2 years ago
+vllm_metax_0.20 | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.20.0-maca.ai3.7.0.107-torch2.8-py312-kylinv11-amd64 | Exited (137) 2 years ago
+vllm_metax_dev2 | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.15.0-maca.ai3.5.3.203-torch2.8-py312-kylinv11-amd64 | Exited (255) 2 years ago
+vllm_wo_ffn | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.11.0-maca.ai3.3.0.11-torch2.6-py312-kylinv11-amd64 | Exited (255) 6 months ago
+vllm_019 | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.19.0-maca.ai3.5.3.502-torch2.8-py312-kylinv11-amd64 | Exited (255) 6 months ago
+vllm_011 | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.11.0-maca.ai3.3.0.11-torch2.6-py312-kylinv11-amd64 | Exited (255) 2 years ago
+wyq_container | wyq_snapshot:latest | Exited (255) 2 months ago
+practical_allen | 16e554e019ad | Exited (1) 2 years ago
+keen_albattani | ba79a546a062 | Exited (1) 2 years ago
+festive_lichterman | ba79a546a062 | Exited (1) 2 years ago
+festive_goldwasser | ba79a546a062 | Exited (1) 2 years ago
+condescending_shirley | 8ab23ea8e747 | Exited (1) 2 years ago
+vllm_011_base | cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.11.0-maca.ai3.3.0.11-torch2.6-py312-kylinv11-amd64 | Exited (255) 2 years ago
+
+### exit: 0
