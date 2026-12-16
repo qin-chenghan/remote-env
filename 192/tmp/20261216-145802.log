@@ -1,0 +1,113 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T06:58:02Z
+### 只读：驱动解包结构
+
+===== 1. bin / conf / kernel / corex 结构 =====
+-- bin --
+total 8
+drwxr-xr-x. 2 root root   80 Sep  3 00:53 .
+drwxr-xr-x. 7 root root  220 Sep  3 00:53 ..
+-rwxrwxr-x. 1 root root 1565 Sep  2 23:01 iluvatarcorex.sh
+-rwxrwxr-x. 1 root root  101 Sep  2 23:01 pci_timeout.sh
+-- conf --
+total 4
+drwxr-xr-x. 2 root root  60 Sep  3 00:53 .
+drwxr-xr-x. 7 root root 220 Sep  3 00:53 ..
+-rw-rw-r--. 1 root root 194 Sep  2 23:01 iluvatarcorex-init@.service
+-- kernel --
+total 12
+drwxr-xr-x. 5 root root  160 Sep  3 00:53 .
+drwxr-xr-x. 7 root root  220 Sep  3 00:53 ..
+-rw-rw-r--. 1 root root 1464 Sep  3 00:53 dkms.conf
+drwxr-xr-x. 4 root root 1020 Sep  2 23:34 itr
+drwxr-xr-x. 2 root root  240 Sep  2 23:34 itr_fs
+drwxr-xr-x. 2 root root  160 Sep  2 23:34 itr_peer_mem
+-rw-rw-r--. 1 root root  785 Sep  2 23:34 Makefile
+-rw-rw-r--. 1 root root  140 Sep  2 23:34 version.h
+-- corex --
+total 48
+drwxr-xr-x. 4 root root   120 Sep  3 00:53 .
+drwxr-xr-x. 7 root root   220 Sep  3 00:53 ..
+drwxr-xr-x. 3 root root   120 Sep  3 00:53 bin
+-rw-rw-r--. 1 root root 25966 Sep  2 23:01 copyright
+-rw-rw-r--. 1 root root 17490 Sep  2 23:01 EULA.txt
+drwxr-xr-x. 2 root root   100 Sep  3 00:53 lib64
+-- firmware --
+total 3540
+drwxr-xr-x. 2 root root     160 Sep  3 00:53 .
+drwxr-xr-x. 7 root root     220 Sep  3 00:53 ..
+-rw-rw-r--. 1 root root   33632 Sep  2 23:34 iluvatar_cp.bin
+-rwxrwxr-x. 1 root root   77908 Sep  2 23:34 sd_dcpu.bin
+-rwxrwxr-x. 1 root root 1228928 Sep  2 23:34 sd_vdec.bin
+-rwxrwxr-x. 1 root root  999296 Sep  2 23:34 sd_venc.bin
+-rwxrwxr-x. 1 root root   44876 Sep  2 23:34 zk100_dcpu.bin
+-rwxrwxr-x. 1 root root 1227520 Sep  2 23:34 zk100_vdec.bin
+
+===== 2. .manifest / .corex_version =====
+5.0.0
+
+Corex Driver for Linux-x86_64
+5.0.0
+iluvatar
+./kernel/
+
+===== 3. corex-driver-installer 是什么（file / 是不是脚本）=====
+/tmp/cx-drv-ext/corex-driver-installer: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=a3fcce1224be91158ae3cc92883ff9dad6ae7a03, for GNU/Linux 2.6.32, not stripped
+
+===== 4. 安装器内嵌的交互提示字符串（提取 Y/N/license/prompt）=====
+ACCEPT
+/lib/systemd/system/ixlicense_monitor.service
+Corex driver %s not installed. Continue...
+Unexpected end of regex when in brace expression.
+Unexpected character in brace expression.
+Unexpected end of regex when in bracket expression.
+Back-reference index exceeds current sub-expression count.
+Back-reference referred to an opened sub-expression.
+Number of NFA states exceeds limit. Please use shorter regex string, or use smaller brace expression, or make _GLIBCXX_REGEX_STATE_LIMIT larger.
+Unexpected token in brace expression.
+Unexpected end of brace expression.
+Invalid range in brace expression.
+Unexpected dash in bracket expression. For POSIX syntax, a dash is not treated literally only when it is at beginning or end.
+Invalid range in bracket expression.
+Unexpected character in bracket expression.
+_ZL12confirm_list
+_ZL11accept_list
+_ZZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb1ELb0EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEEENKUlcE_clEc
+_ZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb1ELb1EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEE
+_ZZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb0ELb1EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEEENKUlcE_clEc
+_ZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb0ELb1EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEE
+_ZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb0ELb0EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEE
+_ZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb1ELb0EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEE
+_ZZNSt8__detail9_CompilerISt12regex_traitsIcEE18_M_expression_termILb1ELb1EEEbRSt4pairIbcERNS_15_BracketMatcherIS2_XT_EXT0_EEEENKUlcE_clEc
+_ZNSt8__detail9_CompilerISt12regex_traitsIcEE21_M_bracket_expressionEv
+
+===== 5. 打包器类型（makeself? 看 run 头部）=====
+# This script was generated using Makeself 2.3.0-iluvatar
+label="Corex Driver"
+script="./corex-driver-installer"
+MS_Printf()
+      MS_Printf "Please type y to accept, n otherwise: "
+
+===== 6. kernel 目录里的内核源码形态 =====
+/tmp/cx-drv-ext/kernel
+/tmp/cx-drv-ext/kernel/version.h
+/tmp/cx-drv-ext/kernel/itr_fs
+/tmp/cx-drv-ext/kernel/itr_fs/itrfs_fops.c
+/tmp/cx-drv-ext/kernel/itr_fs/itrfs_ioctl.h
+/tmp/cx-drv-ext/kernel/itr_fs/kerneltest.h
+/tmp/cx-drv-ext/kernel/itr_fs/itrfs_drv.h
+/tmp/cx-drv-ext/kernel/itr_fs/Makefile
+/tmp/cx-drv-ext/kernel/itr_fs/itrfs_mmap.h
+/tmp/cx-drv-ext/kernel/itr_fs/itrfs_drv.c
+/tmp/cx-drv-ext/kernel/itr_fs/itrfs_mmap.c
+/tmp/cx-drv-ext/kernel/itr_fs/Kbuild
+/tmp/cx-drv-ext/kernel/itr_fs/conf_dep.Kbuild
+/tmp/cx-drv-ext/kernel/Makefile
+/tmp/cx-drv-ext/kernel/dkms.conf
+/tmp/cx-drv-ext/kernel/itr
+/tmp/cx-drv-ext/kernel/itr/itr_ioctl.c
+/tmp/cx-drv-ext/kernel/itr/itr_pcie.c
+/tmp/cx-drv-ext/kernel/itr/itr_trace_wrapper.c
+/tmp/cx-drv-ext/kernel/itr/itr_sysfs.h
+
+### exit: 0
