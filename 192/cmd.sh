@@ -1,45 +1,56 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。确认 bundle 到 192 + 校验 + 容器内代理可达 + 已挂载点。
+# 本次：**写入**。容器内跑 install_in_container.sh：编 CPython3.11 + venv + 装 14 wheel + requirements。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-B=/home/qch/env/corex5-py311-x86_64-20261105
+CT=corex5-py311
+B_HOST=/home/qch/env/corex5-py311-x86_64-20261105
+B_CT=/home/qch/env/corex5-py311-x86_64-20261105
+L=/home/qch/env/install_corex311.log
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：bundle 校验 + 容器代理可达"
+  echo "### 写入：容器内建 py3.11 venv（install_in_container.sh）"
 
   echo
-  echo "===== 1. bundle 到位 ====="
-  ls -ld "$B" 2>/dev/null && ls "$B" && du -sh "$B" 2>/dev/null
+  echo "===== 1. 容器内准备 ====="
+  docker exec "$CT" bash -lc "id -u; uname -m; ls -ld /mnt 2>&1; ls -d $B_CT 2>&1 | head -1"
 
   echo
-  echo "===== 2. SHA256SUMS 校验 ====="
-  if [ -f "$B/SHA256SUMS.txt" ]; then
-    (cd "$B" && sha256sum --check --ignore-missing SHA256SUMS.txt 2>&1 | tail -20)
-  else
-    echo "无 SHA256SUMS.txt"
-  fi
+  echo "===== 2. 软链 /mnt/corex311-bundle -> bundle ====="
+  docker exec "$CT" bash -lc "ln -sfn '$B_CT' /mnt/corex311-bundle && ls -ld /mnt/corex311-bundle"
 
   echo
-  echo "===== 3. 容器内代理可达（apt/pip 要走 set_proxy）====="
-  docker exec corex5-py311 bash -lc '
-    export http_proxy=http://141.1.20.184:3129 https_proxy=http://141.1.20.184:3129
-    echo "-- 代理试连 pypi --"
-    timeout 10 python3 -c "import urllib.request; print(urllib.request.urlopen(\"https://pypi.org/simple/\", timeout=8).status)" 2>&1 | head -3
-    echo "-- 代理试连 aliyun --"
-    timeout 10 python3 -c "import urllib.request; print(urllib.request.urlopen(\"https://mirrors.aliyun.com/pypi/simple/\", timeout=8).status)" 2>&1 | head -3
-    echo "-- apt 源配置 --"; ls /etc/apt/sources.list.d/ 2>/dev/null | head; grep -hE "^deb " /etc/apt/sources.list /etc/apt/sources.list.d/* 2>/dev/null | head -3
-  ' 2>&1 | head -25
+  echo "===== 3. 改 pip index 用 pypi（aliyun 经代理不通）====="
+  docker exec "$CT" bash -lc '
+    env | grep -iE "PIP_INDEX|http_proxy" | head
+  '
 
   echo
-  echo "===== 4. 容器是否已挂 bundle 到 /mnt/corex311-bundle ====="
-  docker inspect corex5-py311 --format '{{range .HostConfig.Binds}}{{.}} {{end}}' 2>&1
+  echo "===== 4. 后台跑 install_in_container.sh（带代理 + pypi 源）====="
+  : > "$L"
+  docker exec -d "$CT" bash -lc "
+    export PIP_INDEX_URL=https://pypi.org/simple
+    export PIP_TRUSTED_HOST=pypi.org
+    source /home/qch/env/set_proxy.sh
+    echo '[start] '\$(date '+%F %T')' step1: install_in_container' >> $L
+    bash /mnt/corex311-bundle/install_in_container.sh >> $L 2>&1
+    echo '[done] rc='\$?' '\$(date '+%F %T') >> $L
+  "
+  sleep 5
+  echo "-- 容器内进程 --"
+  docker exec "$CT" bash -lc "pgrep -af 'install_in_container|configure|make|pip' | head"
+  echo "-- 日志头 --"
+  docker exec "$CT" bash -lc "cat $L 2>/dev/null | head -20"
+
+  echo
+  echo "===== 5. 查询方式 ====="
+  echo "进度: docker exec $CT bash -lc 'tail -f $L'  （宿主也挂 /home，日志在容器 /tmp 不持久，下次脚本会再打 tail）"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
