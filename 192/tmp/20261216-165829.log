@@ -1,0 +1,39 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:58:29Z
+### 写入：挪目录 + 保存原版 + 部署 base 脚本
+
+===== 1. 挪 litehost_perf -> /home/qch/scripts =====
+moved OK
+drwxr-xr-x. 6 root root 4096 Oct 20 13:46 /home/qch/scripts/litehost_perf
+
+===== 2. 保存原版 vllmBench_lite.sh 为参考 =====
+已保存原版 -> /home/qch/scripts/litehost_perf/vllmBench_lite_orig.sh
+-rw-r--r--. 1 root root 13146 Oct 20 13:46 /home/qch/scripts/litehost_perf/vllmBench_lite_orig.sh
+-rw-r--r--. 1 root root 13146 Oct 20 13:46 /home/qch/scripts/litehost_perf/vllmBench_lite.sh
+
+===== 3. 部署 192 base 脚本 =====
+-rwxr-xr-x. 1 root root 12872 Dec 16 16:58 /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+
+===== 4. 检查 liblitehost.so 架构（zip 来自 184=aarch64，可能是 arm 的）=====
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=80140a5cef59fa2d416cedb2ed4d8f6ae8a365d9, not stripped
+-- 构建工具 + 源码 --
+/usr/bin/gcc
+/usr/bin/g++
+/usr/bin/make
+-rw-r--r--. 1 root root 9147 Oct 15 19:23 /home/qch/scripts/litehost_perf/build_corex.py
+-rw-r--r--. 1 root root 4598 Oct 16 09:54 /home/qch/scripts/litehost_perf/liblitehost.wrappers.cpp
+-rw-r--r--. 1 root root 4724 Oct 15 19:22 /home/qch/scripts/litehost_perf/litehost.c
+-rw-r--r--. 1 root root  344 Oct 15 18:07 /home/qch/scripts/litehost_perf/Makefile
+
+===== 5. dry-run base 脚本（用容器里的 /opt/corex311 不能直接跑宿主的python，先看宿主可否）=====
+-- /opt/corex311 在宿主是否存在? --
+ls: cannot access '/opt/corex311': No such file or directory
+-- dry-run(容器内) --
+[2026-12-16 16:58:29] PREFIX=/opt/corex311
+[2026-12-16 16:58:29] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-16 16:58:29] TEST_ID=dryrun_base | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-16 16:58:29] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/dryrun_base
+SERVER: taskset -c 64-127 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/model/ts/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\ \"mode\":0\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+### exit: 0
