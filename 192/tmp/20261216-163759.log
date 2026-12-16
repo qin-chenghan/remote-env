@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:37:59Z
+### 写入：验证 venv + docker commit 持久化
+
+===== 1. 验证 py3.11 venv =====
+python: Python 3.11.6
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/__init__.py", line 1034, in <module>
+    raise ImportError(
+ImportError: Failed to load PyTorch C extensions:
+    It appears that PyTorch has loaded the `torch/_C` folder
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/site-packages/vllm/__init__.py", line 24, in <module>
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/site-packages/ixformer/__init__.py", line 1, in <module>
+
+===== 2. docker commit 成持久镜像（含 /opt/corex311）=====
+sha256:d5017d0bfae0e69d5da0a717826e1a723fd0fd5df3b313b2d9422a79f91eae7c
+-- 新镜像 --
+corex5-py311:py3116-env-x86-20261105 d5017d0bfae0 30.3GB
+
+===== 3. 说明后续如何用（重建容器时用新镜像）=====
+容器当前还是运行中的 corex5-py311（基于 source-x86 镜像 + commit 内容现在也在新镜像里）
+以后重建容器用 corex5-py311:py3116-env-x86-20261105 即可带 /opt/corex311
+
+### exit: 0
