@@ -1,0 +1,35 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:07:30Z
+### 写入：profile.d + 容器验证(py3.12)
+
+===== 1. 配 /etc/profile.d/corex.sh（ixsmi 全局可用）=====
+export PATH=/usr/local/corex/bin:$PATH
+export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:$LD_LIBRARY_PATH
+-- 验证（新 shell 加载后）--
+/usr/local/corex/bin/ixsmi
+| 0    Iluvatar BI-V150            | 00000000:85:00.0     | 500MHz    1600MHz    |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| 1    Iluvatar BI-V150            | 00000000:88:00.0     | 500MHz    1600MHz    |
+| N/A  35C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+
+===== 2. 容器内验证：python3(3.12) + torch + vllm =====
+PY: /usr/local/bin/python3 / Python 3.12.11
+--- torch ---
+/usr/local/lib/python3.12/site-packages/torch/cuda/__init__.py:184: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 1001: internal error (Triggered internally at /home/corex/sw_home/apps/pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+torch 2.10.0
+device_count=4
+cuda NOT available
+--- vllm ---
+vllm 0.23.0
+
+===== 3. 镜像内 python / 包探测（容器内直接看）=====
+Python 3.12.11
+corex-host
+pip
+torch                                    2.10.0+corex.5.0.0
+transformers                             5.16.1
+triton                                   3.2.0+corex.5.0.0
+vllm                                     0.23.0+corex.5.0.0
+
+### exit: 0
