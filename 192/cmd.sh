@@ -62,8 +62,11 @@ mkdir -p "$DIR/tmp"
   echo "-- loadavg --"; cat /proc/loadavg 2>/dev/null
 
   echo
-  echo "===== 5. litehost_perf 位置（顺带）====="
+  echo "===== 5. litehost_perf 位置 + performance-env.sh（原版常态配置）====="
   ls -ld /home/qch/scripts/litehost_perf /home/qch/env/litehost_perf 2>/dev/null
+  for f in /home/qch/scripts/litehost_perf/performance-env.sh /home/qch/env/litehost_perf/performance-env.sh; do
+    [ -f "$f" ] && { echo "-- $f --"; cat "$f"; }
+  done
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
