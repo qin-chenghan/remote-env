@@ -1,0 +1,27 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:11:31Z
+### 只读：192 容器 HostConfig + /dev/shm 实况
+
+===== 1. 192 corex5-py311 HostConfig =====
+
+Privileged=true
+IpcMode=shareable
+ShmSize=67108864
+Devices=
+Binds=/home:/home /lib/modules:/lib/modules:ro /usr/local/corex-5.0.0/lib64:/opt/corex-host:ro /dev:/dev 
+Runtime=runc
+
+
+===== 2. 容器内 /dev/shm 实测 =====
+Filesystem      Size  Used Avail Use% Mounted on
+shm              64M     0   64M   0% /dev/shm
+drwxrwxrwt. 2 root root 40 Dec 16 15:10 /dev/shm
+18446744073692774399
+
+===== 3. 宿主 /dev/shm =====
+tmpfs           126G     0  126G   0% /dev/shm
+
+===== 4. 判断 =====
+32/203 标准: --privileged, --ipc=host, /dev:/dev 全挂(自带宿主 shm)
+
+### exit: 0
