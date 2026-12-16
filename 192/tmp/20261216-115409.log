@@ -1,0 +1,78 @@
+### server: 192 user=root kernel=6.6.0-145.3.22.153.oe2403sp3.x86_64
+### time:   2026-12-16T03:54:09Z
+### 只读：驱动安装前置检查
+
+===== 1. 待装文件（/home/qch/env）=====
+-- 若为空，说明还没传完 --
+
+===== 2. 内核 build/headers（编译 iluvatar.ko 必需）=====
+运行内核: 6.6.0-145.3.22.153.oe2403sp3.x86_64
+lrwxrwxrwx. 1 root root 52 Jul 20 19:59 /lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64/build -> /usr/src/kernels/6.6.0-145.3.22.153.oe2403sp3.x86_64
+lrwxrwxrwx. 1 root root  5 Jul 20 19:59 /lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64/source -> build
+-- 关键头文件 --
+/lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64/build/include/linux/kconfig.h
+/lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64/build/Makefile
+-- 已装 kernel-devel --
+kernel-headers-6.6.0-145.3.22.153.oe2403sp3.x86_64
+kernel-devel-6.6.0-145.3.22.153.oe2403sp3.x86_64
+-- /lib/modules 下有哪些内核 --
+6.6.0-132.0.0.111.oe2403sp3.x86_64
+6.6.0-145.1.15.153.oe2403sp1.x86_64
+6.6.0-145.1.19.156.oe2403sp1.x86_64
+6.6.0-145.3.22.153.oe2403sp3.x86_64
+6.6.0-72.0.0.76.oe2403sp1.x86_64
+6.6.0-84.0.0.89.oe2403sp1.x86_64
+6.6.0-98.0.0.103.oe2403sp2.x86_64
+
+===== 3. 编译工具链 =====
+gcc   : /usr/bin/gcc
+make  : /usr/bin/make
+ld    : /usr/bin/ld
+xz    : /usr/bin/xz
+dkms  : /usr/sbin/dkms
+gcc (GCC) 12.3.1 (openEuler 12.3.1-111.oe2403sp3)
+
+===== 4. 当前是否已有 iluvatar.ko / 已装 corex =====
+-- /etc/modules-load.d/iluvatar.conf --
+不存在
+
+===== 5. GPU 与 /dev =====
+85:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+88:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+e5:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+e8:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+无 /dev/iluvatar*
+
+===== 6. docker 现状（为 load 镜像准备）=====
+Docker version 18.09.0, build bf4e130
+RootDir: /home/docker | Images: 28 | Driver: overlay2 | Version: 18.09.0
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+/dev/mapper/openeuler-home  365G  322G   25G  94% /home
+-- /home/qch/env 所在盘 --
+/dev/mapper/openeuler-home  365G  322G   25G  94% /home
+
+===== 7. 所有块设备 / 挂载点（找空闲大盘）=====
+-- lsblk --
+NAME                 SIZE TYPE FSTYPE      MOUNTPOINT
+sda                446.6G disk             
+├─sda1               600M part vfat        /boot/efi
+├─sda2                 1G part ext4        /boot
+└─sda3               445G part LVM2_member 
+  ├─openeuler-root    70G lvm  ext4        /
+  ├─openeuler-swap     4G lvm  swap        [SWAP]
+  └─openeuler-home   371G lvm  ext4        /home
+-- df 全量 --
+Filesystem                 Type      Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root ext4       69G   39G   27G  60% /
+efivarfs                   efivarfs  128K   29K   95K  23% /sys/firmware/efi/efivars
+/dev/sda2                  ext4      974M  341M  567M  38% /boot
+/dev/mapper/openeuler-home ext4      365G  322G   25G  94% /home
+/dev/sda1                  vfat      599M  6.2M  593M   2% /boot/efi
+-- 未挂载/未使用的分区与卷 --
+NAME                 SIZE TYPE MOUNTPOINT FSTYPE
+  ├─openeuler-root    70G lvm  /          ext4
+  ├─openeuler-swap     4G lvm  [SWAP]     swap
+  └─openeuler-home   371G lvm  /home      ext4
+
+### exit: 0
