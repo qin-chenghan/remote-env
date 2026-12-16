@@ -1,0 +1,11 @@
+### server: 203 (203)
+### time:   2026-12-16T03:27:03Z
+### 只读：sshpass 探测 192 现状（密码经环境变量，不落盘）
+
+===== 1. 本地待传文件 =====
+-rw-------. 1 root root 23G Dec 16 11:17 /data-hdd/corex5-py311-x86.tar
+
+===== 2. sshpass 是否可用 =====
+ERROR: 203 无 sshpass，需先安装
+
+### exit: 3
