@@ -1,0 +1,34 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:16:03Z
+### 写入：续跑 pip(清华源)+verify
+
+===== 1. 现状确认 =====
+venv py: Python 3.11.6
+已装 dist-info: 16
+manifest 存在? 无
+
+===== 2. 写续跑脚本 /home/qch/env/resume_corex311.sh =====
+#!/usr/bin/env bash
+set -euo pipefail
+bundle=/mnt/corex311-bundle
+prefix=/opt/python-3.11.6
+venv=/opt/corex311
+
+===== 3. 后台启动续跑（容器内）=====
+-- 容器内进程 --
+  18496       00:05 bash -lc bash /home/qch/env/resume_corex311.sh > /home/qch/env/resume_corex311.log 2>&1
+  18503       00:05 bash /home/qch/env/resume_corex311.sh
+  18509       00:05 /opt/corex311/bin/python -m pip install --retries 10 --timeout 120 --only-binary=:all: --find-links /mnt/corex311-bundle/vendor --requirement /mnt/corex311-bundle/requirements.txt
+-- 日志头 --
+Requirement already satisfied: torch==2.10.0+corex.5.0.0 in /opt/corex311/lib/python3.11/site-packages (from -r /mnt/corex311-bundle/requirements.txt (line 9)) (2.10.0+corex.5.0.0)
+Requirement already satisfied: torchaudio==2.10.0+corex.5.0.0 in /opt/corex311/lib/python3.11/site-packages (from -r /mnt/corex311-bundle/requirements.txt (line 10)) (2.10.0+corex.5.0.0)
+Requirement already satisfied: torchdebug==5.0.0+corex.5.0.0 in /opt/corex311/lib/python3.11/site-packages (from -r /mnt/corex311-bundle/requirements.txt (line 11)) (5.0.0+corex.5.0.0)
+Requirement already satisfied: torchvision==0.25.0+corex.5.0.0 in /opt/corex311/lib/python3.11/site-packages (from -r /mnt/corex311-bundle/requirements.txt (line 12)) (0.25.0+corex.5.0.0)
+Requirement already satisfied: triton==3.2.0+corex.5.0.0 in /opt/corex311/lib/python3.11/site-packages (from -r /mnt/corex311-bundle/requirements.txt (line 13)) (3.2.0+corex.5.0.0)
+Requirement already satisfied: vllm==0.23.0+corex.5.0.0 in /opt/corex311/lib/python3.11/site-packages (from -r /mnt/corex311-bundle/requirements.txt (line 14)) (0.23.0+corex.5.0.0)
+Collecting agent-detector==2.0.0 (from -r /mnt/corex311-bundle/requirements.txt (line 15))
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/72/15/504337e302d070bd2ff2f39418bb17d2ad73c662c403a4f37cb4e5c5b237/agent_detector-2.0.0-py3-none-any.whl (9.4 kB)
+Collecting aiohappyeyeballs==2.6.1 (from -r /mnt/corex311-bundle/requirements.txt (line 16))
+  Downloading https://pypi.tuna.tsinghua.edu.cn/packages/0f/15/5bf3b99495fb160b63f95972b81750f18f7f4e02ad051373b669d17d44f2/aiohappyeyeballs-2.6.1-py3-none-any.whl (15 kB)
+
+### exit: 0
