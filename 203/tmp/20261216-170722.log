@@ -1,0 +1,72 @@
+### server: 203 host=localhost.localdomain
+### time:   2026-12-16T09:07:22Z
+### 只读：203 x86 build.json + so sha256
+
+===== 1. liblitehost.build.json =====
+{
+  "version": "0.5.0-launch",
+  "library_sha256": "1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d",
+  "header": "/usr/local/corex-5.0.0/include/cuda_runtime_api.h",
+  "header_sha256": "39aab426c74d43d5e82348668561aea15f757db1e804caa541cbd36049ccd751",
+  "runtime": "/usr/local/corex-5.0.0/lib64/libcudart.so.10.2.89",
+  "mapping": {
+    "ixStreamSynchronize": [
+      "ixStreamSynchronize",
+      1,
+      1
+    ],
+    "ixEventSynchronize": [
+      "ixEventSynchronize",
+      1,
+      2
+    ],
+    "ixDeviceSynchronize": [
+      "ixDeviceSynchronize",
+      0,
+      3
+    ],
+    "ixGraphLaunch": [
+      "ixGraphLaunch",
+      2,
+      0
+    ],
+    "ixLaunchKernel": [
+      "ixLaunchKernel",
+      6,
+      4
+    ]
+  }
+}
+
+===== 2. so sha256 + file =====
+1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d  /home/qch/scripts/litehost_perf/liblitehost.so
+-rwxr-xr-x. 1 root root 22440 Oct 27 11:46 /home/qch/scripts/litehost_perf/liblitehost.so
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+
+===== 3. VERSION 定义 =====
+5:VERSION='0.5.0-launch'
+
+===== 4. lhctl.py check (25-45 行) =====
+    scopes=[n for n in ast.walk(execute) if isinstance(n,ast.With) and any(ast.unparse(i.context_expr)=='self.annotate_profile(scheduler_output)' for i in n.items)]
+    if len(scopes)!=1 or 'self.model_runner.execute_model' not in ast.unparse(scopes[0]):raise ValueError('Worker scope boundary changed')
+    return {'status':'pass','source_root':str(source_root),'files':{n:digest(source_root/n) for n in ['benchmarks/serve.py','benchmarks/lib/endpoint_request_func.py','v1/worker/gpu_worker.py']}}
+
+def init_session(run_dir,timeout,max_scopes):
+    run_dir=Path(run_dir).resolve();run_dir.mkdir(parents=True,exist_ok=True)
+    if (run_dir/'session.json').exists():raise ValueError('Existing session; use a NEW TEST_ID')
+    build=read_json(ROOT/'liblitehost.build.json')
+    if build['version']!=VERSION or build['library_sha256']!=digest(ROOT/'liblitehost.so'):raise ValueError('Wrong native build; run make in THIS package')
+    check=preflight();control=tempfile.mkdtemp(prefix='lhc-');os.chmod(control,0o700)
+    session={'version':VERSION,'session_id':uuid.uuid4().hex,'token':uuid.uuid4().hex+uuid.uuid4().hex,'run_dir':str(run_dir),'control_dir':control,'timeout':timeout,'max_scopes':max_scopes,'native_hash':build['library_sha256'],'source_check':check}
+    atomic_json(run_dir/'session.json',session);os.chmod(run_dir/'session.json',0o600);return session
+
+def prepare(session_path,case_id,n,input_len,output_len):
+    session=read_json(session_path);out=Path(session['run_dir'])/'litehost'/name_ok(case_id)
+    out.mkdir(parents=True,exist_ok=False)
+    status=all_ranks(session,'status')
+    if {s['rank'] for s in status}!={0,1,2,3} or len({s['pid'] for s in status})!=4:raise ValueError('Four distinct worker processes required')
+    if any(s['session_id']!=session['session_id'] or s['native_hash']!=session['native_hash'] or s['state'] not in ('idle','complete') for s in status):raise ValueError('Invalid session/native hash/previous case state')
+    case={'version':VERSION,'session_id':session['session_id'],'run_id':uuid.uuid4().hex,'case_id':case_id,'status':'preparing','expected_requests':n,'input_len':input_len,'output_len':output_len,'native_hash':session['native_hash']}
+    atomic_json(out/'case.json',case)
+
+### exit: 0
