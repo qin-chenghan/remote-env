@@ -1,0 +1,26 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T06:48:30Z
+### 只读：搬迁进度
+
+===== 1. 进程状态 =====
+157094 bash -c      set -e     echo "[start] $(date '+%F %T')" >> /tmp/mv_models_192to184.log     scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 '/home/models/Qwen3-8B' root@141.61.11.184:'/home/models/141.61.11.192.bak/' >> /tmp/mv_models_192to184.log 2>&1     echo "[8B done] $(date '+%F %T')" >> /tmp/mv_models_192to184.log     scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 '/home/models/Qwen3-32B' root@141.61.11.184:'/home/models/141.61.11.192.bak/' >> /tmp/mv_models_192to184.log 2>&1     echo "[32B done] $(date '+%F %T')" >> /tmp/mv_models_192to184.log     echo "[all done] $(date '+%F %T')" >> /tmp/mv_models_192to184.log   
+158023 scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 /home/models/Qwen3-32B root@141.61.11.184:/home/models/141.61.11.192.bak/
+-- bash 编排进程还在? --
+
+===== 2. 日志（最近 15 行）=====
+[start] 2026-12-16 14:37:12
+
+Authorized users only. All activities may be monitored and reported.
+[8B done] 2026-12-16 14:39:33
+
+Authorized users only. All activities may be monitored and reported.
+
+===== 3. 192 源与盘（搬走会释放）=====
+/dev/mapper/openeuler-home  365G  345G  1.2G 100% /home
+
+===== 4. 184 已到大小 =====
+59G	/home/models/141.61.11.192.bak/Qwen3-32B
+16G	/home/models/141.61.11.192.bak/Qwen3-8B
+/dev/nvme0n1p6  6.9T  4.2T  2.5T  64% /home
+
+### exit: 0
