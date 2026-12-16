@@ -1,0 +1,24 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:03:56Z
+### 写入：更新 base 脚本(MODEL_PATH 硬设) + 装 x86 liblitehost.so
+
+===== 1. 部署更新后的 base 脚本 =====
+4:MODEL_PATH="/home/models/Qwen3-32B-W8A8"
+-- 确认无优化点字样 --
+无优化点字样（干净）
+
+===== 2. 计划：x86 liblitehost.so 是否已到 =====
+-rwxr-xr-x. 1 root root 22440 Dec 16 17:03 /home/qch/env/liblitehost.so
+/home/qch/env/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically linked, BuildID[sha1]=415a486346a1984278d8128887a91639e703fe78, not stripped
+-- 当前 /home/qch/scripts/litehost_perf/liblitehost.so 架构 --
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=80140a5cef59fa2d416cedb2ed4d8f6ae8a365d9, not stripped
+
+===== 3. dry-run base 脚本（容器内）=====
+[2026-12-16 17:03:56] PREFIX=/opt/corex311
+[2026-12-16 17:03:56] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-16 17:03:56] TEST_ID=dryrun_base2 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-16 17:03:56] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/dryrun_base2
+SERVER: taskset -c 64-127 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\ \"mode\":0\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+### exit: 0
