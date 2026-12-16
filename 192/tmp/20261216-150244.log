@@ -1,0 +1,47 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:02:44Z
+### 只读：load 进度 + ixsmi
+
+===== 1. load 进程/日志 =====
+176562 bash -c date '+[load start] %F %T' >> /tmp/docker_load.log; docker load -i /home/qch/env/corex5-py311-x86.tar >> /tmp/docker_load.log 2>&1; echo "[load done] rc=$? $(date '+%F %T')" >> /tmp/docker_load.log
+176565 docker load -i /home/qch/env/corex5-py311-x86.tar
+-- 日志尾 --
+[load start] 2026-12-16 15:02:06
+
+===== 2. docker 镜像（看 corex / 无名镜像）=====
+vllm0.26_fj:latest | e10d03132010 | 21GB
+vllm_metax_0.15:latest | 32399e491c7a | 76GB
+<none>:<none> | a27e3d1bab32 | 76GB
+cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.20.0-maca.ai3.7.0.107-torch2.8-py312-kylinv11-amd64 | 3c76798bb492 | 16.3GB
+cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.19.0-maca.ai3.5.3.502-torch2.8-py312-kylinv11-amd64 | c9617c664384 | 27.7GB
+cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.15.0-maca.ai3.5.3.203-torch2.8-py312-kylinv11-amd64 | 09840b3d2bc5 | 26.6GB
+openeuler-24.03-lts-sp3:latest | 588b0fc53316 | 173MB
+cr.metax-tech.com/public-ai-release/maca/vllm-metax:0.11.0-maca.ai3.3.0.11-torch2.6-py312-kylinv11-amd64 | 2c3e05ef3bce | 25.7GB
+ai_test:latest | de9166f0da95 | 7.88GB
+wyq_snapshot:latest | 5cfc63ff9326 | 28.8GB
+<none>:<none> | 16e554e019ad | 664MB
+<none>:<none> | 88b9bc0e0095 | 371MB
+<none>:<none> | ba79a546a062 | 173MB
+<none>:<none> | 8b2b67539f03 | 173MB
+-- <none> 计数 --
+5
+
+===== 3. ixsmi 完整输出（不 grep）=====
+--- 直接调 ---
+/usr/local/corex/bin/ixsmi: error while loading shared libraries: libixml.so: cannot open shared object file: No such file or directory
+--- 带 LD_LIBRARY_PATH ---
+./cmd.sh: line 32: LD_LIBRARY_PATH: unbound variable
+
+===== 4. dmesg 里 iluvatar 识别信息 =====
+[17949.238351] iluvatar 0000:88:00.0: enabling device (0000 -> 0002)
+[17949.595562] iluvatar 0000:88:00.0: DEV-1 is okay.
+[17949.800402] iluvatar 0000:88:00.0: exit
+[17949.968502] iluvatar 0000:85:00.0: exit
+[17950.136714] iluvatar 0000:e8:00.0: exit
+[17950.305053] iluvatar 0000:e5:00.0: exit
+[17950.731084] iluvatar 0000:e5:00.0: DEV-2 is okay.
+[17951.088567] iluvatar 0000:e8:00.0: DEV-3 is okay.
+[17951.446131] iluvatar 0000:85:00.0: DEV-0 is okay.
+[17951.803627] iluvatar 0000:88:00.0: DEV-1 is okay.
+
+### exit: 0
