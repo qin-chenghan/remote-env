@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:10:15Z
+### 写入：创建常驻容器 corex5-py311
+
+===== 1. 是否已有同名容器 =====
+无同名容器
+
+===== 2. 创建并启动 =====
+2b87350d60e8ab533e0aaf185455960ae6d7a82533ceb2b982354f64a8c9bc25
+
+===== 3. 状态确认 =====
+corex5-py311 | corex5-py311:source-x86-20261105 | Up Less than a second
+-- 容器内自检 --
+PY: Python 3.12.11
+count=4
+avail=True
+Iluvatar BI-V150
+vllm 0.23.0
+/dev/iluvatar0
+/dev/iluvatar1
+/dev/iluvatar2
+/dev/iluvatar3
+
+===== 4. restart 策略 / 开机自启 =====
+RestartPolicy=unless-stopped Privileged=true
+-- docker 服务是否 enabled（决定开机能否自启）--
+enabled
+
+### exit: 0
