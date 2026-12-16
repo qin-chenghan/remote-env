@@ -1,0 +1,44 @@
+### server: 203 host=localhost.localdomain
+### time:   2026-12-16T07:13:47Z
+### 只读：203 py3.11 溯源
+
+===== 1. 找 3.11 解释器 =====
+/usr/bin/python3.11
+/usr/bin/python3
+/usr/bin/python
+lrwxrwxrwx. 1 root root    10 Nov  9 19:47 /usr/bin/python3 -> python3.11
+-rwxr-xr-x. 1 root root 14536 Nov  9 19:48 /usr/bin/python3.11
+
+===== 2. 找 /opt 下 python/venv =====
+-- /opt 一级 --
+clabagent
+consul
+containerd
+e2b-infra
+e2b-scripts
+fqy
+hygon
+kas-bin-2630fit
+kas-bin-c1208
+kas-bin-c59
+kas-bin-zc
+maca
+maca-3.3.0
+mxdriver
+nomad
+perf-host
+
+===== 3. 容器内 py3.11 现状（corex5-py311 里）=====
+容器未运行，跳过
+
+===== 4. 历史线索：venv 创建痕迹 =====
+-- 找 pyvenv.cfg（任意 3.11 venv）--
+== /home/c00913906/OpenViking-0.4.1/ov-perf-client/pyvenv.cfg ==
+home = /usr/bin
+version = 3.11.6
+executable = /usr/bin/python3.11
+
+===== 5. 系统是否装过 3.11（dnf/rpm）=====
+site-packages
+
+### exit: 0
