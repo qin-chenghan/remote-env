@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。install_in_container 进度（编译/pip 阶段）。
+# 本次：**只读**。pip 是否在推进（site-packages 计数/临时目录/网络连接）+ 完成标志。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -13,23 +13,33 @@ L=/home/qch/env/install_corex311.log
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：install 进度"
+  echo "### 只读：pip 推进 + 完成标志"
 
   echo
-  echo "===== 1. 进程（看阶段：apt/configure/make/pip/verify）====="
-  docker exec "$CT" bash -lc "ps -eo pid,etime,stat,args | grep -E 'install_in_container|apt|dpkg|configure|make|gcc|pip|python3.11|cc1' | grep -v grep | head -12"
+  echo "===== 1. 进程 ====="
+  docker exec "$CT" bash -lc "ps -eo pid,etime,stat,args | grep -E 'install_in_container|pip|verify_corex311|configure_act' | grep -v grep | head"
 
   echo
-  echo "===== 2. 日志尾 ====="
-  docker exec "$CT" bash -lc "tail -25 $L 2>/dev/null"
+  echo "===== 2. 完成标志 ====="
+  docker exec "$CT" bash -lc "grep -E '\[done\]|CPython and CoreX|CPU verification passed|verification|ERROR|error:|Traceback' $L 2>/dev/null | tail -10"
 
   echo
-  echo "===== 3. 阶段标志 ====="
-  docker exec "$CT" bash -lc "ls -ld /opt/python-3.11.6 /opt/corex311 /opt/corex311-manifest 2>/dev/null; ls /opt/corex311/bin/ 2>/dev/null | head -5"
+  echo "===== 3. site-packages 进度（包数 + 大小）====="
+  docker exec "$CT" bash -lc '
+    SP=/opt/corex311/lib/python3.11/site-packages
+    echo "包目录数: $(ls -1 $SP 2>/dev/null | wc -l)"
+    echo "大小: $(du -sh $SP 2>/dev/null | cut -f1)"
+    echo "-- 临时解包/缓存 --"; du -sh /root/.cache/pip /tmp 2>/dev/null | head -3
+    echo "-- 最近新增目录 --"; ls -1t $SP 2>/dev/null | head -5
+  '
 
   echo
-  echo "===== 4. 是否完成（日志是否有 done/rc）====="
-  docker exec "$CT" bash -lc "grep -E '\[done\]|CPython and CoreX|verification|ERROR|error:' $L 2>/dev/null | tail -8"
+  echo "===== 4. 日志尾 ====="
+  docker exec "$CT" bash -lc "tail -6 $L 2>/dev/null"
+
+  echo
+  echo "===== 5. 当前时间（对比日志修改时间）====="
+  docker exec "$CT" bash -lc "date '+%T'; ls -l --time-style=+%T $L"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
