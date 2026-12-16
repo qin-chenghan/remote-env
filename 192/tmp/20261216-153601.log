@@ -1,0 +1,54 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:36:01Z
+### 只读：bundle 校验 + 容器代理可达
+
+===== 1. bundle 到位 =====
+drwxr-xr-x. 3 root root 4096 Dec 16 15:35 /home/qch/env/corex5-py311-x86_64-20261105
+configure_activation.py
+deploy_x86.py
+deploy_x86-resume.py
+install_in_container.sh
+Python-3.11.6.tar.xz
+README.md
+requirements.txt
+SHA256SUMS.txt
+vendor
+verify_corex311.py
+844M	/home/qch/env/corex5-py311-x86_64-20261105
+
+===== 2. SHA256SUMS 校验 =====
+README.md: OK
+configure_activation.py: OK
+deploy_x86.py: OK
+install_in_container.sh: OK
+requirements.txt: OK
+vendor/apache_tvm_ffi-0.1.11+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/cupy-11.4.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/cupy_cuda11x-11.4.0+corex.5.0.0-py3-none-any.whl: OK
+vendor/cupy_cuda12x-11.4.0+corex.5.0.0-py3-none-any.whl: OK
+vendor/flash_attn-2.8.3+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/ixformer-0.7.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/pynvml-11.5.3+corex.5.0.0-py3-none-any.whl: OK
+vendor/ray-2.52.1+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/torch-2.10.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/torchaudio-2.10.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/torchdebug-5.0.0+corex.5.0.0-py3-none-any.whl: OK
+vendor/torchvision-0.25.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/triton-3.2.0+corex.5.0.0-cp311-cp311-linux_x86_64.whl: OK
+vendor/vllm-0.23.0+corex.5.0.0-py3-none-any.whl: OK
+verify_corex311.py: OK
+
+===== 3. 容器内代理可达（apt/pip 要走 set_proxy）=====
+-- 代理试连 pypi --
+200
+-- 代理试连 aliyun --
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/urllib/request.py", line 1344, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+-- apt 源配置 --
+ubuntu.sources
+
+===== 4. 容器是否已挂 bundle 到 /mnt/corex311-bundle =====
+/dev:/dev /home:/home /lib/modules:/lib/modules:ro /usr/local/corex-5.0.0/lib64:/opt/corex-host:ro 
+
+### exit: 0
