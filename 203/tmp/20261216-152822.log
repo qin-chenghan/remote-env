@@ -1,0 +1,258 @@
+### server: 203 host=localhost.localdomain
+### time:   2026-12-16T07:28:22Z
+### 只读：bundle 使用说明
+
+===== README.md =====
+# CoreX 5.0.0 / x86_64 / Python 3.11.6
+
+本包用于从已有的 x86 `corex5-v0.23.0` 克隆 `corex5-py311`，包含 14 个厂商
+wheel、`requirements.txt`、安装/验证脚本和校验清单。普通依赖 wheel、Python
+源码、模型及驱动均不在包内。
+
+## 环境要求
+
+- Linux x86_64，本地 Docker 可用；源容器已存在且没有非 shell 业务进程。
+- 容器为 Ubuntu 24.04、glibc 2.39+，构建时 GCC/G++ 为 13.3.0。
+- 宿主机有 `/dev`、`/home` 和 `/data/output`，原 CoreX SDK、驱动和设备可用。
+- 缺少 Ubuntu 构建依赖时需能访问 apt；普通 Python 依赖从目标环境配置的 pip 源安装。
+- 目标容器、构建容器和对应镜像标签不能已存在；脚本不会覆盖。
+
+脚本对齐 ARM 的特权、host 网络/PID/IPC、`runc`、`label=disable`、`restart=no`
+和三个挂载；CPU、内存和设备限制保留 x86 原容器配置。若安装目录与源容器共享挂载
+冲突，预检会停止。Docker 快照可能短暂暂停源容器，脚本不会停止或删除源容器。
+
+## 下载源码并部署
+
+在解压后的本目录执行：
+
+```bash
+curl -fL --retry 3 https://mirrors.huaweicloud.com/python/3.11.6/Python-3.11.6.tar.xz -o Python-3.11.6.tar.xz
+printf '%s  %s\n' 0fab78fa7f133f4f38210c6260d90d7c0d5c7198446419ce057ec7ac2e6f5f38 Python-3.11.6.tar.xz | sha256sum --check --strict
+python3 ./deploy_x86.py --plan
+python3 ./deploy_x86.py
+```
+
+官方备用地址：`https://www.python.org/ftp/python/3.11.6/Python-3.11.6.tar.xz`。
+部署时先从包内安装厂商 wheel，再从 pip 源安装 requirements 中固定的普通依赖，
+并执行 `pip check`、版本/ABI 和 CPU tensor 检查。构建容器验证后会停止并保留；
+失败不会自动删除现场。
+
+默认激活时设置 `NCCL_P2P_DISABLE=0`、`UMD_MAXCOMMANDBUFFERNUMBER=256`、
+`UMD_MAXCOMMANDBUFFERSIZE=16384`。模型目录优先选择存在的
+`/home/model/ts/Qwen3-32B-W8A8`，其次选择 `/home/model/Qwen3-32B-W8A8`；也可在
+部署时设置 `COREX_MODEL_PATH=/绝对路径`。
+
+```bash
+docker exec -it corex5-py311 bash
+source /opt/corex311/bin/activate
+python --version
+```
+
+确认设备空闲后，可在容器内执行单卡验证：
+
+```bash
+python /opt/corex311-manifest/verify_corex311.py --bundle /opt/corex311-manifest --device cuda:0 --output /opt/corex311/corex311-device-verification.json
+```
+
+相同版本的 180 项依赖已在本地 x86 CPython 3.11.6 中离线安装并通过 `pip check`。
+目标 Docker 容器、设备、四卡推理和模型输出尚未验收；此包不安装 CinderX。
+
+===== install_in_container.sh =====
+#!/usr/bin/env bash
+set -euo pipefail
+
+bundle=/mnt/corex311-bundle
+prefix=/opt/python-3.11.6
+venv=/opt/corex311
+manifest=/opt/corex311-manifest
+archive="$bundle/Python-3.11.6.tar.xz"
+source_sha256=0fab78fa7f133f4f38210c6260d90d7c0d5c7198446419ce057ec7ac2e6f5f38
+
+[[ $(id -u) == 0 ]] || { echo 'The installer must run as root inside the new container.' >&2; exit 1; }
+[[ $(uname -m) == x86_64 ]] || { echo 'Expected an x86_64 container.' >&2; exit 1; }
+for path in "$prefix" "$venv" "$manifest" /opt/corex311-setup-backup; do
+    [[ ! -e $path ]] || { echo "Refusing to overwrite: $path" >&2; exit 1; }
+done
+[[ -f $archive ]] || { echo "Download Python source first: $archive" >&2; exit 1; }
+printf '%s  %s\n' "$source_sha256" "$archive" | sha256sum --check --strict
+
+source /etc/os-release
+[[ ${ID:-} == ubuntu && ${VERSION_ID:-} == 24.04 ]] || {
+    echo 'Expected the ARM baseline container OS: Ubuntu 24.04.' >&2; exit 1;
+}
+glibc=$(getconf GNU_LIBC_VERSION)
+[[ $glibc =~ ^glibc\ 2\.([0-9]+)$ ]] && (( BASH_REMATCH[1] >= 39 )) || {
+    echo 'This wheelhouse requires glibc 2.39 or newer.' >&2; exit 1;
+}
+
+packages=(build-essential pkg-config ca-certificates curl xz-utils zlib1g-dev
+    libssl-dev libbz2-dev libreadline-dev libsqlite3-dev libffi-dev liblzma-dev
+    libncurses-dev libgdbm-dev libgdbm-compat-dev uuid-dev git cmake ninja-build)
+missing=()
+for package in "${packages[@]}"; do
+    [[ $(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null || true) == installed ]] || missing+=("$package")
+done
+if (( ${#missing[@]} )); then
+    echo "Installing missing Ubuntu build dependencies (${#missing[@]} packages)."
+    if ! DEBIAN_FRONTEND=noninteractive apt-get update -qq >/dev/null 2>&1; then
+        echo 'apt-get update failed; inspect the container network and package sources.' >&2; exit 1
+    fi
+    if ! DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "${missing[@]}" >/dev/null 2>&1; then
+        echo 'Installing Ubuntu build dependencies failed; inspect package sources.' >&2; exit 1
+    fi
+fi
+[[ $(gcc -dumpfullversion) == 13.3.0 && $(g++ -dumpfullversion) == 13.3.0 ]] || {
+    echo 'Expected GCC and G++ 13.3.0, matching the recorded ARM build.' >&2; exit 1;
+}
+
+unset PYTHONHOME PYTHONPATH PIP_TARGET PIP_PREFIX PIP_USER PIP_CONSTRAINT PIP_NO_INDEX
+export PYTHONNOUSERSITE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+build_dir=$(mktemp -d /opt/build-python311.XXXXXX)
+echo "Building CPython 3.11.6 with PGO in $build_dir"
+tar -xJf "$archive" -C "$build_dir"
+cd "$build_dir/Python-3.11.6"
+CC=/usr/bin/gcc CXX=/usr/bin/g++ ./configure \
+    --prefix="$prefix" --enable-shared --enable-optimizations \
+    --with-ensurepip=install LDFLAGS="-Wl,-rpath,$prefix/lib"
+make -j4
+make altinstall
+
+"$prefix/bin/python3.11" -m venv "$venv"
+vendor_wheels=("$bundle"/vendor/*.whl)
+(( ${#vendor_wheels[@]} == 14 )) || { echo 'Expected exactly 14 vendor wheels.' >&2; exit 1; }
+echo 'Installing the 14 bundled vendor wheels.'
+"$venv/bin/python" -m pip -q install --no-index --no-deps "${vendor_wheels[@]}"
+echo 'Resolving the pinned ordinary dependencies from the configured pip index.'
+"$venv/bin/python" -m pip -q install --only-binary=:all: \
+    --find-links "$bundle/vendor" --requirement "$bundle/requirements.txt"
+"$venv/bin/python" -m pip --isolated check
+
+install -d -m 755 "$manifest"
+install -m 644 "$bundle/requirements.txt" "$bundle/verify_corex311.py" "$manifest/"
+"$venv/bin/python" "$manifest/verify_corex311.py" --bundle "$manifest" \
+    --expected-prefix "$venv" --output "$venv/corex311-cpu-verification.json"
+"$venv/bin/python" "$bundle/configure_activation.py"
+echo 'CPython and CoreX dependencies installed; CPU verification passed.'
+
+===== deploy_x86.py 头部（用法/docstring/参数）=====
+#!/usr/bin/env python3
+"""Clone the CoreX container, build CP311 and preserve an installed image."""
+
+import argparse
+import copy
+import datetime
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path, PurePosixPath
+import platform
+import socket
+import subprocess
+import sys
+from urllib.parse import quote
+
+
+SOURCE = 'corex5-v0.23.0'
+TARGET = 'corex5-py311'
+BUILD = 'corex5-py311-build-x86-20261105'
+SOURCE_IMAGE = 'corex5-py311:source-x86-20261105'
+FINAL_IMAGE = 'corex5-py311:py3116-env-x86-20261105'
+BUNDLE = Path(__file__).resolve().parent
+PYTHON_SHA256 = '0fab78fa7f133f4f38210c6260d90d7c0d5c7198446419ce057ec7ac2e6f5f38'
+MOUNTS = {
+    '/dev': ('/dev', 'rprivate'),
+    '/home': ('/home', 'rslave'),
+    '/output': ('/data/output', 'rprivate'),
+}
+INSTALL_ROOTS = tuple(PurePosixPath(path) for path in ('/opt', '/root', '/usr', '/etc', '/var'))
+
+
+def run(*args, capture=False):
+    result = subprocess.run(list(args), check=True, text=True,
+                            stdout=subprocess.PIPE if capture else None)
+    return result.stdout.strip() if capture else None
+
+
+def docker(*args, capture=False):
+    return run('docker', '--host', 'unix:///var/run/docker.sock', *args, capture=capture)
+
+
+def exists_image(tag):
+    result = subprocess.run(['docker', '--host', 'unix:///var/run/docker.sock', 'image', 'inspect', tag],
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return result.returncode == 0
+
+
+class DockerConnection(http.client.HTTPConnection):
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.connect('/var/run/docker.sock')
+
+
+def api(method, path, payload=None):
+    connection = DockerConnection('localhost', timeout=120)
+    body = json.dumps(payload).encode() if payload is not None else None
+    try:
+        connection.request(method, '/v1.39' + path, body=body,
+
+===== verify_corex311.py 头部 =====
+#!/usr/bin/env python3
+"""Record CPython/CoreX ABI, package checks, and an explicit CPU/device smoke."""
+from __future__ import annotations
+
+import argparse
+import importlib
+import importlib.metadata
+import importlib.util
+import json
+import platform
+import re
+import subprocess
+import sys
+import sysconfig
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+MISSING_OPTIONAL_MODULES = (
+    "rotary_emb",
+    "fused_dense_lib",
+    "fused_softmax_lib",
+    "dropout_layer_norm",
+    "xentropy_cuda_lib",
+)
+CORE_MODULES = ("torch", "triton", "ixformer", "vllm")
+
+
+def read_exact_pins(path: Path) -> dict[str, str]:
+
+===== configure_activation.py 头部 =====
+#!/usr/bin/env python3
+"""Apply the ARM environment's CP311 activation conventions in the new image."""
+
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+
+
+VENV = Path('/opt/corex311')
+MARKER = '# BEGIN COREX311 TASK ENVIRONMENT'
+BACKUP = Path('/opt/corex311-setup-backup')
+
+
+def choose_path(explicit, candidates, fallback):
+    if explicit:
+        if not explicit.startswith('/') or '\n' in explicit or '\0' in explicit:
+            raise ValueError('Configured paths must be absolute single-line paths')
+        return explicit
+    return next((path for path in candidates if Path(path).is_dir()), fallback)
+
+
+def configure(venv, home, backup, environment):
+    model = choose_path(
+
+### exit: 0
