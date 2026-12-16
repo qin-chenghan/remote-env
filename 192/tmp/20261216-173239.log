@@ -1,0 +1,38 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:32:39Z
+### 只读：base进度 + hotspot + gitcode + mimalloc条件
+
+===== 1. base 9case 进度 =====
+21241 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=1216-base_20261216_171408 bash ./vllmBench_lite_base.sh > /home/qch/scripts/litehost_perf/base_run.log 2>&1
+21248 bash ./vllmBench_lite_base.sh
+23293 bash -lc pgrep -af 'vllmBench_lite_base' | head -3
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/litehost/bs8_in128_out1024
+[2026-12-16 17:16:46] ==== bs8_in128_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-16 17:22:52] 完成 bs8_in128_out1024 → /home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/bs8_in128_out1024.json
+[2026-12-16 17:22:52] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/litehost/bs8_in128_out2048
+[2026-12-16 17:23:52] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+-- 已出 json 数 --
+2
+-- 目录 --
+/home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408
+
+===== 2. hotspot_opt 是否在 192 venv =====
+宿主无（容器内再看）
+容器 /opt/corex311 里没有 hotspot_opt（干净）
+无 hotspot entry_point
+
+===== 3. /home/qch/plugins 现状 =====
+ls: cannot access '/home/qch/plugins': No such file or directory
+
+===== 4. gitcode 连通性（直连/代理）=====
+HTTP/1.1 200 Connection established
+Proxy-agent: netentsec
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+HTTP/1.1 200 Connection established
+Proxy-agent: netentsec
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+
+### exit: 141
