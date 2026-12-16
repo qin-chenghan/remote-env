@@ -1,0 +1,53 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:32:24Z
+### 只读：容器内网络 + bundle 到位
+
+===== 1. bundle 是否已到 /home/qch/env =====
+bundle 未到
+
+===== 2. 203->192 scp 通道（192 能否被 203 访问到 root）=====
+（这是从 203 发起的前提，192 侧只看 sshd 开没开）
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=4871,fd=3))         
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=4871,fd=4))         
+
+===== 3. 容器内 pip 源 / 网络 =====
+-- pip 配置 --
+[global]
+index-url=https://mirrors.aliyun.com/pypi/simple
+trusted-host=mirrors.aliyun.com
+-- PIP_INDEX_URL --
+未设
+-- 试连 pypi --
+-- 试连华为镜像 --
+
+===== 4. set_proxy.sh 内容 =====
+export http_proxy=http://141.1.20.184:3129
+export https_proxy=http://141.1.20.184:3129
+
+# 内网/本机不走代理(与 CNTLM 的 NoProxy 对应, 避免内网流量被送去代理)
+export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+
+
+export no_proxy="$no_proxy,141.61.16.5,141.61.0.0/16"
+export NO_PROXY="$no_proxy"
+
+if command -v npm >/dev/null 2>&1; then
+npm config set proxy "$http_proxy"
+npm config set https-proxy "$https_proxy"
+fi
+if command -v git >/dev/null 2>&1; then
+git config --global http.proxy http://141.1.20.184:3129                                                                                                                                                                 
+git config --global https.proxy http://141.1.20.184:3129                                                                                                                                                            
+git config --global --list | grep -i proxy
+fi
+#git config --global http.sslVerify false
+#git config --global https.sslVerify false
+
+===== 5. 容器内 pip / apt 是否可用 =====
+pip 26.2.1 from /usr/local/lib/python3.12/site-packages/pip (python 3.12)
+apt 2.8.3 (amd64)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+glibc 2.39
+
+### exit: 0
