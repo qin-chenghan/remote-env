@@ -1,0 +1,50 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:36:22Z
+### 只读：gitcode 拉取失败诊断
+
+===== 1. 直连 ls-remote（抓 stderr，5s 超时）=====
+rc=124
+
+===== 2. 代理 ls-remote（抓 stderr）=====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+http_proxy=http://141.1.20.184:3129 https_proxy=http://141.1.20.184:3129
+-- git config proxy --
+http://141.1.20.184:3129
+http://141.1.20.184:3129
+rc=124
+
+===== 3. 代理 + curl 访问 web/archive =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+-- HEAD tag page --
+HTTP/1.1 200 Connection established
+Proxy-agent: netentsec
+Connection: close
+
+HTTP/1.1 200 OK
+-- HEAD archive --
+HTTP/1.1 200 Connection established
+Proxy-agent: netentsec
+Connection: close
+
+HTTP/1.1 200 OK
+Date: Wed, 16 Dec 2026 09:35:49 GMT
+Content-Type: text/html; charset=utf-8
+Connection: keep-alive
+
+===== 4. API（无令牌 / 有令牌？）=====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+-- api tags --
+{"error_code":403,"error_code_name":"UN_KNOW","error_message":"403 Forbidden - Unauthorized access","trace_id":"5f8e9d06285f4171187b9b7b4c810912"}
+-- api repo info --
+{"message":"401 Unauthorized,Please check whether the current request carries an invalid token. If it is an invalid token, please visit the AtomGit API documentation at https://atomgit-api-doc.atomgit.com to confirm whether the current endpoint supports anonymous access. If it does support anonymous
+
+===== 5. 有没有现成令牌/凭据在 192 =====
+-rw-------. 1 root root 419 Dec 10 19:08 /root/.ssh/id_ed25519
+-rw-r--r--. 1 root root 108 Dec 10 19:08 /root/.ssh/id_ed25519.pub
+
+===== 6. DNS 解析 =====
+
+### exit: 2
