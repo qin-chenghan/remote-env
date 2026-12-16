@@ -1,0 +1,48 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:38:52Z
+### 只读：干净 env 验证 py3.11 venv
+
+===== 1. 容器 env 里的 PYTHONPATH =====
+PYTHONPATH=/usr/local/lib/python3.12/site-packages
+PYTHONHOME=未设
+
+===== 2. 干净 env 验证（unset PYTHONPATH/PYTHONHOME/PYTHONNOUSERSITE 等）=====
+py: 3.11.6 | exe: /opt/corex311/bin/python
+torch 2.10.0 count= 4 avail= True
+vllm 0.23.0
+ixformer ok
+triton 3.2.0
+
+===== 3. activation（configure_activation.py 写进了哪）=====
+/root/.bashrc:101:# BEGIN COREX311 TASK ENVIRONMENT
+/root/.bashrc:102:if [ -n "${BASH_VERSION:-}" ] && [ -r /opt/corex311/bin/activate ]; then
+/root/.bashrc:103:    if [ "${VIRTUAL_ENV:-}" != /opt/corex311 ] || ! declare -F deactivate >/dev/null; then
+/root/.bashrc:104:        . /opt/corex311/bin/activate
+/root/.bashrc:107:# END COREX311 TASK ENVIRONMENT
+-- activate 内容头部 --
+# This file must be used with "source bin/activate" *from bash*
+# you cannot run it directly
+
+deactivate () {
+    # BEGIN COREX311 TASK ENVIRONMENT
+    if [ "${_COREX311_RUNTIME_ACTIVE:-}" = 1 ]; then
+        if [ "${_COREX311_OLD_NCCL_P2P_DISABLE_SET:-}" = x ]; then
+            NCCL_P2P_DISABLE="${_COREX311_OLD_NCCL_P2P_DISABLE-}"
+            export NCCL_P2P_DISABLE
+        else
+            unset NCCL_P2P_DISABLE
+        fi
+        unset _COREX311_OLD_NCCL_P2P_DISABLE _COREX311_OLD_NCCL_P2P_DISABLE_SET
+        if [ "${_COREX311_OLD_UMD_MAXCOMMANDBUFFERNUMBER_SET:-}" = x ]; then
+            UMD_MAXCOMMANDBUFFERNUMBER="${_COREX311_OLD_UMD_MAXCOMMANDBUFFERNUMBER-}"
+            export UMD_MAXCOMMANDBUFFERNUMBER
+        else
+            unset UMD_MAXCOMMANDBUFFERNUMBER
+        fi
+        unset _COREX311_OLD_UMD_MAXCOMMANDBUFFERNUMBER _COREX311_OLD_UMD_MAXCOMMANDBUFFERNUMBER_SET
+
+===== 4. commit 后的镜像 =====
+corex5-py311:py3116-env-x86-20261105 d5017d0bfae0 30.3GB
+corex5-py311:source-x86-20261105 438486a0cac3 24.5GB
+
+### exit: 0
