@@ -1,0 +1,103 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:01:38Z
+### 只读：192->203 通道 + activation MODEL_PATH
+
+===== 1. 192->203 通道 =====
+203:22 可达
+-- 能否免密 ssh 203 --
+
+Authorized users only. All activities may be monitored and reported.
+root@141.61.11.203: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).
+
+===== 2. 容器 activation 里的 MODEL_PATH =====
+MODEL_PATH=/home/model/ts/Qwen3-32B-W8A8
+-- /root/.bashrc activation 段（95-135）--
+# this, if it's already enabled in /etc/bash.bashrc and /etc/profile
+# sources /etc/bash.bashrc).
+#if [ -f /etc/bash_completion ] && ! shopt -oq posix; then
+#    . /etc/bash_completion
+#fi
+
+# BEGIN COREX311 TASK ENVIRONMENT
+if [ -n "${BASH_VERSION:-}" ] && [ -r /opt/corex311/bin/activate ]; then
+    if [ "${VIRTUAL_ENV:-}" != /opt/corex311 ] || ! declare -F deactivate >/dev/null; then
+        . /opt/corex311/bin/activate
+    fi
+fi
+# END COREX311 TASK ENVIRONMENT
+-- 找 MODEL_PATH 写入处 --
+/opt/corex311/bin/activate:28:        if [ "${_COREX311_OLD_MODEL_PATH_SET:-}" = x ]; then
+/opt/corex311/bin/activate:29:            MODEL_PATH="${_COREX311_OLD_MODEL_PATH-}"
+/opt/corex311/bin/activate:30:            export MODEL_PATH
+/opt/corex311/bin/activate:32:            unset MODEL_PATH
+/opt/corex311/bin/activate:34:        unset _COREX311_OLD_MODEL_PATH _COREX311_OLD_MODEL_PATH_SET
+/opt/corex311/bin/activate:115:_COREX311_OLD_MODEL_PATH_SET="${MODEL_PATH+x}"
+/opt/corex311/bin/activate:116:_COREX311_OLD_MODEL_PATH="${MODEL_PATH-}"
+/opt/corex311/bin/activate:117:export MODEL_PATH=/home/model/ts/Qwen3-32B-W8A8
+-- /etc/environment (宿主) --
+-- 宿主 MODEL_PATH env --
+MODEL_PATH=未设
+
+===== 3. build_corex.py 用法 + Makefile =====
+PYTHON ?= python3
+COREX_ROOT ?= /usr/local/corex
+.PHONY: all test check clean
+all:
+	$(PYTHON) build_corex.py --corex-root "$(COREX_ROOT)"
+test:
+	$(PYTHON) -m unittest discover -s tests -v
+check:
+	$(PYTHON) lhctl.py check
+clean:
+	rm -f liblitehost.so liblitehost.build.json liblitehost.build.log liblitehost.exports.txt liblitehost.wrappers.cpp
+#!/usr/bin/env python3
+"""Derive ix ABI from local SDK declarations AND verify their ELF target names.
+No torch/vLLM import, no GPU operations. No untyped ix fallback.
+"""
+from __future__ import annotations
+import argparse,json,os,shlex,subprocess,tempfile
+from pathlib import Path
+from lh_common import VERSION,atomic_json,digest
+ROOT=Path(__file__).resolve().parent
+APIS={'ixStreamSynchronize':(1,1),'ixEventSynchronize':(1,2),'ixDeviceSynchronize':(0,3),'ixGraphLaunch':(2,0)}
+OPTIONAL={'ixStreamSynchronize_ptsz':(1,1),'ixEventSynchronize_ptsz':(1,2),'ixGraphLaunch_ptsz':(2,0)}
+# Kernel launch (kind 4). Arity is DISCOVERED by trial compile, never assumed:
+# a wrong signature here would corrupt the call ABI. Each entry is bound only
+# if the SDK declares it AND its ELF name matches, so a missing one is skipped
+# rather than failing the build. Nested entries are deduplicated at runtime.
+LAUNCH=('ixLaunchKernel','ixLaunchKernel_ptsz','cudaLaunchKernel')
+MAX_ARITY=12
+TRAITS='''
+#include <atomic>
+#include <tuple>
+#include <type_traits>
+#include "litehost_internal.h"
+template<class> struct traits;
+template<class R,class...A>struct traits<R(*)(A...)>{using ret=R;using args=std::tuple<A...>;static constexpr int n=sizeof...(A);template<int I>using arg=typename std::tuple_element<I,args>::type;};
+template<class R,class...A>struct traits<R(*)(A...)noexcept>:traits<R(*)(A...)>{};
+'''
+def source(header,mapping):
+    out='#include '+json.dumps(str(header))+'\n'+TRAITS
+    for n,(expr,arity,kind) in mapping.items():
+        ident='wrap_'+n;tr='t_'+n;fn='f_'+n
+        args=','.join(f'{tr}::arg<{i}> a{i}' for i in range(arity)) or 'void'
+        vals=','.join(f'a{i}' for i in range(arity))
+        if kind==0:enter,leave='lh_graph_enter();','lh_graph_leave();'
+        elif kind==4:enter,leave='lh_launch_enter();','lh_launch_leave();'
+        else:enter,leave=f'lh_sync_enter({kind});','lh_sync_leave();'
+        out+=f'''using {fn}=decltype(&::{expr});using {tr}=traits<{fn}>;
+static_assert({tr}::n=={arity},"Unexpected API arity");
+extern "C" {tr}::ret {ident}({args}) __asm__("{n}");
+extern "C" {tr}::ret {ident}({args}){{static std::atomic<{fn}>p{{nullptr}};auto f=p.load(std::memory_order_acquire);if(!f){{f=reinterpret_cast<{fn}>(lh_next("{n}"));p.store(f,std::memory_order_release);}}{enter}auto r=f({vals});{leave}return r;}}
+static_assert(std::is_convertible<{fn},decltype(&{ident})>::value,"Wrapper type mismatch");
+-- main --
+6:import argparse,json,os,shlex,subprocess,tempfile
+44:def main():
+45:    ap=argparse.ArgumentParser(description=__doc__)
+46:    ap.add_argument('--corex-root',type=Path,default=Path('/usr/local/corex'))
+47:    ap.add_argument('--header',type=Path);ap.add_argument('--include',type=Path,action='append',default=[])
+48:    ap.add_argument('--out',type=Path,default=ROOT/'liblitehost.so')
+49:    ap.add_argument('--cc',default=os.environ.get('CC','cc'));ap.add_argument('--cxx',default=os.environ.get('CXX','c++'))
+132:if __name__=='__main__':raise SystemExit(main())
+
+### exit: 0
