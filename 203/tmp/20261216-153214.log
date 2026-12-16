@@ -1,0 +1,23 @@
+### server: 203 host=localhost.localdomain
+### time:   2026-12-16T07:32:14Z
+### 只读：203->192 通道 + 工具
+
+===== 1. 工具 =====
+sshpass: 无
+expect:  无
+scp:     /usr/bin/scp
+rsync:   /usr/bin/rsync
+
+===== 2. 连通性 192:22 =====
+192:22 可达
+
+===== 3. bundle 大小/校验 =====
+844M	/home/z30059427/corex5-py311-x86_64-20261105
+-rw-r--r--. 1 root root 2282 Nov  5 16:48 /home/z30059427/corex5-py311-x86_64-20261105/SHA256SUMS.txt
+
+===== 4. 已有的 key（能否免密到192）=====
+Warning: Permanently added '141.61.11.192' (ED25519) to the list of known hosts.
+
+Authorized users only. All activities may be monitored and reported.
+
+### exit: 255
