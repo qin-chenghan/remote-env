@@ -1,0 +1,56 @@
+### server: 192  user=root arch=x86_64 host=localhost.localdomain
+### time:   2026-12-16T03:33:30Z
+### 只读：192 装卡前置现状
+
+===== 1. OS / 内核 =====
+VERSION="24.03 (LTS-SP3)"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+6.6.0-145.3.22.153.oe2403sp3.x86_64
+
+===== 2. docker =====
+Docker version 18.09.0, build bf4e130
+RootDir: /home/docker | Images: 28 | Driver: overlay2
+
+===== 3. 现有镜像（grep corex）=====
+
+===== 4. 磁盘 =====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+/dev/mapper/openeuler-home  365G  322G   25G  94% /home
+DockerRootDir=/home/docker
+/dev/mapper/openeuler-home  365G  322G   25G  94% /home
+
+===== 5. GPU 设备 / 驱动 =====
+85:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+88:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+c1:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 40GB] (rev a1)
+e5:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+e8:00.0 Processing accelerators: Device 1e3e:0003 (rev 01)
+无 /dev/iluvatar*
+which: no ixsmi in (/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/root/bin)
+ixsmi 不可用
+-- 已装 corex 用户态 --
+-- 驱动 .run 包位置 --
+
+===== 6. /etc/docker/daemon.json =====
+{
+  "data-root": "/home/docker",
+  "insecure-registries": [
+    "swr.cn-north-4.myhuaweicloud.com",
+    "downloads.unstructured.io",
+    "cr.metax-tech.com",
+    "registry-1.docker.io",
+    "pub-registry1.metax-tech.com"
+  ],
+  "runtimes": {
+    "nvidia": {
+      "args": [],
+      "path": "nvidia-container-runtime"
+    },
+    "nvidia-zen4": {
+      "path": "/home/codex/zen4_a100_setup/bin/nvidia-zen4-runtime"
+    }
+  }
+}
+
+### exit: 0
