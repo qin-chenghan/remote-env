@@ -1,0 +1,37 @@
+### server: 192 host=localhost.localdomain kernel=6.6.0-145.3.22.153.oe2403sp3.x86_64
+### time:   2026-12-16T06:59:32Z
+### 写入：装 corex 驱动（yes 喂 y，非交互）
+
+===== 1. 前置 =====
+kernel-devel build: lrwxrwxrwx. 1 root root 52 Jul 20 19:59 /lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64/build -> /usr/src/kernels/6.6.0-145.3.22.153.oe2403sp3.x86_64
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+iluvatar 未加载（干净）
+
+===== 2. 安装：yes | run --without-vgpu --disable-itrfs =====
+Verifying archive integrity...     0%    46%    93%  100%   All good.
+Uncompressing Corex Driver     0%    46%    93%  100%  
+The following argument was not expected: --tmpdir=/tmp
+Run with --help for more information.
+installer exit=109
+
+===== 3. 装后验证 =====
+-- ko 文件 --
+-- dkms --
+无 dkms 记录
+-- 加载 --
+modprobe: FATAL: Module iluvatar not found in directory /lib/modules/6.6.0-145.3.22.153.oe2403sp3.x86_64
+未加载
+-- /dev --
+无 /dev/iluvatar*
+-- corex 用户态 --
+-- ixsmi --
+which: no ixsmi in (/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/root/bin)
+ixsmi 不可用
+-- 安装日志尾 --
+Verifying archive integrity...     0%    46%    93%  100%   All good.
+Uncompressing Corex Driver     0%    46%    93%  100%  
+The following argument was not expected: --tmpdir=/tmp
+Run with --help for more information.
+
+### exit: 0
