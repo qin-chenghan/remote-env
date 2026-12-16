@@ -1,0 +1,47 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T09:50:52Z
+### 只读：gitcode 诊断 v3（无交互提示）
+
+===== 1. 代理下 curl smart-http info/refs 内容 =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+http=401 size=188
+-- 内容前 400 字节 --
+<CH.00905401> HTTP Basic: Access denied.
+The password-based authentication of Git has been removed. Please use your personal access token instead of the password. Request-id is 1JtCv41I2M.
+
+===== 2. 代理下 ls-remote（禁交互，30s）=====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+error: unable to read askpass response from '/bin/false'
+fatal: could not read Username for 'https://gitcode.com': terminal prompts disabled
+rc=128
+
+===== 3. 代理下 curl 拉 raw 文件 =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+http=200 size=6158 ctype=text/html; charset=utf-8
+-- 前 200 字节 --
+<!DOCTYPE html>
+<html lang="en-US">
+  <head><script data-gitcode-ssr-locale-sync>(() => {
+  try {
+    var match = document.cookie.match(/(?:^|;\s*)gitcode_lang=([^;]+)/);
+    if (match && match[1]) {
+
+
+===== 4. 代理下 archive tar.gz 内容头（看是不是真 gzip）=====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+http=200 size=6155 ctype=text/html; charset=utf-8
+/tmp/arch.bin: HTML document, Unicode text, UTF-8 text
+<!DOCTYPE html>
+<html lang="zh">
+  <head><script data-gitcode-ssr-locale-sync>(() => {
+
+===== 5. base 进度 =====
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/litehost/bs8_in1024_out2048
+[2026-12-16 17:47:07] ==== bs8_in1024_out2048 | mode=lite | warmup=16 | 同一服务 ====
+5
+
+### exit: 0
