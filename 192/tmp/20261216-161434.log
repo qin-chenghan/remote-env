@@ -1,0 +1,90 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T08:14:34Z
+### 只读：install 结束状态
+
+===== 1. 进程（全部 install 相关）=====
+
+===== 2. 日志尾（最后 40 行）=====
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/python-3.11.6/lib/python3.11/ssl.py", line 1167, in read
+    return self._sslobj.read(len, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/cli/base_command.py", line 180, in exc_logging_wrapper
+    status = run_func(*args)
+             ^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/cli/req_command.py", line 248, in wrapper
+    return func(self, options, args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/commands/install.py", line 377, in run
+    requirement_set = resolver.resolve(
+                      ^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/resolution/resolvelib/resolver.py", line 161, in resolve
+    self.factory.preparer.prepare_linked_requirements_more(reqs)
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/operations/prepare.py", line 565, in prepare_linked_requirements_more
+    self._complete_partial_requirements(
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/operations/prepare.py", line 479, in _complete_partial_requirements
+    for link, (filepath, _) in batch_download:
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/network/download.py", line 183, in __call__
+    for chunk in chunks:
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_internal/network/utils.py", line 63, in response_chunks
+    for chunk in response.raw.stream(
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_vendor/urllib3/response.py", line 622, in stream
+    data = self.read(amt=amt, decode_content=decode_content)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_vendor/urllib3/response.py", line 560, in read
+    with self._error_catcher():
+  File "/opt/python-3.11.6/lib/python3.11/contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/opt/corex311/lib/python3.11/site-packages/pip/_vendor/urllib3/response.py", line 443, in _error_catcher
+    raise ReadTimeoutError(self._pool, None, "Read timed out.")
+pip._vendor.urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='files.pythonhosted.org', port=443): Read timed out.
+[done] rc=2 2026-12-16 16:11:54
+
+===== 3. 完成/错误标志 =====
+1:[start] 2026-12-16 15:37:09 step1: install_in_container
+1217:	echo "generate-posix-vars failed" ; \
+1867:	echo "generate-posix-vars failed" ; \
+10900:ERROR: Exception:
+10901:Traceback (most recent call last):
+10929:Traceback (most recent call last):
+10959:[done] rc=2 2026-12-16 16:11:54
+
+===== 4. venv 现存包（dist-info）=====
+Python 3.11.6
+182
+Package                                  Version            Editable project location
+---------------------------------------- ------------------ ---------------------------------------
+agent-detector                           2.0.0
+aiohappyeyeballs                         2.7.1
+aiohttp                                  3.14.3
+aiosignal                                1.4.0
+annotated-doc                            0.0.5
+annotated-types                          0.8.0
+anthropic                                1.4.0
+anyio                                    4.15.1
+apache-tvm-ffi                           0.1.13.post3
+apex                                     0.1.0+corex.5.0.0
+astor                                    0.8.1
+attrs                                    26.1.0
+blake3                                   1.0.9
+cachetools                               7.1.8
+cbor2                                    6.1.4
+certifi                                  2026.7.22
+cffi                                     2.1.1
+charset-normalizer                       3.5.1
+click                                    8.5.0
+cloudpickle                              3.1.2
+compressed-tensors                       0.17.0
+corex-host-fastpath                      0.1.0.dev7
+cryptography                             50.0.1
+
+===== 5. 目录状态 =====
+drwxr-xr-x. 5 root root 4096 Dec 16 15:50 /opt/corex311
+
+### exit: 0
