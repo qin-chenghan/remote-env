@@ -1,0 +1,32 @@
+### server: 203
+### time:   2026-12-16T02:38:50Z
+### 只读：确认 corex5-py311 x86 镜像
+
+===== 1. 默认 docker 是否可用（免 sudo / 需 sudo）=====
+Root Dir: /data-ssd/docker | Images: 21 | Containers: 13
+-- 若上面失败，试 sudo --
+Root Dir: /data-ssd/docker | Images: 21 | Containers: 13
+
+===== 2. 镜像清单（grep corex）=====
+
+===== 3. corex5-py311 详细（含 RepoTags / Created / Size）=====
+
+===== 4. inspect 目标镜像 =====
+-- corex5-py311:source-x86-20261105 --
+template parsing error: template: :3: function "div" not defined
+
+Error response from daemon: No such image: corex5-py311:source-x86-20261105
+-- corex5-py311 --
+template parsing error: template: :3: function "div" not defined
+
+Error response from daemon: No such image: corex5-py311:latest
+
+===== 5. 其他 docker socket（旧库 corex-old）=====
+srw-rw----. 1 root docker 0 Dec 15 20:49 /var/run/docker.sock
+
+===== 6. 磁盘余量（决定能否 docker save 落盘）=====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   61G  3.9G  94% /
+/dev/mapper/openeuler-home  804G  705G   59G  93% /home
+/dev/sdb                    1.1T  2.6G  1.1T   1% /data-hdd
+-- /home/docker 占用 --
