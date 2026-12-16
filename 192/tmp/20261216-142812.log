@@ -1,0 +1,19 @@
+### server: 192 host=localhost.localdomain user=root
+### time:   2026-12-16T06:28:12Z
+### 写入：生成 192 root 密钥（用于连 184）
+
+===== 1. 现有密钥 =====
+-rw-------. 1 root root 419 Dec 10 19:08 /root/.ssh/id_ed25519
+-rw-r--r--. 1 root root 108 Dec 10 19:08 /root/.ssh/id_ed25519.pub
+
+===== 2. 生成 ed25519（若不存在）=====
+已存在 /root/.ssh/id_ed25519，复用
+-rw-------. 1 root root 419 Dec 10 19:08 /root/.ssh/id_ed25519
+-rw-r--r--. 1 root root 108 Dec 10 19:08 /root/.ssh/id_ed25519.pub
+
+===== 3. 公钥内容（贴到 184 的 authorized_keys）=====
+---BEGIN PUBKEY---
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEKuFYhx9mi3n/aJQHFxZrKwXDtRpZsN0l5Urm1CTa/W root@localhost.localdomain
+---END PUBKEY---
+
+### exit: 0
