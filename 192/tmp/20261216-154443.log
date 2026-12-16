@@ -1,0 +1,36 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-16T07:44:43Z
+### 只读：apt 推进判定
+
+===== 1. 进程 =====
+    259       07:34 Ss   bash -lc      export PIP_INDEX_URL=https://pypi.org/simple     export PIP_TRUSTED_HOST=pypi.org     source /home/qch/env/set_proxy.sh     echo '[start] '$(date '+%F %T')' step1: install_in_container' >> /home/qch/env/install_corex311.log     bash /mnt/corex311-bundle/install_in_container.sh >> /home/qch/env/install_corex311.log 2>&1     echo '[done] rc='$?' '$(date '+%F %T') >> /home/qch/env/install_corex311.log   
+    271       07:34 S    bash /mnt/corex311-bundle/install_in_container.sh
+    587       03:40 S    apt-get install -y -qq --no-install-recommends libgdbm-dev libgdbm-compat-dev uuid-dev cmake ninja-build
+    593       03:39 S    /usr/lib/apt/methods/http
+    594       03:39 S    /usr/lib/apt/methods/http
+
+===== 2. apt 源实际 URI =====
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates noble-backports
+Components: main universe restricted multiverse
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main universe restricted multiverse
+
+===== 3. lists/partial 文件（sizes+time）=====
+total 16
+drwx------. 1 _apt root 4096 15:41:02 .
+drwxr-xr-x. 1 root root 4096 15:41:02 ..
+55M	/var/lib/apt/lists
+15:44:44
+
+===== 4. 日志尾 =====
+[start] 2026-12-16 15:37:09 step1: install_in_container
+/mnt/corex311-bundle/Python-3.11.6.tar.xz: OK
+Installing missing Ubuntu build dependencies (5 packages).
+
+===== 5. 容器内 /proc 网络连接（看 apt 是否在等某个 IP）=====
+1
+B814018D:0C39
+
+### exit: 0
