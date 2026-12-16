@@ -1,0 +1,154 @@
+### server: 184 host=controller
+### time:   2026-12-16T08:14:53Z
+### 只读：比对 litehost_perf.zip 内容
+
+########## /home/z30059427/litehost_perf.zip ##########
+-rw-rw-r--+ 1 root root 2.7M Oct 22 11:21 /home/z30059427/litehost_perf.zip
+-- 文件数 --
+ 15916963                     445 files
+-- 清单（前 40）--
+Archive:  /home/z30059427/litehost_perf.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  10-20-2026 13:46   litehost_perf/
+      517  10-15-2026 18:07   litehost_perf/run_diagnostic.sh
+     7600  10-15-2026 18:07   litehost_perf/lhctl.py
+     4598  10-16-2026 09:54   litehost_perf/liblitehost.wrappers.cpp
+     3047  10-15-2026 19:22   litehost_perf/light_host_worker.py
+     4280  10-16-2026 09:07   litehost_perf/RUN_LADDER.txt
+     2762  10-16-2026 09:07   litehost_perf/SHA256SUMS
+      978  10-16-2026 09:54   litehost_perf/liblitehost.exports.txt
+      539  10-15-2026 19:22   litehost_perf/litehost_internal.h
+     2764  10-15-2026 19:22   litehost_perf/lh_common.py
+    12719  10-15-2026 19:23   litehost_perf/analyze_litehost.py
+    13146  10-20-2026 13:46   litehost_perf/vllmBench_lite.sh
+     4724  10-15-2026 19:22   litehost_perf/litehost.c
+     1196  10-15-2026 18:07   litehost_perf/run_next.sh
+     3664  10-15-2026 19:42   litehost_perf/DIAGNOSTIC_PACKAGE.json
+     7525  10-15-2026 18:07   litehost_perf/lh_diagnostics.py
+     4595  10-15-2026 18:07   litehost_perf/verify_torch.py
+      344  10-15-2026 18:07   litehost_perf/Makefile
+     4828  10-15-2026 19:27   litehost_perf/run_ladder.sh
+     4171  10-16-2026 09:07   litehost_perf/RUN_DIAGNOSTICS.txt
+     9625  10-15-2026 18:07   litehost_perf/README.md
+    10404  10-15-2026 18:07   litehost_perf/lh_runtime.py
+        0  10-16-2026 09:54   litehost_perf/tests/
+    16593  10-15-2026 18:07   litehost_perf/tests/test_diagnostics.py
+     7934  10-15-2026 19:24   litehost_perf/tests/test_launch_timing.py
+     6228  10-15-2026 18:07   litehost_perf/tests/test_shell_end.py
+    15971  10-15-2026 19:25   litehost_perf/tests/test_compat.py
+     1631  10-15-2026 18:07   litehost_perf/tests/mock_worker.py
+        0  10-16-2026 09:54   litehost_perf/tests/__pycache__/
+    38412  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_compat.cpython-311.pyc
+     8683  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_deopt_report.cpython-311.pyc
+    13766  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_launch_timing.cpython-311.pyc
+     9437  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_shell_end.cpython-311.pyc
+    39699  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_diagnostics.cpython-311.pyc
+     3265  10-15-2026 18:07   litehost_perf/tests/test_deopt_report.py
+     6332  10-15-2026 18:07   litehost_perf/bench_driver.py
+    72712  10-16-2026 09:54   litehost_perf/liblitehost.so
+     9147  10-15-2026 19:23   litehost_perf/build_corex.py
+     1696  10-15-2026 18:07   litehost_perf/procutil.py
+        0  10-16-2026 09:54   litehost_perf/__pycache__/
+     9259  10-16-2026 09:54   litehost_perf/__pycache__/summarize_deopts.cpython-311.pyc
+    32885  10-16-2026 09:54   litehost_perf/__pycache__/analyze_litehost.cpython-311.pyc
+
+########## /home/z00992651/litehost_perf.zip ##########
+-rw-r--r--. 1 root root 2.7M Dec 11 10:52 /home/z00992651/litehost_perf.zip
+-- 文件数 --
+ 15916963                     445 files
+-- 清单（前 40）--
+Archive:  /home/z00992651/litehost_perf.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  10-20-2026 13:46   litehost_perf/
+      517  10-15-2026 18:07   litehost_perf/run_diagnostic.sh
+     7600  10-15-2026 18:07   litehost_perf/lhctl.py
+     4598  10-16-2026 09:54   litehost_perf/liblitehost.wrappers.cpp
+     3047  10-15-2026 19:22   litehost_perf/light_host_worker.py
+     4280  10-16-2026 09:07   litehost_perf/RUN_LADDER.txt
+     2762  10-16-2026 09:07   litehost_perf/SHA256SUMS
+      978  10-16-2026 09:54   litehost_perf/liblitehost.exports.txt
+      539  10-15-2026 19:22   litehost_perf/litehost_internal.h
+     2764  10-15-2026 19:22   litehost_perf/lh_common.py
+    12719  10-15-2026 19:23   litehost_perf/analyze_litehost.py
+    13146  10-20-2026 13:46   litehost_perf/vllmBench_lite.sh
+     4724  10-15-2026 19:22   litehost_perf/litehost.c
+     1196  10-15-2026 18:07   litehost_perf/run_next.sh
+     3664  10-15-2026 19:42   litehost_perf/DIAGNOSTIC_PACKAGE.json
+     7525  10-15-2026 18:07   litehost_perf/lh_diagnostics.py
+     4595  10-15-2026 18:07   litehost_perf/verify_torch.py
+      344  10-15-2026 18:07   litehost_perf/Makefile
+     4828  10-15-2026 19:27   litehost_perf/run_ladder.sh
+     4171  10-16-2026 09:07   litehost_perf/RUN_DIAGNOSTICS.txt
+     9625  10-15-2026 18:07   litehost_perf/README.md
+    10404  10-15-2026 18:07   litehost_perf/lh_runtime.py
+        0  10-16-2026 09:54   litehost_perf/tests/
+    16593  10-15-2026 18:07   litehost_perf/tests/test_diagnostics.py
+     7934  10-15-2026 19:24   litehost_perf/tests/test_launch_timing.py
+     6228  10-15-2026 18:07   litehost_perf/tests/test_shell_end.py
+    15971  10-15-2026 19:25   litehost_perf/tests/test_compat.py
+     1631  10-15-2026 18:07   litehost_perf/tests/mock_worker.py
+        0  10-16-2026 09:54   litehost_perf/tests/__pycache__/
+    38412  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_compat.cpython-311.pyc
+     8683  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_deopt_report.cpython-311.pyc
+    13766  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_launch_timing.cpython-311.pyc
+     9437  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_shell_end.cpython-311.pyc
+    39699  10-16-2026 09:54   litehost_perf/tests/__pycache__/test_diagnostics.cpython-311.pyc
+     3265  10-15-2026 18:07   litehost_perf/tests/test_deopt_report.py
+     6332  10-15-2026 18:07   litehost_perf/bench_driver.py
+    72712  10-16-2026 09:54   litehost_perf/liblitehost.so
+     9147  10-15-2026 19:23   litehost_perf/build_corex.py
+     1696  10-15-2026 18:07   litehost_perf/procutil.py
+        0  10-16-2026 09:54   litehost_perf/__pycache__/
+     9259  10-16-2026 09:54   litehost_perf/__pycache__/summarize_deopts.cpython-311.pyc
+    32885  10-16-2026 09:54   litehost_perf/__pycache__/analyze_litehost.cpython-311.pyc
+
+########## /home/qch/transfer/litehost_perf.zip ##########
+-rw-rw-r--+ 1 root root 72K Oct 14 14:55 /home/qch/transfer/litehost_perf.zip
+-- 文件数 --
+   255425                     31 files
+-- 清单（前 40）--
+Archive:  /home/qch/transfer/litehost_perf.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  10-13-2026 18:52   litehost_perf/
+     7600  10-13-2026 08:30   litehost_perf/lhctl.py
+     3577  10-13-2026 18:52   litehost_perf/liblitehost.wrappers.cpp
+     2709  10-13-2026 08:27   litehost_perf/light_host_worker.py
+     1559  10-13-2026 08:45   litehost_perf/SHA256SUMS
+      854  10-13-2026 18:52   litehost_perf/liblitehost.exports.txt
+      407  10-13-2026 08:27   litehost_perf/litehost_internal.h
+     2467  10-13-2026 08:27   litehost_perf/lh_common.py
+    10954  10-13-2026 08:33   litehost_perf/analyze_litehost.py
+    12844  10-13-2026 18:25   litehost_perf/vllmBench_lite.sh
+     3288  10-13-2026 08:27   litehost_perf/litehost.c
+     4595  10-13-2026 08:27   litehost_perf/verify_torch.py
+      344  10-13-2026 08:27   litehost_perf/Makefile
+     9625  10-13-2026 18:25   litehost_perf/README.md
+     9741  10-13-2026 08:27   litehost_perf/lh_runtime.py
+        0  10-13-2026 18:24   litehost_perf/tests/
+     6228  10-13-2026 08:37   litehost_perf/tests/test_shell_end.py
+    15585  10-13-2026 08:45   litehost_perf/tests/test_compat.py
+     1631  10-13-2026 08:27   litehost_perf/tests/mock_worker.py
+     6332  10-13-2026 08:27   litehost_perf/bench_driver.py
+    72152  10-13-2026 18:52   litehost_perf/liblitehost.so
+     7460  10-13-2026 08:27   litehost_perf/build_corex.py
+     1696  10-13-2026 08:27   litehost_perf/procutil.py
+        0  10-13-2026 18:52   litehost_perf/__pycache__/
+    16356  10-13-2026 18:52   litehost_perf/__pycache__/bench_driver.cpython-311.pyc
+     7163  10-13-2026 18:52   litehost_perf/__pycache__/lh_common.cpython-311.pyc
+        0  10-13-2026 18:24   litehost_perf/docs/
+     2485  10-13-2026 08:42   litehost_perf/docs/workflow.svg
+     3522  10-13-2026 08:42   litehost_perf/docs/formula.svg
+    43580  10-13-2026 18:52   litehost_perf/liblitehost.build.log
+      671  10-13-2026 18:52   litehost_perf/liblitehost.build.json
+---------                     -------
+   255425                     31 files
+
+===== 对比：md5 是否不同 =====
+75dc502218cf8175a7ffe4f0a43d1ad0  /home/z30059427/litehost_perf.zip
+75dc502218cf8175a7ffe4f0a43d1ad0  /home/z00992651/litehost_perf.zip
+60912eecf79c746b239b0049c26aa994  /home/qch/transfer/litehost_perf.zip
+
+### exit: 0
