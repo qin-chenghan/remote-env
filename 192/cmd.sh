@@ -1,50 +1,58 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。192 装天数卡的准备现状：OS/docker/磁盘/驱动/现有镜像。
+# 本次：**只读**。192 装驱动前置检查 + 确认待装文件到位。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+K=$(uname -r)
 
 {
-  echo "### server: $SERVER  user=$(whoami) arch=$(uname -m) host=$(hostname)"
+  echo "### server: $SERVER user=$(whoami) kernel=$K"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：192 装卡前置现状"
+  echo "### 只读：驱动安装前置检查"
 
   echo
-  echo "===== 1. OS / 内核 ====="
-  grep -E "^PRETTY_NAME|^VERSION=" /etc/os-release 2>/dev/null | head -2
-  uname -r
+  echo "===== 1. 待装文件（/home/qch/env）====="
+  ls -lh /home/qch/env/*.run /home/qch/env/*.tar* 2>/dev/null
+  echo "-- 若为空，说明还没传完 --"
 
   echo
-  echo "===== 2. docker ====="
-  docker --version 2>&1
-  (docker info --format 'RootDir: {{.DockerRootDir}} | Images: {{.Images}} | Driver: {{.Driver}}' 2>&1 || sudo docker info --format 'RootDir: {{.DockerRootDir}} | Images: {{.Images}}' 2>&1) | head -2
+  echo "===== 2. 内核 build/headers（编译 iluvatar.ko 必需）====="
+  echo "运行内核: $K"
+  ls -ld /lib/modules/$K/build /lib/modules/$K/source 2>&1
+  echo "-- 关键头文件 --"
+  ls /lib/modules/$K/build/Makefile /lib/modules/$K/build/include/linux/kconfig.h 2>&1
+  echo "-- 已装 kernel-devel --"
+  rpm -qa 2>/dev/null | grep -iE "kernel-(devel|headers|modules)" | head
+  echo "-- /lib/modules 下有哪些内核 --"
+  ls -1 /lib/modules/ 2>/dev/null
 
   echo
-  echo "===== 3. 现有镜像（grep corex）====="
-  (docker images --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' 2>/dev/null || sudo docker images --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' 2>/dev/null) | grep -iE 'corex|REPOSITORY' | head -15
+  echo "===== 3. 编译工具链 ====="
+  for t in gcc make ld xz dkms; do printf '%-6s: ' "$t"; command -v "$t" 2>/dev/null || echo 无; done
+  gcc --version 2>/dev/null | head -1
 
   echo
-  echo "===== 4. 磁盘 ====="
-  df -h / /home /data 2>/dev/null | grep -vE '^tmpfs|^devtmpfs'
-  D=$(docker info --format '{{.DockerRootDir}}' 2>/dev/null); echo "DockerRootDir=$D"; df -h "$D" 2>/dev/null | tail -1
-
-  echo
-  echo "===== 5. GPU 设备 / 驱动 ====="
-  lspci 2>/dev/null | grep -iE 'iluvatar|1e3e|display|3d|processing' | head -8
-  ls -l /dev/iluvatar* 2>/dev/null | head -8 || echo "无 /dev/iluvatar*"
-  (which ixsmi && ixsmi 2>&1 | grep -E 'BI-V|MiB' | head -8) 2>&1 || echo "ixsmi 不可用"
-  echo "-- 已装 corex 用户态 --"
+  echo "===== 4. 当前是否已有 iluvatar.ko / 已装 corex ====="
+  find /lib/modules/$K -name 'iluvatar*.ko*' 2>/dev/null | xargs -r ls -lh 2>/dev/null
+  lsmod 2>/dev/null | grep -iE 'iluvatar|itrfs'
   ls -d /usr/local/corex* 2>/dev/null
-  echo "-- 驱动 .run 包位置 --"
-  ls -lh /home/*/transfer/corex-driver*.run /root/*.run 2>/dev/null | head
+  echo "-- /etc/modules-load.d/iluvatar.conf --"; cat /etc/modules-load.d/iluvatar.conf 2>/dev/null || echo "不存在"
 
   echo
-  echo "===== 6. /etc/docker/daemon.json ====="
-  cat /etc/docker/daemon.json 2>/dev/null | head -40
+  echo "===== 5. GPU 与 /dev ====="
+  lspci 2>/dev/null | grep -iE '1e3e' | head
+  ls -l /dev/iluvatar* 2>/dev/null || echo "无 /dev/iluvatar*"
+
+  echo
+  echo "===== 6. docker 现状（为 load 镜像准备）====="
+  docker --version 2>&1
+  docker info --format 'RootDir: {{.DockerRootDir}} | Images: {{.Images}} | Driver: {{.Driver}} | Version: {{.ServerVersion}}' 2>&1 | head -2
+  df -h / /home 2>/dev/null | grep -vE '^tmpfs'
+  echo "-- /home/qch/env 所在盘 --"; df -h /home/qch/env 2>/dev/null | tail -1
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
