@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。看 apt 是否在推进（partial 文件）还是卡死。
+# 本次：**只读**。install_in_container 进度（编译/pip 阶段）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,31 +8,28 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
+L=/home/qch/env/install_corex311.log
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：apt 推进判定"
+  echo "### 只读：install 进度"
 
   echo
-  echo "===== 1. 进程 ====="
-  docker exec "$CT" bash -lc "ps -eo pid,etime,stat,args | grep -E 'apt|dpkg|methods|install_in_container' | grep -v grep | head -15"
+  echo "===== 1. 进程（看阶段：apt/configure/make/pip/verify）====="
+  docker exec "$CT" bash -lc "ps -eo pid,etime,stat,args | grep -E 'install_in_container|apt|dpkg|configure|make|gcc|pip|python3.11|cc1' | grep -v grep | head -12"
 
   echo
-  echo "===== 2. apt 源实际 URI ====="
-  docker exec "$CT" bash -lc "grep -E '^(URIs|Suites|Components):' /etc/apt/sources.list.d/ubuntu.sources 2>/dev/null | head -10"
+  echo "===== 2. 日志尾 ====="
+  docker exec "$CT" bash -lc "tail -25 $L 2>/dev/null"
 
   echo
-  echo "===== 3. lists/partial 文件（sizes+time）====="
-  docker exec "$CT" bash -lc "ls -la --time-style=+%T /var/lib/apt/lists/partial/ 2>/dev/null | head -20; du -sh /var/lib/apt/lists 2>/dev/null; date +%T"
+  echo "===== 3. 阶段标志 ====="
+  docker exec "$CT" bash -lc "ls -ld /opt/python-3.11.6 /opt/corex311 /opt/corex311-manifest 2>/dev/null; ls /opt/corex311/bin/ 2>/dev/null | head -5"
 
   echo
-  echo "===== 4. 日志尾 ====="
-  docker exec "$CT" bash -lc "tail -8 /home/qch/env/install_corex311.log"
-
-  echo
-  echo "===== 5. 容器内 /proc 网络连接（看 apt 是否在等某个 IP）====="
-  docker exec "$CT" bash -lc "cat /proc/net/tcp /proc/net/tcp6 2>/dev/null | awk 'NR>1 && \$4==\"01\"' | wc -l; cat /proc/net/tcp 2>/dev/null | awk 'NR>1 && \$4==\"01\"{print \$3}' | head -5"
+  echo "===== 4. 是否完成（日志是否有 done/rc）====="
+  docker exec "$CT" bash -lc "grep -E '\[done\]|CPython and CoreX|verification|ERROR|error:' $L 2>/dev/null | tail -8"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
