@@ -1,0 +1,86 @@
+### server: 184 host=controller
+### time:   2026-12-16T08:14:00Z
+### 只读：找 litehost_perf.zip
+
+===== 1. 按名字找 =====
+/home/qch/transfer/litehost_perf.zip
+/home/c00986490/litehost_perf.zip
+/home/z30059427/litehost_perf_diag_20261016.zip
+/home/z30059427/litehost_perf.zip
+/home/z00992651/litehost_perf.zip
+/home/s00806700/old_script/litehost_perf.zip
+/home/s00806700/litehost_perf.zip
+
+===== 2. 找 litehost 相关目录 =====
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_on2
+/home/qch/scripts/vllmBench/litehost_compat_on2/litehost
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_off3
+/home/qch/scripts/vllmBench/litehost_compat_off3/litehost
+/home/qch/scripts/vllmBench/litehost_compat_on_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_on_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_on3.5
+/home/qch/scripts/vllmBench/litehost_compat_on3.5/litehost
+
+===== 3. 找 vllmBench_lite.sh 原件 =====
+/home/l30029702/vllmBench_lite_opt_iodlr_single.sh
+/home/l30029702/vllmBench_lite_opt_single-case.sh
+/home/qch/scripts/vllmBench_lite.sh
+/home/qch/scripts/vllmBench_lite_on.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_timeline.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+/home/qch/pmu_litehost_toolkit/vllmBench_lite_pmu.sh
+/home/qch/transfer/litehost_perf_bak/vllmBench_lite.sh
+/home/qch/tools/vllm_topdown_qch/scripts/vllmBench_lite.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_timeline_py312.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_mock_py312.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_timeline.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_mock.sh
+/home/qch/tools/remote-env/203/scripts/vllmBench_lite_base.sh
+/home/qch/tools/remote-env/203/scripts/vllmBench_lite_base_timeline.sh
+/home/qch/tools/remote-env/184/vllmBench_lite_timeline.sh
+/home/c00986490/litehost_perf/vllmBench_lite.sh
+/home/z30059427/litehost_perf_py312/vllmBench_lite.sh
+/home/z30059427/litehost_perf/vllmBench_lite.sh
+
+===== 4. 找 litehost_perf.zip 的其它叫法（litehost*.zip/tarz）=====
+-rw-rw-r--+ 1 root root  72K Oct 14 19:04 /home/c00986490/litehost_perf.zip
+-rw-rw-r--+ 1 root root  52K Oct 14 15:31 /home/g30061491/litehost_perf.tar.gz
+-rw-r--r--. 1 root root 279K Nov 12 17:01 /home/qch/backup/litehost_gap_20261112_145924-20261112-170114.tar.gz
+-rw-rw-r--+ 1 root root  72K Oct 14 14:55 /home/qch/transfer/litehost_perf.zip
+-rw-rw-r--+ 1 root root  72K Oct 16 08:37 /home/s00806700/litehost_perf.zip
+-rw-r--r--. 1 root root  72K Oct 31 16:12 /home/s00806700/old_script/litehost_perf.zip
+-rw-r--r--. 1 root root 2.7M Dec 11 10:52 /home/z00992651/litehost_perf.zip
+-rw-rw-r--+ 1 root root  75K Oct 16 10:20 /home/z30059427/litehost_perf_diag_20261016.zip
+-rw-rw-r--+ 1 root root 2.7M Oct 22 11:21 /home/z30059427/litehost_perf.zip
+
+===== 5. 当前 184 上跑的容器挂载里有没有 litehost =====
+gcctest
+elated_dirac
+clever_vaughan
+vigilant_poincare
+qwen3.6-27b-devkit
+corex5-v0.23.0-l00897120
+corex5-py311-qxh-v2
+corex5-py311-qxh-priv
+corex5-py311-qxh
+corex5-py311-s00965207
+-- supabase_db_agentpress binds --
+-- supabase_studio_agentpress binds --
+-- supabase_pg_meta_agentpress binds --
+-- supabase_imgproxy_agentpress binds --
+-- supabase_storage_agentpress binds --
+
+### exit: 1
