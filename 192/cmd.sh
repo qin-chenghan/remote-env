@@ -53,6 +53,12 @@ K=$(uname -r)
   docker info --format 'RootDir: {{.DockerRootDir}} | Images: {{.Images}} | Driver: {{.Driver}} | Version: {{.ServerVersion}}' 2>&1 | head -2
   df -h / /home 2>/dev/null | grep -vE '^tmpfs'
   echo "-- /home/qch/env 所在盘 --"; df -h /home/qch/env 2>/dev/null | tail -1
+
+  echo
+  echo "===== 7. 所有块设备 / 挂载点（找空闲大盘）====="
+  echo "-- lsblk --"; lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT 2>/dev/null
+  echo "-- df 全量 --"; df -hT 2>/dev/null | grep -vE '^tmpfs|^devtmpfs'
+  echo "-- 未挂载/未使用的分区与卷 --"; lsblk -o NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE | grep -vE 'part|disk' | head -40
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
