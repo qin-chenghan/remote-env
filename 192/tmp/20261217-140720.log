@@ -1,0 +1,115 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T06:07:20Z
+### 只读：192 停机后 opt 采集状态
+
+===== 1. 机器/uptime/重启 =====
+ 14:07:20 up 1 day,  4:05,  3 users,  load average: 0.08, 0.10, 0.33
+         system boot  2026-12-16 10:01
+-- 最近启动 --
+reboot   system boot  6.6.0-145.3.22.1 Wed Dec 16 10:01   still running
+
+wtmp begins Tue Dec  1 03:37:17 2026
+
+===== 2. 容器与进程 =====
+corex5-py311 Up 23 hours
+67909 bash -lc pgrep -af 'vllmBench_lite_opt|api_server' | head -4 || echo 无 vllm 进程
+
+===== 3. opt 采集日志尾部（/home/qch/scripts/litehost_perf/opt_run.log）=====
+-rw-r--r--. 1 root root 14256 Dec 17 13:19 /home/qch/scripts/litehost_perf/opt_run.log
+  rank0 pid=63703 formal=13355 warmup_excluded=2062 T_total=350.906081s S_total=337.944537s H_total=12.961544s G_total=4.461694s H+G=17.423238s
+  rank1 pid=63704 formal=13355 warmup_excluded=2062 T_total=351.759576s S_total=339.990912s H_total=11.768664s G_total=3.608145s H+G=15.376809s
+  rank2 pid=63705 formal=13355 warmup_excluded=2062 T_total=351.750588s S_total=340.006456s H_total=11.744132s G_total=3.617158s H+G=15.361291s
+  rank3 pid=63706 formal=13355 warmup_excluded=2062 T_total=351.830311s S_total=340.151750s H_total=11.678561s G_total=3.537450s H+G=15.216011s
+  all_formal       four_rank_mean_total_H_s=12.038225
+  graph_formal     four_rank_mean_total_H_s=12.037936
+  no_graph_formal  four_rank_mean_total_H_s=0.000290
+FINAL [bs8_in2048_out1024]: four_rank_mean_total_H_s = 12.038225 s G_total=3.806112s H+G=15.844337s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out128  run_id=7088642fd6fd4af492e1d41b7a4f0987
+  rank0 pid=63703 formal=1707 warmup_excluded=270 T_total=86.058498s S_total=82.590896s H_total=3.467602s G_total=0.601090s H+G=4.068692s
+  rank1 pid=63704 formal=1707 warmup_excluded=270 T_total=86.161934s S_total=82.793030s H_total=3.368904s G_total=0.497721s H+G=3.866625s
+  rank2 pid=63705 formal=1707 warmup_excluded=270 T_total=86.163589s S_total=82.814207s H_total=3.349381s G_total=0.496017s H+G=3.845399s
+  rank3 pid=63706 formal=1707 warmup_excluded=270 T_total=86.168379s S_total=82.848775s H_total=3.319603s G_total=0.491223s H+G=3.810827s
+  all_formal       four_rank_mean_total_H_s=3.376373
+  graph_formal     four_rank_mean_total_H_s=3.376091
+  no_graph_formal  four_rank_mean_total_H_s=0.000282
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 3.376373 s G_total=0.521513s H+G=3.897886s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=c941e4b4d9af44429f895611df7e53bc
+  rank0 pid=63703 formal=26667 warmup_excluded=4110 T_total=673.138216s S_total=649.408561s H_total=23.729656s G_total=8.761505s H+G=32.491161s
+  rank1 pid=63704 formal=26667 warmup_excluded=4110 T_total=674.666147s S_total=653.208009s H_total=21.458138s G_total=7.233533s H+G=28.691671s
+  rank2 pid=63705 formal=26667 warmup_excluded=4110 T_total=674.603021s S_total=652.958268s H_total=21.644753s G_total=7.296655s H+G=28.941408s
+  rank3 pid=63706 formal=26667 warmup_excluded=4110 T_total=674.805693s S_total=653.402009s H_total=21.403684s G_total=7.093996s H+G=28.497680s
+  all_formal       four_rank_mean_total_H_s=22.059058
+  graph_formal     four_rank_mean_total_H_s=22.058719
+  no_graph_formal  four_rank_mean_total_H_s=0.000339
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 22.059058 s G_total=7.596422s H+G=29.655480s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-17 13:19:12] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022/host_summary/report.txt
+
+===== 4. 结果目录进度 =====
+/home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022
+bench.process.json
+bs8_in1024_out1024.json
+bs8_in1024_out128.json
+bs8_in1024_out2048.json
+bs8_in128_out1024.json
+bs8_in128_out128.json
+bs8_in128_out2048.json
+bs8_in2048_out1024.json
+bs8_in2048_out128.json
+bs8_in2048_out2048.json
+config.txt
+control
+host_summary
+hugetext
+litehost
+logs
+server.process.json
+session.json
+summary.csv
+-- json 数 --
+9
+-- 各 case 状态 --
+  bs8_* 
+-- logs --
+bench_bs8_in1024_out1024.log
+bench_bs8_in1024_out128.log
+bench_bs8_in1024_out2048.log
+bench_bs8_in128_out1024.log
+bench_bs8_in128_out128.log
+bench_bs8_in128_out2048.log
+
+===== 5. 错误检查 =====
+-- dmesg 末尾（OOM/killed?）--
+[18643.856610] docker0: port 1(vethe921a8d) entered disabled state
+[18643.990864] docker0: port 1(veth8c01c58) entered blocking state
+[18643.991865] docker0: port 1(veth8c01c58) entered disabled state
+[18643.992434] veth8c01c58: entered allmulticast mode
+[18643.992933] veth8c01c58: entered promiscuous mode
+[18643.994215] docker0: port 1(veth8c01c58) entered blocking state
+[18643.995040] docker0: port 1(veth8c01c58) entered forwarding state
+[18644.150682] eth0: renamed from veth9feb885
+[25752.089235] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+[27103.460757] perf: interrupt took too long (2503 > 2500), lowering kernel.perf_event_max_sample_rate to 79000
+[30262.137891] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+[42420.551451] ixgbe 0000:c2:00.1 enp194s0f1: NIC Link is Up 10 Gbps, Flow Control: RX/TX
+[42421.733754] ixgbe 0000:c2:00.1 enp194s0f1: NIC Link is Down
+[50705.230714] ixgbe 0000:c2:00.1 enp194s0f1: NIC Link is Up 10 Gbps, Flow Control: RX/TX
+[50707.045522] ixgbe 0000:c2:00.1 enp194s0f1: NIC Link is Down
+[53390.978031] ixgbe 0000:c2:00.1 enp194s0f1: NIC Link is Up 10 Gbps, Flow Control: RX/TX
+[53392.485442] ixgbe 0000:c2:00.1 enp194s0f1: NIC Link is Down
+[89082.521667] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+[93673.083976] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+[98237.159333] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+
+===== 6. 磁盘 =====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+/dev/mapper/openeuler-home  365G  323G   24G  94% /home
+Filesystem      Size  Used Avail Use% Mounted on
+overlay         365G  323G   24G  94% /
+overlay         365G  323G   24G  94% /
+tmpfs           100G  824M  100G   1% /pgo
+
+### exit: 0
