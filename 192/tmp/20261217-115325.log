@@ -1,0 +1,124 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:53:25Z
+### 写入：hugetext 从 zip 解包 + 编 x86 _hugetext + 复核 torch_fastpath
+
+===== 1. 看 /home/w00937119/hugetext_20261112.zip =====
+-rw-r--r--. 1 root root 53550 Dec 17 11:17 /home/w00937119/hugetext_20261112.zip
+Archive:  /home/w00937119/hugetext_20261112.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  12-17-2026 10:03   hugetext_20261112/
+     6148  12-17-2026 10:03   hugetext_20261112/.DS_Store
+      120  12-17-2026 10:03   __MACOSX/hugetext_20261112/._.DS_Store
+        0  11-12-2026 20:26   hugetext_20261112/root/
+        0  11-12-2026 20:26   hugetext_20261112/tmp/
+        0  11-12-2026 20:26   hugetext_20261112/pkg/
+    90472  11-12-2026 20:26   hugetext_20261112/root/_hugetext.cpython-311-aarch64-linux-gnu.so
+        0  11-24-2026 20:36   hugetext_20261112/root/__pycache__/
+       80  11-12-2026 20:26   hugetext_20261112/root/sitecustomize.py
+       80  11-12-2026 20:25   hugetext_20261112/root/hugetext.pth
+     4492  11-12-2026 20:26   hugetext_20261112/root/hugetext.py
+        0  11-12-2026 20:26   hugetext_20261112/tmp/src/
+        0  11-12-2026 20:26   hugetext_20261112/pkg/tests/
+      813  11-12-2026 20:25   hugetext_20261112/pkg/setup.py
+        0  11-12-2026 20:25   hugetext_20261112/pkg/src/
+      414  11-12-2026 20:26   hugetext_20261112/root/__pycache__/sitecustomize.cpython-311.pyc
+     9504  11-24-2026 20:36   hugetext_20261112/root/__pycache__/hugetext.cpython-311.pyc
+    42104  11-12-2026 20:26   hugetext_20261112/tmp/src/_hugetext.o
+        0  11-12-2026 20:26   hugetext_20261112/pkg/tests/__pycache__/
+     5945  11-12-2026 20:26   hugetext_20261112/pkg/tests/test_hugetext.py
+     6151  11-12-2026 20:25   hugetext_20261112/pkg/src/_hugetext.c
+       80  11-12-2026 20:25   hugetext_20261112/pkg/src/hugetext.pth
+     4492  11-12-2026 20:26   hugetext_20261112/pkg/src/hugetext.py
+     9053  11-12-2026 20:26   hugetext_20261112/pkg/tests/__pycache__/test_hugetext.cpython-311.pyc
+---------                     -------
+   179948                     24 files
+
+===== 2. 解包到 /home/qch/plugins/hugetext =====
+/home/qch/plugins/hugetext
+/home/qch/plugins/hugetext/__MACOSX
+/home/qch/plugins/hugetext/__MACOSX/hugetext_20261112
+/home/qch/plugins/hugetext/__MACOSX/hugetext_20261112/._.DS_Store
+/home/qch/plugins/hugetext/hugetext_20261112
+/home/qch/plugins/hugetext/hugetext_20261112/.DS_Store
+/home/qch/plugins/hugetext/hugetext_20261112/pkg
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/src
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/tests
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/setup.py
+/home/qch/plugins/hugetext/hugetext_20261112/tmp
+/home/qch/plugins/hugetext/hugetext_20261112/tmp/src
+/home/qch/plugins/hugetext/hugetext_20261112/root
+/home/qch/plugins/hugetext/hugetext_20261112/root/_hugetext.cpython-311-aarch64-linux-gnu.so
+/home/qch/plugins/hugetext/hugetext_20261112/root/hugetext.py
+/home/qch/plugins/hugetext/hugetext_20261112/root/__pycache__
+/home/qch/plugins/hugetext/hugetext_20261112/root/sitecustomize.py
+/home/qch/plugins/hugetext/hugetext_20261112/root/hugetext.pth
+
+===== 3. 用 opt venv python 编 _hugetext（setup.py build_ext --inplace）=====
+pkg dir: /home/qch/plugins/hugetext/hugetext_20261112/pkg
+Python 3.11.6
+running build_ext
+building '_hugetext' extension
+creating build/temp.linux-x86_64-cpython-311/src
+/usr/bin/gcc -Wsign-compare -DNDEBUG -g -fwrapv -O3 -Wall -fPIC -I/opt/corex311-cpython-vllm/include -I/opt/cpython-vllm/V1/include/python3.11 -c src/_hugetext.c -o build/temp.linux-x86_64-cpython-311/src/_hugetext.o -O2
+creating build/lib.linux-x86_64-cpython-311
+/usr/bin/gcc -shared -Wl,-rpath,/opt/cpython-vllm/V1/lib build/temp.linux-x86_64-cpython-311/src/_hugetext.o -L/opt/cpython-vllm/V1/lib -o build/lib.linux-x86_64-cpython-311/_hugetext.cpython-311-x86_64-linux-gnu.so
+copying build/lib.linux-x86_64-cpython-311/_hugetext.cpython-311-x86_64-linux-gnu.so -> src
+-rwxr-xr-x. 1 root root 35560 Dec 17 11:53 /home/qch/plugins/hugetext/hugetext_20261112/pkg/src/_hugetext.cpython-311-x86_64-linux-gnu.so
+
+===== 4. 按文档布局 runtime（.so + hugetext.py + sitecustomize.py）=====
+sitecustomize src: /home/qch/plugins/hugetext/hugetext_20261112/root/sitecustomize.py
+total 56
+-rw-r--r--. 1 root root  6151 Nov 12 20:25 _hugetext.c
+-rwxr-xr-x. 1 root root 35560 Dec 17 11:53 _hugetext.cpython-311-x86_64-linux-gnu.so
+-rw-r--r--. 1 root root    80 Nov 12 20:25 hugetext.pth
+-rw-r--r--. 1 root root  4492 Nov 12 20:26 hugetext.py
+total 48
+-rwxr-xr-x. 1 root root 35560 Dec 17 11:53 _hugetext.cpython-311-x86_64-linux-gnu.so
+-rw-r--r--. 1 root root  4492 Dec 17 11:53 hugetext.py
+-rw-r--r--. 1 root root    80 Dec 17 11:53 sitecustomize.py
+
+===== 5. 冒烟：HUGETEXT_LIBS + 单进程验证 =====
+  "path": "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/numpy/core/_multiarray_umath.cpython-311-x86_64-linux-gnu.so",
+  "start": 140036524605440,
+  "end": 140036529709056,
+  "lo": 140036525785088,
+  "hi": 140036527882240,
+  "status": "ok",
+  "errno": 0,
+  "anon_huge_kb": 2048
+ },
+ {
+  "path": "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so",
+  "start": 140039270658048,
+  "end": 140039612489728,
+  "lo": 140039270957056,
+  "hi": 140039610695680,
+  "status": "ok",
+  "errno": 0,
+  "anon_huge_kb": 331776
+ },
+ {
+  "path": "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch/lib/libtorch_python.so",
+  "start": 140039670538240,
+  "end": 140039686569984,
+  "lo": 140039671513088,
+  "hi": 140039686193152,
+  "status": "ok",
+  "errno": 0,
+  "anon_huge_kb": 14336
+ }
+]
+
+===== 6. 复核 torch_fastpath 在 import torch 之后启用 =====
+status {'enabled': True, 'mode': 'slot_native', 'patched_types': 355, 'tracks_new_types': True, 'scope': 'process', 'version': '0.1.0.dev2'}
+
+===== 7. 找 mimalloc 源/产物（也许 /home/w00937119 也有）=====
+-- 出网/代理（下载 mimalloc 源用）--
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+HTTP/1.1 200 Connection established
+Proxy-agent: netentsec
+Connection: close
+
+### exit: 0
