@@ -1,0 +1,40 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T02:45:40Z
+### 只读：G1 profile 采集进度
+
+===== 1. 进程 =====
+41972 bash -lc      cd /home/qch/scripts/litehost_perf     export HOST_MEASURE=off PREFIX=/opt/corex311-pgo-train PYTHON_BIN=/opt/corex311-pgo-train/bin/python3       HOST_TOOLKIT=/home/qch/scripts/litehost_perf MODEL_PATH=/home/models/Qwen3-32B-W8A8 CPU_RANGE=64-127       NUM_PROMPTS=400 NUM_WARMUPS=16 CASES_FILE=/pgo/prof/cases.txt       RESULT_ROOT=/pgo/prof/run TEST_ID=pgo-train       GCOV_PREFIX=/pgo/prof/gcda GCOV_PREFIX_STRIP=0 PYTHONHASHSEED=0 UMD_MAXCOMMANDBUFFERSIZE=65536     bash /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh > /pgo/prof/capture.log 2>&1   
+41979 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+41997 /opt/corex311-pgo-train/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching
+
+===== 2. 采集日志 =====
+[2026-12-17 10:42:07] PREFIX=/opt/corex311-pgo-train
+[2026-12-17 10:42:07] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-17 10:42:07] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-17 10:42:07] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/pgo/prof/run/pgo-train
+[2026-12-17 10:42:07] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-17 10:42:07] 服务 PID=41997；所有 case 复用；日志=/pgo/prof/run/pgo-train/logs/server.log
+[2026-12-17 10:43:28] 服务就绪 (80s)
+[2026-12-17 10:43:28] ==== bs8_in128_out128 | mode=off | warmup=16 | 同一服务 ====
+
+===== 3. gcda 落盘情况 =====
+gcda under /pgo/prof/gcda: 169
+/pgo/prof/gcda/pgo/g1/obj/build/temp.linux-x86_64-3.11/pgo/Python-3.11.6/Modules/_opcode.gcda
+/pgo/prof/gcda/pgo/g1/obj/build/temp.linux-x86_64-3.11/pgo/Python-3.11.6/Modules/binascii.gcda
+/pgo/prof/gcda/pgo/g1/obj/build/temp.linux-x86_64-3.11/pgo/Python-3.11.6/Modules/sha512module.gcda
+total size: 1.4M
+gcda in /pgo/g1/obj: 0
+
+===== 4. 结果 json =====
+-rw-------. 1 root root 78 Dec 17 10:43 /pgo/prof/run/pgo-train/bench.process.json
+-rw-------. 1 root root 78 Dec 17 10:42 /pgo/prof/run/pgo-train/server.process.json
+total 16
+-rw-------. 1 root root  78 Dec 17 10:43 bench.process.json
+-rw-r--r--. 1 root root 337 Dec 17 10:42 config.txt
+drwxr-xr-x. 2 root root  80 Dec 17 10:43 logs
+-rw-r--r--. 1 root root   6 Dec 17 10:42 server.pid
+-rw-------. 1 root root  78 Dec 17 10:42 server.process.json
+
+===== 5. 完成标志 =====
+
+### exit: 0
