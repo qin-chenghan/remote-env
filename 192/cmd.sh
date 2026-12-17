@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。等 opt 冒烟(128/128)完成 + 逐项确认优化点使能证据。
+# 本次：**只读**。确认 torch_fastpath 与 mimalloc 在服务/worker 里已生效（查 /proc/pid/maps + 进程环境 + module attr）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,52 +8,52 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
-D=/home/qch/scripts/litehost_perf
-L=$D/opt_smoke.log
+R=$(ls -dt /home/qch/scripts/litehost_perf/vllmBench/opt-smoke_* | head -1)
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：opt 冒烟完成 + 优化点证据"
+  echo "### 只读：确认 torch_fastpath / mimalloc 生效"
 
   echo
-  echo "===== 1. 等待完成（最多 300s）====="
-  done_flag=0
-  for i in $(seq 1 30); do
-    if grep -q '全部完成' "$L" 2>/dev/null; then done_flag=1; break; fi
-    if ! docker exec "$CT" bash -lc "pgrep -f vllmBench_lite_opt >/dev/null" 2>/dev/null; then echo "进程已退出"; break; fi
-    sleep 10
-  done
-  echo "done_flag=$done_flag ($(date -u +%H:%M:%S))"
+  echo "===== 1. server.log 里找 fastpath / mimalloc 相关 ====="
+  grep -aiE 'fastpath|torch_module_attr|slot_native|mimalloc|MALLOCSTATS|attr' "$R/logs/server.log" 2>/dev/null | head -8
+  echo "(空=日志没打印，需另法确认)"
 
   echo
-  echo "===== 2. 冒烟日志尾 ====="
-  tail -25 "$L" 2>/dev/null
+  echo "===== 2. 用 venv 直接复现两个环境的启动：确认会加载 ====="
+  docker exec "$CT" bash -lc '
+    cd /tmp
+    echo "-- torch_fastpath (slot_native) --"
+    env -u PYTHONPATH -u PYTHONHOME TORCH_MODULE_ATTR_FASTPATH=slot_native \
+      /opt/corex311-cpython-vllm/bin/python -c "
+import torch
+import torch_module_attr_fastpath as t
+print(t.status())
+" 2>&1 | tail -3
+    echo "-- mimalloc LD_PRELOAD --"
+    env -u PYTHONPATH -u PYTHONHOME \
+      LD_PRELOAD=/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 \
+      /opt/corex311-cpython-vllm/bin/python -c "
+import os
+maps=open(\"/proc/self/maps\").read()
+print(\"mimalloc_in_maps:\", \"mimalloc\" in maps)
+" 2>&1 | tail -3
+  '
 
   echo
-  echo "===== 3. server.log 优化点证据 ====="
-  R=$(ls -dt "$D"/vllmBench/opt-smoke_* 2>/dev/null | head -1)
-  echo "RUN_DIR=$R"
-  echo "-- host_opt (active/mode) --"
-  grep -aE 'host_opt|host-opt|active=|inputs|arena|bookkeeping|positions|metadata' "$R/logs/server.log" 2>/dev/null | grep -iE 'host|active|arena' | head -8
-  echo "-- 插件 --"
-  grep -aE 'PREFILL_FUSE|QKKV_FUSE|plugin enabled' "$R/logs/server.log" 2>/dev/null | head -6
-  echo "-- torch fastpath --"
-  grep -aE 'torch_module_attr|attr_fastpath|slot_native' "$R/logs/server.log" 2>/dev/null | head -4
-  echo "-- hugetext reports --"
-  ls "$R/hugetext" 2>/dev/null | wc -l; ls "$R/hugetext" 2>/dev/null | head -3
-  echo "-- mimalloc / MALLOCSTATS --"
-  grep -aE 'mimalloc|MALLOCSTATS|purge' "$R/logs/server.log" 2>/dev/null | head -3
-  echo "-- sample_logits_cudagraph / compact_greedy --"
-  grep -aE 'compact_greedy|sample_logits_cudagraph|sample_logits' "$R/logs/server.log" 2>/dev/null | head -5
-  echo "-- 错误/警告 --"
-  grep -aE 'ERROR|FATAL|Traceback|not available|fallback|disabled' "$R/logs/server.log" 2>/dev/null | head -8
+  echo "===== 3. 对 opt 冒烟那次服务的 server.process.json/日志：确认环境变量确实传了 ====="
+  cat "$R/server.process.json" 2>/dev/null | head -c 400; echo
+  echo "-- 是否有记录的 env（有的 procutil exec 会记）--"
+  ls "$R"/logs/ | head; grep -aE 'LD_PRELOAD|TORCH_MODULE_ATTR_FASTPATH|MIMALLOC' "$R/logs/"* 2>/dev/null | head -5
 
   echo
-  echo "===== 4. 结果 json + summary ====="
-  cat "$R/bs8_in128_out128.json" 2>/dev/null | head -c 600; echo
-  echo "-- host report (若 lite 生效) --"
-  head -12 "$R/host_summary/report.txt" 2>/dev/null
+  echo "===== 4. 检查 .pth / _native.so 已装进 opt venv ====="
+  docker exec "$CT" bash -lc '
+    V=/opt/corex311-cpython-vllm/lib/python3.11/site-packages
+    ls -l $V/torch_module_attr_fastpath.pth $V/torch_module_attr_fastpath/_native*.so 2>&1
+    cat $V/torch_module_attr_fastpath.pth 2>/dev/null
+  '
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
