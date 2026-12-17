@@ -13,7 +13,7 @@ snap() {
   local ts cur step base
   ts=$(date '+%F %T')
   step=$(grep -E '^\[.*\] ---- \[|全部结束|done\] rc=' "$RUNLOG" 2>/dev/null | tail -1 | tr -d '\n')
-  base=$(ls -d "$D"/vllmBench-final/1219-final-* 2>/dev/null | tail -1)
+  base=$(ls -dt "$D"/vllmBench-final/1219-final-* 2>/dev/null | head -1)
   local dirs="-" size="-"
   if [ -n "$base" ]; then
     dirs=$(ls -d "$base"/bs8_* 2>/dev/null | wc -l | tr -d ' ')
