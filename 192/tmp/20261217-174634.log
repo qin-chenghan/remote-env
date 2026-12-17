@@ -1,0 +1,48 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T09:46:34Z
+### 写入：等搬迁完 → 后台启动 base(torch_base, ixsys_base)
+
+===== 1. 等待模型搬迁（最多 15 分钟） =====
+-- 第 60s -- /dev/mapper/openeuler-home  365G  308G   38G  90% /home | 184: 26G	/home/models/141.61.11.192.bak/Qwen3.5-27B-GPTQ-Int4
+搬迁进程已结束（等待 90s）
+--- 搬迁日志 ---
+
+Authorized users only. All activities may be monitored and reported.
+[MiMo-7B-Base] verify src n=14 b=15678416196 | dst n=14 b=15678416196
+[MiMo-7B-Base] verified, source removed 2026-12-17 17:43:29
+[Qwen3.5-27B-GPTQ-Int4] scp start 2026-12-17 17:43:29
+
+Authorized users only. All activities may be monitored and reported.
+[Qwen3.5-27B-GPTQ-Int4] verify src n=25 b=30258480692 | dst n=25 b=30258480692
+[Qwen3.5-27B-GPTQ-Int4] verified, source removed 2026-12-17 17:47:52
+[all done] 2026-12-17 17:47:52
+--- /home/models ---
+Qwen3-32B-W8A8
+32G	/home/models/Qwen3-32B-W8A8
+/dev/mapper/openeuler-home  365G  280G   66G  81% /home
+
+===== 2. 启动条件检查 =====
+FREE_G=66
+8848: 空闲
+-- 已启动 --
+704329 bash /tmp/run_1219_base.sh
+704332 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && bash ./vllmBench_lite_final_torch_base.sh
+704359 bash ./vllmBench_lite_final_torch_base.sh
+704389 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --profiler-config {"profiler":"torch","torch_profiler_dir":"/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace","delay_iterations":0,"max_iterations":0,"warmup_iterations":0,"active_iterations":2000,"ignore_frontend":true}
+[start] 2026-12-17 17:47:57
+[2026-12-17 17:47:57] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-17 17:47:57] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757 | 每个 case 重启一次服务 | 9 个 case
+[2026-12-17 17:47:57] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-17 17:47:57] ---- [1/9] bs8_in128_out128 ----
+[2026-12-17 17:47:57] 服务 PID=68228 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/final_base_run.log'
+结果: /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-{torch,ixsys}-base_*/
+
+===== 3. 运行环境 =====
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 无监听
+
+### exit: 0
