@@ -1,0 +1,23 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:08:47Z
+### 写入：V1 反馈编译
+
+===== 1. 采集产物检查 =====
+gcda: 220  size: 1.9M
+相对路径样例:
+/pgo/prof/gcda/pgo/g1/obj/build/temp.linux-x86_64-3.11/pgo/Python-3.11.6/Modules/cjkcodecs/multibytecodec.gcda
+/pgo/prof/gcda/pgo/g1/obj/build/temp.linux-x86_64-3.11/pgo/Python-3.11.6/Modules/resource.gcda
+/pgo/prof/gcda/pgo/g1/obj/build/temp.linux-x86_64-3.11/pgo/Python-3.11.6/Modules/_zoneinfo.gcda
+gcda 里有没有 ceval:
+/pgo/prof/gcda/pgo/g1/obj/Python/ceval.gcda
+
+===== 2. 写 V1 构建脚本 -> /home/qch/scripts/pgo-build/pgo_v1_build.sh =====
+
+===== 3. 后台启动 V1 构建 =====
+-- 进程 --
+43267 bash /pgo/Python-3.11.6/configure --prefix=/opt/cpython-vllm/V1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/opt/cpython-vllm/V1/lib
+50137 bash -lc pgrep -af 'configure|make|gcc' | head -4
+-- 日志头 --
+[2026-12-17 11:08:48] configure...
+
+### exit: 0
