@@ -1,0 +1,38 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T11:57:27Z
+### 写入：部署 extract_case.py；对 192 base 128/128 提取 ixsys+torch 指标
+
+===== 1. 部署提取脚本 =====
+-rw-r--r--. 1 root root 18690 Dec 17 19:57 /home/qch/scripts/litehost_perf/analysis/extract_case.py
+Python 3.11.6
+stdlib ok
+
+===== 2. 输入文件检查 =====
+-rw-r--r--. 1 root root 643514368 Dec 17 18:38 /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace
+total 404400
+drwxr-xr-x. 2 root root      4096 Dec 17 17:51 .
+drwxr-xr-x. 4 root root      4096 Dec 17 17:51 ..
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_0.txt
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_1.txt
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_2.txt
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_3.txt
+-rw-r--r--. 1 root root 109330470 Dec 17 17:51 rank0.1797500986557327737.pt.trace.json.gz
+
+===== 3. ixsys 提取（只读 sqlite） =====
+ls: cannot access '/home/qch/scripts/litehost_perf/analysis/192_ixsys_base_128_128.json': No such file or directory
+
+===== 4. torch 提取（解压读 rank trace，约几分钟） =====
+ls: cannot access '/home/qch/scripts/litehost_perf/analysis/192_torch_base_128_128.json': No such file or directory
+
+===== 5. 采集进度快照 =====
+[2026-12-17 19:52:18] 服务就绪 (40s)
+[2026-12-17 19:52:18] ==== bs8_in2048_out128 | mode=ixsys | warmup=16 ====
+[2026-12-17 19:54:19] 完成 bs8_in2048_out128
+[2026-12-17 19:54:19] bs8_in2048_out128 结束，停服务落盘...
+[2026-12-17 19:54:19] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 19:54:23] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+2026-12-17 19:56:19 | alive=yes | 2/2 | case=1219-final-ixsys-base_20261217_183401 | cases_done=4 | size=7.2G | /home_free=51G | load=2.36 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:51:38] ---- [2/2] bs8_in2048_out128 ----
+2026-12-17 19:56:22 | alive=yes | 2/2 | case=1219-final-ixsys-base_20261217_183401 | cases_done=4 | size=7.2G | /home_free=51G | load=2.36 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:51:38] ---- [2/2] bs8_in2048_out128 ----
+2026-12-17 19:57:19 | alive=yes | 2/2 | case=1219-final-ixsys-base_20261217_183401 | cases_done=4 | size=7.2G | /home_free=51G | load=1.61 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:51:38] ---- [2/2] bs8_in2048_out128 ----
+
+### exit: 0
