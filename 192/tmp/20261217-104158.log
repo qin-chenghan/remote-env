@@ -1,0 +1,35 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T02:41:58Z
+### 写入：venv 改名 + 清 gcda + 启动 G1 profile 采集
+
+===== 1. 改名 /opt/corex311-g1 -> /opt/corex311-pgo-train（临时采集 venv）=====
+prefix: /opt/corex311-pgo-train 3.11.6
+vllm 0.23.0
+
+===== 2. 清旧 gcda / probe，准备采集目录 =====
+gcno: 0  gcda(now): 0
+/pgo/g1/obj/Python/ceval.o
+_bootstrap_python
+build
+config.log
+config.status
+gcov_bridge.c
+gcov_bridge.o
+libpython3.11.a
+libpython3.11.so
+
+===== 3. 后台启动采集：G1 venv + 400 prompts/128,128 + UMD=65536 + GCOV_PREFIX =====
+-- 进程 --
+41972 bash -lc      cd /home/qch/scripts/litehost_perf     export HOST_MEASURE=off PREFIX=/opt/corex311-pgo-train PYTHON_BIN=/opt/corex311-pgo-train/bin/python3       HOST_TOOLKIT=/home/qch/scripts/litehost_perf MODEL_PATH=/home/models/Qwen3-32B-W8A8 CPU_RANGE=64-127       NUM_PROMPTS=400 NUM_WARMUPS=16 CASES_FILE=/pgo/prof/cases.txt       RESULT_ROOT=/pgo/prof/run TEST_ID=pgo-train       GCOV_PREFIX=/pgo/prof/gcda GCOV_PREFIX_STRIP=0 PYTHONHASHSEED=0 UMD_MAXCOMMANDBUFFERSIZE=65536     bash /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh > /pgo/prof/capture.log 2>&1   
+41979 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+41997 /opt/corex311-pgo-train/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching
+42139 bash -lc pgrep -af 'vllmBench_lite_base|api_server' | head -4
+-- 日志头 --
+[2026-12-17 10:42:07] PREFIX=/opt/corex311-pgo-train
+[2026-12-17 10:42:07] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-17 10:42:07] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-17 10:42:07] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/pgo/prof/run/pgo-train
+[2026-12-17 10:42:07] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-17 10:42:07] 服务 PID=41997；所有 case 复用；日志=/pgo/prof/run/pgo-train/logs/server.log
+
+### exit: 0
