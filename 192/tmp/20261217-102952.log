@@ -1,0 +1,28 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T02:29:52Z
+
+===== 一行状态 =====
+状态: DONE ✅
+-- 构建日志尾 --
+[2026-12-17 10:23:13] make build_all -j64...
+[2026-12-17 10:26:16] make altinstall...
+[2026-12-17 10:26:40] verify...
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-generate -fprofile-update=atomic -I/pgo/Python-3.11.6/Include/internal
+000000000075db50 T __gcov_dump
+00000000001c8560 T _PyPGO_BridgeVersion
+00000000001c8580 T _PyPGO_Dump
+00000000001c85e0 T _PyPGO_DumpOwner
+00000000001c8570 T _PyPGO_Reset
+00000000001c8590 T _PyPGO_ResetOwner
+[2026-12-17 10:26:40] G1 DONE
+-- 进程 --
+-- 产物 --
+-rwxr-xr-x. 1 root root 34752 Dec 17 10:26 /opt/cpython-vllm/G1/bin/python3.11
+-rwxr-xr-x. 1 root root 35047592 Dec 17 10:26 /opt/cpython-vllm/G1/lib/libpython3.11.so.1.0
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed pip-23.2.1 setuptools-65.5.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+-- 错误 grep --
+
+### exit: 1
