@@ -1,0 +1,155 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T10:41:46Z
+### 只读：torch_base out2048 无 trace 诊断 + ixsys_base 进度
+
+===== 1. server_bs8_in128_out2048.log 里 Profiler 相关 =====
+13:(APIServer pid=70472) INFO 12-17 18:15:03 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'compact_greedy': False, 'sample_logits_cudagraph': False, 'sample_logits_cudagraph_scope': 'decode', 'sample_logits_cudagraph_capture_sizes': None, 'sample_logits_cudagraph_max_bytes': 67108864, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}, 'profiler_config': ProfilerConfig(profiler='torch', torch_profiler_dir='/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace', torch_profiler_with_stack=True, torch_profiler_with_flops=False, torch_profiler_use_gzip=True, torch_profiler_dump_cuda_time_total=True, torch_profiler_record_shapes=False, torch_profiler_with_memory=False, ignore_frontend=True, delay_iterations=0, max_iterations=0, warmup_iterations=0, active_iterations=2000, wait_iterations=0)}
+142:(APIServer pid=70472) WARNING 12-17 18:15:36 [api_router.py:41] Profiler with mode 'torch' is enabled in the API server. This should ONLY be used for local development!
+214:(APIServer pid=70472) INFO 12-17 18:17:23 [api_router.py:23] Starting profiler...
+216:(Worker_TP3 pid=70760) /opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch/profiler/profiler.py:217: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+217:(Worker_TP2 pid=70759) /opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch/profiler/profiler.py:217: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+218:(Worker_TP1 pid=70758) /opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch/profiler/profiler.py:217: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+222:(Worker_TP0 pid=70757) /opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch/profiler/profiler.py:217: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+224:(APIServer pid=70472) INFO 12-17 18:17:23 [api_router.py:25] Profiler started.
+395:(APIServer pid=70472) INFO 12-17 18:28:10 [api_router.py:31] Stopping profiler...
+402:(EngineCore pid=70618) ERROR 12-17 18:33:33 [multiproc_executor.py:284] Worker proc VllmWorker-2 died unexpectedly, shutting down executor.
+415:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453] Invocation of profile method failed
+416:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453] Traceback (most recent call last):
+417:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1443, in _invoke_utility_method
+418:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     result = get_result()
+419:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]              ^^^^^^^^^^^^
+420:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1398, in <lambda>
+421:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     and method(*self._convert_msgspec_args(method, args))
+422:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+423:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 669, in profile
+424:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     self.model_executor.profile(is_start, profile_prefix)
+425:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 257, in profile
+426:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     self.collective_rpc("profile", args=(is_start, profile_prefix))
+427:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 402, in collective_rpc
+428:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     return future if non_block else future.result()
+429:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]                                     ^^^^^^^^^^^^^^^
+430:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 91, in result
+431:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     return super().result()
+432:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]            ^^^^^^^^^^^^^^^^
+433:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/cpython-vllm/V1/lib/python3.11/concurrent/futures/_base.py", line 449, in result
+434:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     return self.__get_result()
+435:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]            ^^^^^^^^^^^^^^^^^^^
+436:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/cpython-vllm/V1/lib/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+437:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     raise self._exception
+438:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 95, in _wait_for_response
+439:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     response = self.aggregate(self.get_response())
+440:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]                               ^^^^^^^^^^^^^^^^^^^
+441:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 387, in get_response
+442:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     status, result = mq.dequeue(timeout=dequeue_timeout)
+443:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+444:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 779, in dequeue
+
+===== 2. bench.log(out2048) 尾部 =====
+Maximum request concurrency: 8
+  0%|          | 0/100 [00:00<?, ?it/s]  1%|          | 1/100 [00:49<1:22:28, 49.98s/it]  9%|▉         | 9/100 [01:40<14:49,  9.78s/it]   17%|█▋        | 17/100 [02:30<10:45,  7.78s/it] 25%|██▌       | 25/100 [03:20<08:52,  7.10s/it] 33%|███▎      | 33/100 [04:10<07:33,  6.77s/it] 41%|████      | 41/100 [05:00<06:28,  6.59s/it] 49%|████▉     | 49/100 [05:50<05:30,  6.47s/it] 57%|█████▋    | 57/100 [06:40<04:35,  6.40s/it] 65%|██████▌   | 65/100 [07:30<03:42,  6.36s/it] 73%|███████▎  | 73/100 [08:20<02:50,  6.33s/it] 81%|████████  | 81/100 [09:10<01:59,  6.30s/it] 89%|████████▉ | 89/100 [10:00<01:09,  6.29s/it] 97%|█████████▋| 97/100 [10:47<00:18,  6.15s/it]100%|██████████| 100/100 [10:47<00:00,  6.47s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     100       
+Failed requests:                         0         
+Maximum request concurrency:             8         
+Benchmark duration (s):                  647.17    
+Total input tokens:                      12800     
+Total generated tokens:                  204800    
+Request throughput (req/s):              0.15      
+Output token throughput (tok/s):         316.45    
+Peak output token throughput (tok/s):    344.00    
+Peak concurrent requests:                16.00     
+Total token throughput (tok/s):          336.23    
+---------------Time to First Token----------------
+Mean TTFT (ms):                          334.23    
+Median TTFT (ms):                        400.03    
+P99 TTFT (ms):                           424.96    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          24.22     
+Median TPOT (ms):                        24.26     
+P99 TPOT (ms):                           24.40     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           24.22     
+Median ITL (ms):                         24.20     
+P99 ITL (ms):                            25.10     
+==================================================
+Stopping profiler...
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+===== 3. trace 写去哪了（18:15 后新建的 pt.trace.json*）=====
+--- 当前 trace 目录内容 ---
+total 8
+drwxr-xr-x. 2 root root 4096 Dec 17 18:14 .
+drwxr-xr-x. 4 root root 4096 Dec 17 18:33 ..
+--- 整个 TB 目录 ---
+2.0G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024
+395M	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128
+24K	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+4.0K	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/config.txt
+256K	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/logs
+4.0K	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/server.process.json
+
+===== 4. dmesg 尾部 / 内存 / 磁盘 =====
+[117095.407577] [ 713844]     0 713844  4144152    24018    21603     2415         0  4837376   235620             0 python3
+[117095.408076] [ 714005]     0 714005     5104        2        1        1         0    77824     1479             0 python3
+[117095.408557] [ 714006]     0 714006  3406505    39522    37185     2337         0  3919872   135660             0 VLLM::EngineCor
+[117095.409042] [ 714149]     0 714149 153480560 15758830 15653757     8689     96384 131035136   132090             0 VLLM::Worker_TP
+[117095.409517] [ 714150]     0 714150 155380110 16120428 16015737     7887     96804 133922816   132090             0 VLLM::Worker_TP
+[117095.409985] [ 714151]     0 714151 155381831 16627214 16521437     8882     96895 137936896   130050             0 VLLM::Worker_TP
+[117095.410448] [ 714152]     0 714152 154044961 15419240 15314545     7801     96894 128233472   128520             0 VLLM::Worker_TP
+[117095.410905] [ 714579]     0 714579     2073       27       26        1         0    57344        0             0 timeout
+[117095.411349] [ 714580]     0 714580  7362850   177243   172715     4528         0  5787648        0             0 python3
+[117095.411820] [ 717053]     0 717053     3124       56       43       13         0    57344        0             0 sshd
+[117095.412284] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=294d49c7813ea7bcc206a936e613373624e643a2be6eb59ae59b36e4814f36ec,mems_allowed=0-1,global_oom,task_memcg=/docker/294d49c7813ea7bcc206a936e613373624e643a2be6eb59ae59b36e4814f36ec,task=VLLM::Worker_TP,pid=714151,uid=0
+[117095.413298] Out of memory: Killed process 714151 (VLLM::Worker_TP) total-vm:621527324kB, anon-rss:66085748kB, file-rss:35528kB, shmem-rss:387580kB, UID:0 pgtables:134704kB oom_score_adj:0
+[117098.542376] oom_reaper: reaped process 714151 (VLLM::Worker_TP), now anon-rss:0kB, file-rss:35528kB, shmem-rss:1908kB
+[117108.377263] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+[117256.611444] mem export_refcount is not zero which means umd forget unexport it, kmd will free it force.
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-home  365G  284G   62G  83% /home
+tmpfs                       126G   35M  126G   1% /tmp
+               total        used        free      shared  buff/cache   available
+Mem:             251          16         196           2          41         234
+
+===== 5. 前两个成功 case 的 profiler 行对比 =====
+13:(APIServer pid=68228) INFO 12-17 17:48:02 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'compact_greedy': False, 'sample_logits_cudagraph': False, 'sample_logits_cudagraph_scope': 'decode', 'sample_logits_cudagraph_capture_sizes': None, 'sample_logits_cudagraph_max_bytes': 67108864, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}, 'profiler_config': ProfilerConfig(profiler='torch', torch_profiler_dir='/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace', torch_profiler_with_stack=True, torch_profiler_with_flops=False, torch_profiler_use_gzip=True, torch_profiler_dump_cuda_time_total=True, torch_profiler_record_shapes=False, torch_profiler_with_memory=False, ignore_frontend=True, delay_iterations=0, max_iterations=0, warmup_iterations=0, active_iterations=2000, wait_iterations=0)}
+215:(APIServer pid=68228) INFO 12-17 17:48:46 [api_router.py:25] Profiler started.
+437:(Worker_TP0 pid=68513) INFO 12-17 17:51:52 [wrapper.py:66] Profiler stopped successfully.
+438:(APIServer pid=68228) INFO 12-17 17:51:52 [api_router.py:33] Profiler stopped.
+--- out1024 ---
+13:(APIServer pid=69347) INFO 12-17 17:53:06 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'compact_greedy': False, 'sample_logits_cudagraph': False, 'sample_logits_cudagraph_scope': 'decode', 'sample_logits_cudagraph_capture_sizes': None, 'sample_logits_cudagraph_max_bytes': 67108864, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}, 'profiler_config': ProfilerConfig(profiler='torch', torch_profiler_dir='/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024/trace', torch_profiler_with_stack=True, torch_profiler_with_flops=False, torch_profiler_use_gzip=True, torch_profiler_dump_cuda_time_total=True, torch_profiler_record_shapes=False, torch_profiler_with_memory=False, ignore_frontend=True, delay_iterations=0, max_iterations=0, warmup_iterations=0, active_iterations=2000, wait_iterations=0)}
+219:(APIServer pid=69347) INFO 12-17 17:54:31 [api_router.py:25] Profiler started.
+480:(Worker_TP0 pid=69632) INFO 12-17 18:13:37 [wrapper.py:66] Profiler stopped successfully.
+481:(APIServer pid=69347) INFO 12-17 18:13:37 [api_router.py:33] Profiler stopped.
+
+===== 6. 当前 ixsys_base 进度 =====
+[2026-12-17 18:34:01] 保留诊断：/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+[2026-12-17 18:34:01] 全部结束：mode=torch elapsed=46min
+[2026-12-17 18:34:01] FAILED=1
+[torch_base done] rc=2 2026-12-17 18:34:01
+[2026-12-17 18:34:01] MODE=ixsys | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-17 18:34:01] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401 | 每个 case 重启一次服务 | 9 个 case
+[2026-12-17 18:34:01] ---- [1/9] bs8_in128_out128 ----
+[2026-12-17 18:34:01] ixsys PID=71619 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace
+[2026-12-17 18:35:11] 服务就绪 (70s)
+[2026-12-17 18:35:11] ==== bs8_in128_out128 | mode=ixsys | warmup=16 ====
+[2026-12-17 18:36:10] 完成 bs8_in128_out128
+[2026-12-17 18:36:10] bs8_in128_out128 结束，停服务落盘...
+[2026-12-17 18:36:10] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 18:36:14] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[2026-12-17 18:38:32] trace 校验: cuda_kernel=729972 cuda_graph=7680 cuda_api=11449233 nvtx=0 bounds_ok=1 (614M)
+[2026-12-17 18:38:32] 等待 60s
+[2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+[2026-12-17 18:39:32] ixsys PID=73072 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/bs8_in128_out1024.ixsys.ptrace
+[2026-12-17 18:40:12] 服务就绪 (40s)
+[2026-12-17 18:40:12] ==== bs8_in128_out1024 | mode=ixsys | warmup=16 ====
+615M	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401
+704329 bash /tmp/run_1219_base.sh
+717127 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && bash ./vllmBench_lite_final_ixsys_base.sh
+717162 bash ./vllmBench_lite_final_ixsys_base.sh
+720144 /usr/local/corex/bin/ixsys -o /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/bs8_in128_out1024.ixsys.ptrace -t cuda -d 40 --print-api-summary --print-gpu-summary env HUGETEXT_REPORT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/hugetext /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching
+2026-12-17 18:39:26 | alive=yes | 1/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=63G | load=1.25 | mem=4/251G | gpu=66,66,66,66 | [2026-12-17 18:34:01] ---- [1/9] bs8_in128_out128 ----
+2026-12-17 18:40:26 | alive=yes | 2/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=63G | load=2.93 | mem=16/251G | gpu=30532,30534,30620,30532 | [2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+2026-12-17 18:41:27 | alive=yes | 2/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=63G | load=10.27 | mem=16/251G | gpu=30532,30534,30620,30532 | [2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+
+### exit: 0
