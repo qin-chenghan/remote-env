@@ -1,0 +1,58 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T09:45:32Z
+### 写入：部署 base 脚本(2 份)+dry-run+查搬迁+（空间够）后台启动 base 采集
+
+===== 1. 部署 base 两份脚本 =====
+deployed+syntax OK: vllmBench_lite_final_torch_base.sh
+deployed+syntax OK: vllmBench_lite_final_ixsys_base.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_final_ixsys_base.sh:27:MODEL_PATH="/home/models/Qwen3-32B-W8A8"
+/home/qch/scripts/litehost_perf/vllmBench_lite_final_torch_base.sh:27:MODEL_PATH="/home/models/Qwen3-32B-W8A8"
+
+===== 2. base 两份 dry-run =====
+---- torch_base ----
+[2026-12-17 17:45:32] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-17 17:45:32] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174532 | 每个 case 重启一次服务 | 9 个 case
+[2026-12-17 17:45:32] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+SERVER: taskset -c 64-127 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\} --async-scheduling --no-enable-prefix-caching --profiler-config \<torch\ json\> 
+BENCH : /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.cli.main bench serve --num_prompts 100 --num-warmups 16 --max-concurrency 8 --seed 42 --profile 
+CASES : 128 128 128 1024 128 2048 1024 128 1024 1024 1024 2048 2048 128 2048 1024 2048 2048
+---- ixsys_base ----
+[2026-12-17 17:45:32] MODE=ixsys | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-17 17:45:32] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_174532 | 每个 case 重启一次服务 | 9 个 case
+SERVER: /usr/local/corex/bin/ixsys -o \<case\>.ptrace -t cuda --print-api-summary --print-gpu-summary env LD_PRELOAD=/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\} --async-scheduling --no-enable-prefix-caching 
+BENCH : /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.cli.main bench serve --num_prompts 100 --num-warmups 16 --max-concurrency 8 --seed 42 
+CASES : 128 128 128 1024 128 2048 1024 128 1024 1024 1024 2048 2048 128 2048 1024 2048 2048
+
+===== 3. 模型搬迁进度 =====
+/dev/mapper/openeuler-home  365G  308G   38G  90% /home
+Qwen3-32B-W8A8
+Qwen3.5-27B-GPTQ-Int4
+29G	/home/models/Qwen3.5-27B-GPTQ-Int4
+32G	/home/models/Qwen3-32B-W8A8
+--- 进程 ---
+703090 bash /tmp/mv_models_rest.sh
+703712 scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 /home/models/Qwen3.5-27B-GPTQ-Int4 root@141.61.11.184:/home/models/141.61.11.192.bak/
+--- 日志 ---
+[MiMo-7B-Base] scp start 2026-12-17 17:41:10
+
+Authorized users only. All activities may be monitored and reported.
+[MiMo-7B-Base] verify src n=14 b=15678416196 | dst n=14 b=15678416196
+[MiMo-7B-Base] verified, source removed 2026-12-17 17:43:29
+[Qwen3.5-27B-GPTQ-Int4] scp start 2026-12-17 17:43:29
+
+Authorized users only. All activities may be monitored and reported.
+--- 184 已到 ---
+15G	/home/models/141.61.11.192.bak/MiMo-7B-Base
+62G	/home/models/141.61.11.192.bak/Qwen3-32B
+14G	/home/models/141.61.11.192.bak/Qwen3.5-27B-GPTQ-Int4
+16G	/home/models/141.61.11.192.bak/Qwen3-8B
+/dev/nvme0n1p6  6.9T  4.2T  2.4T  64% /home
+
+===== 4. 若搬迁完成且空间足够：后台启动 base 采集 =====
+FREE_G=38
+搬迁还在进行，先不启动采集；稍后再执行本脚本
+
+===== 5. 运行环境 =====
+8848 无监听
+
+### exit: 0
