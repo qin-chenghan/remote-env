@@ -1,0 +1,37 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T02:22:55Z
+### 写入：192 PGO 第1步 —— 腾空间 + G1 构建
+
+===== 1. 腾空间：删已 load 的镜像 tar（23G，镜像已在 docker 里）=====
+-rw-r--r--. 1 root root 23G Dec 16 12:28 /home/qch/env/corex5-py311-x86.tar
+deleted tar
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-home  365G  313G   33G  91% /home
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+
+===== 2. 容器内环境确认 =====
+gcc: 13.3.0  target: x86_64-linux-gnu
+/usr/lib/gcc/x86_64-linux-gnu/13/include/gcov.h
+tmpfs/root df:
+overlay         365G  313G   33G  91% /
+overlay         365G  313G   33G  91% /
+/opt/corex311 size: 4.6G
+python3.11(源码编译): -rwxr-xr-x. 1 root root 17744 Dec 16 15:50 /opt/python-3.11.6/bin/python3.11
+
+===== 3. 容器内挂 tmpfs /pgo（构建用，不占 /home）=====
+tmpfs           100G     0  100G   0% /pgo
+
+===== 4. 解 CPython 源到 /pgo =====
+Python-3.11.6
+
+===== 5. 写 G1 构建脚本 -> /home/qch/pgo_g1_build.sh =====
+
+===== 6. 后台启动 G1 构建 =====
+-- 进程 --
+25982 bash /pgo/Python-3.11.6/configure --prefix=/opt/cpython-vllm/G1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/opt/cpython-vllm/G1/lib
+31719 bash -lc pgrep -af 'configure|make|gcc' | head -5
+31741 bash /pgo/Python-3.11.6/configure --prefix=/opt/cpython-vllm/G1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/opt/cpython-vllm/G1/lib
+-- 日志头 --
+[2026-12-17 10:22:57] configure...
+
+### exit: 0
