@@ -1,0 +1,86 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T11:28:05Z
+### 只读：2case 采集进度
+
+===== 1. final_base_run.log 尾部 =====
+[2026-12-17 18:36:14] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[2026-12-17 18:38:32] trace 校验: cuda_kernel=729972 cuda_graph=7680 cuda_api=11449233 nvtx=0 bounds_ok=1 (614M)
+[2026-12-17 18:38:32] 等待 60s
+[2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+[2026-12-17 18:39:32] ixsys PID=73072 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/bs8_in128_out1024.ixsys.ptrace
+[2026-12-17 18:40:12] 服务就绪 (40s)
+[2026-12-17 18:40:12] ==== bs8_in128_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-17 18:46:30] 完成 bs8_in128_out1024
+[2026-12-17 18:46:30] bs8_in128_out1024 结束，停服务落盘...
+[2026-12-17 18:46:30] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 18:46:35] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[torch_remain] waiting ixsys_base end 2026-12-17 18:53:20
+[2026-12-17 18:57:31] trace 校验: cuda_kernel=1951620 cuda_graph=61440 cuda_api=38789561 nvtx=0 bounds_ok=1 (2.0G)
+[2026-12-17 18:57:31] 等待 60s
+[2026-12-17 18:58:31] ---- [3/9] bs8_in128_out2048 ----
+[2026-12-17 18:58:31] ixsys PID=74754 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out2048/bs8_in128_out2048.ixsys.ptrace
+[2026-12-17 18:59:11] 服务就绪 (40s)
+[2026-12-17 18:59:11] ==== bs8_in128_out2048 | mode=ixsys | warmup=16 ====
+[2case] start 2026-12-17 19:07:17
+[2026-12-17 19:07:17] MODE=ixsys | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-17 19:07:17] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401 | 每个 case 重启一次服务 | 2 个 case
+[2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-17 19:07:17] ixsys PID=76031 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out2048/bs8_in128_out2048.ixsys.ptrace
+[2026-12-17 19:07:57] 服务就绪 (40s)
+[2026-12-17 19:07:57] ==== bs8_in128_out2048 | mode=ixsys | warmup=16 ====
+[2026-12-17 19:20:30] 完成 bs8_in128_out2048
+[2026-12-17 19:20:30] bs8_in128_out2048 结束，停服务落盘...
+[2026-12-17 19:20:31] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 19:20:35] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+
+===== 2. 进程 =====
+728302 bash /tmp/run_1219_2case.sh
+728305 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && CASES_FILE=/home/qch/scripts/litehost_perf/cases_2.txt SKIP_EXISTING=1 TEST_ID=1219-final-ixsys-base_20261217_183401 bash ./vllmBench_lite_final_ixsys_base.sh
+728333 bash ./vllmBench_lite_final_ixsys_base.sh
+728360 /usr/local/corex/bin/ixsys -o /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out2048/bs8_in128_out2048.ixsys.ptrace -t cuda -d 40 --print-api-summary --print-gpu-summary env HUGETEXT_REPORT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out2048/hugetext /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching
+
+===== 3. 结果目录 =====
+3.8G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401
+2.4G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+-- bs8_in128_out1024 : 2.0G --
+bench.log
+bs8_in128_out1024.ixsys.ptrace
+bs8_in128_out1024.json
+hugetext
+-- bs8_in128_out128 : 614M --
+bench.log
+bs8_in128_out128.ixsys.ptrace
+bs8_in128_out128.json
+hugetext
+-- bs8_in128_out2048 : 1.2G --
+bench.log
+bs8_in128_out2048.ixsys.ptrace
+bs8_in128_out2048.ixsys.ptrace-journal
+bs8_in128_out2048.json
+hugetext
+-- bs8_in128_out1024 : 2.0G --
+bench.log
+bs8_in128_out1024.json
+hugetext
+trace
+-- bs8_in128_out128 : 395M --
+bench.log
+bs8_in128_out128.json
+hugetext
+trace
+
+===== 4. monitor 尾部 =====
+2026-12-17 19:22:04 | alive=yes | ? | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=50G | load=4.01 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 19:23:04 | alive=yes | ? | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=50G | load=2.21 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 19:24:05 | alive=yes | ? | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=50G | load=1.44 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 19:25:05 | alive=yes | ? | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=50G | load=1.28 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 19:26:05 | alive=yes | ? | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=49G | load=1.16 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 19:27:05 | alive=yes | ? | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=49G | load=1.11 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 19:07:17] ---- [1/2] bs8_in128_out2048 ----
+--- now ---
+2026-12-17 19:28:05
+/dev/mapper/openeuler-home  365G  298G   48G  87% /home
+               total        used        free      shared  buff/cache   available
+Mem:             251           5         194           0          54         246
+
+### exit: 0
