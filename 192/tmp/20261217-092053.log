@@ -1,0 +1,31 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T01:20:53Z
+### 只读：192 venv vllm baseline 摘要 vs r14 MANIFEST
+
+===== 1. 192 venv 文件摘要 =====
+root: /usr/local/lib/python3.12/site-packages
+OK   24e2e0aff019ca4a vllm/envs.py
+OK   ff9f2df42976347b vllm/v1/worker/gpu_model_runner.py
+OK   469e7198cfeb8113 vllm/v1/attention/backends/ilu_flash_attn.py
+OK   608629bb70d6f66f vllm/config/compilation.py
+OK   d6dfec7287020d58 vllm/model_executor/layers/logits_processor.py
+OK   3a628b06b9eeb43b vllm/v1/worker/gpu_input_batch.py
+OK   98e1c469fabacec7 vllm/v1/utils.py
+OK   b3a6649b968fba0b vllm/v1/worker/block_table.py
+OK   a18c61c2b5680cf3 vllm/v1/attention/backends/utils.py
+
+===== 2. 期望（r14 MANIFEST baseline + unpatched）=====
+envs=24e2e0aff019ca4a gpu_model_runner=ff9f2df42976347b ilu_flash_attn=469e7198cfeb8113
+compilation=608629bb70d6f66f logits_processor=d6dfec7287020d58
+gpu_input_batch=3a628b06b9eeb43b utils=98e1c469fabacec7 block_table=b3a6649b968fba0b backends_utils=a18c61c2b5680cf3
+
+===== 3. 192 上是否已装 host_opt 相关（应无）=====
+无 host_opt.py(干净)
+
+===== 4. base 9case 进度 =====
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 31.639353 s G_total=9.926838s H+G=41.566191s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-16 18:26:18] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408/host_summary/report.txt
+9
+
+### exit: 0
