@@ -1,0 +1,39 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:58:02Z
+### 写入：部署 vllmBench_lite_opt.sh（不启动）
+
+===== 1. 部署脚本 =====
+-rw-r--r--. 1 root root 18181 Dec 17 11:58 /home/qch/tools/remote-env/192/vllmBench_lite_opt.sh
+-rwxr-xr-x. 1 root root 18181 Dec 17 11:58 /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+syntax OK
+
+===== 2. 依赖路径检查 =====
+MISS /opt/corex311-cpython-vllm/bin/python3
+OK   /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py
+OK   /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
+OK   /home/qch/plugins/qkkv/vllm_qkkv_fuse/kernel.py
+OK   /home/qch/plugins/hugetext/runtime/hugetext.py
+OK   /home/qch/plugins/hugetext/runtime/sitecustomize.py
+OK   /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+OK   /home/qch/scripts/litehost_perf/liblitehost.so
+OK   /home/qch/scripts/litehost_perf/lhctl.py
+-- hugetext runtime 内容 --
+_hugetext.cpython-311-x86_64-linux-gnu.so
+hugetext.py
+__pycache__
+sitecustomize.py
+-- sitecustomize.py 内容 --
+import os; os.environ.get("HUGETEXT_LIBS") and __import__("hugetext").install()
+-- ext_build 目录 --
+drwxr-xr-x. 2 root root 4096 Dec 17 11:58 /home/qch/plugins/ext_build
+
+===== 3. dry-run（HOST_DRY_RUN=1，不启动）=====
+[2026-12-17 11:58:02] PREFIX=/opt/corex311-cpython-vllm
+[2026-12-17 11:58:02] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-17 11:58:02] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-17 11:58:02] TEST_ID=opt-dryrun | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-17 11:58:02] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/opt-dryrun
+SERVER: taskset -c 64-127 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\,\"compact_greedy\":true\,\"sample_logits_cudagraph\":true\,\"sample_logits_cudagraph_scope\":\"all_admitted\"\,\"sample_logits_cudagraph_capture_sizes\":\[1\,2\,3\,4\,5\,6\,7\,8\]\,\"sample_logits_cudagraph_max_bytes\":67108864\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+### exit: 0
