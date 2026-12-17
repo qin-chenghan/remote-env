@@ -1,0 +1,54 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:54:55Z
+### 写入：下载并构建 mimalloc v3.6.1（x86）
+
+===== 1. 下载源码（代理）=====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  2022    0  2022    0     0   1571      0 --:--:--  0:00:01 --:--:--  1571100 1405k    0 1405k    0     0   614k      0 --:--:--  0:00:02 --:--:-- 1403k100 1536k    0 1536k    0     0   651k      0 --:--:--  0:00:02 --:--:-- 1431k
+-rw-r--r--. 1 root root 1.6M Dec 17 11:54 /home/qch/plugins/mimalloc/v3.6.1.tar.gz
+mimalloc-3.6.1/
+mimalloc-3.6.1/.gitattributes
+mimalloc-3.6.1/.github/
+
+===== 2. 解包 =====
+azure-pipelines.yml
+bin
+cmake
+CMakeLists.txt
+contrib
+
+===== 3. 容器内 cmake 构建（按文档参数）=====
+-- Build targets    : shared;static
+-- 
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/qch/plugins/mimalloc/mimalloc-3.6.1/build
+[ 50%] Building C object CMakeFiles/mimalloc-static.dir/src/static.c.o
+[ 75%] Linking C shared library libmimalloc.so
+[ 75%] Built target mimalloc
+[100%] Linking C static library libmimalloc.a
+[100%] Built target mimalloc-static
+-- Installing: /home/qch/plugins/mimalloc/install/include/mimalloc-3.6/mimalloc-new-delete.h
+-- Installing: /home/qch/plugins/mimalloc/install/include/mimalloc-3.6/mimalloc-stats.h
+-- Installing: /home/qch/plugins/mimalloc/install/lib/cmake/mimalloc-3.6/mimalloc-config.cmake
+-- Installing: /home/qch/plugins/mimalloc/install/lib/cmake/mimalloc-3.6/mimalloc-config-version.cmake
+-- Installing: /home/qch/plugins/mimalloc/install/lib/pkgconfig/mimalloc.pc
+
+===== 4. 产物 =====
+/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+/home/qch/plugins/mimalloc/install/lib/mimalloc-3.6/libmimalloc.a
+/home/qch/plugins/mimalloc/install/lib/libmimalloc.so
+/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3
+-rw-r--r--. 1 root root 287224 Dec 17 11:55 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+
+===== 5. 冒烟：LD_PRELOAD mimalloc 到 opt venv 的 python =====
+libmimalloc=/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+<string>:4: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/self/maps' mode='r' encoding='UTF-8'>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+torch 2.10.0 numpy 1.26.4
+mimalloc loaded: True
+
+### exit: 0
