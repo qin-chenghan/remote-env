@@ -1,85 +1,57 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。等待模型搬迁完成 → 空间够则后台顺序启动 base 采集(torch_base, ixsys_base)。
+# 本次：**只读**。查 192 CPU 频点/governor（与 32 的 2.9GHz performance 对比）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-CT=corex5-py311
-D=/home/qch/scripts/litehost_perf
-MVLOG=/tmp/mv_models_rest_192to184.log
-DRV=/tmp/run_1219_base.sh
-DRVLOG=/home/qch/scripts/litehost_perf/final_base_run.log
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：等搬迁完 → 后台启动 base(torch_base, ixsys_base)"
+  echo "### 只读：CPU 频率/governor"
 
   echo
-  echo "===== 1. 等待模型搬迁（最多 15 分钟） ====="
-  for i in $(seq 1 90); do
-    if ! pgrep -f mv_models_rest >/dev/null 2>&1; then
-      echo "搬迁进程已结束（等待 $((i*10))s）"
-      break
-    fi
-    if (( i % 6 == 0 )); then
-      echo "-- 第 $((i*10))s -- $(df -h /home | tail -1) | 184: $(ssh -o BatchMode=yes -o ConnectTimeout=5 root@141.61.11.184 'du -sh /home/models/141.61.11.192.bak/Qwen3.5-27B-GPTQ-Int4 2>/dev/null' 2>/dev/null)"
-    fi
-    sleep 10
+  echo "===== 1. lscpu 频率行 ====="
+  lscpu | grep -iE "^CPU\(s\):|Model name|^CPU MHz|MHz|scaling|BogoMIPS|Virtualization|Socket|Core|Thread|NUMA node" 
+
+  echo
+  echo "===== 2. 代表性核的 cpufreq ====="
+  for c in 64 96 127 0; do
+    echo "-- cpu$c --"
+    for f in scaling_governor scaling_cur_freq scaling_min_freq scaling_max_freq cpuinfo_max_freq cpuinfo_min_freq energy_performance_preference; do
+      p="/sys/devices/system/cpu/cpu$c/cpufreq/$f"
+      [ -r "$p" ] && echo "$f=$(cat $p)"
+    done
   done
-  if pgrep -f mv_models_rest >/dev/null 2>&1; then
-    echo "!! 15 分钟后搬迁仍未结束，本轮不启动采集；稍后重跑本脚本"
-  fi
-  echo "--- 搬迁日志 ---"
-  tail -10 "$MVLOG" 2>/dev/null
-  echo "--- /home/models ---"
-  ls /home/models/ 2>/dev/null; du -sh /home/models/* 2>/dev/null | sort -h
-  df -h /home | tail -1
+  echo "-- cpufreq 驱动 --"
+  cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_driver 2>/dev/null || echo "无 cpufreq 目录"
+  echo "-- 全局 boost / amd_pstate --"
+  cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null
+  ls /sys/devices/system/cpu/amd_pstate 2>/dev/null
+  cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null
 
   echo
-  echo "===== 2. 启动条件检查 ====="
-  FREE_G=$(df --output=avail -BG /home 2>/dev/null | tail -1 | tr -dc '0-9')
-  echo "FREE_G=${FREE_G:-unknown}"
-  if pgrep -f mv_models_rest >/dev/null 2>&1; then
-    echo "搬迁未结束，未启动"
-  elif [ -n "$FREE_G" ] && [ "$FREE_G" -lt 45 ]; then
-    echo "余量不足 45G（${FREE_G}G），未启动"
-  elif pgrep -af 'vllmBench_lite_final|api_server' | grep -v pgrep >/dev/null 2>&1; then
-    echo "已有采集/服务在跑，不重复启动"
-    pgrep -af 'vllmBench_lite_final|api_server' | head -3
-  else
-    echo "8848: $(ss -ltnp 2>/dev/null | grep 8848 || echo 空闲)"
-    cat > "$DRV" <<'SCRIPT'
-#!/usr/bin/env bash
-set -uo pipefail
-CT=corex5-py311
-D=/home/qch/scripts/litehost_perf
-LOG=/home/qch/scripts/litehost_perf/final_base_run.log
-echo "[start] $(date '+%F %T')" >> "$LOG"
-docker exec "$CT" bash -lc "cd $D && bash ./vllmBench_lite_final_torch_base.sh" >> "$LOG" 2>&1
-echo "[torch_base done] rc=$? $(date '+%F %T')" >> "$LOG"
-docker exec "$CT" bash -lc "cd $D && bash ./vllmBench_lite_final_ixsys_base.sh" >> "$LOG" 2>&1
-echo "[ixsys_base done] rc=$? $(date '+%F %T')" >> "$LOG"
-echo "[all done] $(date '+%F %T')" >> "$LOG"
-SCRIPT
-    chmod +x "$DRV"
-    : > "$DRVLOG"
-    setsid nohup bash "$DRV" >/dev/null 2>&1 < /dev/null &
-    sleep 15
-    echo "-- 已启动 --"
-    pgrep -af 'run_1219_base|vllmBench_lite_final|api_server' | head -5
-    tail -15 "$DRVLOG" 2>/dev/null
-    echo "进度: docker exec $CT bash -lc 'tail -f $DRVLOG'"
-    echo "结果: $D/vllmBench-final/1219-final-{torch,ixsys}-base_*/"
-  fi
+  echo "===== 3. /proc/cpuinfo MHz 抽样（64-127 区间）====="
+  grep -m 8 "cpu MHz" /proc/cpuinfo
+  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127: n=%d avg=%.0f min=%.0f max=%.0f MHz\n", n, s/n, mn, mx}'
 
   echo
-  echo "===== 3. 运行环境 ====="
-  LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used --format=csv,noheader 2>&1 | head -4
-  ss -ltnp 2>/dev/null | grep 8848 || echo "8848 无监听"
+  echo "===== 4. 是否有采集在跑（负载状态） ====="
+  pgrep -af 'vllmBench_lite_final|api_server' | head -3 || echo "无采集进程"
+  uptime
+  echo "-- 若采集在跑，再采一次 64-127 实时 MHz --"
+  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127 实时: avg=%.0f min=%.0f max=%.0f MHz\n", s/n, mn, mx}'
+
+  echo
+  echo "===== 5. 内核调频参数 ====="
+  cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_governor 2>/dev/null
+  echo "--- governor 分布（所有在线 cpu）---"
+  for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do cat "$g" 2>/dev/null; done | sort | uniq -c
+  echo "--- cur_freq 分布（64-127 抽样）---"
+  for c in 64 80 96 112 127; do echo "cpu$c=$(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq 2>/dev/null)"; done
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
