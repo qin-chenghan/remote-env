@@ -1,0 +1,142 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T09:22:00Z
+### 只读：192 torch profiler / ixsys 脚本前置检查
+
+===== 1. 宿主 ixsys =====
+ls: cannot access '/usr/local/corex/bin/ixsys': No such file or directory
+ls: cannot access '/usr/local/corex-5.0.0/bin/ixsys': No such file or directory
+--- LD_LIBRARY_PATH ---
+LD_LIBRARY_PATH=
+--- profile.d ---
+export PATH=/usr/local/corex/bin:$PATH
+export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:$LD_LIBRARY_PATH
+--- ixsys --help (前30行) ---
+./cmd.sh: line 25: /usr/local/corex/bin/ixsys: No such file or directory
+
+===== 2. 容器内 ixsys / 工具 =====
+-rwxr-xr-x. 1 root root 18573984 Sep  8 12:57 /usr/local/corex-5.0.0/bin/ixsys
+-rwxr-xr-x. 1 root root 18573984 Sep  8 12:57 /usr/local/corex/bin/ixsys
+---
+/usr/local/corex/bin/ixsys
+---
+add-soft
+analyze-build
+bugpoint
+c-index-test
+clang
+clang++
+clang-22
+clang-check
+clang-cl
+clang-cpp
+clang-extdef-mapping
+clang-format
+clang-offload-bundler
+clang-refactor
+clang-repl
+clang-scan-deps
+corex-uninstaller
+diagtool
+dsymutil
+fatbinary
+gdbserver
+git-clang-format
+hmaptool
+intercept-build
+io_demo
+ixgdb
+ixgdb_py_tui
+ixkn-cli
+ixobjdump
+ixsan
+---
+LD=/opt/corex-host:/usr/local/corex/lib64:/usr/local/openmpi/lib:/usr/local/lib
+--- 容器内 pytorch_profiler / torch version ---
+2.10.0
+
+===== 3. 脚本与工具目录 =====
+total 432
+drwxr-xr-x. 6 root root  4096 Dec 17 12:10 .
+drwxr-xr-x. 4 root root  4096 Dec 17 10:25 ..
+-rw-r--r--. 1 root root 12719 Oct 15 19:23 analyze_litehost.py
+-rw-r--r--. 1 root root 14130 Dec 16 18:26 base_run.log
+-rw-r--r--. 1 root root  6332 Oct 15 18:07 bench_driver.py
+-rw-r--r--. 1 root root  9147 Oct 15 19:23 build_corex.py
+-rw-r--r--. 1 root root     8 Dec 16 17:09 cases_smoke.txt
+-rw-r--r--. 1 root root  1682 Oct 15 18:07 collect_results.py
+-rw-r--r--. 1 root root  3664 Oct 15 19:42 DIAGNOSTIC_PACKAGE.json
+drwxr-xr-x. 2 root root  4096 Oct 16 09:54 docs
+-rw-r--r--. 1 root root  2764 Oct 15 19:22 lh_common.py
+-rw-r--r--. 1 root root  7600 Oct 15 18:07 lhctl.py
+-rw-r--r--. 1 root root  7525 Oct 15 18:07 lh_diagnostics.py
+-rw-r--r--. 1 root root 10404 Oct 15 18:07 lh_runtime.py
+-rw-------. 1 root root   742 Dec 16 17:09 liblitehost.build.json
+-rw-r--r--. 1 root root 81313 Oct 16 09:54 liblitehost.build.log
+-rw-r--r--. 1 root root   978 Oct 16 09:54 liblitehost.exports.txt
+-rwxr-xr-x. 1 root root 22440 Dec 16 17:05 liblitehost.so
+-rw-r--r--. 1 root root  4598 Oct 16 09:54 liblitehost.wrappers.cpp
+-rw-r--r--. 1 root root  3047 Oct 15 19:22 light_host_worker.py
+-rw-r--r--. 1 root root  4724 Oct 15 19:22 litehost.c
+-rw-r--r--. 1 root root   539 Oct 15 19:22 litehost_internal.h
+-rw-r--r--. 1 root root   344 Oct 15 18:07 Makefile
+-rw-r--r--. 1 root root 14256 Dec 17 13:19 opt_run.log
+-rw-r--r--. 1 root root  2968 Dec 17 12:03 opt_smoke.log
+-rw-r--r--. 1 root root  4686 Oct 15 19:26 performance-env.sh
+-rw-r--r--. 1 root root  1696 Oct 15 18:07 procutil.py
+drwxr-xr-x. 2 root root  4096 Oct 16 09:54 __pycache__
+-rw-r--r--. 1 root root  9625 Oct 15 18:07 README.md
+-rw-r--r--. 1 root root   517 Oct 15 18:07 run_diagnostic.sh
+-rw-r--r--. 1 root root  4171 Oct 16 09:07 RUN_DIAGNOSTICS.txt
+-rw-r--r--. 1 root root  4828 Oct 15 19:27 run_ladder.sh
+-rw-r--r--. 1 root root  4280 Oct 16 09:07 RUN_LADDER.txt
+-rw-r--r--. 1 root root  1196 Oct 15 18:07 run_next.sh
+-rw-r--r--. 1 root root   653 Oct 15 18:07 scalar-item-env.sh
+-rw-r--r--. 1 root root  2762 Oct 16 09:07 SHA256SUMS
+-rw-r--r--. 1 root root  2819 Dec 16 17:11 smoke_base.log
+-rw-r--r--. 1 root root  4589 Oct 15 18:07 summarize_deopts.py
+drwxr-xr-x. 3 root root  4096 Oct 16 09:54 tests
+--- litehost_perf/vllmBench dirs ---
+total 16
+drwxr-xr-x. 4 root root 4096 Dec 17 12:10 .
+drwxr-xr-x. 6 root root 4096 Dec 17 12:10 ..
+drwxr-xr-x. 6 root root 4096 Dec 16 18:26 1216-base_20261216_171408
+drwxr-xr-x. 7 root root 4096 Dec 17 13:19 1217-opt_20261217_121022
+
+===== 4. 运行环境（GPU/磁盘/进程） =====
+--- nvidia-smi-free: ixsmi ---
+Timestamp    Thu Dec 17 17:22:04 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:85:00.0     | 500MHz    1600MHz    |
+| N/A  35C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:88:00.0     | 500MHz    1600MHz    |
+| N/A  36C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:E5:00.0     | 500MHz    1600MHz    |
+| N/A  38C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:E8:00.0     | 500MHz    1600MHz    |
+| N/A  37C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
+--- df ---
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+/dev/mapper/openeuler-home  365G  323G   24G  94% /home
+/dev/mapper/openeuler-home  365G  323G   24G  94% /home
+/dev/mapper/openeuler-home  365G  323G   24G  94% /home
+--- vllm 进程（8848） ---
+8848 无监听
+--- docker ps ---
+corex5-py311 Up 26 hours
+--- 容器内 /home 挂载 ---
+/home/qch/scripts/litehost_perf
+/opt/corex311/bin/python
+/opt/corex311-cpython-vllm/bin/python
+
+### exit: 0
