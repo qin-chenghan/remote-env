@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:10:28Z
+### 只读：等 V1 构建完成
+
+===== 1. 等待（最多 480s）=====
+done_flag=0 (03:18:32)
+
+===== 2. V1 构建日志尾 =====
+[2026-12-17 11:08:48] configure...
+[2026-12-17 11:09:04] patch Makefile (profile-use)...
+patched ok, all-fix n= 1
+[2026-12-17 11:09:05] place gcda into /pgo/v1/obj ...
+placed: 220
+[2026-12-17 11:09:05] make build_all -j64 ...
+
+===== 3. 产物 =====
+V1 python 未装
+V1 libpython 未装
+
+===== 4. make/install 日志尾 =====
+make: *** No rule to make target 'build_all'.  Stop.
+---
+
+===== 5. 错误 grep =====
+
+===== 6. 进程 =====
+53698 bash -lc pgrep -af 'configure|make|gcc|pgo_v1' | head -4
+
+### exit: 0
