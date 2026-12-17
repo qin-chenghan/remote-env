@@ -24,7 +24,7 @@ set -uo pipefail
 MODE="ixsys"
 [[ "$MODE" == torch || "$MODE" == ixsys ]] || { echo 'ERROR: MODE=torch|ixsys' >&2; exit 2; }
 
-MODEL_PATH="${MODEL_PATH:-/home/models/Qwen3-32B-W8A8}"
+MODEL_PATH="/home/models/Qwen3-32B-W8A8"
 PREFIX="${PREFIX:-/opt/corex311-cpython-vllm}"
 PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
 GPU_LIST="${GPU_LIST:-0,1,2,3}"
