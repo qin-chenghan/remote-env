@@ -20,7 +20,7 @@ D=/home/qch/scripts/litehost_perf
 
   echo
   echo "===== 2. GPU 计算进程/显存（ixsmi） ====="
-  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:$LD_LIBRARY_PATH
+  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
   /usr/local/corex/bin/ixsmi --query-compute-apps=pid,process_name,used_memory --format=csv 2>&1 | head -12
   echo "--- memory ---"
   /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -6
