@@ -1,0 +1,194 @@
+### server: 184 host=controller
+### time:   2026-12-17T01:48:30Z
+### 只读：gcov_bridge.c + stage8b 采集/合并
+
+===== 1. gcov_bridge.c 全文 =====
+/* Training-only control object linked INTO G1 libpython; not a Python module.
+ * Compile without instrumentation. No constructor, signal hook, or hot-path hook.
+ * Call from a quiescent, GIL-held Python boundary via ctypes.PyDLL, not a signal handler.
+ * NEVER carry this object into final final optimized interpreters. */
+#define _GNU_SOURCE
+#include <gcov.h>
+#include <dlfcn.h>
+#include <stddef.h>
+#define EXPORT __attribute__((visibility("default")))
+EXPORT const char *_PyPGO_BridgeVersion(void) { return "cpy311-gcc-pgo-bridge-v1"; }
+EXPORT void _PyPGO_Reset(void) { __gcov_reset(); }
+EXPORT void _PyPGO_Dump(void) { __gcov_dump(); }
+EXPORT const char *_PyPGO_ResetOwner(void) {
+    Dl_info d; return dladdr((void *)&__gcov_reset, &d) ? d.dli_fname : NULL;
+}
+EXPORT const char *_PyPGO_DumpOwner(void) {
+    Dl_info d; return dladdr((void *)&__gcov_dump, &d) ? d.dli_fname : NULL;
+}
+
+===== 2. s8b 目录 =====
+drwxrwxr-x+  3 root root        4096 Oct 23 19:39 cpy311_vllm_pgo_s8b_v1_g1_capture
+-rw-rw-r--+  1 root root       97574 Oct 20 13:35 cpy311_vllm_pgo_s8b_v1_g1_capture.tar.gz
+-rw-rw-r--+ 1 root root 97574 Oct 20 13:35 /home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture.tar.gz
+
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture:
+total 432
+drwxrwxr-x+  3 root root  4096 Oct 23 19:39 .
+drwxrwxr-x+ 60 root root 12288 Oct 27 10:51 ..
+-rw-rw-r--+  1 root root  2834 Oct  1  2025 ANALYSIS_8A.md
+-rw-rw-r--+  1 root root  1694 Oct  1  2025 ast_guard.py
+-rw-rw-r--+  1 root root  3129 Oct  1  2025 audit.py
+-rw-rw-r--+  1 root root 16266 Oct  1  2025 CAPTURE_ADAPTATION.patch
+-rw-rw-r--+  1 root root  3950 Oct  1  2025 CHANGE_AUDIT.json
+-rw-rw-r--+  1 root root  2064 Oct  1  2025 client_ast.py
+-rw-rw-r--+  1 root root  5113 Oct  1  2025 client_entry.py
+-rw-rw-r--+  1 root root  6134 Oct  1  2025 common.py
+-rw-rw-r--+  1 root root  2320 Oct  1  2025 gpu_runtime_probe.py
+-rw-rw-r--+  1 root root  2078 Oct  1  2025 http_control.py
+-rw-rw-r--+  1 root root  2192 Oct  1  2025 identity_probe.py
+-rw-rw-r--+  1 root root  1852 Oct  1  2025 LOCAL_TEST_SCOPE.md
+-rw-rw-r--+  1 root root 11928 Oct  1  2025 pgo_api.py
+-rw-rw-r--+  1 root root 10012 Oct  1  2025 pgo_runtime.py
+-rw-rw-r--+  1 root root  7928 Oct  1  2025 processes.py
+-rw-rw-r--+  1 root root  2550 Oct  1  2025 profile_control.py
+-rw-rw-r--+  1 root root 14128 Oct  1  2025 profile_quality.py
+-rw-rw-r--+  1 root root  7249 Oct  1  2025 README.md
+-rw-rw-r--+  1 root root 14565 Oct  1  2025 resource_guard.py
+-rw-rw-r--+  1 root root   383 Oct  1  2025 review.json
+-rwxrwxr-x+  1 root root   462 Oct  1  2025 selftest_stage8b.sh
+-rw-rw-r--+  1 root root   316 Oct  1  2025 server_entry.py
+-rw-rw-r--+  1 root root  3507 Oct  1  2025 SHA256SUMS
+-rw-rw-r--+  1 root root  1627 Oct  1  2025 source_probe.py
+-rw-rw-r--+  1 root root  1071 Oct  1  2025 SOURCES.md
+-rw-rw-r--+  1 root root 25988 Oct  1  2025 stage3b.py
+-rw-rw-r--+  1 root root 13753 Oct  1  2025 stage3c.py
+-rw-rw-r--+  1 root root  4946 Oct  1  2025 STAGE8A_INDEPENDENT_AUDIT.json
+-rw-rw-r--+  1 root root 19314 Oct  1  2025 stage8b.py
+-rw-rw-r--+  1 root root 22074 Oct  1  2025 stage_capture.py
+-rwxrwxr-x+  1 root root   260 Oct  1  2025 step3c.sh
+-rwxrwxr-x+  1 root root   340 Oct  1  2025 step8b.sh
+drwxrwxr-x+  3 root root  4096 Oct 20 13:35 tests
+
+===== 3. merge_profile.py 关键（gcov-tool merge/用法）=====
+2:Native gcov-tool performs ALL counter-kind merging; Python only checks arcs.
+10:ORDER=('api','engine','worker0','worker1','worker2','worker3')
+12:def need(ok,message):
+17:def validate_umd(report,scan):
+21:        need(d.get('status')=='PASS' and set(d['roles'])==set(ORDER),'UMD_EVIDENCE_MISSING')
+30:def audit_candidate(report,review):
+40:    need(c['merge_allowed'] is False and c['profile_use_allowed'] is False,'DO_NOT_EDIT_OLD_AUTHORIZATION_BITS')
+63:        f=report/'logs'/Path(batch['log']).name;need(sha(f)==batch['sha256'],'GCOV_LOG_CHANGED')
+65:        need(len(names)==batch['files'],'GCOV_LOG_COUNT_CHANGED')
+68:            need((role,unit) not in seen,'DUPLICATE_TARGET_GCOV_ENTRY')
+69:            need(role in ORDER and vectors[role][unit]==arcs,'RAW_TARGET_GCOV_ARCS_DIFFER');seen.add((role,unit))
+70:    need(len(seen)==scan['files'],'TARGET_GCOV_COVERAGE_INCOMPLETE')
+76:def tree_profiles(root, runs, expected_version=b'*33B'):
+87:def verify_sum(inputs,merged, runs, expected_version=b'*33B'):
+89:    outputs=tree_profiles(merged,runs,expected_version)
+100:        'value_counter_merge':'native gcov-tool; not elementwise added by Python',
+103:def merge_capture(report,scan,out,runner):
+104:    """Never point gcov-tool -o at an input: it may delete existing gcda output."""
+105:    root=out/'merge';inputs=root/'inputs';inputs.mkdir(parents=True,exist_ok=False)
+106:    for role in ORDER:
+110:    current=inputs/ORDER[0];checks=[]
+111:    for i,role in enumerate(ORDER[1:],start=2):
+112:        dest=root/('merged' if i==6 else f'round-{i}')
+114:        _,text=runner.run(f'gcov-merge-{i}', ['/usr/bin/gcov-tool','merge','-w','1,1','-o',str(dest),str(current),str(inputs/role)],bind=False)
+115:        need(not re.search(r'warning|error|mismatch|incompatible|cannot|corrupt|version.*prefer|no profile files',text,re.I),'GCOV_MERGE_DIAGNOSTIC')
+116:        _,check=verify_sum([inputs/r for r in ORDER[:i]],dest,i);checks.append(check);current=dest
+118:    outputs,check=verify_sum([inputs/r for r in ORDER],current,6)
+119:    dump(out/'merge-audit.json',{'status':'PASS','role_order':ORDER,'input_weights':dict.fromkeys(ORDER,1),'rounds':checks,
+122:    dump(out/'merged-seal.json',files)
+
+===== 4. stage8b README/脚本（六角色采集）=====
+-- /home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture --
+ANALYSIS_8A.md
+ast_guard.py
+audit.py
+CAPTURE_ADAPTATION.patch
+CHANGE_AUDIT.json
+client_ast.py
+client_entry.py
+common.py
+gpu_runtime_probe.py
+http_control.py
+identity_probe.py
+LOCAL_TEST_SCOPE.md
+pgo_api.py
+pgo_runtime.py
+processes.py
+profile_control.py
+profile_quality.py
+README.md
+resource_guard.py
+review.json
+# Stage 8B — G1＋LTO 真实 vLLM 业务采集
+
+本包接续已经通过的 G1 `20261020T032332Z_93f44857`，只执行一次真实采集。无编译、安装、下载、profile合并、性能A/B或最终候选构建。当前目标是取得最终LTO构建配置下、能够按角色分析的业务数据，不预设分角色Profile一定更快。
+
+## 1. 固定条件
+
+- 服务端：`groups/G1.runtime.json` 指向的已通过G1。
+- 客户端/控制端：`/opt/corex311/bin/python`。不使用默认3.12。
+- 模型：`/home/model/Qwen3-32B-W8A8`，TP4/PP1/DP1。
+- 原有async scheduling、chunked prefill、prefix cache OFF、FULL_DECODE_ONLY和compile mode0不变。
+- 400正式请求、16预热参数、并发8、128/128、seed41；42/43继续留给后续验证。
+- 服务端初始环境强制 `UMD_MAXCOMMANDBUFFERSIZE=65536`；所有实验Python子进程 `PYTHONHASHSEED=0`。
+- API、Engine、四worker均在ready和dump后按PID/starttime检查这两个初始环境键。不能据此声称读回了驱动实际内部配置。
+- 客户端/参考资源探针不继承UMD。本次命令不会修改调用者shell的环境。
+- 训练不加载LiteHost，不启动perf/uprobe，不修改H定义；G1计时不作为性能结果。
+
+## 2. 执行步骤
+
+```bash
+cd /home/g30061491
+tar -xzf cpy311_vllm_pgo_s8b_v1_g1_capture.tar.gz
+(cd cpy311_vllm_pgo_s8b_v1_g1_capture && sha256sum -c SHA256SUMS)
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8b_v1_g1_capture/selftest_stage8b.sh
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8b_v1_g1_capture/step8b.sh check \
+  --work /home/g30061491/cpy311_vllm_pgo
+```
+
+自测三套为32/44/44项；不需要pytest，不编译模型或小C，不执行真实GPU/perf/GCC采集。包含一个受控短Python子进程读取environ；其他进程/GCC数据用明确测试替身。
+
+check成功标志：`READY_G1_LTO_BUSINESS_CAPTURE`。check不加载模型、不运行GPU管理工具或资源探针。会启动参考/G1的轻量身份子进程，G1自动产生的数据只进入新quarantine。
+
+确认独占窗口后：
+
+```bash
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8b_v1_g1_capture/step8b.sh run \
+  --work /home/g30061491/cpy311_vllm_pgo \
+  --model /home/model/Qwen3-32B-W8A8 \
+  --server-cpus 80-159,240-319 \
+  --client-cpus 0-15 \
+  --port 8848 \
+  --num-prompts 400 --warmups 16 --seed 41 \
+  --accept-cooperative-boundaries
+```
+
+没有`--tls-mode`：本包无下载。不要清空CoreX的LD_LIBRARY_PATH。`-I`保留，入口只显式加入自己的已校验工具目录。
+
+`--accept-cooperative-boundaries`仅确认业务排空/设备同步不是全原生线程暂停，不能授权合并或最终编译。
+
+-- /home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture.tar.gz --
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture.tar.gz
+
+===== 5. 采集阶段哪个脚本管 reset/dump / GCOV_PREFIX =====
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/native_lto_probe.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_control.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_pilot.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/stage8a.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/pgo_runtime.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/profile_control.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/stage3b.py
+/home/g30061491/cpy311_vllm_pgo_s8b_v1_g1_capture/stage_capture.py
+
+===== 6. 主目录 install/V1 现状（产物形态） =====
+20261020T094152Z_9d02555a
+2to3-3.11
+idle3.11
+pip3.11
+pydoc3.11
+python3.11
+python3.11-config
+20261020T094152Z_9d02555a
+
+### exit: 0
