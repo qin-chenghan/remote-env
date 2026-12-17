@@ -1,0 +1,30 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T10:53:20Z
+### 写入：排队 torch_base 剩余 case（等 ixsys_base 结束后，ACTIVE_ITERATIONS=1000）
+
+===== 1. 当前状态 =====
+[2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+[2026-12-17 18:39:32] ixsys PID=73072 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/bs8_in128_out1024.ixsys.ptrace
+[2026-12-17 18:40:12] 服务就绪 (40s)
+[2026-12-17 18:40:12] ==== bs8_in128_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-17 18:46:30] 完成 bs8_in128_out1024
+[2026-12-17 18:46:30] bs8_in128_out1024 结束，停服务落盘...
+[2026-12-17 18:46:30] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 18:46:35] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+704329 bash /tmp/run_1219_base.sh
+717127 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && bash ./vllmBench_lite_final_ixsys_base.sh
+717162 bash ./vllmBench_lite_final_ixsys_base.sh
+720144 /usr/local/corex/bin/ixsys -o /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/bs8_in128_out1024.ixsys.ptrace -t cuda -d 40 --print-api-summary --print-gpu-summary env HUGETEXT_REPORT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/hugetext /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching
+               total        used        free      shared  buff/cache   available
+Mem:             251           5         203           0          45         246
+
+===== 2. 排队续跑 torch_base 剩余 case =====
+已排队: 723869 bash /tmp/run_1219_torch_remain.sh
+
+===== 3. 监控尾部 =====
+2026-12-17 18:50:28 | alive=yes | 2/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=58G | load=1.34 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+2026-12-17 18:51:28 | alive=yes | 2/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=58G | load=1.34 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+2026-12-17 18:52:28 | alive=yes | 2/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=58G | load=1.18 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+/dev/mapper/openeuler-home  365G  289G   57G  84% /home
+
+### exit: 0
