@@ -1,0 +1,70 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T01:42:59Z
+### 写入：落源码到 /home/qch/plugins（不动 venv）
+
+===== 1. 解包 plugins payload =====
+-rw-r--r--. 1 root root 200756 Dec 17 09:20 /home/qch/tools/remote-env/192/payload/plugins_payload.tgz
+-- 顶层 --
+total 24
+.
+..
+host_opt
+prefill_fuse
+qkkv
+torch_attr_fastpath
+-- 目录树(2 层) --
+/home/qch/plugins
+/home/qch/plugins/host_opt
+/home/qch/plugins/host_opt/native
+/home/qch/plugins/host_opt/patched
+/home/qch/plugins/prefill_fuse
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse-0.0.1.dist-info
+/home/qch/plugins/qkkv
+/home/qch/plugins/qkkv/vllm_greedy_fuse
+/home/qch/plugins/qkkv/vllm_greedy_fuse-0.0.1.dist-info
+/home/qch/plugins/qkkv/vllm_qkkv_fuse
+/home/qch/plugins/qkkv/vllm_qkkv_fuse-0.0.1.dist-info
+/home/qch/plugins/torch_attr_fastpath
+/home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath
+/home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath-0.1.0.dev2.dist-info
+
+===== 2. 解压 r14 到 /home/qch/plugins/r14 =====
+-rw-r--r--. 1 root root 514065 Dec 17 09:42 /home/qch/tools/remote-env/192/payload/r14.zip
+container
+evidence
+MANIFEST.json
+PACKAGE_AUDIT.json
+PR_LINKS.json
+prs
+README.md
+scripts
+SHA256SUMS
+source
+-- SHA256SUMS 校验 --
+source/pr3/vllm/model_executor/layers/output_head_discovery.py: OK
+source/pr3/vllm/v1/worker/compact_greedy_backport.py: OK
+source/pr3/vllm/v1/worker/compact_greedy_graph.py: OK
+source/pr3/vllm/v1/worker/gpu/sample_logits_graph.py: OK
+source/pr3/vllm/v1/worker/gpu_model_runner.py: OK
+
+===== 3. 确认 venv 未被触碰 =====
+venv 干净(未装 host_opt)
+
+===== 4. /home/qch/plugins 关键文件清单 =====
+-rw-r--r--. 1 501 wheel 9002 Dec 16 18:03 /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py
+-rw-r--r--. 1 501 wheel 7509 Dec 16 18:03 /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
+-rw-r--r--. 1 501 wheel 8568 Dec 16 18:03 /home/qch/plugins/qkkv/vllm_qkkv_fuse/kernel.py
+config
+envs.py
+model_executor
+plugins
+v1
+host_opt_native.cpp
+meta_and_qkkv
+torch_module_attr_fastpath
+torch_module_attr_fastpath-0.1.0.dev2.dist-info
+torch_module_attr_fastpath_bootstrap.py
+torch_module_attr_fastpath.pth
+
+### exit: 0
