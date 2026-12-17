@@ -1,0 +1,72 @@
+### server: 192 host=localhost.localdomain kernel=6.6.0-145.3.22.153.oe2403sp3.x86_64
+### time:   2026-12-17T02:20:12Z
+### 只读：192 PGO 预检
+
+===== 1. 宿主 gcc/gcov 工具 =====
+gcc (GCC) 12.3.1 (openEuler 12.3.1-111.oe2403sp3)
+gcc          /usr/bin/gcc
+g++          /usr/bin/g++
+make         /usr/bin/make
+gcc-ar       /usr/bin/gcc-ar
+gcc-ranlib   /usr/bin/gcc-ranlib
+ar           /usr/bin/ar
+ranlib       /usr/bin/ranlib
+ld           /usr/bin/ld
+as           /usr/bin/as
+nm           /usr/bin/nm
+readelf      /usr/bin/readelf
+gcov-tool    /usr/bin/gcov-tool
+gcov-dump    /usr/bin/gcov-dump
+12.3.1
+x86_64-openEuler-linux
+/usr/libexec/gcc/x86_64-openEuler-linux/12/lto1
+
+===== 2. 容器内 gcc/工具（构建在容器里做）=====
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+make         /usr/bin/make
+gcc-ar       /usr/bin/gcc-ar
+gcc-ranlib   /usr/bin/gcc-ranlib
+ld           /usr/bin/ld
+as           /usr/bin/as
+nm           /usr/bin/nm
+readelf      /usr/bin/readelf
+gcov-tool    /usr/bin/gcov-tool
+gcov-dump    /usr/bin/gcov-dump
+13.3.0
+x86_64-linux-gnu
+/usr/libexec/gcc/x86_64-linux-gnu/13/lto1
+Python 3.11.6
+libpython headers: 无
+
+===== 3. CPython 3.11.6 源码 tar 是否在 =====
+/home/qch/env/corex5-py311-x86_64-20261105/Python-3.11.6.tar.xz
+/home/qch/env/corex5-py311-x86_64-20261105/Python-3.11.6.tar.xz
+-rw-r--r--. 1 root root 20067204 Dec 16 15:35 /home/qch/env/corex5-py311-x86_64-20261105/Python-3.11.6.tar.xz
+
+===== 4. 磁盘 =====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   39G   27G  60% /
+/dev/mapper/openeuler-home  365G  336G   11G  98% /home
+/dev/mapper/openeuler-home  365G  336G   11G  98% /home
+tmpfs           126G   35M  126G   1% /tmp
+
+===== 5. CPU 核数 / 任务并发参考 =====
+255
+CPU(s):                               256
+Model name:                           AMD EPYC 9554 64-Core Processor
+CPU(s) scaling MHz:                   85%
+
+===== 6. 容器内可用编译内存 =====
+               total        used        free      shared  buff/cache   available
+Mem:             251           5         151           0          95         245
+               total        used        free      shared  buff/cache   available
+Mem:             251           5         151           0          95         245
+
+===== 7. 现有 venv /opt/corex311 解释器 =====
+lrwxrwxrwx. 1 root root 10 Dec 16 15:50 /opt/corex311/bin/python3 -> python3.11
+Python 3.11.6
+/opt/python-3.11.6/bin/python3.11
+有源码编译的 python3.11
+
+### exit: 0
