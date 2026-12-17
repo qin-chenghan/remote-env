@@ -1,0 +1,380 @@
+### server: 184 host=controller
+### time:   2026-12-17T01:45:39Z
+### 只读：g30061491 PGO 关键脚本内容
+
+===== 0. 目录清单 =====
+total 332
+drwxrwxr-x+  3 root root  4096 Dec 10 12:09 .
+drwxrwxr-x+ 60 root root 12288 Oct 27 10:51 ..
+-rw-rw-r--+  1 root root  4259 Jan  1  2026 ANALYSIS_7D.md
+-rw-rw-r--+  1 root root 11808 Jan  1  2026 build_support.py
+-rw-rw-r--+  1 root root  3689 Jan  1  2026 CHANGE_AUDIT.json
+-rw-rw-r--+  1 root root  3497 Jan  1  2026 cpu_probe.py
+-rw-rw-r--+  1 root root   888 Jan  1  2026 gcov_bridge.c
+-rw-rw-r--+  1 root root  2192 Jan  1  2026 identity_probe.py
+-rw-rw-r--+  1 root root   186 Jan  1  2026 LOCAL_ENVIRONMENT.json
+-rw-rw-r--+  1 root root  2175 Jan  1  2026 LOCAL_TEST_SCOPE.md
+-rw-rw-r--+  1 root root  5709 Jan  1  2026 LOCAL_TESTS.txt
+-rw-rw-r--+  1 root root  2538 Jan  1  2026 lto_checks.py
+-rw-rw-r--+  1 root root  4002 Jan  1  2026 native_lto_probe.py
+-rw-rw-r--+  1 root root  3361 Jan  1  2026 payload.py
+-rw-rw-r--+  1 root root  2550 Jan  1  2026 profile_control.py
+-rw-rw-r--+  1 root root  5419 Jan  1  2026 profile_pilot.py
+-rw-rw-r--+  1 root root  6561 Jan  1  2026 README.md
+-rw-rw-r--+  1 root root  1360 Jan  1  2026 review.json
+-rwxrwxr-x+  1 root root   278 Jan  1  2026 selftest_stage8a.sh
+-rw-rw-r--+  1 root root   265 Jan  1  2026 sentinel.c
+-rw-rw-r--+  1 root root  2307 Jan  1  2026 SHA256SUMS
+-rw-rw-r--+  1 root root 31580 Jan  1  2026 SOURCE_ANALYSIS.json
+-rw-rw-r--+  1 root root   769 Jan  1  2026 source.json
+-rw-rw-r--+  1 root root  2273 Jan  1  2026 SOURCE_RUNS.csv
+-rw-rw-r--+  1 root root  1465 Jan  1  2026 SOURCES.md
+-rw-rw-r--+  1 root root 32389 Jan  1  2026 stage8a.py
+-rw-rw-r--+  1 root root  6871 Jan  1  2026 stdlib_probe.py
+-rwxrwxr-x+  1 root root   566 Jan  1  2026 step8a.sh
+-rw-rw-r--+  1 root root   299 Jan  1  2026 SYNTAX_CHECK.json
+drwxrwxr-x+  2 root root  4096 Oct 20 11:23 tests
+-- s8c --
+total 336
+drwxrwxr-x+  3 root root  4096 Oct 20 17:41 .
+drwxrwxr-x+ 60 root root 12288 Oct 27 10:51 ..
+-rw-rw-r--+  1 root root  3038 Jan  1  2020 ANALYSIS_8B.md
+-rw-rw-r--+  1 root root  3129 Jan  1  2020 audit.py
+-rw-rw-r--+  1 root root 11779 Jan  1  2020 build_support.py
+-rw-rw-r--+  1 root root 16097 Jan  1  2020 build_v1.py
+-rw-rw-r--+  1 root root  5033 Jan  1  2020 CHANGE_AUDIT.json
+-rw-rw-r--+  1 root root  6071 Jan  1  2020 common.py
+-rw-rw-r--+  1 root root  2192 Jan  1  2020 identity_probe.py
+-rw-rw-r--+  1 root root   174 Jan  1  2020 LOCAL_ENVIRONMENT.json
+-rw-rw-r--+  1 root root  1940 Jan  1  2020 LOCAL_TEST_SCOPE.md
+-rw-rw-r--+  1 root root  4781 Jan  1  2020 LOCAL_TESTS.txt
+-rw-rw-r--+  1 root root  8278 Jan  1  2020 log_evidence.py
+-rw-rw-r--+  1 root root  4825 Jan  1  2020 lto_evidence.py
+-rw-rw-r--+  1 root root  8930 Jan  1  2020 merge_profile.py
+-rw-rw-r--+  1 root root   423 Jan  1  2020 native_probe.c
+-rw-rw-r--+  1 root root 14224 Jan  1  2020 profile_quality.py
+-rw-rw-r--+  1 root root  6585 Jan  1  2020 README.md
+-rw-rw-r--+  1 root root   640 Jan  1  2020 review.json
+-rwxrwxr-x+  1 root root   461 Jan  1  2020 selftest_stage8c.sh
+-rw-rw-r--+  1 root root  2420 Jan  1  2020 SHA256SUMS
+-rw-rw-r--+  1 root root   769 Jan  1  2020 source.json
+-rw-rw-r--+  1 root root  1132 Jan  1  2020 SOURCES.md
+-rw-rw-r--+  1 root root 14009 Jan  1  2020 STAGE8B_INDEPENDENT_AUDIT.json
+-rw-rw-r--+  1 root root 13735 Jan  1  2020 stage8c.py
+-rw-rw-r--+  1 root root  6667 Jan  1  2020 stdlib_probe.py
+-rwxrwxr-x+  1 root root   446 Jan  1  2020 step8c.sh
+-rw-rw-r--+  1 root root   316 Jan  1  2020 SYNTAX_CHECK.json
+drwxrwxr-x+  2 root root  4096 Oct 20 17:41 tests
+-- 主目录 --
+total 776
+drwxrwx---+ 44 root root  4096 Oct 26 14:52 .
+drwxrwxr-x+ 60 root root 12288 Oct 27 10:51 ..
+drwxrwx---+ 11 root root  4096 Nov 17 10:53 build
+drwxrwxr-x+  5 root root  4096 Oct 23 16:57 deb-release
+-rw-rw-r--+  1 root root     0 Oct 23 16:25 .deb-release.lock
+drwxrwx---+  5 root root  4096 Oct 15 08:59 dependencies
+-rw-rw----+  1 root root  5643 Oct 14 16:21 experiment.json
+drwxrwx---+  2 root root  4096 Oct 23 12:38 groups
+drwxrwxr-x+  9 root root  4096 Oct 23 11:41 install
+-rw-rw----+  1 root root   242 Oct 14 17:15 latest_d0_build.json
+-rw-rw-r--+  1 root root   351 Oct 23 16:57 latest_deb_release.json
+-rw-rw-r--+  1 root root   260 Oct 22 12:39 latest_step10a.json
+-rw-rw-r--+  1 root root   255 Oct 23 11:41 latest_step10b.json
+-rw-rw-r--+  1 root root   253 Oct 23 12:38 latest_step10c.json
+-rw-rw-r--+  1 root root   257 Oct 23 13:36 latest_step10d.json
+-rw-rw-r--+  1 root root   236 Oct 23 13:59 latest_step10e.json
+-rw-rw----+  1 root root   221 Oct 14 16:21 latest_step1.json
+-rw-rw----+  1 root root   242 Oct 14 17:15 latest_step2a.json
+-rw-rw----+  1 root root   240 Oct 15 09:44 latest_step2b.json
+-rw-rw-r--+  1 root root   231 Oct 15 12:34 latest_step2c.json
+-rw-rw-r--+  1 root root   235 Oct 15 14:24 latest_step3a.json
+-rw-rw-r--+  1 root root   234 Oct 15 18:41 latest_step3b.json
+-rw-rw-r--+  1 root root   233 Oct 15 19:54 latest_step3c.json
+-rw-rw-r--+  1 root root   224 Oct 15 20:25 latest_step3d.json
+-rw-rw-r--+  1 root root   248 Oct 15 20:57 latest_step3e.json
+-rw-rw-r--+  1 root root   236 Oct 16 11:25 latest_step4a.json
+-rw-rw-r--+  1 root root   240 Oct 16 14:58 latest_step5a.json
+-rw-rw-r--+  1 root root   238 Oct 16 15:32 latest_step5b.json
+-rw-rw-r--+  1 root root   236 Oct 16 16:55 latest_step5c.json
+
+===== 1. stage8a.py（插桩+PGO 构建）关键 =====
+452 /home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/stage8a.py
+1:"""Stage8A: build G1 (GCC LTO instrumented CPython), frozen deps, explicit profile pilot.
+9:import build_support as b
+13:GEN='-fprofile-generate -fprofile-update=atomic'
+73:    need(result['status']=='COMPLETE_UMD_LTO_SCREEN_REVIEW_REQUIRED' and result['error'] is None,'ACCEPTED_SCREEN_NOT_COMPLETE')
+81:    need(build['lto'] is True and build['pgo']=='default' and build['gcc_version']=='13.3.0','D1_POLICY_CHANGED')
+91:    need(read(br/'result.json')['status']=='PASS_D1_PGO_LTO_STDLIB_WITH_LIMITATIONS','D1_BUILD_NOT_ACCEPTED')
+142:    tools=('gcc','g++','make','gcc-ar','gcc-ranlib','ar','ranlib','ld','as','nm','readelf','gcov-dump','gcov-tool','taskset')
+148:        if tool in ('gcov-dump','gcov-tool'):need('13.3.0' in text.splitlines()[0],'GCOV_VERSION_MISMATCH')
+150:    _,ver=run.run('gcc-exact',['/usr/bin/gcc','-dumpfullversion','-dumpversion'])
+152:    _,target=run.run('gcc-target',['/usr/bin/gcc','-dumpmachine']);need(target.strip().startswith('aarch64-'),'GCC_TARGET_CHANGED')
+154:        _,loc=run.run('gcc-'+label,['/usr/bin/gcc',flag]);q=Path(loc.strip())
+155:        need(q.is_absolute() and q.is_file(), 'LTO_TOOL_NOT_FOUND: '+arg)
+162:    install depends on all, so all must not trigger default PGO/profile-use.
+163:    Changing variable assignment near the TOP is important: make expands target
+167:    text,n=re.subn(r'^all:[ \t]+profile-opt[ \t]*$', 'all: build_all',text,flags=re.M)
+169:    # CPython intentionally leaves user CFLAGS_NODIST/LDFLAGS_NODIST undefined.
+171:    for var in ('CFLAGS_NODIST','LDFLAGS_NODIST'):
+173:    text='CFLAGS_NODIST = '+GEN+'\nLDFLAGS_NODIST = '+GEN+' -v\n'+text
+174:    # LIBRARY_OBJS is recursive; append the precompiled object to its definition.
+175:    text,n=re.subn(r'^(LIBRARY_OBJS[ \t]*=)[ \t]*\\$',lambda m:m.group(1)+' '+str(bridge)+' \\',text,count=1,flags=re.M)
+176:    need(n==1,'LIBRARY_OBJS_FORMAT_CHANGED')
+184:    keys=('CC','CXX','AR','OPT','BASECFLAGS','CONFIGURE_CFLAGS','CONFIGURE_CFLAGS_NODIST',
+185:          'CONFIGURE_LDFLAGS_NODIST','CONFIGURE_CPPFLAGS','CCSHARED','LINKFORSHARED',
+194:            'intentionally_different':'new install/build prefix, generation instead of use, and noninstrumented bridge; same D1 LTO policy'}
+207:    quarantine=work/'profiles/G1'/attempt/'quarantine';quarantine.mkdir(parents=True)
+212:        'prefix':str(prefix),'venv':str(venv),'LTO':True,'flags':GEN,'CPython_source_C_patch':False,
+213:        'makefile_changes':'all -> build_all; append generation flags and noninstrumented non-LTO control object; D1 LTO policy retained',
+214:        'final_V1':'NOT_BUILT; restore clean generated Makefile, remove bridge, use only later accepted vLLM profile',
+217:    config=['/bin/bash',str(src/'configure'),'--prefix='+str(prefix),'--enable-shared',
+218:        '--enable-optimizations','--with-lto','--with-ensurepip=install','CC=/usr/bin/gcc',
+219:        'CXX=/usr/bin/g++','AR=/usr/bin/gcc-ar','RANLIB=/usr/bin/gcc-ranlib','LDFLAGS=-Wl,-rpath,'+str(prefix/'lib')]
+221:        run.run('configure-G1',config,obj)
+229:        shutil.copyfile(HERE/'gcov_bridge.c',control/'gcov_bridge.c')
+230:        bridge=control/'gcov_bridge.o'
+231:        run.run('compile-training-control',['/usr/bin/gcc','-O2','-std=c11','-fPIC','-fno-lto','-fno-profile-generate',
+232:            '-fno-profile-arcs','-fno-test-coverage','-Wall','-Wextra','-Werror','-c',str(control/'gcov_bridge.c'),'-o',str(bridge)],obj)
+236:            'generation_sha256':b.sha(obj/'Makefile'),'bridge_source_sha256':b.sha(control/'gcov_bridge.c'),
+238:        _,text=run.run('build-G1-generation',['/usr/bin/make','--output-sync=target','-j',str(a.jobs),'build_all'],obj)
+239:        need('-fprofile-update=atomic' in text and '-fprofile-generate' in text,'GENERATION_FLAGS_MISSING')
+240:        need(not re.search(r'(?<!\S)-fprofile-use(?:\s|$)',text),'ACCIDENTAL_PROFILE_USE_BUILD')
+
+===== 2. build_support.py 关键（CFLAGS/桥接/编译命令）=====
+213 /home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/build_support.py
+126:        'COLLECT_GCC','COLLECT_LTO_WRAPPER','GCC_SPECS','CFLAGS','CPPFLAGS','CXXFLAGS','LDFLAGS','LIBS','CFLAGS_NODIST',
+127:        'LDFLAGS_NODIST','OPT','EXTRA_CFLAGS','MAKEFLAGS','MFLAGS','MAKELEVEL',
+134:    env.update(PATH='/usr/bin:/bin',CC='/usr/bin/gcc',CXX='/usr/bin/g++',AR='/usr/bin/ar',
+138:        LDFLAGS='-Wl,-rpath,'+str(prefix/'lib'),LC_ALL='C.UTF-8',LANG='C.UTF-8')
+204:        'origin':origin,'downloaded_this_attempt':downloaded,'configured_tls_mode':a.tls_mode,
+
+===== 3. profile_control.py（reset/dump 桥接接口）=====
+54 /home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_control.py
+"""Explicit GCC control for training/pilots only. Import alone changes nothing.
+Do not call reset/dump concurrently with active Python/native worker activity.
+No signal handler, daemon thread, atexit callback, .pth, or sitecustomize hook.
+"""
+from __future__ import annotations
+import ctypes, hashlib, os
+from pathlib import Path
+
+
+def file_sha(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as f:
+        for b in iter(lambda:f.read(2**20), b''):h.update(b)
+    return h.hexdigest()
+
+
+class ProfileControl:
+    def __init__(self, library, expected_sha):
+        self.library=Path(library).resolve()
+        if file_sha(self.library)!=expected_sha:raise RuntimeError('G1_LIBRARY_HASH_MISMATCH')
+        # Explicit library handle; no separately linked -lgcov shim DSO.
+        self.lib=ctypes.PyDLL(str(self.library))
+        self.lib._PyPGO_BridgeVersion.argtypes=[]
+        self.lib._PyPGO_BridgeVersion.restype=ctypes.c_char_p
+        if self.lib._PyPGO_BridgeVersion()!=b'cpy311-gcc-pgo-bridge-v1':raise RuntimeError('BRIDGE_VERSION')
+        for name in ('_PyPGO_Reset','_PyPGO_Dump'):
+            f=getattr(self.lib,name);f.argtypes=[];f.restype=None
+        self.owners={}
+        for name in ('_PyPGO_ResetOwner','_PyPGO_DumpOwner'):
+            f=getattr(self.lib,name);f.argtypes=[];f.restype=ctypes.c_char_p
+            v=f()
+            if not v or Path(os.fsdecode(v)).resolve()!=self.library:
+                raise RuntimeError('GCOV_RUNTIME_OWNER_IS_NOT_G1_LIBPYTHON: '+str(v))
+            self.owners[name]=os.fsdecode(v)
+        self.pid=os.getpid();self.window=None;self.dumped=False
+
+    def begin(self, directory, strip):
+        if os.getpid()!=self.pid:raise RuntimeError('RECREATE_CONTROL_AFTER_FORK')
+        if self.window is not None:raise RuntimeError('ONE_WINDOW_PER_CONTROL_INSTANCE')
+        d=Path(directory)
+        if not d.is_absolute() or '%' in str(d) or d.exists():raise RuntimeError('FRESH_ABSOLUTE_PROFILE_DIRECTORY_REQUIRED')
+        if int(strip)<0:raise RuntimeError('INVALID_GCOV_PREFIX_STRIP')
+        d.mkdir(parents=True,exist_ok=False)
+        os.environ['GCOV_PREFIX']=str(d)
+        os.environ['GCOV_PREFIX_STRIP']=str(int(strip))
+        self.window=d
+        self.lib._PyPGO_Reset()
+
+    def dump(self):
+        if os.getpid()!=self.pid or self.window is None:raise RuntimeError('PROFILE_NOT_ARMED_IN_THIS_PROCESS')
+        self.lib._PyPGO_Dump()
+        self.dumped=True
+        # No reset after dump: this prevents counting the shutdown path a second time.
+        return self.window
+
+===== 4. s8c stage8c.py / build_v1.py（反馈编译）关键 =====
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:1:"""Stage8C: authorize one reviewed G1+LTO capture; merge six roles; build final V1.
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:2:No generator rebuild/retraining, no business dependency install, no model or A/B.
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:11:from merge_profile import need,audit_candidate,merge_capture,ORDER
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:40:    for name in ('gcc','g++','make','gcc-ar','gcc-ranlib','ld','as','nm','readelf','objdump','gcov-tool','gcov-dump','taskset'):
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:44:        if name in ('gcov-tool','gcov-dump'):need('13.3.0' in txt.splitlines()[0],'GCOV_VERSION_CHANGED')
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:78:    need(not list(obj.rglob('*.gcda')),'G1_OBJECT_TREE_PROFILE_CONTAMINATION');no_running_generator(g)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:124:        run=b.Runner(out,b.clean_build_env(work/'install/V1'/out.name),resources['affinity'])
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:130:            merged,files=merge_capture(report,scan,out,run)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:132:                names=sorted(files)[start:start+64];_,text=run.run(f'merged-gcov-{start//64:02d}',['/usr/bin/gcov-dump','-l',*[str(merged/n) for n in names]],bind=False)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:133:                decoded=split_gcov_output(text,[str(merged/n) for n in names])
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:134:                for n in names:need(decoded[str(merged/n)]==files[n]['arcs'],'MERGED_NATIVE_DUMP_DIFFERS:'+n)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:135:            artifact=build_final(a,work,out,run,g,d,merged,files)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:139:            artifact.update(builder_version=VERSION,build_jobs=a.jobs,build_cpus=resources['affinity'],training_report=str(report),training_candidate_sha256=read(HERE/'review.json')['candidate_sha256'],merge_policy='api:1,engine:1,worker0:1,worker1:1,worker2:1,worker3:1; raw sum, not equal normalized shares',merged_seal_sha256=sha(out/'merged-seal.json'),authorization_sha256=sha(out/'PROFILE_USE_AUTHORIZATION.json'),capture_limitations=read(report/'result.json')['limitations'],warnings=warnings,role_profile_sources_retained=True,per_role_deployment_tested=False,production_adoption=False)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:140:            audit_candidate(report,read(HERE/'review.json'));need(not list(Path(g['build_dir']).rglob('*.gcda')),'G1_OBJECT_TREE_CONTAMINATED')
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py:149:        dump(out/'result.json',{'status':status,'action':a.action,'error':error,'warnings':warnings,'artifact':artifact,'model_or_performance_run':False,'business_dependency_install':False,'generator_rebuild':False})
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:9:from merge_profile import need
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:13:KEYS=('CC','CXX','AR','OPT','BASECFLAGS','CONFIGURE_CFLAGS','CONFIGURE_CFLAGS_NODIST',
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:14:      'CONFIGURE_LDFLAGS_NODIST','CONFIGURE_CPPFLAGS','CCSHARED','LINKFORSHARED',
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:28:    need(not re.search(r'^#?\s*(?:CFLAGS_NODIST|LDFLAGS_NODIST)\s*[:+?]?=',text,re.M),'EXISTING_NODIST_ASSIGNMENT')
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:29:    for key in ('CONFIGURE_CFLAGS_NODIST','CONFIGURE_LDFLAGS_NODIST'):
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:37:    return '# S8C_FINAL_USE: reviewed business profile + LTO; default training prohibited.\nCFLAGS_NODIST = '+USE+' '+DIAG+'\nLDFLAGS_NODIST = '+USE+' '+DIAG+' -v\n'+text
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:39:def install_only_makefile(original):
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:42:    start=text.find('\nsharedinstall: all\n');need(start>=0,'SHAREDINSTALL_TARGET_MISSING')
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:44:    region=text[start:end];needle='$(srcdir)/setup.py install \\'
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:46:    text=text[:start]+region.replace(needle,'$(srcdir)/setup.py install --skip-build \\')+text[end:]
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:62:    found={p.relative_to(obj).as_posix():sha(p) for p in obj.rglob('*.gcda')};want={k:v['sha256'] for k,v in files.items()}
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:86:    for k in ('SOABI','EXT_SUFFIX','Py_DEBUG','Py_ENABLE_SHARED','WITH_PYMALLOC','CC','PY_CFLAGS','PY_CFLAGS_NODIST','PY_LDFLAGS','PY_LDFLAGS_NODIST'):
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:92:    return {'status':'PASS','fields':rows,'normalizations':['installation rpath','internal include source path'],'not_equivalent_runtime_workloads':True}
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:110:def build_final(args,work,out,run,g1,d1,merged,files):
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:111:    base=work/'build/V1'/out.name;obj=base/'obj';prefix=work/'install/V1'/out.name;venv=work/'venvs/V1'/out.name
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:116:    dump(out/'build-plan.json',{'source':str(src),'source_policy':'same absolute original filenames, read-only contents verified','obj':str(obj),'prefix':str(prefix),'venv':str(venv),'group':'V1','lto':True,'generate_flags_source':g1['generate_flags'],'profile_use_flags':USE,'default_training_run':False,'training_bridge':False,'reuse_G1_objects':False,'merged_profiles':str(merged),'make_output':'target-synchronized; no changed optimizer','jobs':args.jobs,'UMD_context':'65536 during capture; no model in build'})
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:118:        config=['/bin/bash',str(src/'configure'),'--prefix='+str(prefix),'--enable-shared','--enable-optimizations','--with-lto','--with-ensurepip=install','CC=/usr/bin/gcc','CXX=/usr/bin/g++','AR=/usr/bin/gcc-ar','RANLIB=/usr/bin/gcc-ranlib','LDFLAGS=-Wl,-rpath,'+str(prefix/'lib')]
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:119:        run.run('configure-V1',config,obj);original=(obj/'Makefile').read_text();(out/'Makefile.pre-use').write_text(original)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:132:            target=obj/rel;need(inside(target,obj) and not target.exists(),'PROFILE_DESTINATION_NOT_FRESH');target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(merged/rel,target)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:133:        dump(out/'profile-placement.json',{'policy':'adjacent matching relative object, bare -fprofile-use','copies':check_profile_copies(obj,files)})
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:149:        products=product_inventory(obj);dump(out/'built-products.before-install.json',products)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:150:        installmk=install_only_makefile(patched);(out/'Makefile.install-only').write_text(installmk)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:151:        _,installlog=run.run('altinstall-V1',['/usr/bin/make','--output-sync=target','-f',str(out/'Makefile.install-only'),'-j',str(args.jobs),'-o','python','-o','python-config','altinstall'],obj)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:152:        cs,ls,_=compiler_records(installlog)
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py:153:        need(not cs and not ls and not re.search(r'STRICT_DEFAULT_BEGIN|Building with support for profile generation|gcov_bridge',installlog),'INSTALL_UNEXPECTED_REBUILD_OR_TRAINING')
+
+===== 5. step8a.sh / step8c.sh =====
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+HERE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PY=/opt/corex311/bin/python
+[[ -x "$PY" ]] || { echo 'BLOCKED: /opt/corex311/bin/python missing' >&2; exit 20; }
+for key in PYTHONHOME PYTHONPATH LD_PRELOAD LD_AUDIT; do
+ [[ -z "${!key:-}" ]] || { echo "BLOCKED: $key is set; remove it for this command only. Keep CoreX LD_LIBRARY_PATH." >&2; exit 20; }
+done
+"$PY" -I -S -c 'import sys; assert sys.implementation.name == "cpython" and sys.version_info[:3] == (3,11,6)'
+exec "$PY" -I -B "$HERE/stage8a.py" "$@"
+--- step8c ---
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PY=/opt/corex311/bin/python
+[[ -x "$PY" ]] || { echo 'BLOCKED: missing /opt/corex311/bin/python' >&2; exit 2; }
+for name in PYTHONPATH PYTHONHOME LD_PRELOAD LD_AUDIT; do
+    [[ -z "${!name-}" ]] || { echo "BLOCKED: $name is set; remove for this command only. Keep CoreX LD_LIBRARY_PATH." >&2; exit 2; }
+done
+exec "$PY" -I -B "$ROOT/stage8c.py" "$@"
+
+===== 6. 找 gcov_bridge.c 源 =====
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/gcov_bridge.c
+/home/g30061491/cpy311_vllm_pgo_s3a_v1/gcov_bridge.c
+
+===== 7. 主目录 README/SOURCES =====
+# Stage 8A：G1，面向业务 PGO＋LTO 的采集解释器
+
+本轮读取并核验成功Stage7D `20261020T021802Z_2256f615`，建立唯一一个新采集工具G1，不修改已通过D0/D1/V0/G0和历史数据。不是最终V1，也不评价性能。
+
+## 边界
+
+- 固定CPython3.11.6、系统GCC/G++13.3.0、共享libpython，与D1相同LTO策略：`-flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none`。使用GNU gcc-ar/gcc-ranlib；lto1按`-print-prog-name`查询。
+- 插桩编译和链接均使用`-fprofile-generate -fprofile-update=atomic`。G1只用于采集，不参加性能排名。
+- 原非插桩控制桥接显式编成no-LTO对象，链接进G1 libpython；CPython C/Python源代码不修改。无.pth/sitecustomize/后台采集线程/信号落盘hook。
+- 不重新训练默认PGO。新对象目录的all改为build_all且生成标志持久化，防止安装触发默认任务或use构建。最终V1必须恢复干净构建配置并移除桥接。
+- 只对新G1-app离线安装已有171个锁定wheel（验证SHA256；不重走wheel内部RECORD审计），不修改原参考/D0/D1/V0/G0依赖。
+- 构建、安装、CPU导入、哨兵测试的数据隔离，禁止用于业务Profile。
+- 不跑模型，不查询GPU管理工具，不采perf/uprobe，不修改LiteHost/H。torch等导入只请求CPU且隐藏GPU，但可能探测运行库，非绝对驱动隔离。
+
+## 为什么需要G1
+
+D1是默认PGO的最终优化产物，没有业务计数插桩；G0是在无LTO条件下生成，不能未经验证直接复用其Profile到最终LTO方案。G1是新的必要生成阶段，不是重编旧产物或搜索新参数。
+
+后续实验场景固定D1+UMD_MAXCOMMANDBUFFERSIZE=65536；只是实验选择，不认证全部等待已去除或生产正确性。计划400请求、warm16、train seed41；验证保留seed42。六角色分别保存；全业务V1首先对D1，同角色Profile研究和不同解释器部署可行性保留，未证明的权重或角色版本不提前构建。
+
+UMD变量在本阶段编译/CPU子进程内移除，不改父shell。因为这里没有业务执行，不需要让CPU自测继承设备参数；真正业务训练阶段再在六角色中显式设置并验证。
+
+## 执行
+
+```bash
+cd /home/g30061491
+tar -xzf cpy311_vllm_pgo_s8a_v1_g1_lto.tar.gz
+(cd cpy311_vllm_pgo_s8a_v1_g1_lto && sha256sum -c SHA256SUMS)
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8a_v1_g1_lto/selftest_stage8a.sh
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8a_v1_g1_lto/step8a.sh check \
+  --work /home/g30061491/cpy311_vllm_pgo
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8a_v1_g1_lto/step8a.sh build \
+  --work /home/g30061491/cpy311_vllm_pgo \
+  --jobs 160 --build-cpus 0-319 --tls-mode insecure
+```
+
+控制解释器固定`/opt/corex311/bin/python -I -B`，入口显式加入受校验工具目录；保持CoreX LD_LIBRARY_PATH。不要用裸python/pip或把3.12 site-packages恢复到PYTHONPATH。check/build入口遇到非空PYTHONHOME/LD_PRELOAD/LD_AUDIT同样会阻塞，不自行清空CoreX动态库搜索路径。
+
+check不构建完整CPython，但会用目标GCC编译一个小LTO动态库及控制桥接，执行exec/spawn/fork六种正负落盘测试。没有模型/默认PGO训练/业务数据合并。自测同样包含真实小C编译和子进程，不仅是mock。
+
+build完成生成解释器、安装、新G1业务venv与CPU检查，并在实际G1中重复显式reset/dump验证。需要至少40GiB可用空间。make默认auto按允许物理核，可显式160。LTO分区保持none，某些链接阶段不占满所有核不是错误。不要与任何正式性能测试/其他本项目工具并行执行。
+
+源码优先复用已校验缓存；缺失时才从固定URL下载并匹配预置SHA256。insecure仅该下载命令忽略证书（含HTTPS代理），不忽略网络/HTTP错误，不改全局TLS。没有依赖下载，不自动apt安装。
+
+## 验收
+
+- 源Stage7D manifest与成功的8run状态、原60个保护路径核对；D1构建/runtime与成功报告一致，源码SHA/lock/171包固定。
+- 新生成Makefile与已接受D1的17个选定非Profile编译选项一致（路径、use/generate、诊断与控制桥接是已声明不同）。不称完全二进制等价。
+- 实际8个核心.o的`.gnu.lto_.opts`含LTO和atomic生成参数；主libpython的真实lto1命令必须出现。使用target级make输出同步，规避旧的并行日志解析问题。
+- 插桩libpython导出原bridge-v1和gcov master；安装前后libpython相同，源C/H/Python文件无既有内容变化，obj内无.gcda。
+- 标准库与D1相比无受检模块丢失；G1-app171包、CPU数值、插件、导入和spawn匹配，受检载荷与参考锁一致。
+- 正确性哨兵：1007预热→reset→23正式→dump→11额外→再次dump→os._exit。exec/spawn/fork阳性必须只存23，三份阴性必须没有目标gcda；24个真实CPython核心文件均须正计数。
+- 这只证明CPU受控窗口，不能认证真实vLLM的线程静止、模型输出或业务Profile代表性。
+
+通过状态：check=`READY_G1_LTO_GENERATOR_BUILD`；build=`PASS_G1_LTO_PROFILE_PILOT_WITH_LIMITATIONS`。
+
+## 产物
+-- s8c README --
+# Stage 8C：六角色原生合并与最终 V1（业务 PGO＋LTO）构建
+
+## 目的与边界
+只接受已审阅报告 `20261020T082859Z_8ac8a9f7` 的 G1/LTO/UMD=65536、400请求数据。
+生成一个全业务最终 V1：六角色原始计数各权重1，不归一化、不调权。原始分角色数据保留，后续仍可研究角色编译和解释器部署。本包不构建E1/W1，不验证混合解释器启动机制。
+
+不会重建 D0/D1/V0/G0/G1；不会运行模型、GPU探针、perf/uprobe、默认PGO训练或业务重新采集；不会下载、安装171业务依赖或覆盖原环境。
+会新编译V1，向新的V1前缀安装标准库/ensurepip基本工具，并编译一个很小的C API验证扩展。目标V1不是G1热切换或符号链接替换。
+
+## 执行
+```bash
+cd /home/g30061491
+tar -xzf cpy311_vllm_pgo_s8c_v1_v1_lto_build.tar.gz
+(cd cpy311_vllm_pgo_s8c_v1_v1_lto_build && sha256sum -c SHA256SUMS)
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8c_v1_v1_lto_build/selftest_stage8c.sh
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8c_v1_v1_lto_build/step8c.sh check \
+  --work /home/g30061491/cpy311_vllm_pgo
+
+env -u PYTHONPATH bash ./cpy311_vllm_pgo_s8c_v1_v1_lto_build/step8c.sh build \
+  --work /home/g30061491/cpy311_vllm_pgo \
+  --jobs 160 --build-cpus 0-319 --authorize-profile-use
+```
+自测预期59项全部通过。使用参考 `/opt/corex311/bin/python`，保留 `-I` 并显式加入工具目录。不使用默认3.12。保留CoreX `LD_LIBRARY_PATH`；入口拒绝非空PYTHONHOME/LD_PRELOAD/LD_AUDIT，不自动全局修改环境。
+
+check成功：`READY_V1_PGO_LTO_PROFILE_USE_BUILD`。
+完整build成功：`PASS_V1_PGO_LTO_STDLIB_WITH_LIMITATIONS`。
+check只读现有数据、源码和产物，执行工具版本/参考身份检查；不会原生合并或编译。本地自测则会编译临时的小型LTO C程序并完成六份合并/异目录使用/去插桩/缺数据失败对照。
+
+## 输入与新目录
+保留原Stage8B、原Stage8A报告、G1的原source/obj、D1构建报告和缓存的固定CPython3.11.6源码归档。
+需要系统GCC/G++、gcov-tool、gcov-dump 13.3.0以及配套GNU工具。lto1通过 `-print-prog-name=lto1` 查找；检查其文件SHA与G1记录一致。
+工作文件系统至少20GiB可用。构建按既有独占假设使用160任务；LTO `partition=none` 不变，因此链接阶段不占满所有核正常。不要与性能计时并行构建。
+
+新建：
+```
+build/V1/<新编号>/obj/
+install/V1/<新编号>/
+venvs/V1/<新编号>/          # --without-pip的空业务验证venv
+stage8c/<新编号>/
+
+### exit: 0
