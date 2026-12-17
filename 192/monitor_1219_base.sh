@@ -13,7 +13,8 @@ snap() {
   local ts cur step base
   ts=$(date '+%F %T')
   step=$(grep -E '^\[.*\] ---- \[|全部结束|done\] rc=' "$RUNLOG" 2>/dev/null | tail -1 | tr -d '\n')
-  base=$(ls -dt "$D"/vllmBench-final/1219-final-* 2>/dev/null | head -1)
+  base=$(grep -oE 'OUT=[^ ]*' "$RUNLOG" 2>/dev/null | tail -1 | cut -d= -f2)
+  [ -n "$base" ] || base=$(ls -dt "$D"/vllmBench-final/1219-final-* 2>/dev/null | head -1)
   local dirs="-" size="-"
   if [ -n "$base" ]; then
     dirs=$(ls -d "$base"/bs8_* 2>/dev/null | wc -l | tr -d ' ')
@@ -29,7 +30,7 @@ snap() {
   dfh=$(df --output=avail -BG /home 2>/dev/null | tail -1 | tr -dc '0-9')
   load=$(awk '{print $1}' /proc/loadavg)
   local cur_trace
-  cur_trace=$(grep -oE '[0-9]+/9' <(echo "$step") | tail -1)
+  cur_trace=$(grep -oE '[0-9]+/[0-9]+' <(echo "$step") | tail -1)
   printf '%s | alive=%s | %s | case=%s | cases_done=%s | size=%s | /home_free=%sG | load=%s | mem=%s | gpu=%s | %s\n' \
     "$ts" "$alive" "${cur_trace:-?}" "$(basename "${base:-none}")" "$dirs" "$size" "${dfh:-?}" "$load" "$mem" "${gpu:-?}" "$step" >> "$LOG"
 }
