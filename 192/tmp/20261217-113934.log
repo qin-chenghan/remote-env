@@ -1,0 +1,41 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:39:34Z
+### 只读：等 V1 构建完成
+
+===== 1. 等待（最多 480s）=====
+done_flag=1 (03:39:34)
+
+===== 2. V1 构建日志尾 =====
+[2026-12-17 11:34:26] make build_all -j64 ...
+[2026-12-17 11:36:21] make altinstall ...
+[2026-12-17 11:36:30] verify...
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -I/pgo/Python-3.11.6/Include/internal
+no _PyPGO_ (good)
+[2026-12-17 11:36:30] V1 DONE
+
+===== 3. 产物 =====
+-rwxr-xr-x. 1 root root 18456 Dec 17 11:36 /opt/cpython-vllm/V1/bin/python3.11
+-rwxr-xr-x. 1 root root 24545280 Dec 17 11:36 /opt/cpython-vllm/V1/lib/libpython3.11.so.1.0
+Python 3.11.6
+
+===== 4. make/install 日志尾 =====
+changing mode of build/scripts-3.11/2to3 from 644 to 755
+renaming build/scripts-3.11/pydoc3 to build/scripts-3.11/pydoc3.11
+renaming build/scripts-3.11/idle3 to build/scripts-3.11/idle3.11
+renaming build/scripts-3.11/2to3 to build/scripts-3.11/2to3-3.11
+---
+  WARNING: The script pip3.11 is installed in '/opt/cpython-vllm/V1/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed pip-23.2.1 setuptools-65.5.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+===== 5. 错误 grep =====
+242353:missed:   not inlinable: make_funcptrtype_dict/277 -> _PyDict_GetItemIdWithError/404, function body not available
+242357:missed:   not inlinable: make_funcptrtype_dict/277 -> _PyDict_GetItemIdWithError/404, function body not available
+242623:missed:   not inlinable: _get_arg/319 -> PyDict_GetItemWithError/389, function body not available
+
+===== 6. 进程 =====
+60166 bash -lc pgrep -af 'make|gcc|pgo_v1' | head -4
+
+### exit: 0
