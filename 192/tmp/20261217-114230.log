@@ -1,0 +1,22 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:42:30Z
+### 写入：建最终 PGO venv /opt/corex311-cpython-vllm + r14 dry-run
+
+===== 1. V1 解释器确认 =====
+Python 3.11.6
+ility=hidden -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -I/pgo/Python-3.11.6/Include/internal
+
+===== 2. 建 opt venv（/opt/corex311-cpython-vllm，复用 /opt/corex311 的 site-packages）=====
+venv-created
+/opt/corex311-cpython-vllm 3.11.6
+vllm 0.23.0 torch 2.10.0
+
+===== 3. r14 dry-run（指向 opt venv site-packages）=====
++ /opt/corex311-cpython-vllm/bin/python /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/scripts/apply_patch.py --root /opt/corex311-cpython-vllm/lib/python3.11/site-packages --check /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/container/patches/0001-host-paths.patch /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/container/patches/0002-ilu-metadata.patch /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/container/patches/0003-compact-greedy.patch
+would apply 0001-host-paths.patch
+would apply 0002-ilu-metadata.patch
+would apply 0003-compact-greedy.patch
+dry run: baseline and patches PASS; nothing changed
+dry-run rc=0
+
+### exit: 0
