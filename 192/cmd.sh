@@ -31,13 +31,17 @@ TBD=$D/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/tr
 
   echo
   echo "===== 3. ixsys 提取（只读 sqlite） ====="
-  /usr/bin/time -v python3 "$AN/extract_case.py" --ixsys "$IX" --out "$AN/192_ixsys_base_128_128.json" 2>&1 | grep -E "wrote|Elapsed|Maximum resident" || true
+  t0=$(date +%s)
+  python3 "$AN/extract_case.py" --ixsys "$IX" --out "$AN/192_ixsys_base_128_128.json" 2>&1
+  echo "[ixsys extract] elapsed=$(( $(date +%s) - t0 ))s"
   ls -l "$AN/192_ixsys_base_128_128.json" 2>&1
   cat "$AN/192_ixsys_base_128_128.json" 2>/dev/null
 
   echo
   echo "===== 4. torch 提取（解压读 rank trace，约几分钟） ====="
-  /usr/bin/time -v python3 "$AN/extract_case.py" --torch "$TBD" --out "$AN/192_torch_base_128_128.json" 2>&1 | grep -E "wrote|Elapsed|Maximum resident" || true
+  t0=$(date +%s)
+  python3 "$AN/extract_case.py" --torch "$TBD" --out "$AN/192_torch_base_128_128.json" 2>&1
+  echo "[torch extract] elapsed=$(( $(date +%s) - t0 ))s"
   ls -l "$AN/192_torch_base_128_128.json" 2>&1
   cat "$AN/192_torch_base_128_128.json" 2>/dev/null
 
