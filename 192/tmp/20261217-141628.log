@@ -1,0 +1,169 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T06:16:28Z
+### 只读：导出 192 opt 9case
+
+===== 1. config.txt =====
+test_id=1217-opt_20261217_121022
+started=2026-12-17T12:10:22+08:00
+prefix=/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=64-127
+model_path=/home/models/Qwen3-32B-W8A8
+gpus=0,1,2,3 tp=4
+prompts=100 concurrency=8 warmups=16
+host_measure=lite
+umd_buffer_number=256 umd_buffer_size=16384
+host_path=on host_measure=lite mimalloc=on
+host_opt=on inputs=on arena=on bookkeeping=on positions=on metadata=on diagnostics=0 arena_max_reqs=2048
+fastpath=slot_native
+plugins=v1:1 v2:1 qkkv:1 linear_ar:0 greedy_max:0
+plugin_path=/home/qch/plugins/prefill_fuse:/home/qch/plugins/qkkv
+hugetext_root=/home/qch/plugins/hugetext/runtime libs=libpython3.11,libtorch_cpu,libtorch_python,_multiarray_umath
+torch_extensions=/home/qch/plugins/ext_build
+compilation_config={"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
+
+===== 2. summary.csv =====
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+1217-opt_20261217_121022,bs8_in1024_out1024,100,318.74659979699936,0.3137288368368075,321.2583289208909,642.5166578417818,819.4074469804764,800.3525179956341,2001.5250113338698,23.29130746104511,23.39872557087147,23.874975835754068,23.2913075889738,22.178244005772285,22.667658391437726
+1217-opt_20261217_121022,bs8_in1024_out128,100,60.93698712300102,1.6410394527407546,210.0530499508166,1890.4774495573492,815.9578736608091,799.9348165030824,1997.5995891699858,31.07038277833618,31.512158783404782,35.36215534120569,31.07038378093564,21.86243500909768,268.16909680812387
+1217-opt_20261217_121022,bs8_in1024_out2048,100,623.5159225309908,0.16038082811755247,328.45993598474746,492.6899039771212,819.8172571485338,800.5596579969279,1998.2710441383824,23.121105503634773,23.199516224476287,23.442290959761806,23.121105562574215,22.57105800526915,23.414297100389376
+1217-opt_20261217_121022,bs8_in128_out1024,100,288.9294177240081,0.34610529030838344,354.41181727578464,398.7132944352577,248.39837741921656,301.1925969985896,310.41669392507174,21.53465609571807,21.54012853861075,21.755079596804485,21.534656196968815,21.511869505047798,21.942161604965804
+1217-opt_20261217_121022,bs8_in128_out128,100,38.742168922006385,2.581166795315836,330.389349800427,660.778699600854,248.2383486306935,301.159277507395,314.5076025178423,21.594356289366026,21.26440551571042,22.972004006215275,21.594357192119872,21.260442495986354,21.89517211401835
+1217-opt_20261217_121022,bs8_in128_out2048,100,584.1114216520073,0.17120021333802377,350.6180369162727,372.53166422353974,248.31335396083887,301.051535498118,310.76564302362385,21.884522685031364,21.92111662554891,22.02677402089455,21.884522742681682,21.872830504435115,22.716961700643882
+1217-opt_20261217_121022,bs8_in2048_out1024,100,355.3795971889922,0.2813892547320876,288.1425968456577,864.427790536973,1663.4776227206748,1780.7608074945165,4012.7440295637643,25.287188175758388,25.41313543841353,26.447838535813293,25.28718831506319,23.09821300150361,23.984192803472975
+1217-opt_20261217_121022,bs8_in2048_out128,100,86.67072979800287,1.1537920614383044,147.68538386410296,2510.65152568975,1654.9328587998752,1773.2458899990888,3998.590356296773,40.57900231991349,38.142028889688945,49.39505095416487,40.57900539574494,22.754908502975013,505.10379832398036
+1217-opt_20261217_121022,bs8_in2048_out2048,100,681.911338994003,0.14664663026065247,300.33229877381626,600.6645975476325,1667.9571792802017,1786.7297025004518,4004.1915226871793,24.95763473234017,24.933824653151444,25.621804205821352,24.957634793014407,23.907366005005315,24.85157220129622
+
+===== 3. host_summary/report.txt =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in1024_out1024  run_id=0302c9a4e91e4cb7aa33729d66e8b52e
+  rank0 pid=63703 formal=13342 warmup_excluded=2058 T_total=314.361571s S_total=302.103579s H_total=12.257992s G_total=4.375015s H+G=16.633007s
+  rank1 pid=63704 formal=13342 warmup_excluded=2058 T_total=315.189898s S_total=304.040548s H_total=11.149351s G_total=3.546679s H+G=14.696029s
+  rank2 pid=63705 formal=13342 warmup_excluded=2058 T_total=315.158413s S_total=304.090368s H_total=11.068046s G_total=3.578126s H+G=14.646172s
+  rank3 pid=63706 formal=13342 warmup_excluded=2058 T_total=315.231753s S_total=304.202707s H_total=11.029046s G_total=3.504870s H+G=14.533915s
+  all_formal       four_rank_mean_total_H_s=11.376109
+  graph_formal     four_rank_mean_total_H_s=11.375848
+  no_graph_formal  four_rank_mean_total_H_s=0.000261
+FINAL [bs8_in1024_out1024]: four_rank_mean_total_H_s = 11.376109 s G_total=3.751172s H+G=15.127281s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out128  run_id=38a804ab5cc84aa2a54104c35b9e609b
+  rank0 pid=63703 formal=1694 warmup_excluded=266 T_total=60.334676s S_total=57.396375s H_total=2.938301s G_total=0.593173s H+G=3.531474s
+  rank1 pid=63704 formal=1694 warmup_excluded=266 T_total=60.438951s S_total=57.616157s H_total=2.822794s G_total=0.488935s H+G=3.311728s
+  rank2 pid=63705 formal=1694 warmup_excluded=266 T_total=60.438838s S_total=57.650284s H_total=2.788554s G_total=0.488948s H+G=3.277502s
+  rank3 pid=63706 formal=1694 warmup_excluded=266 T_total=60.448079s S_total=57.688584s H_total=2.759495s G_total=0.479706s H+G=3.239201s
+  all_formal       four_rank_mean_total_H_s=2.827286
+  graph_formal     four_rank_mean_total_H_s=2.827035
+  no_graph_formal  four_rank_mean_total_H_s=0.000250
+FINAL [bs8_in1024_out128]: four_rank_mean_total_H_s = 2.827286 s G_total=0.512691s H+G=3.339977s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out2048  run_id=fb16485a3f3547d1829c61a510d51fe1
+  rank0 pid=63703 formal=26654 warmup_excluded=4106 T_total=614.798392s S_total=591.821198s H_total=22.977194s G_total=8.709143s H+G=31.686337s
+  rank1 pid=63704 formal=26654 warmup_excluded=4106 T_total=616.433164s S_total=595.739716s H_total=20.693448s G_total=7.074331s H+G=27.767779s
+  rank2 pid=63705 formal=26654 warmup_excluded=4106 T_total=616.374337s S_total=595.738388s H_total=20.635949s G_total=7.133151s H+G=27.769100s
+  rank3 pid=63706 formal=26654 warmup_excluded=4106 T_total=616.524563s S_total=596.000334s H_total=20.524229s G_total=6.982952s H+G=27.507181s
+  all_formal       four_rank_mean_total_H_s=21.207705
+  graph_formal     four_rank_mean_total_H_s=21.207418
+  no_graph_formal  four_rank_mean_total_H_s=0.000287
+FINAL [bs8_in1024_out2048]: four_rank_mean_total_H_s = 21.207705 s G_total=7.474894s H+G=28.682599s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out1024  run_id=202ceb7944aa448987761abae3d41432
+  rank0 pid=63703 formal=13340 warmup_excluded=2054 T_total=284.575890s S_total=273.377257s H_total=11.198634s G_total=4.347024s H+G=15.545657s
+  rank1 pid=63704 formal=13340 warmup_excluded=2054 T_total=285.390097s S_total=275.268169s H_total=10.121927s G_total=3.532827s H+G=13.654754s
+  rank2 pid=63705 formal=13340 warmup_excluded=2054 T_total=285.401449s S_total=275.400868s H_total=10.000581s G_total=3.521464s H+G=13.522045s
+  rank3 pid=63706 formal=13340 warmup_excluded=2054 T_total=285.448517s S_total=275.417987s H_total=10.030529s G_total=3.474384s H+G=13.504913s
+  all_formal       four_rank_mean_total_H_s=10.337918
+  graph_formal     four_rank_mean_total_H_s=10.337680
+  no_graph_formal  four_rank_mean_total_H_s=0.000238
+FINAL [bs8_in128_out1024]: four_rank_mean_total_H_s = 10.337918 s G_total=3.718925s H+G=14.056842s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out128  run_id=e3144c47b4434df9822c562518671077
+  rank0 pid=63703 formal=1692 warmup_excluded=262 T_total=38.163091s S_total=36.219464s H_total=1.943626s G_total=0.572390s H+G=2.516016s
+  rank1 pid=63704 formal=1692 warmup_excluded=262 T_total=38.257362s S_total=36.379952s H_total=1.877409s G_total=0.478129s H+G=2.355539s
+  rank2 pid=63705 formal=1692 warmup_excluded=262 T_total=38.265991s S_total=36.458511s H_total=1.807480s G_total=0.469531s H+G=2.277011s
+  rank3 pid=63706 formal=1692 warmup_excluded=262 T_total=38.271717s S_total=36.468103s H_total=1.803614s G_total=0.463728s H+G=2.267343s
+  all_formal       four_rank_mean_total_H_s=1.858032
+  graph_formal     four_rank_mean_total_H_s=1.857802
+  no_graph_formal  four_rank_mean_total_H_s=0.000230
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 1.858032 s G_total=0.495945s H+G=2.353977s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out2048  run_id=7af5516a6d174e8c985d20782843a84e
+  rank0 pid=63703 formal=26652 warmup_excluded=4102 T_total=575.456064s S_total=553.536499s H_total=21.919565s G_total=8.648744s H+G=30.568309s
+  rank1 pid=63704 formal=26652 warmup_excluded=4102 T_total=577.106418s S_total=557.619334s H_total=19.487084s G_total=6.998360s H+G=26.485444s
+  rank2 pid=63705 formal=26652 warmup_excluded=4102 T_total=577.035678s S_total=557.583961s H_total=19.451717s G_total=7.069167s H+G=26.520884s
+  rank3 pid=63706 formal=26652 warmup_excluded=4102 T_total=577.227441s S_total=557.810613s H_total=19.416828s G_total=6.877349s H+G=26.294177s
+  all_formal       four_rank_mean_total_H_s=20.068798
+  graph_formal     four_rank_mean_total_H_s=20.068543
+  no_graph_formal  four_rank_mean_total_H_s=0.000256
+FINAL [bs8_in128_out2048]: four_rank_mean_total_H_s = 20.068798 s G_total=7.398405s H+G=27.467203s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out1024  run_id=1273ee8a25e34b338e24191e954828b4
+  rank0 pid=63703 formal=13355 warmup_excluded=2062 T_total=350.906081s S_total=337.944537s H_total=12.961544s G_total=4.461694s H+G=17.423238s
+  rank1 pid=63704 formal=13355 warmup_excluded=2062 T_total=351.759576s S_total=339.990912s H_total=11.768664s G_total=3.608145s H+G=15.376809s
+  rank2 pid=63705 formal=13355 warmup_excluded=2062 T_total=351.750588s S_total=340.006456s H_total=11.744132s G_total=3.617158s H+G=15.361291s
+  rank3 pid=63706 formal=13355 warmup_excluded=2062 T_total=351.830311s S_total=340.151750s H_total=11.678561s G_total=3.537450s H+G=15.216011s
+  all_formal       four_rank_mean_total_H_s=12.038225
+  graph_formal     four_rank_mean_total_H_s=12.037936
+  no_graph_formal  four_rank_mean_total_H_s=0.000290
+FINAL [bs8_in2048_out1024]: four_rank_mean_total_H_s = 12.038225 s G_total=3.806112s H+G=15.844337s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out128  run_id=7088642fd6fd4af492e1d41b7a4f0987
+  rank0 pid=63703 formal=1707 warmup_excluded=270 T_total=86.058498s S_total=82.590896s H_total=3.467602s G_total=0.601090s H+G=4.068692s
+  rank1 pid=63704 formal=1707 warmup_excluded=270 T_total=86.161934s S_total=82.793030s H_total=3.368904s G_total=0.497721s H+G=3.866625s
+  rank2 pid=63705 formal=1707 warmup_excluded=270 T_total=86.163589s S_total=82.814207s H_total=3.349381s G_total=0.496017s H+G=3.845399s
+  rank3 pid=63706 formal=1707 warmup_excluded=270 T_total=86.168379s S_total=82.848775s H_total=3.319603s G_total=0.491223s H+G=3.810827s
+  all_formal       four_rank_mean_total_H_s=3.376373
+  graph_formal     four_rank_mean_total_H_s=3.376091
+  no_graph_formal  four_rank_mean_total_H_s=0.000282
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 3.376373 s G_total=0.521513s H+G=3.897886s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=c941e4b4d9af44429f895611df7e53bc
+  rank0 pid=63703 formal=26667 warmup_excluded=4110 T_total=673.138216s S_total=649.408561s H_total=23.729656s G_total=8.761505s H+G=32.491161s
+  rank1 pid=63704 formal=26667 warmup_excluded=4110 T_total=674.666147s S_total=653.208009s H_total=21.458138s G_total=7.233533s H+G=28.691671s
+  rank2 pid=63705 formal=26667 warmup_excluded=4110 T_total=674.603021s S_total=652.958268s H_total=21.644753s G_total=7.296655s H+G=28.941408s
+  rank3 pid=63706 formal=26667 warmup_excluded=4110 T_total=674.805693s S_total=653.402009s H_total=21.403684s G_total=7.093996s H+G=28.497680s
+  all_formal       four_rank_mean_total_H_s=22.059058
+  graph_formal     four_rank_mean_total_H_s=22.058719
+  no_graph_formal  four_rank_mean_total_H_s=0.000339
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 22.059058 s G_total=7.596422s H+G=29.655480s (all_formal, no warmup, gap sync NOT subtracted)
+
+
+===== 4. 9 个 case json 摘要 =====
+-- bs8_in1024_out1024.json --
+{"date": "20261217-124037", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 318.74659979699936, "completed": 100, "failed": 0, "total_input_tokens": 102400, "total_output_tokens": 102400, "request_throughput": 0.3137288368368075, "request_goodput": null, "output_throughput": 321.2583289208909, "total_token_throughput": 642.5166578417818, "max_output_tokens_per_s": 368.0, "max_concurrent_requests": 15, "rtfx": 0.0, "mean_ttft_ms": 819.4074469804764, "median_ttft_ms": 800.3525179956341, "std_ttft_ms": 378.89967905396304, "p99_ttft_ms": 2001.5250113338698, "mean_tpot_ms": 23.29130746104511, "median_tpot_ms": 23.39872557087147, "std_tpot_ms": 0.5614631659058014, "p99_tpot_ms": 23.874975835754068, "mean_itl_ms": 23.2913075889738, "median_itl_ms": 22.178244005772285, "std_itl_ms": 18.059521775438892, "p99_itl_ms": 22.667658391437726}-- bs8_in1024_out128.json --
+{"date": "20261217-123319", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 60.93698712300102, "completed": 100, "failed": 0, "total_input_tokens": 102400, "total_output_tokens": 12800, "request_throughput": 1.6410394527407546, "request_goodput": null, "output_throughput": 210.0530499508166, "total_token_throughput": 1890.4774495573492, "max_output_tokens_per_s": 368.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 815.9578736608091, "median_ttft_ms": 799.9348165030824, "std_ttft_ms": 377.28011242545654, "p99_ttft_ms": 1997.5995891699858, "mean_tpot_ms": 31.07038277833618, "median_tpot_ms": 31.512158783404782, "std_tpot_ms": 2.940413067487902, "p99_tpot_ms": 35.36215534120569, "mean_itl_ms": 31.07038378093564, "median_itl_ms": 21.86243500909768, "std_itl_ms": 50.29685549079908, "p99_itl_ms": 268.16909680812387}-- bs8_in1024_out2048.json --
+{"date": "20261217-125348", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 623.5159225309908, "completed": 100, "failed": 0, "total_input_tokens": 102400, "total_output_tokens": 204800, "request_throughput": 0.16038082811755247, "request_goodput": null, "output_throughput": 328.45993598474746, "total_token_throughput": 492.6899039771212, "max_output_tokens_per_s": 368.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 819.8172571485338, "median_ttft_ms": 800.5596579969279, "std_ttft_ms": 377.78589819963867, "p99_ttft_ms": 1998.2710441383824, "mean_tpot_ms": 23.121105503634773, "median_tpot_ms": 23.199516224476287, "std_tpot_ms": 0.41760461059671566, "p99_tpot_ms": 23.442290959761806, "mean_itl_ms": 23.121105562574215, "median_itl_ms": 22.57105800526915, "std_itl_ms": 12.758323427807479, "p99_itl_ms": 23.414297100389376}-- bs8_in128_out1024.json --
+{"date": "20261217-121832", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 288.9294177240081, "completed": 100, "failed": 0, "total_input_tokens": 12800, "total_output_tokens": 102400, "request_throughput": 0.34610529030838344, "request_goodput": null, "output_throughput": 354.41181727578464, "total_token_throughput": 398.7132944352577, "max_output_tokens_per_s": 382.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 248.39837741921656, "median_ttft_ms": 301.1925969985896, "std_ttft_ms": 87.59487386142375, "p99_ttft_ms": 310.41669392507174, "mean_tpot_ms": 21.53465609571807, "median_tpot_ms": 21.54012853861075, "std_tpot_ms": 0.27008324277305806, "p99_tpot_ms": 21.755079596804485, "mean_itl_ms": 21.534656196968815, "median_itl_ms": 21.511869505047798, "std_itl_ms": 2.8385918730151785, "p99_itl_ms": 21.942161604965804}-- bs8_in128_out128.json --
+{"date": "20261217-121149", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 38.742168922006385, "completed": 100, "failed": 0, "total_input_tokens": 12800, "total_output_tokens": 12800, "request_throughput": 2.581166795315836, "request_goodput": null, "output_throughput": 330.389349800427, "total_token_throughput": 660.778699600854, "max_output_tokens_per_s": 376.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 248.2383486306935, "median_ttft_ms": 301.159277507395, "std_ttft_ms": 87.98856836862073, "p99_ttft_ms": 314.5076025178423, "mean_tpot_ms": 21.594356289366026, "median_tpot_ms": 21.26440551571042, "std_tpot_ms": 0.7254842405350216, "p99_tpot_ms": 22.972004006215275, "mean_itl_ms": 21.594357192119872, "median_itl_ms": 21.260442495986354, "std_itl_ms": 7.990404737594627, "p99_itl_ms": 21.89517211401835}-- bs8_in128_out2048.json --
+{"date": "20261217-123057", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 584.1114216520073, "completed": 100, "failed": 0, "total_input_tokens": 12800, "total_output_tokens": 204800, "request_throughput": 0.17120021333802377, "request_goodput": null, "output_throughput": 350.6180369162727, "total_token_throughput": 372.53166422353974, "max_output_tokens_per_s": 376.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 248.31335396083887, "median_ttft_ms": 301.051535498118, "std_ttft_ms": 87.00633764648227, "p99_ttft_ms": 310.76564302362385, "mean_tpot_ms": 21.884522685031364, "median_tpot_ms": 21.92111662554891, "std_tpot_ms": 0.29047821193680573, "p99_tpot_ms": 22.02677402089455, "mean_itl_ms": 21.884522742681682, "median_itl_ms": 21.872830504435115, "std_itl_ms": 2.0567481495298936, "p99_itl_ms": 22.716961700643882}-- bs8_in2048_out1024.json --
+{"date": "20261217-130442", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 355.3795971889922, "completed": 100, "failed": 0, "total_input_tokens": 204800, "total_output_tokens": 102400, "request_throughput": 0.2813892547320876, "request_goodput": null, "output_throughput": 288.1425968456577, "total_token_throughput": 864.427790536973, "max_output_tokens_per_s": 352.0, "max_concurrent_requests": 12, "rtfx": 0.0, "mean_ttft_ms": 1663.4776227206748, "median_ttft_ms": 1780.7608074945165, "std_ttft_ms": 656.3469096692587, "p99_ttft_ms": 4012.7440295637643, "mean_tpot_ms": 25.287188175758388, "median_tpot_ms": 25.41313543841353, "std_tpot_ms": 0.8470371169457604, "p99_tpot_ms": 26.447838535813293, "mean_itl_ms": 25.28718831506319, "median_itl_ms": 23.09821300150361, "std_itl_ms": 32.370020243237725, "p99_itl_ms": 23.984192803472975}-- bs8_in2048_out128.json --
+{"date": "20261217-125640", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 86.67072979800287, "completed": 100, "failed": 0, "total_input_tokens": 204800, "total_output_tokens": 12800, "request_throughput": 1.1537920614383044, "request_goodput": null, "output_throughput": 147.68538386410296, "total_token_throughput": 2510.65152568975, "max_output_tokens_per_s": 352.0, "max_concurrent_requests": 12, "rtfx": 0.0, "mean_ttft_ms": 1654.9328587998752, "median_ttft_ms": 1773.2458899990888, "std_ttft_ms": 652.8233421153855, "p99_ttft_ms": 3998.590356296773, "mean_tpot_ms": 40.57900231991349, "median_tpot_ms": 38.142028889688945, "std_tpot_ms": 5.099057817458452, "p99_tpot_ms": 49.39505095416487, "mean_itl_ms": 40.57900539574494, "median_itl_ms": 22.754908502975013, "std_itl_ms": 90.15263944429256, "p99_itl_ms": 505.10379832398036}-- bs8_in2048_out2048.json --
+{"date": "20261217-131901", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 681.911338994003, "completed": 100, "failed": 0, "total_input_tokens": 204800, "total_output_tokens": 204800, "request_throughput": 0.14664663026065247, "request_goodput": null, "output_throughput": 300.33229877381626, "total_token_throughput": 600.6645975476325, "max_output_tokens_per_s": 352.0, "max_concurrent_requests": 12, "rtfx": 0.0, "mean_ttft_ms": 1667.9571792802017, "median_ttft_ms": 1786.7297025004518, "std_ttft_ms": 653.3624323663452, "p99_ttft_ms": 4004.1915226871793, "mean_tpot_ms": 24.95763473234017, "median_tpot_ms": 24.933824653151444, "std_tpot_ms": 0.6691971194646392, "p99_tpot_ms": 25.621804205821352, "mean_itl_ms": 24.957634793014407, "median_itl_ms": 23.907366005005315, "std_itl_ms": 22.994389594603856, "p99_itl_ms": 24.85157220129622}
+===== 5. 文件清单 =====
+total 84
+drwxr-xr-x.  7 root root 4096 Dec 17 13:19 .
+drwxr-xr-x.  4 root root 4096 Dec 17 12:10 ..
+-rw-------.  1 root root   78 Dec 17 13:05 bench.process.json
+-rw-r--r--.  1 root root 1036 Dec 17 12:40 bs8_in1024_out1024.json
+-rw-r--r--.  1 root root 1033 Dec 17 12:33 bs8_in1024_out128.json
+-rw-r--r--.  1 root root 1041 Dec 17 12:53 bs8_in1024_out2048.json
+-rw-r--r--.  1 root root 1039 Dec 17 12:18 bs8_in128_out1024.json
+-rw-r--r--.  1 root root 1029 Dec 17 12:11 bs8_in128_out128.json
+-rw-r--r--.  1 root root 1038 Dec 17 12:30 bs8_in128_out2048.json
+-rw-r--r--.  1 root root 1036 Dec 17 13:04 bs8_in2048_out1024.json
+-rw-r--r--.  1 root root 1033 Dec 17 12:56 bs8_in2048_out128.json
+-rw-r--r--.  1 root root 1039 Dec 17 13:19 bs8_in2048_out2048.json
+-rw-r--r--.  1 root root 1003 Dec 17 12:10 config.txt
+drwxr-xr-x.  2 root root 4096 Dec 17 12:10 control
+drwxr-xr-x.  2 root root 4096 Dec 17 13:19 host_summary
+drwxr-xr-x.  2 root root 4096 Dec 17 12:10 hugetext
+drwxr-xr-x. 11 root root 4096 Dec 17 13:05 litehost
+drwxr-xr-x.  2 root root 4096 Dec 17 13:19 logs
+-rw-------.  1 root root   78 Dec 17 12:10 server.process.json
+-rw-------.  1 root root  878 Dec 17 12:10 session.json
+-rw-r--r--.  1 root root 2856 Dec 17 13:19 summary.csv
+
+### exit: 0
