@@ -1,0 +1,77 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T09:41:08Z
+### 写入：部署脚本+dry-run；必要时后台搬多余模型到 184
+
+===== 1. 部署四份脚本 =====
+deployed+syntax OK: vllmBench_lite_final_torch_base.sh
+deployed+syntax OK: vllmBench_lite_final_torch_opt.sh
+deployed+syntax OK: vllmBench_lite_final_ixsys_base.sh
+deployed+syntax OK: vllmBench_lite_final_ixsys_opt.sh
+-rwxr-xr-x. 1 root root 20519 Dec 17 17:41 /home/qch/scripts/litehost_perf/vllmBench_lite_final_ixsys_base.sh
+-rwxr-xr-x. 1 root root 21276 Dec 17 17:41 /home/qch/scripts/litehost_perf/vllmBench_lite_final_ixsys_opt.sh
+-rwxr-xr-x. 1 root root 20518 Dec 17 17:41 /home/qch/scripts/litehost_perf/vllmBench_lite_final_torch_base.sh
+-rwxr-xr-x. 1 root root 21275 Dec 17 17:41 /home/qch/scripts/litehost_perf/vllmBench_lite_final_torch_opt.sh
+
+===== 2. 依赖路径检查 =====
+MISS /opt/corex311-cpython-vllm/bin/python3
+MISS /opt/corex311/bin/python3
+OK   /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py
+OK   /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
+OK   /home/qch/plugins/qkkv/vllm_qkkv_fuse/kernel.py
+OK   /home/qch/plugins/hugetext/runtime/hugetext.py
+OK   /home/qch/plugins/hugetext/runtime/sitecustomize.py
+OK   /home/qch/plugins/hugetext/runtime/_hugetext.cpython-311-x86_64-linux-gnu.so
+OK   /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+OK   /home/qch/plugins/ext_build
+OK   /home/qch/scripts/litehost_perf/procutil.py
+OK   /home/qch/scripts/litehost_perf/lhctl.py
+MISS /usr/local/corex/bin/ixsys
+
+===== 3. 四份脚本 dry-run =====
+---- torch_base ----
+ERROR: MODEL_PATH 不是本地目录
+---- torch_opt ----
+ERROR: MODEL_PATH 不是本地目录
+---- ixsys_base ----
+ERROR: MODEL_PATH 不是本地目录
+---- ixsys_opt ----
+ERROR: MODEL_PATH 不是本地目录
+
+===== 4. 磁盘与模型现状 =====
+/dev/mapper/openeuler-home  365G  323G   24G  94% /home
+--- /home/models ---
+total 20
+drwxr-xr-x.  5 root root 4096 Dec 16 15:44 .
+drwxr-xr-x. 20 root root 4096 Dec 17 17:39 ..
+drwxr-xr-x.  2 root root 4096 Jan 22  2024 MiMo-7B-Base
+drwx---rwx.  2 root root 4096 Dec 16 15:49 Qwen3-32B-W8A8
+drwxr-xr-x.  2 root root 4096 Jun 29 15:33 Qwen3.5-27B-GPTQ-Int4
+15G	/home/models/MiMo-7B-Base
+29G	/home/models/Qwen3.5-27B-GPTQ-Int4
+32G	/home/models/Qwen3-32B-W8A8
+--- 多余模型是否被任务引用（应为空）---
+
+===== 5. 若余量不足 70G：后台搬多余模型到 184 =====
+FREE_G=24
+待搬: MiMo-7B-Base Qwen3.5-27B-GPTQ-Int4
+-- 后台搬迁已启动 --
+703090 bash /tmp/mv_models_rest.sh
+703094 scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 /home/models/MiMo-7B-Base root@141.61.11.184:/home/models/141.61.11.192.bak/
+[start] 2026-12-17 17:41:10
+[MiMo-7B-Base] scp start 2026-12-17 17:41:10
+
+Authorized users only. All activities may be monitored and reported.
+
+===== 6. 运行环境 =====
+--- GPU ---
+0, 66 MiB, 32768 MiB
+1, 66 MiB, 32768 MiB
+2, 66 MiB, 32768 MiB
+3, 66 MiB, 32768 MiB
+--- 8848 ---
+8848 无监听
+--- 现有结果目录 ---
+125M	/home/qch/scripts/litehost_perf/vllmBench/1216-base_20261216_171408
+125M	/home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022
+
+### exit: 0
