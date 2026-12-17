@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T04:10:22Z
+### 写入：192 opt 9case 正式采集
+
+===== 1. 前置 =====
+8848 空闲
+-- 清旧 opt 冒烟目录 --
+
+===== 2. 后台启动 9case =====
+TEST_ID=1217-opt_20261217_121022
+-- 进程 --
+63381 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=1217-opt_20261217_121022 bash ./vllmBench_lite_opt.sh > /home/qch/scripts/litehost_perf/opt_run.log 2>&1
+63388 bash ./vllmBench_lite_opt.sh
+63410 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+63690 bash -lc pgrep -af 'vllmBench_lite_opt|api_server' | head -4
+-- 日志头 --
+[2026-12-17 12:10:22] PREFIX=/opt/corex311-cpython-vllm
+[2026-12-17 12:10:22] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-17 12:10:22] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-17 12:10:22] TEST_ID=1217-opt_20261217_121022 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-17 12:10:22] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022
+[2026-12-17 12:10:22] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-17 12:10:22] 服务 PID=63410；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022/logs/server.log
+
+===== 3. 查询方式 =====
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/opt_run.log'
+结果: /home/qch/scripts/litehost_perf/vllmBench/1217-opt_20261217_121022/
+
+### exit: 0
