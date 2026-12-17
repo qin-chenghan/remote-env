@@ -1,0 +1,43 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T10:37:26Z
+### 写入：部署+后台启动监控脚本
+
+===== 1. 部署监控脚本 =====
+syntax OK: /home/qch/scripts/litehost_perf/monitor_1219_base.sh
+
+===== 2. 启动监控（若未运行） =====
+已启动: 719832 bash /home/qch/scripts/litehost_perf/monitor_1219_base.sh
+
+===== 3. 当前状态 =====
+2026-12-17 18:37:26 | alive=yes | 1/9 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=62G | load=6.38 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 18:34:01] ---- [1/9] bs8_in128_out128 ----
+--- base_run.log 尾部 ---
+[2026-12-17 18:34:01] FAILED=1
+[torch_base done] rc=2 2026-12-17 18:34:01
+[2026-12-17 18:34:01] MODE=ixsys | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-17 18:34:01] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401 | 每个 case 重启一次服务 | 9 个 case
+[2026-12-17 18:34:01] ---- [1/9] bs8_in128_out128 ----
+[2026-12-17 18:34:01] ixsys PID=71619 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace
+[2026-12-17 18:35:11] 服务就绪 (70s)
+[2026-12-17 18:35:11] ==== bs8_in128_out128 | mode=ixsys | warmup=16 ====
+[2026-12-17 18:36:10] 完成 bs8_in128_out128
+[2026-12-17 18:36:10] bs8_in128_out128 结束，停服务落盘...
+[2026-12-17 18:36:10] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 18:36:14] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+--- 采集进程 ---
+704329 bash /tmp/run_1219_base.sh
+717127 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && bash ./vllmBench_lite_final_ixsys_base.sh
+717162 bash ./vllmBench_lite_final_ixsys_base.sh
+717190 /usr/local/corex/bin/ixsys -o /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace -t cuda -d 40 --print-api-summary --print-gpu-summary env HUGETEXT_REPORT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/hugetext /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching
+--- 结果目录 ---
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+500M	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401
+2.4G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+/dev/mapper/openeuler-home  365G  284G   62G  83% /home
+
+===== 4. 查询方式 =====
+监控日志: tail -f /home/qch/scripts/litehost_perf/monitor_1219.log
+采集日志: tail -f /home/qch/scripts/litehost_perf/final_base_run.log
+停止监控: pkill -f monitor_1219_base.sh
+
+### exit: 0
