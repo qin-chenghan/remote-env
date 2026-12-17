@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查 192 G1(PGO 插桩) 构建进度。
+# 本次：**写入(清理) + 只读**。查 /home/qch 下遗留垃圾；把 pgo 构建脚本挪到 /home/qch/scripts/pgo-build/；看 G1 是否还在跑。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,36 +8,42 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
-L=/home/qch/pgo_g1_build.log
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：G1 构建进度"
+  echo "### 写入：清理 /home/qch 下遗留脚本（挪 pgo-build 到 scripts/，看别的垃圾）"
 
   echo
-  echo "===== 1. 进程 ====="
-  docker exec "$CT" bash -lc "pgrep -af 'pgo_g1_build|configure|make|gcc' | grep -v pgrep | head -6"
+  echo "===== 1. /home/qch 顶层清单 ====="
+  ls -la /home/qch/ 2>/dev/null | head -40
 
   echo
-  echo "===== 2. 构建日志 ====="
-  tail -25 "$L" 2>/dev/null
+  echo "===== 2. /home/qch/env ====="
+  ls -la /home/qch/env/ 2>/dev/null | head -40
 
   echo
-  echo "===== 3. make/install 日志尾部 ====="
-  docker exec "$CT" bash -lc 'tail -6 /pgo/g1_make.log 2>/dev/null; echo ---; tail -6 /pgo/g1_install.log 2>/dev/null'
+  echo "===== 3. 我留下的散落文件（pgo_g1_build.sh / *.log 等）====="
+  ls -la /home/qch/pgo_g1_build.sh /home/qch/pgo_g1_build.log /home/qch/tmp_*.tgz /home/qch/*.tgz /home/qch/*.log 2>/dev/null
 
   echo
-  echo "===== 4. 产物状态 ====="
-  docker exec "$CT" bash -lc '
-    ls -l /opt/cpython-vllm/G1/bin/python3.11 2>/dev/null || echo "G1 python 未装"
-    ls -l /opt/cpython-vllm/G1/lib/libpython3.11.so.1.0 2>/dev/null || echo "libpython 未装"
-  '
-  echo "-- /pgo 占用 --"; docker exec "$CT" bash -lc 'df -h /pgo | tail -1; du -sh /pgo/g1 2>/dev/null'
+  echo "===== 4. G1 构建是否还在跑 ====="
+  docker exec "$CT" bash -lc "pgrep -af 'pgo_g1_build|configure|make|gcc' | grep -v pgrep | head -5" 2>&1
+  echo "-- 构建日志尾 --"; tail -8 /home/qch/pgo_g1_build.log 2>/dev/null
+  echo "-- 产物 --"; docker exec "$CT" bash -lc 'ls -l /opt/cpython-vllm/G1/bin/python3.11 /opt/cpython-vllm/G1/lib/libpython3.11.so.1.0 2>/dev/null || echo "G1 未装好"'
 
   echo
-  echo "===== 5. 完成标志 ====="
-  grep -E 'G1 DONE|Error|error:|FAILED' "$L" 2>/dev/null | tail -5
+  echo "===== 5. 整理：建 /home/qch/scripts/pgo-build/ 并挪入 pgo 构建脚本 ====="
+  mkdir -p /home/qch/scripts/pgo-build
+  if [ -f /home/qch/pgo_g1_build.sh ]; then
+    mv /home/qch/pgo_g1_build.sh /home/qch/scripts/pgo-build/pgo_g1_build.sh
+    echo "moved pgo_g1_build.sh -> /home/qch/scripts/pgo-build/"
+  fi
+  ls -la /home/qch/scripts/pgo-build/ 2>/dev/null
+
+  echo
+  echo "===== 6. 看 /home/qch 下还有没有别的散落垃圾（tmp_/test_/logs 等）====="
+  ls -la /home/qch/ 2>/dev/null | grep -vE '^total|^d.* \.$|^d.* \.\.$' | grep -E 'tmp_|test_|\.tgz|\.log|\.zip|\.tar|\.tmp' | head -20
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
