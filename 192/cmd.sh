@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。基于 G1 建 venv(+复制site-packages) + 探测 gcda 落点。
+# 本次：**写入**。改名 G1 采集 venv -> /opt/corex311-pgo-train；清旧 gcda；后台启动采集(1 case 128/128, 400 prompts)。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,59 +8,50 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
-GV=/opt/corex311-g1
+D=/home/qch/scripts/litehost_perf
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：建 G1 venv + gcda 落点探测"
+  echo "### 写入：venv 改名 + 清 gcda + 启动 G1 profile 采集"
 
   echo
-  echo "===== 1. G1 产物确认 ====="
+  echo "===== 1. 改名 /opt/corex311-g1 -> /opt/corex311-pgo-train（临时采集 venv）====="
   docker exec "$CT" bash -lc '
-    /opt/cpython-vllm/G1/bin/python3.11 -V
-    ls -l /pgo/g1/obj/*.gcno 2>/dev/null | head -3
-    echo "gcno count: $(find /pgo/g1/obj -name "*.gcno" 2>/dev/null | wc -l)"
-    echo "gcda in obj now: $(find /pgo/g1/obj -name "*.gcda" 2>/dev/null | wc -l)"
-  ' 2>&1 | head -10
-
-  echo
-  echo "===== 2. 建 G1 venv（复用 /opt/corex311 的 site-packages）====="
-  docker exec "$CT" bash -lc "
     set -e
-    if [ ! -d $GV ]; then
-      /opt/cpython-vllm/G1/bin/python3.11 -m venv $GV
-      cp -a /opt/corex311/lib/python3.11/site-packages/. $GV/lib/python3.11/site-packages/
-      echo venv-ok
-    else
-      echo venv-already-exists
-    fi
-    $GV/bin/python -V
-    env -u PYTHONPATH -u PYTHONHOME $GV/bin/python -c 'import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)' 2>&1 | tail -2
-  " 2>&1 | tail -8
+    [ -d /opt/corex311-g1 ] && mv /opt/corex311-g1 /opt/corex311-pgo-train
+    env -u PYTHONPATH -u PYTHONHOME /opt/corex311-pgo-train/bin/python -c "import sys; print(\"prefix:\", sys.prefix, sys.version.split()[0])"
+    env -u PYTHONPATH -u PYTHONHOME /opt/corex311-pgo-train/bin/python -c "import vllm; print(\"vllm\", vllm.__version__)" 2>&1 | tail -1
+  ' 2>&1 | tail -5
 
   echo
-  echo "===== 3. gcda 落点小实验（G1 解释器跑一小段 python）====="
+  echo "===== 2. 清旧 gcda / probe，准备采集目录 ====="
   docker exec "$CT" bash -lc '
-    rm -rf /pgo/gcda_probe && mkdir -p /pgo/gcda_probe
-    cd /pgo/gcda_probe
-    GCOV_PREFIX=/pgo/gcda_probe/out GCOV_PREFIX_STRIP=0 /opt/cpython-vllm/G1/bin/python3.11 -c "x=0
-for i in range(1000): x+=i
-print(\"probe done\", x)" 2>&1 | tail -2
-    echo "-- probe out 里 gcda 数 --"; find /pgo/gcda_probe/out -name "*.gcda" 2>/dev/null | wc -l
-    find /pgo/gcda_probe/out -name "*.gcda" 2>/dev/null | head -5
-    echo "-- /pgo/g1/obj 里 gcda 数 --"; find /pgo/g1/obj -name "*.gcda" 2>/dev/null | wc -l
-    echo "-- 当前 cwd 下的 gcda --"; find /pgo/gcda_probe -maxdepth 3 -name "*.gcda" 2>/dev/null | head -3
-  ' 2>&1 | head -20
+    rm -rf /pgo/gcda_probe /pgo/prof
+    mkdir -p /pgo/prof
+    printf "128 128\n" > /pgo/prof/cases.txt
+    find /pgo/g1/obj -name "*.gcda" -delete
+    echo "gcno: $(find /pgo/g1/obj -name "*.gcno" | wc -l)  gcda(now): $(find /pgo/g1/obj -name "*.gcda" | wc -l)"
+    ls /pgo/g1/obj/Python/ceval.* 2>/dev/null | head -3
+    ls /pgo/g1/obj | head -8
+  ' 2>&1 | head -15
 
   echo
-  echo "===== 4. 确认没有 GCOV_PREFIX 时的落点（不设 env）====="
-  docker exec "$CT" bash -lc '
-    cd /pgo/gcda_probe
-    /opt/cpython-vllm/G1/bin/python3.11 -c "y=sum(range(100))" 2>&1 | tail -1
-    echo "-- /pgo/g1/obj gcda: $(find /pgo/g1/obj -name "*.gcda" 2>/dev/null | wc -l) --"
-    find /pgo/g1/obj -name "*.gcda" 2>/dev/null | head -3
-  ' 2>&1 | head -10
+  echo "===== 3. 后台启动采集：G1 venv + 400 prompts/128,128 + UMD=65536 + GCOV_PREFIX ====="
+  docker exec -d "$CT" bash -lc "
+    cd $D
+    export HOST_MEASURE=off PREFIX=/opt/corex311-pgo-train PYTHON_BIN=/opt/corex311-pgo-train/bin/python3 \
+      HOST_TOOLKIT=$D MODEL_PATH=/home/models/Qwen3-32B-W8A8 CPU_RANGE=64-127 \
+      NUM_PROMPTS=400 NUM_WARMUPS=16 CASES_FILE=/pgo/prof/cases.txt \
+      RESULT_ROOT=/pgo/prof/run TEST_ID=pgo-train \
+      GCOV_PREFIX=/pgo/prof/gcda GCOV_PREFIX_STRIP=0 PYTHONHASHSEED=0 UMD_MAXCOMMANDBUFFERSIZE=65536
+    bash $D/vllmBench_lite_base.sh > /pgo/prof/capture.log 2>&1
+  "
+  sleep 15
+  echo "-- 进程 --"
+  docker exec "$CT" bash -lc "pgrep -af 'vllmBench_lite_base|api_server' | head -4"
+  echo "-- 日志头 --"
+  docker exec "$CT" bash -lc 'tail -12 /pgo/prof/capture.log 2>/dev/null'
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
