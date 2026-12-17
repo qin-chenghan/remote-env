@@ -1,0 +1,89 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T04:05:53Z
+### 只读：opt 冒烟完成 + 优化点证据
+
+===== 1. 等待完成（最多 300s）=====
+done_flag=1 (04:05:53)
+
+===== 2. 冒烟日志尾 =====
+[2026-12-17 12:02:12] hugetext reports=8
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261217_120112/litehost/bs8_in128_out128
+[2026-12-17 12:02:12] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-17 12:03:07] 完成 bs8_in128_out128 → /home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261217_120112/bs8_in128_out128.json
+[2026-12-17 12:03:07] 停止本次服务 PID=62071（不使用全局 pkill）
+[2026-12-17 12:03:08] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=330.407 TTFT_mean=247.951ms TPOT_mean=21.596ms ITL_mean=21.596ms
+===== LiteHost：四 rank、所有 case 的 H 与 H+G =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in128_out128  run_id=93d5116e812a4b27ab4022aec5f71a1e
+  rank0 pid=62355 formal=1692 warmup_excluded=262 T_total=38.166516s S_total=36.217978s H_total=1.948537s G_total=0.567170s H+G=2.515708s
+  rank1 pid=62356 formal=1692 warmup_excluded=262 T_total=38.260814s S_total=36.451909s H_total=1.808905s G_total=0.472929s H+G=2.281835s
+  rank2 pid=62357 formal=1692 warmup_excluded=262 T_total=38.277978s S_total=36.532581s H_total=1.745397s G_total=0.455736s H+G=2.201133s
+  rank3 pid=62358 formal=1692 warmup_excluded=262 T_total=38.260598s S_total=36.449493s H_total=1.811104s G_total=0.473072s H+G=2.284177s
+  all_formal       four_rank_mean_total_H_s=1.828486
+  graph_formal     four_rank_mean_total_H_s=1.828274
+  no_graph_formal  four_rank_mean_total_H_s=0.000212
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 1.828486 s G_total=0.492227s H+G=2.320713s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-17 12:03:08] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261217_120112/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261217_120112/host_summary/report.txt
+
+===== 3. server.log 优化点证据 =====
+RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261217_120112
+-- host_opt (active/mode) --
+(APIServer pid=62071) INFO 12-17 12:01:18 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'worker_cls': 'light_host_worker.LightHostWorker', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'compact_greedy': True, 'sample_logits_cudagraph': True, 'sample_logits_cudagraph_scope': 'all_admitted', 'sample_logits_cudagraph_capture_sizes': [1, 2, 3, 4, 5, 6, 7, 8], 'sample_logits_cudagraph_max_bytes': 67108864, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+(Worker pid=62357) INFO 12-17 12:01:32 [host_opt.py:111] Host opt modes={'inputs': 'on', 'arena': 'on', 'bookkeeping': 'on', 'positions': 'on'}, active={'inputs': True, 'arena': True, 'bookkeeping': True, 'positions': True}, fallback reasons={}
+(Worker pid=62358) INFO 12-17 12:01:32 [host_opt.py:111] Host opt modes={'inputs': 'on', 'arena': 'on', 'bookkeeping': 'on', 'positions': 'on'}, active={'inputs': True, 'arena': True, 'bookkeeping': True, 'positions': True}, fallback reasons={}
+(Worker pid=62356) INFO 12-17 12:01:32 [host_opt.py:111] Host opt modes={'inputs': 'on', 'arena': 'on', 'bookkeeping': 'on', 'positions': 'on'}, active={'inputs': True, 'arena': True, 'bookkeeping': True, 'positions': True}, fallback reasons={}
+(Worker pid=62355) INFO 12-17 12:01:32 [host_opt.py:111] Host opt modes={'inputs': 'on', 'arena': 'on', 'bookkeeping': 'on', 'positions': 'on'}, active={'inputs': True, 'arena': True, 'bookkeeping': True, 'positions': True}, fallback reasons={}
+-- 插件 --
+PREFILL_FUSE plugin enabled (norm/act fusion)
+PREFILL_FUSE plugin enabled (qk_rope fusion)
+QKKV_FUSE plugin enabled (qk norm+rope+kv store fusion)
+(APIServer pid=62071) WARNING 12-17 12:01:18 [envs.py:2041] Unknown vLLM environment variable detected: VLLM_PREFILL_FUSE
+(EngineCore pid=62216) PREFILL_FUSE plugin enabled (norm/act fusion)
+(EngineCore pid=62216) PREFILL_FUSE plugin enabled (qk_rope fusion)
+-- torch fastpath --
+-- hugetext reports --
+8
+62071.json
+62215.json
+62216.json
+-- mimalloc / MALLOCSTATS --
+-- sample_logits_cudagraph / compact_greedy --
+(APIServer pid=62071) INFO 12-17 12:01:18 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'worker_cls': 'light_host_worker.LightHostWorker', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'compact_greedy': True, 'sample_logits_cudagraph': True, 'sample_logits_cudagraph_scope': 'all_admitted', 'sample_logits_cudagraph_capture_sizes': [1, 2, 3, 4, 5, 6, 7, 8], 'sample_logits_cudagraph_max_bytes': 67108864, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+(EngineCore pid=62216) INFO 12-17 12:01:25 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'compact_greedy': True, 'sample_logits_cudagraph': True, 'sample_logits_cudagraph_scope': 'all_admitted', 'sample_logits_cudagraph_capture_sizes': [1, 2, 3, 4, 5, 6, 7, 8], 'sample_logits_cudagraph_max_bytes': 67108864, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(Worker_TP2 pid=62357) INFO 12-17 12:02:07 [compact_greedy_graph.py:244] Compact token graph status=ready reason= keys=[1, 2, 3, 4, 5, 6, 7, 8] retained=50700288 budget=67108864
+(Worker_TP0 pid=62355) INFO 12-17 12:02:07 [compact_greedy_graph.py:244] Compact token graph status=ready reason= keys=[1, 2, 3, 4, 5, 6, 7, 8] retained=50700288 budget=67108864
+(Worker_TP3 pid=62358) INFO 12-17 12:02:07 [compact_greedy_graph.py:244] Compact token graph status=ready reason= keys=[1, 2, 3, 4, 5, 6, 7, 8] retained=50700288 budget=67108864
+-- 错误/警告 --
+(APIServer pid=62071) WARNING 12-17 12:01:18 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(Worker pid=62356) INFO 12-17 12:01:32 [custom_all_reduce.py:73] Custom allreduce is disabled because of missing custom allreduce library
+(Worker pid=62355) INFO 12-17 12:01:32 [custom_all_reduce.py:73] Custom allreduce is disabled because of missing custom allreduce library
+(Worker pid=62357) INFO 12-17 12:01:32 [custom_all_reduce.py:73] Custom allreduce is disabled because of missing custom allreduce library
+(Worker pid=62358) INFO 12-17 12:01:32 [custom_all_reduce.py:73] Custom allreduce is disabled because of missing custom allreduce library
+(Worker pid=62355) INFO 12-17 12:01:32 [topk_topp_sampler.py:39] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0.
+(Worker pid=62357) INFO 12-17 12:01:32 [host_opt.py:111] Host opt modes={'inputs': 'on', 'arena': 'on', 'bookkeeping': 'on', 'positions': 'on'}, active={'inputs': True, 'arena': True, 'bookkeeping': True, 'positions': True}, fallback reasons={}
+(Worker pid=62358) INFO 12-17 12:01:32 [host_opt.py:111] Host opt modes={'inputs': 'on', 'arena': 'on', 'bookkeeping': 'on', 'positions': 'on'}, active={'inputs': True, 'arena': True, 'bookkeeping': True, 'positions': True}, fallback reasons={}
+
+===== 4. 结果 json + summary =====
+{"date": "20261217-120304", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 38.74012293400301, "completed": 100, "failed": 0, "total_input_tokens": 12800, "total_output_tokens": 12800, "request_throughput": 2.5813031148702916, "request_goodput": null, "output_throughput": 330.4067987033973, "total_token_throughput": 660.8135974067947, "max_output_tokens_per_s": 384.0, "max_concurrent_requests": 15, "
+-- host report (若 lite 生效) --
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in128_out128  run_id=93d5116e812a4b27ab4022aec5f71a1e
+  rank0 pid=62355 formal=1692 warmup_excluded=262 T_total=38.166516s S_total=36.217978s H_total=1.948537s G_total=0.567170s H+G=2.515708s
+  rank1 pid=62356 formal=1692 warmup_excluded=262 T_total=38.260814s S_total=36.451909s H_total=1.808905s G_total=0.472929s H+G=2.281835s
+  rank2 pid=62357 formal=1692 warmup_excluded=262 T_total=38.277978s S_total=36.532581s H_total=1.745397s G_total=0.455736s H+G=2.201133s
+  rank3 pid=62358 formal=1692 warmup_excluded=262 T_total=38.260598s S_total=36.449493s H_total=1.811104s G_total=0.473072s H+G=2.284177s
+  all_formal       four_rank_mean_total_H_s=1.828486
+  graph_formal     four_rank_mean_total_H_s=1.828274
+
+### exit: 0
