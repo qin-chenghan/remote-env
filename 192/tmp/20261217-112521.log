@@ -1,0 +1,39 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:25:21Z
+### 只读：V1 Makefile 目标诊断
+
+===== 1. V1 Makefile 里的 all / build_all / profile-opt 目标 =====
+719:all: build_all
+720:build_all:	check-clean-src $(BUILDPYTHON) platform oldsharedmods sharedmods \
+780:profile-opt: profile-run-stamp
+-- CFLAGS_NODIST 行 --
+1:CFLAGS_NODIST = -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed
+2:LDFLAGS_NODIST = -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -v
+-- PVERSION/LIBRARY_OBJS 附近 --
+719:all: build_all
+720:build_all:	check-clean-src $(BUILDPYTHON) platform oldsharedmods sharedmods \
+749:	$(MAKE) build_all_generate_profile
+760:	$(MAKE) build_all_merge_profile
+768:build_all_generate_profile:
+769:	$(MAKE) build_all CFLAGS_NODIST="$(CFLAGS_NODIST) $(PGO_PROF_GEN_FLAG)" LDFLAGS_NODIST="$(LDFLAGS_NODIST) $(PGO_PROF_GEN_FLAG)" LIBS="$(LIBS)"
+775:build_all_merge_profile:
+783:	$(MAKE) build_all CFLAGS_NODIST="$(CFLAGS_NODIST) $(PGO_PROF_USE_FLAG)" LDFLAGS_NODIST="$(LDFLAGS_NODIST)"
+790:	$(MAKE) build_all CFLAGS="$(CFLAGS) -O0 -pg --coverage" LDFLAGS="$(LDFLAGS) --coverage"
+2692:.PHONY: all build_all build_wasm sharedmods check-clean-src oldsharedmods test quicktest
+
+===== 2. 对比 G1 Makefile 的 all 目标（它成功了）=====
+719:all: build_all
+720:build_all:	check-clean-src $(BUILDPYTHON) platform oldsharedmods sharedmods \
+780:profile-opt: profile-run-stamp
+
+===== 3. 原始源 Makefile 里 all 目标 =====
+587:all:		@DEF_MAKE_ALL_RULE@
+588:build_all:	check-clean-src $(BUILDPYTHON) platform oldsharedmods sharedmods \
+648:profile-opt: profile-run-stamp
+588:build_all:	check-clean-src $(BUILDPYTHON) platform oldsharedmods sharedmods \
+617:	$(MAKE) build_all_generate_profile
+628:	$(MAKE) build_all_merge_profile
+636:build_all_generate_profile:
+643:build_all_merge_profile:
+
+### exit: 0
