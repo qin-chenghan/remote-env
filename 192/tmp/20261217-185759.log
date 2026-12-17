@@ -1,0 +1,35 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T10:57:59Z
+### 写入：重部署监控(按mtime选活跃目录)+重启
+
+===== 1. 重启监控 =====
+旧监控已停
+syntax OK
+新监控: 719832 bash /home/qch/scripts/litehost_perf/monitor_1219_base.sh
+724483 bash /home/qch/scripts/litehost_perf/monitor_1219_base.sh
+--- 立刻采一行 ---
+2026-12-17 18:58:03 | alive=yes | 2/9 | case=1219-final-ixsys-base_20261217_183401 | cases_done=2 | size=2.6G | /home_free=61G | load=0.72 | mem=5/251G | gpu=66,66,66,66 | [2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+
+===== 2. 当前采集进度 =====
+[2026-12-17 18:38:32] 等待 60s
+[2026-12-17 18:39:32] ---- [2/9] bs8_in128_out1024 ----
+[2026-12-17 18:39:32] ixsys PID=73072 | trace=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out1024/bs8_in128_out1024.ixsys.ptrace
+[2026-12-17 18:40:12] 服务就绪 (40s)
+[2026-12-17 18:40:12] ==== bs8_in128_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-17 18:46:30] 完成 bs8_in128_out1024
+[2026-12-17 18:46:30] bs8_in128_out1024 结束，停服务落盘...
+[2026-12-17 18:46:30] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-17 18:46:35] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[torch_remain] waiting ixsys_base end 2026-12-17 18:53:20
+[2026-12-17 18:57:31] trace 校验: cuda_kernel=1951620 cuda_graph=61440 cuda_api=38789561 nvtx=0 bounds_ok=1 (2.0G)
+[2026-12-17 18:57:31] 等待 60s
+704329 bash /tmp/run_1219_base.sh
+717127 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && bash ./vllmBench_lite_final_ixsys_base.sh
+717162 bash ./vllmBench_lite_final_ixsys_base.sh
+723869 bash /tmp/run_1219_torch_remain.sh
+--- 结果目录 ---
+2.6G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401
+2.4G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+/dev/mapper/openeuler-home  365G  285G   61G  83% /home
+
+### exit: 0
