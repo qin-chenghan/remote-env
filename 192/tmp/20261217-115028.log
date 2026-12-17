@@ -1,0 +1,33 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:50:28Z
+### 写入：修 torch_fastpath 编译 + hugetext 准备
+
+===== 1. 找 Python.h / pycore_dict.h =====
+-rw-r--r--. 1 root root 5684 Dec 17 11:36 /opt/cpython-vllm/V1/include/python3.11/internal/pycore_dict.h
+-rw-r--r--. 1 root root 2854 Dec 17 11:36 /opt/cpython-vllm/V1/include/python3.11/Python.h
+/opt/cpython-vllm/V1/include/python3.11
+/opt/python-3.11.6/include/python3.11
+
+===== 2. 编译 _native.c（用 V1 include）=====
+total 44
+-rw-r--r--. 1 root root  5208 Dec 17 11:47 __init__.py
+-rw-r--r--. 1 root root  9808 Dec 17 11:47 _native.c
+-rwxr-xr-x. 1 root root 18568 Dec 17 11:50 _native.cpython-311-x86_64-linux-gnu.so
+drwxr-xr-x. 2 root root  4096 Dec 17 11:47 __pycache__
+
+===== 3. 冒烟：slot_native 加载 =====
+version 0.1.0.dev2
+status {'enabled': False, 'mode': None, 'patched_types': 0, 'tracks_new_types': False, 'scope': 'process', 'version': '0.1.0.dev2'}
+
+===== 4. 默认 off 检查 =====
+torch 2.10.0
+
+===== 5. hugetext 源码是否在 192 =====
+hugetext 源码不在 192（需从 32 拷 /home/z30059427/hugetext_20261112/）
+-- THP 状态 --
+[always] madvise never
+2097152
+[always] madvise never
+2097152
+
+### exit: 0
