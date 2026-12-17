@@ -1,0 +1,75 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:45:58Z
+### 写入：r14 正式安装到 opt venv
+
+===== 1. 装前确认 =====
+干净
+
+===== 2. install.py --root（正式装：备份→打3补丁→编2 native）=====
+-- Configuring done (5.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr1
++ cmake --build /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr1 --target _host_opt_native -j2
+[ 50%] Building CXX object CMakeFiles/_host_opt_native.dir/csrc/host_opt_native.cpp.o
+[100%] Linking CXX shared module _host_opt_native.abi3.so
+[100%] Built target _host_opt_native
++ cmake --install /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr1 --component _host_opt_native
+-- Install configuration: "Release"
+-- Installing: /opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_native.abi3.so
++ cmake -S /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/source/pr2/CoreX-5.0.0/native -B /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2 -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE=/opt/corex311-cpython-vllm/bin/python -DVLLM_PACKAGE_DIR=/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found Python: /opt/corex311-cpython-vllm/bin/python (found suitable version "3.11.6", minimum required is "3.11") found components: Interpreter Development.Module
+-- vLLM package directory: /opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2
++ cmake --build /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2 -j2
+[ 50%] Building C object CMakeFiles/_host_opt_meta_native.dir/native.c.o
+[100%] Linking C shared module _host_opt_meta_native.cpython-311-x86_64-linux-gnu.so
+[100%] Built target _host_opt_meta_native
++ cmake --install /opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2
+-- Install configuration: "Release"
+-- Installing: /opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_meta_native.cpython-311-x86_64-linux-gnu.so
+installed: defaults remain off; run scripts/verify.py separately
+install rc=0
+
+===== 3. install.py --check =====
+installed source digests and both built modules: PASS
+check rc=0
+
+===== 4. 建好 native 扩展 + host_opt 文件 =====
+-rw-r--r--. 1 root root 16592 Dec 17 11:46 /opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_meta_native.cpython-311-x86_64-linux-gnu.so
+-rw-r--r--. 1 root root 17136 Dec 17 11:46 /opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_native.abi3.so
+-rw-r--r--. 1 root root 45133 Dec 17 11:45 /opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/worker/host_opt.py
+compact_greedy_backport.py
+compact_greedy_graph.py
+
+===== 5. verify.py =====
+      "sha256": "18d24b7604121765a8375129310cecd8be1b3c40071789a0d4cc11fc282bd421"
+    },
+    "vllm.v1.attention.backends.ilu_flash_attn": {
+      "path": "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/ilu_flash_attn.py",
+      "sha256": "04049f511f8b2f3d0986d3494f70f5d596a409edc0ad3329aa48acd6e1b6a945"
+    }
+  },
+  "default_features": {
+    "inputs": false,
+    "arena": false,
+    "bookkeeping": false,
+    "positions": false
+  },
+  "default_compact_greedy": false,
+  "default_sample_logits_graph": false,
+  "default_graph_scope": "decode",
+  "unchanged_backbone_compile_hash": true,
+  "pytest_exit_code": 0
+}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+verify rc=0
+
+### exit: 0
