@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。重部署监控脚本（活跃目录从 final_base_run.log 的 OUT= 取；进度正则支持 x/2）；打印进度。
+# 本次：**写入(仅分析脚本+只读看 trace)**。部署 extract_case.py，对 192 base 128/128（ixsys+torch）提取指标。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,31 +8,43 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 D=/home/qch/scripts/litehost_perf
-MON=$D/monitor_1219_base.sh
-MONLOG=$D/monitor_1219.log
+AN=$D/analysis
+IX=$D/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace
+TBD=$D/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：重部署修正后的监控 + 查进度"
+  echo "### 写入：部署 extract_case.py；对 192 base 128/128 提取 ixsys+torch 指标"
 
   echo
-  echo "===== 1. 重启监控 ====="
-  pkill -f 'monitor_1219_base.sh' 2>/dev/null && sleep 1 && echo "旧监控已停" || echo "无旧监控"
-  cp -f "$DIR/monitor_1219_base.sh" "$MON"; chmod +x "$MON"
-  bash -n "$MON" && echo "syntax OK"
-  setsid nohup bash "$MON" >/dev/null 2>&1 < /dev/null &
-  sleep 3
-  echo "新监控: $(pgrep -af monitor_1219_base.sh | grep -v pgrep | head -2)"
-  MON_ONCE=1 bash "$MON"
-  tail -1 "$MONLOG"
+  echo "===== 1. 部署提取脚本 ====="
+  mkdir -p "$AN"
+  cp -f "$DIR/extract_case.py" "$AN/extract_case.py"
+  ls -l "$AN/extract_case.py"
+  python3 --version; python3 -c "import sqlite3,gzip,json; print('stdlib ok')"
 
   echo
-  echo "===== 2. 采集进度 ====="
-  tail -12 "$D/final_base_run.log" 2>/dev/null
-  pgrep -af 'run_1219_2case|vllmBench_lite_final|api_server|/usr/local/corex/bin/ixsys|bench serve' | grep -v pgrep | head -5 || echo "无采集进程"
-  du -sh "$D"/vllmBench-final/1219-final-* 2>/dev/null
-  df -h /home | tail -1
+  echo "===== 2. 输入文件检查 ====="
+  ls -la "$IX" 2>&1
+  ls -la "$TBD" 2>&1 | head -8
+
+  echo
+  echo "===== 3. ixsys 提取（只读 sqlite） ====="
+  /usr/bin/time -v python3 "$AN/extract_case.py" --ixsys "$IX" --out "$AN/192_ixsys_base_128_128.json" 2>&1 | grep -E "wrote|Elapsed|Maximum resident" || true
+  ls -l "$AN/192_ixsys_base_128_128.json" 2>&1
+  cat "$AN/192_ixsys_base_128_128.json" 2>/dev/null
+
+  echo
+  echo "===== 4. torch 提取（解压读 rank trace，约几分钟） ====="
+  /usr/bin/time -v python3 "$AN/extract_case.py" --torch "$TBD" --out "$AN/192_torch_base_128_128.json" 2>&1 | grep -E "wrote|Elapsed|Maximum resident" || true
+  ls -l "$AN/192_torch_base_128_128.json" 2>&1
+  cat "$AN/192_torch_base_128_128.json" 2>/dev/null
+
+  echo
+  echo "===== 5. 采集进度快照 ====="
+  tail -6 "$D/final_base_run.log" 2>/dev/null
+  tail -3 "$D/monitor_1219.log" 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
