@@ -1,0 +1,149 @@
+### server: 184 host=controller
+### time:   2026-12-17T01:32:45Z
+### 只读：184 g30061491 PGO 工作
+
+===== 1. g30061491 目录 =====
+total 85836
+drwxrwxr-x+ 60 root root       12288 Oct 27 10:51 .
+drwxr-xr-x+ 60 root root        4096 Dec 16 15:09 ..
+drwxrwsr-x+  5 root root        4096 Jan  1  2020 cpy311_vllm_deb_v1
+-rw-rw-r--+  1 root root       88005 Oct 23 16:24 cpy311_vllm_deb_v1.tar.gz
+drwxrwsr-x+  5 root oeaware     4096 Oct 23 17:12 cpy311_vllm_deb_v2_ldd_fix
+-rw-rw-r--+  1 root root       90826 Oct 23 16:56 cpy311_vllm_deb_v2_ldd_fix.tar.gz
+drwxrwx---+ 44 root root        4096 Oct 26 14:52 cpy311_vllm_pgo
+drwxrwsr-x+  4 root root        4096 Jan  1  2024 cpy311_vllm_pgo_s10a_v1_graph_phases
+-rw-rw-r--+  1 root root      874840 Oct 22 12:26 cpy311_vllm_pgo_s10a_v1_graph_phases.tar.gz
+drwxrwxr-x+  3 root root        4096 Oct 23 11:37 cpy311_vllm_pgo_s10b_v1_worker_pgo
+-rw-rw-r--+  1 root root     3679408 Oct 23 11:36 cpy311_vllm_pgo_s10b_v1_worker_pgo.tar.gz
+drwxrwsr-x+  4 root root        4096 Oct  1 08:00 cpy311_vllm_pgo_s10c_v1_w1_runtime
+-rw-rw-r--+  1 root root      402274 Oct 23 12:29 cpy311_vllm_pgo_s10c_v1_w1_runtime.tar.gz
+drwxrwxr-x+  5 root root        4096 Oct 23 13:11 cpy311_vllm_pgo_s10d_v1_v1_w1_paired
+-rw-rw-r--+  1 root root      913903 Oct 23 13:11 cpy311_vllm_pgo_s10d_v1_v1_w1_paired.tar.gz
+drwxrwxr-x+  3 root root        4096 Oct 23 13:59 cpy311_vllm_pgo_s10e_v1_decision_audit
+-rw-rw-r--+  1 root root       25396 Oct 23 13:58 cpy311_vllm_pgo_s10e_v1_decision_audit.tar.gz
+drwxrwsr-x+  2 root oeaware     4096 Oct 14 16:35 cpy311_vllm_pgo_s1_v1
+-rw-rw-r--+  1 root root       16314 Oct 14 16:16 cpy311_vllm_pgo_s1_v1.tar.gz
+drwxrwsr-x+  3 root oeaware     4096 Oct 14 17:29 cpy311_vllm_pgo_s2a_v2
+-rw-rw-r--+  1 root root       34306 Oct 14 17:04 cpy311_vllm_pgo_s2a_v2.tar.gz
+drwxrwsr-x+  3 root root        4096 Jan  1  2020 cpy311_vllm_pgo_s2b_v1
+drwxrwsr-x+  4 root root        4096 Oct 15 08:52 cpy311_vllm_pgo_s2b_v1_inventoryfix
+drwxrwsr-x+  4 root root        4096 Oct 15 08:52 cpy311_vllm_pgo_s2b_v1_recordfix
+-rw-rw-r--+  1 root root       24926 Oct 15 08:45 cpy311_vllm_pgo_s2b_v1.tar.gz
+drwxrwsr-x+  4 root root        4096 Oct 15 12:31 cpy311_vllm_pgo_s2c_v1
+-rw-rw-r--+  1 root root       28477 Oct 15 11:50 cpy311_vllm_pgo_s2c_v1.tar.gz
+drwxrwxr-x+  3 root root        4096 Jan  1  2024 cpy311_vllm_pgo_s3a_v1
+-rw-rw-r--+  1 root root       36833 Oct 15 13:43 cpy311_vllm_pgo_s3a_v1.tar.gz
+
+===== 2. 找 pgo 相关目录（深度 3）=====
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto
+/home/g30061491/cpy311_vllm_pgo_s2c_v1
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build
+/home/g30061491/cpy311_vllm_pgo_s5c_v1_native_wait
+/home/g30061491/cpy311_vllm_pgo_s8d_v1_v1_runtime
+/home/g30061491/cpy311_vllm_pgo_s4a_v2_resourceguard
+/home/g30061491/cpy311_vllm_pgo_s7b_v4_logfix_finish
+/home/g30061491/cpy311_vllm_pgo_s6a_v2_cpustrip
+/home/g30061491/cpy311_vllm_pgo_s2a_v2
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix
+/home/g30061491/cpy311_vllm_pgo_s10c_v1_w1_runtime
+/home/g30061491/cpy311_vllm_pgo_s1_v1
+/home/g30061491/cpy311_vllm_pgo_s4a_v3_corex_visibility
+/home/g30061491/cpy311_vllm_pgo_s10a_v1_graph_phases
+/home/g30061491/cpy311_vllm_pgo_s9b_v1_inline_source
+/home/g30061491/cpy311_vllm_pgo_s6a_v1_wait_split
+/home/g30061491/cpy311_vllm_pgo
+/home/g30061491/cpy311_vllm_pgo_s5b_v1_leaf_recovery
+/home/g30061491/cpy311_vllm_pgo_s8f_v1_independent_confirm
+/home/g30061491/cpy311_vllm_pgo_s2b_v1_inventoryfix
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto
+/home/g30061491/cpy311_vllm_pgo_s2c_v1
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build
+/home/g30061491/cpy311_vllm_pgo_s5c_v1_native_wait
+/home/g30061491/cpy311_vllm_pgo_s8d_v1_v1_runtime
+/home/g30061491/cpy311_vllm_pgo_s4a_v2_resourceguard
+/home/g30061491/cpy311_vllm_pgo_s7b_v4_logfix_finish
+/home/g30061491/cpy311_vllm_pgo_s6a_v2_cpustrip
+/home/g30061491/cpy311_vllm_pgo_s2a_v2
+/home/g30061491/cpy311_vllm_pgo_s3b_v2_manifestfix
+/home/g30061491/cpy311_vllm_pgo_s10c_v1_w1_runtime
+/home/g30061491/cpy311_vllm_pgo_s1_v1
+/home/g30061491/cpy311_vllm_pgo_s4a_v3_corex_visibility
+/home/g30061491/cpy311_vllm_pgo_s10a_v1_graph_phases
+/home/g30061491/cpy311_vllm_pgo_s9b_v1_inline_source
+/home/g30061491/cpy311_vllm_pgo_s6a_v1_wait_split
+/home/g30061491/cpython-vllm-v1-delivery
+/home/g30061491/cpython_vllm_venv_rebase_v3
+/home/g30061491/cpy311_vllm_pgo
+/home/g30061491/cpy311_vllm_pgo/build
+
+===== 3. 找 PGO 构建/采集脚本 =====
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/step8a.sh
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/lto_checks.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_control.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/stdlib_probe.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/build_support.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/selftest_stage8a.sh
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/tests/test_generation.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/cpu_probe.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/stage8a.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/payload.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/profile_pilot.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/identity_probe.py
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/native_lto_probe.py
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/processes.py
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/common.py
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/tests/test_stage2c.py
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/stage2c.py
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/probe.py
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/step2c.sh
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/lto_evidence.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stage8c.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/step8c.sh
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/stdlib_probe.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_support.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/build_v1.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/common.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/tests/test_stage8c.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/selftest_stage8c.sh
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/audit.py
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/identity_probe.py
+
+===== 4. 找 PGO 产物（python3.11 / libpython / venv）=====
+/home/g30061491/cpy311_vllm_pgo/deb-release/20261023T082541Z_6505565f/obj/libpython3.11.so.1.0
+/home/g30061491/cpy311_vllm_pgo/deb-release/20261023T082541Z_6505565f/obj/libpython3.11.so
+
+===== 5. 找 .gcda / .gcno / profile 数据 =====
+/home/g30061491/cpy311_vllm_pgo/profiles
+/home/g30061491/cpy311_vllm_pgo/stage3c/20261015T113438Z_9a991064/profiles
+/home/g30061491/cpy311_vllm_pgo/stage3c/20261015T113358Z_48a3b959/profiles
+/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T082859Z_8ac8a9f7/profiles
+/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T080725Z_52a9907d/profiles
+/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T053635Z_673349b5/profiles
+/home/g30061491/cpy311_vllm_pgo/stage8b/20261020T053557Z_688329ce/profiles
+/home/g30061491/cpy311_vllm_pgo/stage3b/20261015T102812Z_b9c21bfd/profiles
+/home/g30061491/cpy311_vllm_pgo/stage3b/20261015T102001Z_77937680/profiles
+/home/g30061491/cpy311_vllm_pgo/stage3b/20261015T085728Z_cabe0597/profiles
+
+===== 6. 找 PGO 文档/说明 =====
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/SOURCES.md
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/README.md
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/ANALYSIS_7D.md
+/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto/LOCAL_TEST_SCOPE.md
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/CHANGELOG.md
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/ANALYSIS_2B.md
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/README.md
+/home/g30061491/cpy311_vllm_pgo_s2c_v1/LOCAL_TEST_SCOPE.md
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/SOURCES.md
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/ANALYSIS_8B.md
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/README.md
+/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build/LOCAL_TEST_SCOPE.md
+/home/g30061491/cpy311_vllm_pgo_s5c_v1_native_wait/SOURCES.md
+/home/g30061491/cpy311_vllm_pgo_s5c_v1_native_wait/ANALYSIS_5B.md
+/home/g30061491/cpy311_vllm_pgo_s5c_v1_native_wait/README.md
+/home/g30061491/cpy311_vllm_pgo_s5c_v1_native_wait/LOCAL_TEST_SCOPE.md
+/home/g30061491/cpy311_vllm_pgo_s8d_v1_v1_runtime/SOURCES.md
+/home/g30061491/cpy311_vllm_pgo_s8d_v1_v1_runtime/ANALYSIS_8C.md
+/home/g30061491/cpy311_vllm_pgo_s8d_v1_v1_runtime/compat/SOURCES.md
+/home/g30061491/cpy311_vllm_pgo_s8d_v1_v1_runtime/compat/baseline/SOURCES.md
+
+### exit: 141
