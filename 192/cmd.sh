@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入(部署，不启动)** + 只读磁盘盘点。部署 torch/ixsys 四份采集脚本，dry-run，并找出可腾空间。
+# 本次：**写入**。部署四份脚本+dry-run；若 /home 余量不足，把多余模型后台 scp 到 184，校验后删源。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -9,18 +9,22 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
 D=/home/qch/scripts/litehost_perf
+REMOTE=root@141.61.11.184
+RDIR=/home/models/141.61.11.192.bak
+MVLOG=/tmp/mv_models_rest_192to184.log
+MVSCRIPT=/tmp/mv_models_rest.sh
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入(部署，不启动)：192 torch/ixsys 四份采集脚本 + 磁盘盘点"
+  echo "### 写入：部署脚本+dry-run；必要时后台搬多余模型到 184"
 
   echo
   echo "===== 1. 部署四份脚本 ====="
   for f in vllmBench_lite_final_torch_base.sh vllmBench_lite_final_torch_opt.sh \
            vllmBench_lite_final_ixsys_base.sh vllmBench_lite_final_ixsys_opt.sh; do
     if [ -f "$DIR/$f" ]; then
-      cmp -s "$DIR/$f" "$D/$f" && { echo "UNCHANGED: $f"; continue; }
+      if cmp -s "$DIR/$f" "$D/$f"; then echo "UNCHANGED: $f"; continue; fi
       cp -f "$DIR/$f" "$D/$f"; chmod +x "$D/$f"
       bash -n "$D/$f" && echo "deployed+syntax OK: $f" || echo "SYNTAX FAIL: $f"
     else
@@ -47,8 +51,6 @@ D=/home/qch/scripts/litehost_perf
     /usr/local/corex/bin/ixsys; do
     [ -e "$p" ] && echo "OK   $p" || echo "MISS $p"
   done
-  echo "--- 容器内可见性 ---"
-  docker exec "$CT" bash -lc 'ls -l /usr/local/corex/bin/ixsys /home/qch/scripts/litehost_perf/procutil.py 2>&1 | head -3; env -u PYTHONPATH -u PYTHONHOME /opt/corex311-cpython-vllm/bin/python3 -c "import torch; print(\"torch\", torch.__version__)"' 2>&1
 
   echo
   echo "===== 3. 四份脚本 dry-run ====="
@@ -58,27 +60,88 @@ D=/home/qch/scripts/litehost_perf
   done
 
   echo
-  echo "===== 4. 磁盘盘点（只读） ====="
+  echo "===== 4. 磁盘与模型现状 ====="
   df -h /home | tail -1
-  echo "--- /home 一级 ---"
-  du -sh /home/* 2>/dev/null | sort -h | tail -12
-  echo "--- /home/qch ---"
-  du -sh /home/qch/* 2>/dev/null | sort -h | tail -10
-  echo "--- /home/docker ---"
-  du -sh /home/docker 2>/dev/null
-  echo "--- docker images ---"
-  docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' 2>/dev/null | head -10
-  echo "--- 现有 1216/1217 结果大小 ---"
-  du -sh /home/qch/scripts/litehost_perf/vllmBench/* 2>/dev/null | tail -5
-  echo "--- /pgo tmpfs ---"
-  docker exec "$CT" bash -lc 'df -h /pgo 2>/dev/null | tail -1'
-  echo "--- 容器内可写盘 ---"
-  docker exec "$CT" bash -lc 'df -h / /mnt /tmp /dev/shm 2>/dev/null | sort -u | tail -5'
-  echo "--- GPU / 端口 ---"
+  echo "--- /home/models ---"
+  ls -la /home/models/ 2>/dev/null
+  du -sh /home/models/* 2>/dev/null | sort -h
+  echo "--- 多余模型是否被任务引用（应为空）---"
+  grep -rl "MiMo-7B-Base\|Qwen3.5-27B-GPTQ-Int4" /home/qch/scripts /home/qch/plugins 2>/dev/null | head -5 || true
+
+  echo
+  echo "===== 5. 若余量不足 70G：后台搬多余模型到 184 ====="
+  FREE_G=$(df --output=avail -BG /home 2>/dev/null | tail -1 | tr -dc '0-9')
+  echo "FREE_G=${FREE_G:-unknown}"
+  if [ -n "$FREE_G" ] && [ "$FREE_G" -lt 70 ]; then
+    # 待搬清单：两个多余模型（Qwen3-32B/8B 已搬过）
+    MODELS=()
+    for m in MiMo-7B-Base Qwen3.5-27B-GPTQ-Int4; do
+      [ -d "/home/models/$m" ] && MODELS+=("$m")
+    done
+    echo "待搬: ${MODELS[*]:-无}"
+    if [ ${#MODELS[@]} -gt 0 ]; then
+      if [ -f "$MVSCRIPT" ] && pgrep -f "$MVSCRIPT" >/dev/null 2>&1; then
+        echo "已有搬迁进程运行中: $(pgrep -af "$MVSCRIPT" | head -2)"
+      else
+        # 先验证 184 免密
+        if ssh -o BatchMode=yes -o ConnectTimeout=8 "$REMOTE" 'mkdir -p '"$RDIR"' && echo ok' 2>/dev/null | grep -q ok; then
+          cat > "$MVSCRIPT" <<'SCRIPT'
+#!/usr/bin/env bash
+set -uo pipefail
+REMOTE=root@141.61.11.184
+RDIR=/home/models/141.61.11.192.bak
+LOG=/tmp/mv_models_rest_192to184.log
+echo "[start] $(date '+%F %T')" >> "$LOG"
+for m in MiMo-7B-Base Qwen3.5-27B-GPTQ-Int4; do
+  SRC="/home/models/$m"
+  [ -d "$SRC" ] || continue
+  echo "[$m] scp start $(date '+%F %T')" >> "$LOG"
+  scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 "$SRC" "$REMOTE:$RDIR/" >> "$LOG" 2>&1
+  rc=$?
+  if [ $rc -ne 0 ]; then echo "[$m] scp FAIL rc=$rc" >> "$LOG"; continue; fi
+  # 校验：文件数 + 总字节
+  src_n=$(find "$SRC" -type f | wc -l)
+  src_b=$(find "$SRC" -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+  dst=$(ssh -o BatchMode=yes "$REMOTE" "test -d $RDIR/$m && echo yes")
+  dst_n=$(ssh -o BatchMode=yes "$REMOTE" "find $RDIR/$m -type f | wc -l")
+  dst_b=$(ssh -o BatchMode=yes "$REMOTE" "find $RDIR/$m -type f -printf '%s\n' | awk '{s+=\$1} END {print s+0}'")
+  echo "[$m] verify src n=$src_n b=$src_b | dst n=$dst_n b=$dst_b" >> "$LOG"
+  if [ "$dst" = yes ] && [ "$src_n" = "$dst_n" ] && [ "$src_b" = "$dst_b" ]; then
+    rm -rf "$SRC"
+    echo "[$m] verified, source removed $(date '+%F %T')" >> "$LOG"
+  else
+    echo "[$m] VERIFY MISMATCH, source kept" >> "$LOG"
+  fi
+done
+echo "[all done] $(date '+%F %T')" >> "$LOG"
+SCRIPT
+          chmod +x "$MVSCRIPT"
+          : > "$MVLOG"
+          setsid nohup bash "$MVSCRIPT" >/dev/null 2>&1 < /dev/null &
+          sleep 5
+          echo "-- 后台搬迁已启动 --"
+          pgrep -af "$MVSCRIPT|scp .*models" | head -4
+          tail -5 "$MVLOG" 2>/dev/null
+        else
+          echo "!! 到 184 免密失败，未启动搬迁"
+        fi
+      fi
+    fi
+  else
+    echo "余量 >= 70G，暂不搬"
+  fi
+
+  echo
+  echo "===== 6. 运行环境 ====="
+  echo "--- GPU ---"
   LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,memory.total --format=csv,noheader 2>&1 | head -4
+  echo "--- 8848 ---"
   ss -ltnp 2>/dev/null | grep 8848 || echo "8848 无监听"
+  echo "--- 现有结果目录 ---"
+  du -sh /home/qch/scripts/litehost_perf/vllmBench/* 2>/dev/null | tail -5
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
 printf '\n### exit: %s\n' "$STATUS" | tee -a "$OUT"
 echo "结果已写入: $OUT"
+echo "进度: tail -f $MVLOG ; df -h /home ; ssh 184 du -sh $RDIR/*"
