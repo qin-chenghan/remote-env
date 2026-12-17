@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。建最终 PGO venv /opt/corex311-cpython-vllm + r14 host_opt 预检(dry-run)。
+# 本次：**写入**。在 /opt/corex311-cpython-vllm 正式装 r14 host_opt（打补丁+编 native）+ --check + verify。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -14,38 +14,43 @@ R14DIR=/home/qch/plugins/r14/host-opt-pr-validation-20261106-r14
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：建最终 PGO venv /opt/corex311-cpython-vllm + r14 dry-run"
+  echo "### 写入：r14 正式安装到 opt venv"
 
   echo
-  echo "===== 1. V1 解释器确认 ====="
-  docker exec "$CT" bash -lc '
-    /opt/cpython-vllm/V1/bin/python3.11 -V
-    /opt/cpython-vllm/V1/bin/python3.11 -c "import sysconfig; print(sysconfig.get_config_var(\"PY_CFLAGS_NODIST\")[-120:])"
-  ' 2>&1 | tail -3
+  echo "===== 1. 装前确认 ====="
+  docker exec "$CT" bash -lc "ls $V/lib/python3.11/site-packages/vllm/v1/worker/host_opt.py 2>/dev/null && echo '已装(不应)' || echo '干净'"
 
   echo
-  echo "===== 2. 建 opt venv（/opt/corex311-cpython-vllm，复用 /opt/corex311 的 site-packages）====="
-  docker exec "$CT" bash -lc "
-    set -e
-    if [ ! -d $V ]; then
-      /opt/cpython-vllm/V1/bin/python3.11 -m venv $V
-      cp -a /opt/corex311/lib/python3.11/site-packages/. $V/lib/python3.11/site-packages/
-      echo venv-created
-    else
-      echo venv-exists
-    fi
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python -c 'import sys; print(sys.prefix, sys.version.split()[0])'
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python -c 'import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)' 2>&1 | tail -1
-  " 2>&1 | tail -6
-
-  echo
-  echo "===== 3. r14 dry-run（指向 opt venv site-packages）====="
+  echo "===== 2. install.py --root（正式装：备份→打3补丁→编2 native）====="
   docker exec "$CT" bash -lc "
     cd $R14DIR
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/install.py \
-      --root $V/lib/python3.11/site-packages --dry-run 2>&1 | tail -20
-    echo \"dry-run rc=\$?\"
-  " 2>&1 | tail -25
+    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/install.py --root $V/lib/python3.11/site-packages 2>&1 | tail -30
+    echo \"install rc=\$?\"
+  " 2>&1 | tail -35
+
+  echo
+  echo "===== 3. install.py --check ====="
+  docker exec "$CT" bash -lc "
+    cd $R14DIR
+    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/install.py --root $V/lib/python3.11/site-packages --check 2>&1 | tail -8
+    echo \"check rc=\$?\"
+  " 2>&1 | tail -10
+
+  echo
+  echo "===== 4. 建好 native 扩展 + host_opt 文件 ====="
+  docker exec "$CT" bash -lc "
+    ls -l $V/lib/python3.11/site-packages/vllm/_host_opt_native* $V/lib/python3.11/site-packages/vllm/_host_opt_meta_native* 2>/dev/null
+    ls -l $V/lib/python3.11/site-packages/vllm/v1/worker/host_opt.py 2>/dev/null
+    ls $V/lib/python3.11/site-packages/vllm/v1/worker/ | grep -E 'compact_greedy|sample_logits' | head
+  " 2>&1 | head -15
+
+  echo
+  echo "===== 5. verify.py ====="
+  docker exec "$CT" bash -lc "
+    cd $R14DIR
+    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/verify.py --root $V/lib/python3.11/site-packages 2>&1 | tail -20
+    echo \"verify rc=\$?\"
+  " 2>&1 | tail -22
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
