@@ -1,0 +1,45 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T02:53:58Z
+### 只读：等采集完成
+
+===== 1. 等待完成（最多 360s）=====
+done_flag=1 (02:53:58)
+
+===== 2. 采集日志尾 =====
+[2026-12-17 10:42:07] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-17 10:42:07] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/pgo/prof/run/pgo-train
+[2026-12-17 10:42:07] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-17 10:42:07] 服务 PID=41997；所有 case 复用；日志=/pgo/prof/run/pgo-train/logs/server.log
+[2026-12-17 10:43:28] 服务就绪 (80s)
+[2026-12-17 10:43:28] ==== bs8_in128_out128 | mode=off | warmup=16 | 同一服务 ====
+[2026-12-17 10:46:36] 完成 bs8_in128_out128 → /pgo/prof/run/pgo-train/bs8_in128_out128.json
+[2026-12-17 10:46:36] 停止本次服务 PID=41997（不使用全局 pkill）
+[2026-12-17 10:46:39] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=316.625 TTFT_mean=178.963ms TPOT_mean=24.036ms ITL_mean=24.042ms
+[2026-12-17 10:46:39] 全部完成 | benchmark=/pgo/prof/run/pgo-train/summary.csv | host=OFF/未采集
+
+===== 3. 结果 json =====
+-rw-------. 1 root root   78 Dec 17 10:43 /pgo/prof/run/pgo-train/bench.process.json
+-rw-r--r--. 1 root root 1038 Dec 17 10:46 /pgo/prof/run/pgo-train/bs8_in128_out128.json
+-rw-------. 1 root root   78 Dec 17 10:42 /pgo/prof/run/pgo-train/server.process.json
+{"date": "20261217-104634", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/Qwen3-32B-W8A8", "tokenizer_id": "/home/models/Qwen3-32B-W8A8", "num_prompts": 400, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 161.70528355300485, "completed": 400, "failed": 0, "total_input_tokens": 51200, "total_output_tokens": 51200, "request_throughput": 2.4736359332927136, "request_goodput": null, "output_throughput": 316.62539946146734, "total_token_throughput": 633.2507989229347, "max_output_tokens_per_s": 352.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 178.9626367273013, "median_ttft_ms": 166.46443849458592, "std_ttft_ms": 58.155677214484754, "p99_ttft_ms": 353.12879178411094, "mean_tpot_ms": 24.036489724076805, "median_tpot_ms": 24.045443342502256, "std_tpot_ms": 0.42945046816116944, "p99_tpot_ms": 24.59836851373589, "mean_itl_ms": 24.042170959973053, "median_itl_ms": 22.737642502761446, "std_itl_ms": 8.277720199929295, "p99_itl_ms": 58.67823992375634}
+===== 4. gcda 落盘汇总 =====
+gcda count: 220
+total size: 1.9M
+gcda in obj: 0
+-- 顶层分布 --
+/pgo/prof/gcda
+/pgo/prof/gcda/pgo
+/pgo/prof/gcda/pgo/g1
+/pgo/prof/gcda/pgo/g1/obj
+/pgo/prof/gcda/pgo/g1/obj/build
+/pgo/prof/gcda/pgo/g1/obj/Python
+/pgo/prof/gcda/pgo/g1/obj/Objects
+/pgo/prof/gcda/pgo/g1/obj/Parser
+/pgo/prof/gcda/pgo/g1/obj/Modules
+/pgo/prof/gcda/pgo/g1/obj/Programs
+
+===== 5. 进程 =====
+
+### exit: 0
