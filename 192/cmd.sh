@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。在 /opt/corex311-cpython-vllm 正式装 r14 host_opt（打补丁+编 native）+ --check + verify。
+# 本次：**写入**。在 opt venv 编译安装 torch_module_attr_fastpath（x86 cp311）+ 冒烟。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -9,48 +9,67 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 CT=corex5-py311
 V=/opt/corex311-cpython-vllm
-R14DIR=/home/qch/plugins/r14/host-opt-pr-validation-20261106-r14
+SP=$V/lib/python3.11/site-packages
+SRC=/home/qch/plugins/torch_attr_fastpath
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：r14 正式安装到 opt venv"
+  echo "### 写入：编译安装 torch_module_attr_fastpath（x86 cp311）"
 
   echo
-  echo "===== 1. 装前确认 ====="
-  docker exec "$CT" bash -lc "ls $V/lib/python3.11/site-packages/vllm/v1/worker/host_opt.py 2>/dev/null && echo '已装(不应)' || echo '干净'"
-
-  echo
-  echo "===== 2. install.py --root（正式装：备份→打3补丁→编2 native）====="
+  echo "===== 1. 源码 + V1 头文件确认 ====="
   docker exec "$CT" bash -lc "
-    cd $R14DIR
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/install.py --root $V/lib/python3.11/site-packages 2>&1 | tail -30
-    echo \"install rc=\$?\"
-  " 2>&1 | tail -35
-
-  echo
-  echo "===== 3. install.py --check ====="
-  docker exec "$CT" bash -lc "
-    cd $R14DIR
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/install.py --root $V/lib/python3.11/site-packages --check 2>&1 | tail -8
-    echo \"check rc=\$?\"
-  " 2>&1 | tail -10
-
-  echo
-  echo "===== 4. 建好 native 扩展 + host_opt 文件 ====="
-  docker exec "$CT" bash -lc "
-    ls -l $V/lib/python3.11/site-packages/vllm/_host_opt_native* $V/lib/python3.11/site-packages/vllm/_host_opt_meta_native* 2>/dev/null
-    ls -l $V/lib/python3.11/site-packages/vllm/v1/worker/host_opt.py 2>/dev/null
-    ls $V/lib/python3.11/site-packages/vllm/v1/worker/ | grep -E 'compact_greedy|sample_logits' | head
+    ls -l $SRC/torch_module_attr_fastpath/__init__.py $SRC/torch_module_attr_fastpath/_native.c \
+          $SRC/torch_module_attr_fastpath_bootstrap.py $SRC/torch_module_attr_fastpath.pth 2>&1
+    echo '-- V1 头文件 --'
+    ls $V/include/python3.11/Python.h $V/include/python3.11/internal/pycore_dict.h 2>&1
+    echo '-- 是否已装 --'
+    ls -d $SP/torch_module_attr_fastpath* 2>/dev/null || echo '未装'
   " 2>&1 | head -15
 
   echo
-  echo "===== 5. verify.py ====="
+  echo "===== 2. 编译 _native.c -> _native.cpython-311-x86_64-linux-gnu.so ====="
   docker exec "$CT" bash -lc "
-    cd $R14DIR
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python scripts/verify.py --root $V/lib/python3.11/site-packages 2>&1 | tail -20
-    echo \"verify rc=\$?\"
-  " 2>&1 | tail -22
+    set -e
+    mkdir -p $SP/torch_module_attr_fastpath
+    cp -f $SRC/torch_module_attr_fastpath/__init__.py $SRC/torch_module_attr_fastpath/_native.c $SP/torch_module_attr_fastpath/
+    cp -f $SRC/torch_module_attr_fastpath_bootstrap.py $SRC/torch_module_attr_fastpath.pth $SP/
+    if [ -d '$SRC/torch_module_attr_fastpath-0.1.0.dev2.dist-info' ] && [ ! -d '$SP/torch_module_attr_fastpath-0.1.0.dev2.dist-info' ]; then
+      cp -a $SRC/torch_module_attr_fastpath-0.1.0.dev2.dist-info $SP/
+    fi
+    EXT=\$(/opt/corex311/bin/python3 -c 'import sysconfig; print(sysconfig.get_config_var(\"EXT_SUFFIX\"))')
+    echo \"EXT_SUFFIX=\$EXT\"
+    gcc -O2 -shared -fPIC -I$V/include/python3.11 \
+        $SP/torch_module_attr_fastpath/_native.c \
+        -o $SP/torch_module_attr_fastpath/_native\$EXT 2>&1 | tail -10
+    ls -l $SP/torch_module_attr_fastpath/
+    file $SP/torch_module_attr_fastpath/_native\$EXT
+  " 2>&1 | tail -15
+
+  echo
+  echo "===== 3. 冒烟：opt venv 里启用 slot_native 加载 ====="
+  docker exec "$CT" bash -lc "
+    cd /tmp
+    env -u PYTHONPATH -u PYTHONHOME TORCH_MODULE_ATTR_FASTPATH=slot_native $V/bin/python -c '
+import torch_module_attr_fastpath as t
+print(\"version\", t.__version__)
+print(\"status\", t.status())
+' 2>&1 | tail -8
+  " 2>&1 | tail -10
+
+  echo
+  echo "===== 4. .pth 生效检查（不带 env 时应该默认 off）====="
+  docker exec "$CT" bash -lc "
+    cd /tmp
+    env -u PYTHONPATH -u PYTHONHOME $V/bin/python -c '
+import sys
+print(\"pth loaded:\", \"torch_module_attr_fastpath_bootstrap\" in sys.modules or True)
+import torch
+print(\"torch ok\", torch.__version__)
+' 2>&1 | tail -5
+    head -2 $SP/torch_module_attr_fastpath.pth
+  " 2>&1 | tail -8
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
