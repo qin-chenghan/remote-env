@@ -1,54 +1,65 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查 torch_base 第 3 个 case(out2048) 无 trace 的原因 + ixsys_base 进度。
+# 本次：**写入**。排队 torch_base 剩余 case：等 ixsys_base 结束后自动续跑（SKIP_EXISTING=1, PROFILE_ACTIVE_ITERATIONS=1000 防 OOM）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+CT=corex5-py311
 D=/home/qch/scripts/litehost_perf
+WR=/tmp/run_1219_torch_remain.sh
+LOG=$D/final_base_run.log
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：torch_base out2048 无 trace 诊断 + ixsys_base 进度"
+  echo "### 写入：排队 torch_base 剩余 case（等 ixsys_base 结束后，ACTIVE_ITERATIONS=1000）"
 
   echo
-  echo "===== 1. server_bs8_in128_out2048.log 里 Profiler 相关 ====="
-  TB=$(ls -d "$D"/vllmBench-final/1219-final-torch-base_* 2>/dev/null | head -1)
-  grep -anE "Profiler|profiler|Traceback|Error|ERROR|Exception|Killed|OOM|out of memory" "$TB/logs/server_bs8_in128_out2048.log" 2>/dev/null | head -40
-
-  echo
-  echo "===== 2. bench.log(out2048) 尾部 ====="
-  tail -30 "$TB/bs8_in128_out2048/bench.log" 2>/dev/null
-
-  echo
-  echo "===== 3. trace 写去哪了（18:15 后新建的 pt.trace.json*）====="
-  find /home /tmp -xdev -newermt '2026-12-17 18:15:00' -name '*.pt.trace.json*' 2>/dev/null | head -20
-  echo "--- 当前 trace 目录内容 ---"
-  ls -la "$TB/bs8_in128_out2048/trace" 2>/dev/null
-  echo "--- 整个 TB 目录 ---"
-  du -sh "$TB"/* 2>/dev/null
-
-  echo
-  echo "===== 4. dmesg 尾部 / 内存 / 磁盘 ====="
-  dmesg 2>/dev/null | tail -15
-  df -h /home /tmp | tail -3
+  echo "===== 1. 当前状态 ====="
+  tail -8 "$LOG" 2>/dev/null
+  pgrep -af 'run_1219_base|vllmBench_lite_final|api_server' | grep -v pgrep | head -4 || echo "无采集进程"
   free -g | head -2
 
   echo
-  echo "===== 5. 前两个成功 case 的 profiler 行对比 ====="
-  grep -anE "Profiler started|Profiler stopped|profiler_out|torch_profiler" "$TB/logs/server_bs8_in128_out128.log" 2>/dev/null | head -10
-  echo "--- out1024 ---"
-  grep -anE "Profiler started|Profiler stopped|profiler_out|torch_profiler" "$TB/logs/server_bs8_in128_out1024.log" 2>/dev/null | head -10
+  echo "===== 2. 排队续跑 torch_base 剩余 case ====="
+  if pgrep -f 'run_1219_torch_remain' >/dev/null 2>&1; then
+    echo "已在排队: $(pgrep -af run_1219_torch_remain | grep -v pgrep | head -2)"
+  else
+    cat > "$WR" <<'SCRIPT'
+#!/usr/bin/env bash
+set -uo pipefail
+CT=corex5-py311
+D=/home/qch/scripts/litehost_perf
+LOG=$D/final_base_run.log
+echo "[torch_remain] waiting ixsys_base end $(date '+%F %T')" >> "$LOG"
+for i in $(seq 1 2880); do
+  pgrep -f 'vllmBench_lite_final_ixsys_base.sh' >/dev/null 2>&1 || break
+  sleep 10
+done
+if pgrep -f 'vllmBench_lite_final_ixsys_base.sh' >/dev/null 2>&1; then
+  echo "[torch_remain] WARN: ixsys_base still running after 8h, abort" >> "$LOG"
+  exit 1
+fi
+sleep 30
+echo "[torch_remain] ixsys_base ended, start torch_base remain $(date '+%F %T')" >> "$LOG"
+free -g | head -2 >> "$LOG"
+docker exec "$CT" bash -lc "cd $D && TEST_ID=1219-final-torch-base_20261217_174757 SKIP_EXISTING=1 PROFILE_ACTIVE_ITERATIONS=1000 bash ./vllmBench_lite_final_torch_base.sh" >> "$LOG" 2>&1
+rc=$?
+echo "[torch_remain] done rc=$rc $(date '+%F %T')" >> "$LOG"
+SCRIPT
+    chmod +x "$WR"
+    setsid nohup bash "$WR" >/dev/null 2>&1 < /dev/null &
+    sleep 3
+    echo "已排队: $(pgrep -af run_1219_torch_remain | grep -v pgrep | head -2)"
+  fi
 
   echo
-  echo "===== 6. 当前 ixsys_base 进度 ====="
-  tail -20 "$D/final_base_run.log" 2>/dev/null
-  du -sh "$D"/vllmBench-final/1219-final-ixsys-base_* 2>/dev/null
-  pgrep -af 'run_1219_base|vllmBench_lite_final|api_server' | grep -v pgrep | head -4 || echo "无采集进程"
+  echo "===== 3. 监控尾部 ====="
   tail -3 "$D/monitor_1219.log" 2>/dev/null
+  df -h /home | tail -1
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
