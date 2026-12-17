@@ -1,0 +1,41 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T04:06:52Z
+### 只读：确认 torch_fastpath / mimalloc 生效
+
+===== 1. server.log 里找 fastpath / mimalloc 相关 =====
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+(空=日志没打印，需另法确认)
+
+===== 2. 用 venv 直接复现两个环境的启动：确认会加载 =====
+-- torch_fastpath (slot_native) --
+{'enabled': True, 'mode': 'slot_native', 'patched_types': 355, 'tracks_new_types': True, 'scope': 'process', 'version': '0.1.0.dev2'}
+-- mimalloc LD_PRELOAD --
+mimalloc_in_maps: True
+
+===== 3. 对 opt 冒烟那次服务的 server.process.json/日志：确认环境变量确实传了 =====
+{
+  "pid": 62071,
+  "starttime": "9355818",
+  "pgid": 62071,
+  "sid": 62071
+}
+
+-- 是否有记录的 env（有的 procutil exec 会记）--
+bench_bs8_in128_out128.log
+preflight.log
+server.log
+summary_build.log
+
+===== 4. 检查 .pth / _native.so 已装进 opt venv =====
+-rwxr-xr-x. 1 root root 18568 Dec 17 11:50 /opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch_module_attr_fastpath/_native.cpython-311-x86_64-linux-gnu.so
+-rw-r--r--. 1 root root    90 Dec 17 11:47 /opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch_module_attr_fastpath.pth
+import torch_module_attr_fastpath_bootstrap; torch_module_attr_fastpath_bootstrap.start()
+
+### exit: 0
