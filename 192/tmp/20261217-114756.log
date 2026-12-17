@@ -1,0 +1,39 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-17T03:47:56Z
+### 写入：编译安装 torch_module_attr_fastpath（x86 cp311）
+
+===== 1. 源码 + V1 头文件确认 =====
+-rw-r--r--. 1 501 uucp 2433 Dec 16 18:03 /home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath_bootstrap.py
+-rw-r--r--. 1 501 uucp 5208 Dec 16 18:03 /home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath/__init__.py
+-rw-r--r--. 1 501 uucp 9808 Dec 16 18:03 /home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath/_native.c
+-rw-r--r--. 1 501 uucp   90 Dec 16 18:03 /home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath.pth
+-- V1 头文件 --
+ls: cannot access '/opt/corex311-cpython-vllm/include/python3.11/Python.h': No such file or directory
+ls: cannot access '/opt/corex311-cpython-vllm/include/python3.11/internal/pycore_dict.h': No such file or directory
+-- 是否已装 --
+未装
+
+===== 2. 编译 _native.c -> _native.cpython-311-x86_64-linux-gnu.so =====
+EXT_SUFFIX=.cpython-311-x86_64-linux-gnu.so
+/opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch_module_attr_fastpath/_native.c:2:10: fatal error: Python.h: No such file or directory
+    2 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+total 20
+-rw-r--r--. 1 root root 5208 Dec 17 11:47 __init__.py
+-rw-r--r--. 1 root root 9808 Dec 17 11:47 _native.c
+bash: line 13: file: command not found
+
+===== 3. 冒烟：opt venv 里启用 slot_native 加载 =====
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+  File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch_module_attr_fastpath/__init__.py", line 11, in <module>
+    from . import _native
+ImportError: cannot import name '_native' from partially initialized module 'torch_module_attr_fastpath' (most likely due to a circular import) (/opt/corex311-cpython-vllm/lib/python3.11/site-packages/torch_module_attr_fastpath/__init__.py)
+
+===== 4. .pth 生效检查（不带 env 时应该默认 off）=====
+pth loaded: True
+torch ok 2.10.0
+import torch_module_attr_fastpath_bootstrap; torch_module_attr_fastpath_bootstrap.start()
+
+### exit: 0
