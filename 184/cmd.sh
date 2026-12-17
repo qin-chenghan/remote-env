@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。读 184 g30061491 PGO 的关键脚本（stage8a/8c 构建、profile 控制、构建支持）。
+# 本次：**只读**。取 gcov_bridge.c 全文 + stage8b 采集/合并方式（merge_profile.py、s8b 目录）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -15,50 +15,37 @@ R=/home/g30061491/cpy311_vllm_pgo
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：g30061491 PGO 关键脚本内容"
+  echo "### 只读：gcov_bridge.c + stage8b 采集/合并"
 
   echo
-  echo "===== 0. 目录清单 ====="
-  ls -la "$A" 2>/dev/null
-  echo "-- s8c --"; ls -la "$C" 2>/dev/null
-  echo "-- 主目录 --"; ls -la "$R" 2>/dev/null | head -30
+  echo "===== 1. gcov_bridge.c 全文 ====="
+  cat "$A/gcov_bridge.c" 2>/dev/null
 
   echo
-  echo "===== 1. stage8a.py（插桩+PGO 构建）关键 ====="
-  wc -l "$A/stage8a.py" 2>/dev/null
-  grep -nE 'gcc|CFLAGS|LDFLAGS|configure|profile|gcov_bridge|gcov-tool|make |LTO|LTO_FLAGS|LIBRARY_OBJS|build_all|altinstall|build_support|profile_control' "$A/stage8a.py" 2>/dev/null | head -40
+  echo "===== 2. s8b 目录 ====="
+  ls -la /home/g30061491/ 2>/dev/null | grep -i 's8b'
+  ls -la /home/g30061491/cpy311_vllm_pgo_s8b* 2>/dev/null | head -40
 
   echo
-  echo "===== 2. build_support.py 关键（CFLAGS/桥接/编译命令）====="
-  wc -l "$A/build_support.py" 2>/dev/null
-  grep -nE 'gcc|CFLAGS|LDFLAGS|fprofile|fno-|flto|gcov_bridge|LIBRARY_OBJS|configure|make ' "$A/build_support.py" 2>/dev/null | head -40
+  echo "===== 3. merge_profile.py 关键（gcov-tool merge/用法）====="
+  grep -nE 'gcov-tool|merge|GCOV|strip|ORDER|weight|def ' "$C/merge_profile.py" 2>/dev/null | head -50
 
   echo
-  echo "===== 3. profile_control.py（reset/dump 桥接接口）====="
-  wc -l "$A/profile_control.py" 2>/dev/null
-  head -80 "$A/profile_control.py" 2>/dev/null
+  echo "===== 4. stage8b README/脚本（六角色采集）====="
+  for d in /home/g30061491/cpy311_vllm_pgo_s8b*; do
+    echo "-- $d --"; ls "$d" 2>/dev/null | head -20
+    head -50 "$d/README.md" 2>/dev/null
+  done
 
   echo
-  echo "===== 4. s8c stage8c.py / build_v1.py（反馈编译）关键 ====="
-  grep -nE 'fprofile-use|fprofile-correction|fopt-info|flto|configure|gcda|gcov-tool|merge|gcno|CFLAGS|LDFLAGS|install' "$C/stage8c.py" "$C/build_v1.py" "$C/build_support.py" 2>/dev/null | head -40
+  echo "===== 5. 采集阶段哪个脚本管 reset/dump / GCOV_PREFIX ====="
+  grep -rlE '_PyPGO_Reset|ProfileControl|GCOV_PREFIX' /home/g30061491/cpy311_vllm_pgo_s8*/*.py 2>/dev/null | head
 
   echo
-  echo "===== 5. step8a.sh / step8c.sh ====="
-  cat "$A/step8a.sh" 2>/dev/null | head -60
-  echo '--- step8c ---'
-  cat "$C/step8c.sh" 2>/dev/null | head -60
-
-  echo
-  echo "===== 6. 找 gcov_bridge.c 源 ====="
-  find "$R" -maxdepth 4 -name 'gcov_bridge*' 2>/dev/null | head
-  find /home/g30061491 -maxdepth 3 -name 'gcov_bridge.c' 2>/dev/null | head
-
-  echo
-  echo "===== 7. 主目录 README/SOURCES ====="
-  ls "$R"/*.md 2>/dev/null
-  head -60 "$A/README.md" 2>/dev/null
-  echo '-- s8c README --'
-  head -40 "$C/README.md" 2>/dev/null
+  echo "===== 6. 主目录 install/V1 现状（产物形态） ====="
+  ls "$R/install/V1" 2>/dev/null | head
+  ls "$R/install/V1"/*/bin 2>/dev/null | head
+  ls "$R/venvs/V1" 2>/dev/null | head
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
