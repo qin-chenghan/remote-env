@@ -1,46 +1,55 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查 192 GPU 侧硬件：PCIe 链路、ixsmi 完整属性、ECC、VBIOS、dmesg；同时看 base 采集进度。
+# 本次：**写入**。部署并后台启动 192 采集监控脚本(monitor_1219_base.sh)，打印当前状态。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+CT=corex5-py311
+D=/home/qch/scripts/litehost_perf
+MON=$D/monitor_1219_base.sh
+MONLOG=$D/monitor_1219.log
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：GPU 硬件属性（PCIe/ECC/VBIOS/功率）+ base 采集进度"
+  echo "### 写入：部署+后台启动监控脚本"
 
   echo
-  echo "===== 1. PCIe 链路（4 卡） ====="
-  for d in 0000:85:00.0 0000:88:00.0 0000:e5:00.0 0000:e8:00.0; do
-    echo "== $d"
-    echo "gen: $(cat /sys/bus/pci/devices/$d/current_link_speed 2>/dev/null) (max $(cat /sys/bus/pci/devices/$d/max_link_speed 2>/dev/null))"
-    echo "width: $(cat /sys/bus/pci/devices/$d/current_link_width 2>/dev/null) (max $(cat /sys/bus/pci/devices/$d/max_link_width 2>/dev/null))"
-  done
+  echo "===== 1. 部署监控脚本 ====="
+  cp -f "$DIR/monitor_1219_base.sh" "$MON"
+  chmod +x "$MON"
+  bash -n "$MON" && echo "syntax OK: $MON"
 
   echo
-  echo "===== 2. ixsmi -q 关键行（4 卡） ====="
-  LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi -q 2>/dev/null | grep -E "Product Name|Serial Number|VBIOS|PCIe Generation|Current  |Link Width|Ecc Mode|Current         |Power Limit|GPU Power Draw|^        SM|^        Memory|Max Clocks" | head -80
+  echo "===== 2. 启动监控（若未运行） ====="
+  if pgrep -f 'monitor_1219_base.sh' >/dev/null 2>&1; then
+    echo "监控已在运行: $(pgrep -af 'monitor_1219_base.sh' | grep -v pgrep | head -2)"
+  else
+    setsid nohup bash "$MON" >/dev/null 2>&1 < /dev/null &
+    sleep 3
+    echo "已启动: $(pgrep -af 'monitor_1219_base.sh' | grep -v pgrep | head -2)"
+  fi
 
   echo
-  echo "===== 3. dmesg 里 iluvatar 警告 ====="
-  dmesg 2>/dev/null | grep -iE "iluvatar|corex|ixumd|i915|xid|error|fail" | tail -20
-
-  echo
-  echo "===== 4. base 采集进度 ====="
-  pgrep -af 'run_1219_base|vllmBench_lite_final|api_server' | head -5 || echo "无采集进程"
-  tail -20 /home/qch/scripts/litehost_perf/final_base_run.log 2>/dev/null
+  echo "===== 3. 当前状态 ====="
+  tail -10 "$MONLOG" 2>/dev/null || echo "monitor 日志暂无"
+  echo "--- base_run.log 尾部 ---"
+  tail -12 "$D/final_base_run.log" 2>/dev/null
+  echo "--- 采集进程 ---"
+  pgrep -af 'run_1219_base|vllmBench_lite_final|api_server' | grep -v pgrep | head -4 || echo "无采集进程"
   echo "--- 结果目录 ---"
-  ls -d /home/qch/scripts/litehost_perf/vllmBench-final/*/ 2>/dev/null
-  du -sh /home/qch/scripts/litehost_perf/vllmBench-final/*/ 2>/dev/null | tail -3
+  ls -d "$D"/vllmBench-final/1219-final-* 2>/dev/null
+  du -sh "$D"/vllmBench-final/1219-final-* 2>/dev/null
   df -h /home | tail -1
-  echo "--- 机器负载 ---"
-  uptime
-  echo "--- 采集进程中 64-127 实时 MHz ---"
-  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127: avg=%.0f min=%.0f max=%.0f MHz\n", s/n, mn, mx}'
+
+  echo
+  echo "===== 4. 查询方式 ====="
+  echo "监控日志: tail -f $MONLOG"
+  echo "采集日志: tail -f $D/final_base_run.log"
+  echo "停止监控: pkill -f monitor_1219_base.sh"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
