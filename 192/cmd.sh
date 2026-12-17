@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查 192 CPU 频点/governor（与 32 的 2.9GHz performance 对比）。
+# 本次：**只读**。查 192 GPU 侧硬件：PCIe 链路、ixsmi 完整属性、ECC、VBIOS、dmesg；同时看 base 采集进度。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -11,47 +11,36 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：CPU 频率/governor"
+  echo "### 只读：GPU 硬件属性（PCIe/ECC/VBIOS/功率）+ base 采集进度"
 
   echo
-  echo "===== 1. lscpu 频率行 ====="
-  lscpu | grep -iE "^CPU\(s\):|Model name|^CPU MHz|MHz|scaling|BogoMIPS|Virtualization|Socket|Core|Thread|NUMA node" 
-
-  echo
-  echo "===== 2. 代表性核的 cpufreq ====="
-  for c in 64 96 127 0; do
-    echo "-- cpu$c --"
-    for f in scaling_governor scaling_cur_freq scaling_min_freq scaling_max_freq cpuinfo_max_freq cpuinfo_min_freq energy_performance_preference; do
-      p="/sys/devices/system/cpu/cpu$c/cpufreq/$f"
-      [ -r "$p" ] && echo "$f=$(cat $p)"
-    done
+  echo "===== 1. PCIe 链路（4 卡） ====="
+  for d in 0000:85:00.0 0000:88:00.0 0000:e5:00.0 0000:e8:00.0; do
+    echo "== $d"
+    echo "gen: $(cat /sys/bus/pci/devices/$d/current_link_speed 2>/dev/null) (max $(cat /sys/bus/pci/devices/$d/max_link_speed 2>/dev/null))"
+    echo "width: $(cat /sys/bus/pci/devices/$d/current_link_width 2>/dev/null) (max $(cat /sys/bus/pci/devices/$d/max_link_width 2>/dev/null))"
   done
-  echo "-- cpufreq 驱动 --"
-  cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_driver 2>/dev/null || echo "无 cpufreq 目录"
-  echo "-- 全局 boost / amd_pstate --"
-  cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null
-  ls /sys/devices/system/cpu/amd_pstate 2>/dev/null
-  cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null
 
   echo
-  echo "===== 3. /proc/cpuinfo MHz 抽样（64-127 区间）====="
-  grep -m 8 "cpu MHz" /proc/cpuinfo
-  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127: n=%d avg=%.0f min=%.0f max=%.0f MHz\n", n, s/n, mn, mx}'
+  echo "===== 2. ixsmi -q 关键行（4 卡） ====="
+  LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi -q 2>/dev/null | grep -E "Product Name|Serial Number|VBIOS|PCIe Generation|Current  |Link Width|Ecc Mode|Current         |Power Limit|GPU Power Draw|^        SM|^        Memory|Max Clocks" | head -80
 
   echo
-  echo "===== 4. 是否有采集在跑（负载状态） ====="
-  pgrep -af 'vllmBench_lite_final|api_server' | head -3 || echo "无采集进程"
+  echo "===== 3. dmesg 里 iluvatar 警告 ====="
+  dmesg 2>/dev/null | grep -iE "iluvatar|corex|ixumd|i915|xid|error|fail" | tail -20
+
+  echo
+  echo "===== 4. base 采集进度 ====="
+  pgrep -af 'run_1219_base|vllmBench_lite_final|api_server' | head -5 || echo "无采集进程"
+  tail -20 /home/qch/scripts/litehost_perf/final_base_run.log 2>/dev/null
+  echo "--- 结果目录 ---"
+  ls -d /home/qch/scripts/litehost_perf/vllmBench-final/*/ 2>/dev/null
+  du -sh /home/qch/scripts/litehost_perf/vllmBench-final/*/ 2>/dev/null | tail -3
+  df -h /home | tail -1
+  echo "--- 机器负载 ---"
   uptime
-  echo "-- 若采集在跑，再采一次 64-127 实时 MHz --"
-  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127 实时: avg=%.0f min=%.0f max=%.0f MHz\n", s/n, mn, mx}'
-
-  echo
-  echo "===== 5. 内核调频参数 ====="
-  cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_governor 2>/dev/null
-  echo "--- governor 分布（所有在线 cpu）---"
-  for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do cat "$g" 2>/dev/null; done | sort | uniq -c
-  echo "--- cur_freq 分布（64-127 抽样）---"
-  for c in 64 80 96 112 127; do echo "cpu$c=$(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq 2>/dev/null)"; done
+  echo "--- 采集进程中 64-127 实时 MHz ---"
+  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127: avg=%.0f min=%.0f max=%.0f MHz\n", s/n, mn, mx}'
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
