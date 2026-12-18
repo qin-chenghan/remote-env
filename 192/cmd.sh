@@ -1,62 +1,61 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。修降频：先关 boost，查可用频点，设到 ~2.9GHz。
+# 本次：**写入（grub 参数 + 重启）**。备份 grub → 加 pci=disable_acs_redir + amd_pstate=active → 校验 → 重启。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+KERNEL=/boot/vmlinuz-6.6.0-145.3.22.153.2403sp3.x86_64
+KERNEL=/boot/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64
+ACS="pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0"
+PSTATE="amd_pstate=active"
+
 {
-  echo "### server: $SERVER host=$(hostname)"
+  echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：降频修正（关 boost + 查频点）"
+  echo "### 写入：grub 加 disable_acs_redir + amd_pstate=active → 校验 → 重启"
 
   echo
-  echo "===== 1. 当前状态 ====="
-  for c in 64 96 127; do
-    p=/sys/devices/system/cpu/cpu$c/cpufreq
-    echo "cpu$c gov=$(cat $p/scaling_governor) max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq) boost=$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null)"
-  done
-  echo "--- 可用频点 ---"
-  cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_available_frequencies 2>/dev/null || echo "(无 available_frequencies)"
-  echo "--- 驱动 / pstate ---"
-  cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_driver 2>/dev/null
-  cat /sys/devices/system/cpu/amd_pstate/status 2>/dev/null || echo "(无 amd_pstate)"
-  echo "--- cmdline amd_pstate ---"
-  cat /proc/cmdline | tr ' ' '\n' | grep -i pstate || echo "(cmdline 无 amd_pstate)"
-  echo "--- /etc/default/grub 里的 amd_pstate ---"
-  grep -n "amd_pstate" /etc/default/grub 2>/dev/null || echo "(无)"
+  echo "===== 1. 备份 ====="
+  cp -a /boot/efi/EFI/openEuler/grub.cfg "/boot/efi/EFI/openEuler/grub.cfg.bak-$TS"
+  cp -a /etc/default/grub "/etc/default/grub.bak-$TS" 2>/dev/null || true
+  cp -a /boot/grub2/grub.cfg "/boot/grub2/grub.cfg.bak-$TS" 2>/dev/null || true
+  ls -la "/boot/efi/EFI/openEuler/grub.cfg.bak-$TS"
+  echo "回退: cp /boot/efi/EFI/openEuler/grub.cfg.bak-$TS /boot/efi/EFI/openEuler/grub.cfg && reboot"
 
   echo
-  echo "===== 2. 关 boost ====="
-  echo 0 > /sys/devices/system/cpu/cpufreq/boost 2>&1 && echo "boost 已设 0" || echo "写 boost 失败"
-  cat /sys/devices/system/cpu/cpufreq/boost
-  sleep 1
-  for c in 64 96 127; do
-    p=/sys/devices/system/cpu/cpu$c/cpufreq
-    echo "cpu$c max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq)"
-  done
+  echo "===== 2. grubby 加参数 ====="
+  echo "ACS=$ACS"
+  echo "PSTATE=$PSTATE"
+  grubby --update-kernel="$KERNEL" --args="$ACS" 2>&1
+  grubby --update-kernel="$KERNEL" --args="$PSTATE" 2>&1
 
   echo
-  echo "===== 3. 设 max_freq 到最接近 2.9GHz 的可用档 ====="
-  # 选 available_frequencies 中最接近 2900000 的档（或直接写 2900000 若可用）
-  AVAIL=$(cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_available_frequencies 2>/dev/null | tr ' ' '\n' | sort -n | tr '\n' ' ')
-  echo "avail: $AVAIL"
-  TARGET=2900000
-  if echo " $AVAIL " | grep -q " 2900000 "; then TARGET=2900000
-  elif [ -n "$AVAIL" ]; then TARGET=$(echo "$AVAIL" | tr ' ' '\n' | awk -v t=2900000 'BEGIN{best=0;bd=1e9}{d=($1>t?$1-t:t-$1); if(d<bd){bd=d;best=$1}}END{print best}')
+  echo "===== 3. 校验 EFI grub.cfg ====="
+  grubby --info=DEFAULT 2>/dev/null | grep -E "^args="
+  echo "--- EFI grub.cfg linuxefi ---"
+  grep -n "linuxefi" /boot/efi/EFI/openEuler/grub.cfg 2>/dev/null | head -3
+  if grep -q "disable_acs_redir" /boot/efi/EFI/openEuler/grub.cfg 2>/dev/null && grep -q "amd_pstate" /boot/efi/EFI/openEuler/grub.cfg 2>/dev/null; then
+    echo "OK: EFI grub.cfg 含两个参数"
+  else
+    echo "WARN: EFI grub.cfg 未含参数，写 /etc/default/grub + grub2-mkconfig"
+    grep -n "GRUB_CMDLINE_LINUX=" /etc/default/grub
+    sed -i "s|^GRUB_CMDLINE_LINUX=\"\(.*\)\"|GRUB_CMDLINE_LINUX=\"\1 $ACS $PSTATE\"|" /etc/default/grub
+    grep -n "GRUB_CMDLINE_LINUX=" /etc/default/grub
+    grub2-mkconfig -o /boot/efi/EFI/openEuler/grub.cfg 2>&1 | tail -3
+    grep -c "disable_acs_redir\|amd_pstate" /boot/efi/EFI/openEuler/grub.cfg
   fi
-  echo "chosen TARGET=$TARGET"
-  for c in $(seq 64 127); do echo "$TARGET" > /sys/devices/system/cpu/cpu$c/cpufreq/scaling_max_freq 2>/dev/null || true; done
-  sleep 1
-  for c in 64 96 127; do
-    p=/sys/devices/system/cpu/cpu$c/cpufreq
-    echo "cpu$c max=$(cat $p/scaling_max_freq) cur=$(cat $p/scaling_cur_freq)"
-  done
+  echo "--- 确认 EFI grub.cfg 最终含两参数 ---"
+  grep -n "disable_acs_redir" /boot/efi/EFI/openEuler/grub.cfg | head -2
+  grep -n "amd_pstate" /boot/efi/EFI/openEuler/grub.cfg | head -2
 
   echo
-  echo "===== 4. 实测 MHz ====="
-  awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print p, $4}' /proc/cpuinfo | awk '{s+=$2; n++; if($2>mx)mx=$2; if($2<mn||mn=="")mn=$2} END{if(n)printf "cpu64-127: n=%d avg=%.0f min=%.0f max=%.0f MHz\n", n, s/n, mn, mx}'
+  echo "===== 4. 重启 ====="
+  echo "立即重启（5 秒后）..."
+  sync
+  (sleep 5; systemctl reboot) &
+  echo "reboot 已排队；重启后重新登录执行后续检查"
 } 2>&1 | tee "$OUT"
 echo "结果已写入: $OUT"
