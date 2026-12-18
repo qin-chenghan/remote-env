@@ -1,0 +1,52 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T06:51:17Z
+### 只读：grub cmdline / pci=disable_acs 支持 / ACS 现状
+
+===== 1. 当前内核 cmdline =====
+BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off
+
+===== 2. grub 配置 =====
+-rwx------. 1 root root 9002 Jul 25 11:13 /boot/efi/EFI/openEuler/grub.cfg
+-rw-------. 1 root root 6860 Jun  2  2026 /boot/grub2/grub.cfg
+119:### BEGIN /etc/grub.d/10_linux ###
+120:menuentry 'openEuler (6.6.0-72.0.0.76.oe2403sp1.x86_64) 24.03 (LTS-SP1)'  --class openeuler --class gnu-linux --class gnu --class os --unrestricted $menuentry_id_option 'gnulinux-6.6.0-72.0.0.76.oe2403sp1.x86_64-advanced-0d863fe4-56fe-46ab-865b-fc28c8e3cda5' {
+133:	linux	/vmlinuz-6.6.0-72.0.0.76.oe2403sp1.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M 
+137:menuentry 'openEuler (0-rescue-25c07a8ef0ea46cf9734e007b297498f) 24.03 (LTS-SP1)'  --class openeuler --class gnu-linux --class gnu --class os --unrestricted $menuentry_id_option 'gnulinux-0-rescue-25c07a8ef0ea46cf9734e007b297498f-advanced-0d863fe4-56fe-46ab-865b-fc28c8e3cda5' {
+149:	linux	/vmlinuz-0-rescue-25c07a8ef0ea46cf9734e007b297498f root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M 
+154:### END /etc/grub.d/10_linux ###
+156:### BEGIN /etc/grub.d/20_linux_xen ###
+157:### END /etc/grub.d/20_linux_xen ###
+--- /etc/default/grub ---
+GRUB_TIMEOUT=5
+GRUB_DISTRIBUTOR="$(sed 's, release .*$,,g' /etc/system-release)"
+GRUB_DEFAULT=saved
+GRUB_DISABLE_SUBMENU=true
+GRUB_TERMINAL_OUTPUT="console"
+GRUB_CMDLINE_LINUX="resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off"
+GRUB_DISABLE_RECOVERY="true"
+amd_pstate=active
+--- grub2-mkconfig / grubby ---
+/usr/sbin/grub2-mkconfig
+/usr/sbin/grubby
+
+===== 3. 内核是否支持 pci=disable_acs =====
+controller
+hotplug
+pcie
+pci-pf-stub.ko.xz
+
+===== 4. 当前 ACS 状态（switch 下游口） =====
+-- 82:00.0 --
+		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+-- 84:00.0 --
+		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+-- e2:00.0 --
+		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+-- e4:00.0 --
+		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+
+===== 5. 模型下载进度 =====
+3.2G	/home/models/qwen3-8b-w8a8
+ 35 9001M   35 3179M    0     0  1703k      0  1:30:10  0:31:50  0:58:20 1739k946386 bash /tmp/dl_ms.sh
+
+### exit: 0
