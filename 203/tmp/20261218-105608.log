@@ -1,0 +1,75 @@
+### server: 203 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T02:56:08Z
+### 只读：203 4 卡 PCI 路径/root（sysfs，不依赖驱动）
+
+===== 1. 4 卡 sysfs 路径（看 root complex） =====
+0000:10:00.0: pci0000:00/0000:00:05.1/0000:10:00.0
+    numa=0 link=5.0 GT/s PCIe x1
+0000:13:00.0: pci0000:00/0000:00:07.1/0000:13:00.0
+    numa=0 link=8.0 GT/s PCIe x16
+0000:19:00.0: /sys/bus/pci/devices/0000:19:00.0
+    numa= link= x
+0000:1c:00.0: /sys/bus/pci/devices/0000:1c:00.0
+    numa= link= x
+
+===== 2. lspci 桥/root 结构（GPU 周边） =====
+00:01.7 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+00:05.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+00:05.2 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+00:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+00:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+01:00.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+02:00.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+02:02.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+02:03.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+02:04.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+02:05.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+02:07.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+08:00.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+09:00.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+09:02.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+09:03.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+09:04.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+09:05.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+09:06.0 PCI bridge: Wuxi Stars Microsystem Technology Co., Ltd Device 6011 (rev 04)
+10:00.0 PCI bridge: ASPEED Technology, Inc. AST1150 PCI-to-PCI Bridge (rev 06)
+90:03.7 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+90:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+90:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+ad:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+ad:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+b0:03.3 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+b0:03.4 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+b0:03.5 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+b0:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+b0:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+c0:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+c0:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+d0:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+d0:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+ed:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+ed:08.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+f0:03.4 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+f0:03.5 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+f0:03.6 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1483
+f0:07.1 PCI bridge: Chengdu Haiguang IC Design Co., Ltd. Device 1484
+
+===== 3. 每卡到根的父链上 host bridge 数 =====
+-- 0000:10:00.0 --
+0000:00:05.1
+0000:10:00.0
+-- 0000:13:00.0 --
+0000:00:07.1
+0000:13:00.0
+-- 0000:19:00.0 --
+0000:19:00.0
+-- 0000:1c:00.0 --
+0000:1c:00.0
+
+===== 4. 驱动/卡可见性 =====
+iluvatar             1802240  0
+无 /dev/iluvatar*
+0
+0
+
+### exit: 0
