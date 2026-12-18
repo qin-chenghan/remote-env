@@ -1,0 +1,155 @@
+### server: 184 host=controller
+### time:   2026-12-18T01:36:28Z
+### 只读：找包含 32 数据的总结文档
+
+== 1. /home/qch 下的 docs / analysis 目录 ==
+-- /home/qch/docs --
+total 204
+drwxrwxr-x+  2 root root   4096 Oct 21 21:08 .
+drwxrwxr-x+ 26 root root   4096 Dec  7 16:26 ..
+-rw-rw-r--+  1 root root 187820 Oct 21 20:35 LC910_PMU_Events_export.md
+-- /home/qch/analysis --
+total 124
+drwxrwxr-x+  3 root root  4096 Nov  3 10:04 .
+drwxrwxr-x+ 26 root root  4096 Dec  7 16:26 ..
+-rw-rw-r--+  1 root root 15054 Oct 19 10:35 184_vs_203_vllm_topdown_对比.md
+-rw-rw-r--+  1 root root    43 Oct 15 10:16 bp_analysis.md
+-rw-rw-r--+  1 root root  6182 Oct 28 09:26 gen_compare.py
+-rw-rw-r--+  1 root root  2546 Oct 16 18:18 kunpeng-affinity-plugin_SGLang_165_SR.md
+drwxrwxr-x+  2 root root  4096 Oct 28 19:14 listhost_perf
+-rw-rw-r--+  1 root root  9182 Oct 28 09:27 litehost_184_vs_203.md
+-rw-r--r--.  1 root root  9097 Nov  4 09:33 litehost_all.md
+-rw-r--r--.  1 root root   597 Oct 30 20:22 litehost_tshg.md
+-rw-rw-r--+  1 root root 12409 Aug 26 09:04 perf_compare.md
+-- /home/qch/outputs --
+total 48
+drwxrwxr-x+  6 root root 4096 Sep 30 13:54 .
+drwxrwxr-x+ 26 root root 4096 Dec  7 16:26 ..
+drwxrwxr-x+  4 root root 4096 Sep 30 11:22 bench_ab_repro_20260930
+drwxrwxr-x+  5 root root 4096 Aug 24 14:12 Qwen3-32B-W8A8
+drwxrwxr-x+ 11 root root 4096 Sep 13 15:28 Qwen3-8B
+drwxrwxr-x+  6 root root 4096 Aug 25 14:23 _trash_verify_20260825
+-- /home/qch/corex-opt-data --
+total 163088
+drwxr-xr-x.  4 root root     4096 Nov  3 15:24 .
+drwxrwxr-x+ 26 root root     4096 Dec  7 16:26 ..
+-rw-r--r--.  1 root root 95442166 Nov  3 15:18 1102all_opt.zip
+-rw-r--r--.  1 root root 52923841 Nov  3 15:17 1103base.zip
+drwxr-xr-x.  6 root root     4096 Nov  3 15:24 184base
+drwxr-xr-x.  6 root root     4096 Nov  3 15:24 184opt
+-rw-r--r--.  1 root root 18611525 Nov  3 09:49 海光基线数据.rar
+
+== 2. 含 32 特征词的文档（32 地址/7270Z/256 线程/192-255）==
+/home/qch/pmu_litehost_runs/vllmBench/pmu_litehost_20261110_topdown_graph/config.txt
+/home/qch/pmu_litehost_runs/vllmBench/pmu_smoke_graph_20261110/config.txt
+/home/qch/tools/remote-env/145/docs/clamp_to_u8-NEON-向量化优化实现记录.md
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_163521/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_201703/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261106_100311/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261106_172326/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_145708/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_190235/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_142111/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_160747/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261105_140113/config.txt
+/home/huawei_ts_program/litehost_perf_opt/vllmBench/litehost_gap_20261106_142706/config.txt
+
+== 3. 含 绑核/cpubind/affinity 且含 32 线索的文档 ==
+/home/qch/scripts/cpubind_compare.md
+/home/qch/scripts/litehost_perf/README.md
+/home/qch/scripts/litehost_perf/vllmBench/timeline4k2/config.txt
+/home/qch/scripts/litehost_perf/vllmBench/timeline64k2/config.txt
+/home/qch/scripts/litehost_perf/vllmBench/timeline64k1/config.txt
+/home/qch/scripts/litehost_perf/vllmBench/timeline4k1/config.txt
+/home/qch/analysis/kunpeng-affinity-plugin_SGLang_165_SR.md
+/home/qch/analysis/184_vs_203_vllm_topdown_对比.md
+/home/qch/vllm_topdown_0012_184_vs_247.md
+/home/qch/kunpeng-affinity-results/selfval_20260929_180710/report.md
+/home/qch/transfer/litehost_perf_bak/README.md
+/home/qch/pmu_litehost_runs/vllmBench/pmu_litehost_20261110_topdown_graph/config.txt
+/home/qch/pmu_litehost_runs/vllmBench/pmu_smoke_graph_20261110/config.txt
+/home/qch/203/package/203/README.md
+/home/qch/203/203/README.md
+/home/qch/tools/kunpeng-affinity-plugin/AGENT.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/kunpeng-affinity-plugin-delivery-design.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/sglang-ascend-tp4-validation-progress.md
+/home/qch/tools/kunpeng-affinity-results/vllm_gain1/run-summary.txt
+/home/qch/tools/kunpeng-affinity-results/vllm_gain1/environment.txt
+/home/qch/tools/kunpeng-affinity-results/vllm_gain1/service-off/processes.txt
+/home/qch/tools/kunpeng-affinity-results/vllm_gain1/service-on/processes.txt
+/home/qch/tools/kunpeng-affinity-results/prefill1/run-summary.txt
+/home/qch/tools/kunpeng-affinity-results/prefill1/service-off/processes.txt
+/home/qch/tools/kunpeng-affinity-results/prefill1/service-on/processes.txt
+/home/qch/tools/kunpeng-affinity-results/qwen3-32b-tp4-followup-20261008_154826/report.md
+/home/qch/tools/kunpeng-affinity-results/qwen3-32b-tp4-followup-20261008_154826/process-correlation/runA_tree.txt
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-20260924-102238/REPORT.md
+/home/qch/tools/kunpeng-affinity-results/vllm_gain2/run-summary.txt
+/home/qch/tools/kunpeng-affinity-results/vllm_gain2/environment.txt
+
+== 4. 所有 md 文件清单（mtime 倒序，前 60）==
+-rw-r--r--. 1 root root   19982 2026-12-17 /home/huawei_ts_program/litehost_perf_opt/KQMALLOC_SUMMARY_20261216.md
+-rw-r--r--. 1 root root   19310 2026-12-16 /home/huawei_ts_program/litehost_perf_opt/KQMALLOC_FOUR_GROUPS_TWO_PASS_20261216.md
+-rw-r--r--. 1 root root   11572 2026-12-16 /home/huawei_ts_program/litehost_perf_opt/two_pass_body.md
+-rw-r--r--. 1 root root    9908 2026-12-15 /home/huawei_ts_program/litehost_perf_opt/KQMALLOC_FIVE_PARAMS_REPORT.md
+-rw-r--r--. 1 root root    4376 2026-12-15 /home/qch/tools/remote-env/litehost_toolkit/README.md
+-rw-r--r--. 1 root root   14105 2026-12-15 /home/huawei_ts_program/litehost_perf_opt/KQMALLOC_TUNING_REPORT.md
+-rw-r--r--. 1 root root    2661 2026-12-14 /home/huawei_ts_program/litehost_perf_opt/KQMALLOC_vs_TCMALLOC_RESULT.md
+-rw-r--r--. 1 root root    7310 2026-12-14 /home/huawei_ts_program/litehost_perf_opt/ENABLE_KQMALLOC.md
+-rw-r--r--. 1 root root    4246 2026-12-07 /home/qch/boostkit/vllm/README_en.md
+-rw-r--r--. 1 root root    3788 2026-12-07 /home/qch/boostkit/vllm/README.md
+-rw-r--r--. 1  501 games  17232 2026-11-20 /home/huawei_ts_program/litehost_perf_opt/jemalloc-marine-20261120/README.md
+-rw-r--r--. 1 root root    5746 2026-11-19 /home/qch/tools/remote-env/mock_vllm/README.md
+-rw-r--r--. 1 root root    2103 2026-11-19 /home/qch/tools/remote-env/README.md
+-rw-r--r--. 1 root root    5630 2026-11-12 /home/qch/transfer/r14/host-opt-pr-validation-20261106-r14/README.md
+-rw-r--r--. 1 root root    9097 2026-11-04 /home/qch/analysis/litehost_all.md
+-rw-r--r--. 1 root root     597 2026-10-30 /home/qch/analysis/litehost_tshg.md
+-rw-r--r--. 1 root root    2383 2026-10-30 /home/huawei_ts_program/litehost_perf_opt/TCMalloc-PGO-vLLM-host侧热点函数优化.md
+-rw-rw-r--+ 1 root root   13832 2026-10-28 /home/qch/analysis/listhost_perf/base_vs_opt.md
+-rw-rw-r--+ 1 root root   17958 2026-10-28 /home/qch/tmp/203summary.md
+-rw-rw-r--+ 1 root root    4066 2026-10-28 /home/qch/env/访问其它环境.md
+-rw-rw-r--+ 1 root root    9182 2026-10-28 /home/qch/analysis/litehost_184_vs_203.md
+-rw-rw-r--+ 1 root root    3719 2026-10-23 /home/qch/tools/vllm/rust/README.md
+-rw-rw-r--+ 1 root root    5654 2026-10-23 /home/qch/tools/vllm/AGENTS.md
+-rw-rw-r--+ 1 root root    4446 2026-10-23 /home/qch/tools/vllm/SECURITY.md
+-rw-rw-r--+ 1 root root    4202 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/AGENTS.md
+-rw-rw-r--+ 1 root root      11 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/CLAUDE.md
+-rw-rw-r--+ 1 root root    5318 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/CODE_OF_CONDUCT.md
+-rw-rw-r--+ 1 root root     140 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/CONTRIBUTING.md
+-rw-rw-r--+ 1 root root    5696 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/README.md
+-rw-rw-r--+ 1 root root    5458 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/RELEASE.md
+-rw-rw-r--+ 1 root root    3657 2026-10-22 /home/qch/tools/vllm_topdown_qch/vllm/SECURITY.md
+-rw-rw-r--+ 1 root root    7982 2026-10-22 /home/qch/tools/vllm_topdown_qch/scripts/README.md
+-rw-rw-r--+ 1 root root    4082 2026-10-22 /home/qch/tools/vllm_topdown_qch/rust/AGENTS.md
+-rw-rw-r--+ 1 root root      98 2026-10-22 /home/qch/tools/vllm_topdown_qch/rust/CLAUDE.md
+-rw-rw-r--+ 1 root root    3719 2026-10-22 /home/qch/tools/vllm_topdown_qch/rust/README.md
+-rw-rw-r--+ 1 root root    4508 2026-10-22 /home/qch/tools/vllm_topdown_qch/docs/README.md
+-rw-rw-r--+ 1 root root    1028 2026-10-22 /home/qch/tools/vllm_topdown_qch/benchmarks/README.md
+-rw-rw-r--+ 1 root root   14639 2026-10-22 /home/qch/tools/vllm_topdown_qch/README.md
+-rw-rw-r--+ 1 root root    5458 2026-10-22 /home/qch/tools/vllm_topdown_qch/RELEASE.md
+-rw-rw-r--+ 1 root root    4446 2026-10-22 /home/qch/tools/vllm_topdown_qch/SECURITY.md
+-rw-rw-r--+ 1 root root    5654 2026-10-22 /home/qch/tools/vllm_topdown_qch/AGENTS.md
+-rw-rw-r--+ 1 root root      11 2026-10-22 /home/qch/tools/vllm_topdown_qch/CLAUDE.md
+-rw-rw-r--+ 1 root root    5318 2026-10-22 /home/qch/tools/vllm_topdown_qch/CODE_OF_CONDUCT.md
+-rw-rw-r--+ 1 root root     140 2026-10-22 /home/qch/tools/vllm_topdown_qch/CONTRIBUTING.md
+-rw-rw-r--+ 1 root root     809 2026-10-22 /home/qch/tools/vllm_topdown_qch/.github/PULL_REQUEST_TEMPLATE.md
+-rw-rw-r--+ 1 root root   13439 2026-10-22 /home/qch/tools/vllm_topdown_qch/KPERF_TOPDOWN.md
+-rw-rw-r--+ 1 root root  187820 2026-10-21 /home/qch/docs/LC910_PMU_Events_export.md
+-rw-rw-r--+ 1 root root    1246 2026-10-21 /home/qch/transfer/cpu主频.md
+-rw-rw-r--+ 1 root root    9831 2026-10-20 /home/qch/tools/kunpeng-affinity-results/environment-inventory-184-165-20261020_155556.md
+-rw-rw-r--+ 1 root root   15054 2026-10-19 /home/qch/analysis/184_vs_203_vllm_topdown_对比.md
+-rw-rw-r--+ 1 root root    2508 2026-10-19 /home/qch/env/天数环境搭建.md
+-rw-rw-r--+ 1 root root    2546 2026-10-16 /home/qch/analysis/kunpeng-affinity-plugin_SGLang_165_SR.md
+-rw-rw-r--+ 1 root root      43 2026-10-15 /home/qch/analysis/bp_analysis.md
+-rw-rw-r--+ 1 root root   13894 2026-10-14 /home/qch/scripts/cpubind_compare.md
+-rw-rw-r--+ 1 root root    5239 2026-10-13 /home/qch/vllm_topdown_0012_184_vs_247.md
+-rw-r--r--. 1 root root    9625 2026-10-13 /home/huawei_ts_program/litehost_perf_opt/README.md
+-rw-rw-r--+ 1 root root    9625 2026-10-13 /home/huawei_ts_program/test_metrics/litehost_perf/README.md
+-rw-rw-r--+ 1 root root    9625 2026-10-13 /home/qch/scripts/litehost_perf/README.md
+-rw-rw-r--+ 1 root root    9625 2026-10-13 /home/qch/transfer/litehost_perf_bak/README.md
+-rw-rw-r--+ 1 root root    2198 2026-10-13 /home/qch/transfer/验收.md
+
+== 5. 184 笔记/文档里提到 32 对比的段落 ==
+-- /home/qch/tools/remote-env/145/docs/clamp_to_u8-NEON-向量化优化实现记录.md --
+4:机器：145（openEuler 24.03 SP3，Kunpeng 920 7270Z，aarch64）
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/184/tmp/20261218-093628.log
