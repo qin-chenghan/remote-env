@@ -1,0 +1,51 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:55:07Z
+### 只读：查 W8A8 下载状态
+
+===== 1. 宿主侧 =====
+-rw-r--r--. 1 root root 0 Dec 18 12:53 /tmp/dl_qwen3_8b_w8a8.log
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+===== 2. 容器内日志/进程 =====
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/huggingface_hub/hf_api.py", line 2841, in model_info
+    r = get_session().get(path, headers=headers, timeout=timeout, params=params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_client.py", line 1053, in get
+    return self.request(
+           ^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_client.py", line 825, in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_client.py", line 914, in send
+    response = self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_client.py", line 942, in _send_handling_auth
+    response = self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_client.py", line 979, in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_client.py", line 1014, in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_transports/default.py", line 249, in handle_request
+    with map_httpcore_exceptions():
+  File "/opt/python-3.11.6/lib/python3.11/contextlib.py", line 155, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/opt/corex311/lib/python3.11/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.ProxyError: 504 Gateway Time-out
+---
+
+===== 3. 容器内是否装了 huggingface_hub 且能走代理 =====
+1.5.0
+/home/qch/env/set_proxy.sh
+
+===== 4. 代理连通性 =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+000
+
+### exit: 56
