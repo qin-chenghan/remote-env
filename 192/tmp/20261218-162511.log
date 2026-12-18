@@ -1,0 +1,26 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-18T08:25:11Z
+### 写入：停整文件 curl → 分段并行下载
+
+===== 1. 停旧下载 =====
+已停
+removed partial model.safetensors
+
+===== 2. 分段下载脚本 =====
+-- 进程 --
+963820 bash /tmp/dl_chunks.sh
+963845 curl -fsL --retry 3 --retry-delay 3 -m 1800 -r 0-536870911 -o /home/models/qwen3-8b-w8a8/parts/part_00.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+963846 curl -fsL --retry 3 --retry-delay 3 -m 1800 -r 536870912-1073741823 -o /home/models/qwen3-8b-w8a8/parts/part_01.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+963847 curl -fsL --retry 3 --retry-delay 3 -m 1800 -r 1073741824-1610612735 -o /home/models/qwen3-8b-w8a8/parts/part_02.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+963848 curl -fsL --retry 3 --retry-delay 3 -m 1800 -r 1610612736-2147483647 -o /home/models/qwen3-8b-w8a8/parts/part_03.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+-- 日志 --
+[start] 2026-12-18 16:25:13
+-- parts --
+total 95980
+drwxr-xr-x. 2 root root     4096 Dec 18 16:25 .
+drwxr-xr-x. 3 root root     4096 Dec 18 16:25 ..
+-rw-r--r--. 1 root root 23330816 Dec 18 16:25 part_00.tmp
+-rw-r--r--. 1 root root 26120192 Dec 18 16:25 part_01.tmp
+-rw-r--r--. 1 root root 25710592 Dec 18 16:25 part_02.tmp
+-rw-r--r--. 1 root root 23113728 Dec 18 16:25 part_03.tmp
+进度: tail -f /home/qch/dl_chunks.log ; du -sh /home/models/qwen3-8b-w8a8/parts
