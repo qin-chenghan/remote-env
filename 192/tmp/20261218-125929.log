@@ -1,0 +1,49 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:59:29Z
+### 写入：宿主经代理 curl 从 hf-mirror 下载 ramblingpolymath/Qwen3-8B-W8A8
+
+===== 1. 清旧目录 + 探测 =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+proxy=http://141.1.20.184:3129
+-- API --
+http=200 size=6680
+{"_id":"6875d118e093aff39936f79e","id":"ramblingpolymath/Qwen3-8B-W8A8","private":false,"pipeline_tag":"text-generation","library_name":"transformers","tags":["transformers","safetensors","qwen3","text-generation","quantized","w8a8","llm-compressor","conversational","arxiv:2309.00071","arxiv:2505.09
+-- 测 config.json --
+http=200 size=2598
+{
+  "architectures": [
+    "Qwen3ForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 151643,
+  "eos_token_id": 151645,
+  "head_dim": 128,
+  "hidden_act": "silu",
+
+===== 2. 后台下载全部文件 =====
+-- 进程 --
+936154 bash /tmp/dl_w8a8.sh
+-- 日志尾 --
+[dl] chat_template.jinja 2026-12-18 12:59:39
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100   280  100   280    0     0    229      0  0:00:01  0:00:01 --:--:--   230
+  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0100  4168    0  4168    0     0   2059      0 --:--:--  0:00:02 --:--:--  226k
+  rc=0 size=4168
+[dl] config.json 2026-12-18 12:59:41
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0-- 目录 --
+total 44
+drwxr-xr-x. 2 root root  4096 Dec 18 12:59 .
+drwxr-xr-x. 4 root root  4096 Dec 18 12:59 ..
+-rw-r--r--. 1 root root   707 Dec 18 12:59 added_tokens.json
+-rw-r--r--. 1 root root  4168 Dec 18 12:59 chat_template.jinja
+-rw-r--r--. 1 root root  1570 Dec 18 12:59 .gitattributes
+-rw-r--r--. 1 root root 20112 Dec 18 12:59 README.md
+进度: tail -f /home/qch/dl_qwen3_8b_w8a8.log ; du -sh /home/models/qwen3-8b-w8a8
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+### exit: 0
