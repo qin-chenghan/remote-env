@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T07:07:09Z
+### 只读：disable_acs_redir 前置检查
+
+===== 1. 全部带 ACS capability 的端口 =====
+
+===== 2. 当前启动内核与 cmdline =====
+6.6.0-145.3.22.153.oe2403sp3.x86_64
+BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off
+--- grubby 默认内核 ---
+/boot/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64
+index=0
+kernel=/boot/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64
+args="ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off"
+index=1
+kernel=/boot/vmlinuz-6.6.0-145.1.19.156.oe2403sp1.x86_64
+args="ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off"
+index=2
+kernel=/boot/vmlinuz-6.6.0-72.0.0.76.oe2403sp1.x86_64
+args="ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off"
+index=3
+kernel=/boot/vmlinuz-0-rescue-25c07a8ef0ea46cf9734e007b297498f
+args="ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off"
+
+===== 3. 下载进度 =====
+4.7G	/home/models/qwen3-8b-w8a8
+ 52 9001M   52 4760M    0     0  1702k      0  1:30:12  0:47:42  0:42:30 1704k946386 bash /tmp/dl_ms.sh
+
+### exit: 0
