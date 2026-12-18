@@ -1,0 +1,23 @@
+### server: 203 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T02:53:42Z
+### 只读：203 GPU PCIe 拓扑 / P2P / 参数
+
+===== 1. ixsmi topo -m =====
+No supported GPUs were found.
+--- ixsmi 卡列表 ---
+No supported GPUs were found.
+
+===== 2. GPU PCI 路径 =====
+
+===== 3. iluvatar 参数 / cmdline / IOMMU =====
+itr_p2p_disable_link_port=0
+itr_p2p_disable_switch_port=0
+itr_multi_compute_engine=1
+BOOT_IMAGE=/vmlinuz-6.6.0-159.4.21.175.oe2403sp4.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off amd_iommu=off
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.6.0-159.4.21.175.oe2403sp4.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off amd_iommu=off
+[    0.054483] Kernel command line: BOOT_IMAGE=/vmlinuz-6.6.0-159.4.21.175.oe2403sp4.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off amd_iommu=off
+[    1.429339] iommu: Default domain type: Passthrough
+[   25.436768] iommu is disabled
+--- LnkSta ---
+
+### exit: 0
