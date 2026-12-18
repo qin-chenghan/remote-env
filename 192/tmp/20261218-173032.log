@@ -1,0 +1,55 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:30:32Z
+### 写入：查 amd_pstate 原因 + 启动 TP2 base 9case
+
+===== 1. amd_pstate 未加载原因（只读） =====
+--- kernel config ---
+CONFIG_ACPI_CPPC_LIB=y
+# CONFIG_X86_AMD_PSTATE is not set
+# CONFIG_X86_AMD_PSTATE_UT is not set
+CONFIG_X86_ACPI_CPUFREQ=m
+CONFIG_X86_ACPI_CPUFREQ_CPB=y
+--- dmesg pstate ---
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+[    0.022703] Kernel command line: BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+[    0.022822] Unknown kernel command line parameters "amd_pstate=active", will be passed to user space.
+[    1.302192]     amd_pstate=active
+--- lscpu cppc ---
+Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl xtopology nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd amd_ppin cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid overflow_recov succor smca fsrm flush_l1d sev sev_es debug_swap ibpb_exit_to_user
+--- amd_pstate 目录 ---
+(无 amd_pstate 目录)
+--- acpi _CPC ---
+feedback_ctrs
+highest_perf
+lowest_freq
+
+===== 2. 当前 CPU / ACS 状态 =====
+boost=0
+cpu64-127: avg=3099 min=3085 max=3100 MHz
+82:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+e2:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+
+===== 3. 启动前检查 =====
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+无采集进程
+-rw-r--r--. 1 root root 9438580672 Dec 18 16:50 /home/models/qwen3-8b-w8a8/model.safetensors
+
+===== 4. 后台启动 TP2 base 9case =====
+TEST_ID=tp2-base_20261218_173033
+-- 进程 --
+7 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=tp2-base_20261218_173033 bash ./vllmBench_lite_final_base_tp2.sh > /home/qch/scripts/litehost_perf/tp2_base_run.log 2>&1
+14 bash ./vllmBench_lite_final_base_tp2.sh
+32 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+-- 日志头 --
+[2026-12-18 17:30:33] PREFIX=/opt/corex311
+[2026-12-18 17:30:33] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-18 17:30:33] TEST_ID=tp2-base_20261218_173033 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-18 17:30:33] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173033
+[2026-12-18 17:30:33] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-18 17:30:33] 服务 PID=32；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173033/logs/server.log
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/tp2_base_run.log'
+结果: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173033/
