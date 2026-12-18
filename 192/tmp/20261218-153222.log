@@ -1,0 +1,23 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-18T07:32:22Z
+### 只读：192 模型下载进度
+1.4G	/home/models/qwen3-8b-w8a8
+total 1392252
+drwxr-xr-x. 2 root root       4096 Dec 18 14:19 .
+drwxr-xr-x. 4 root root       4096 Dec 18 14:19 ..
+-rw-r--r--. 1 root root       4168 Dec 18 14:19 chat_template.jinja
+-rw-r--r--. 1 root root       2911 Dec 18 14:19 config.json
+-rw-r--r--. 1 root root         64 Dec 18 14:19 configuration.json
+-rw-r--r--. 1 root root        213 Dec 18 14:19 generation_config.json
+-rw-r--r--. 1 root root       2133 Dec 18 14:19 .gitattributes
+-rw-r--r--. 1 root root 1414193152 Dec 18 15:32 model.safetensors
+-rw-r--r--. 1 root root       2993 Dec 18 14:19 README.md
+-rw-r--r--. 1 root root        597 Dec 18 14:19 recipe.yaml
+-rw-r--r--. 1 root root        694 Dec 18 14:19 tokenizer_config.json
+-rw-r--r--. 1 root root   11422650 Dec 18 14:19 tokenizer.json
+--- log ---
+ 14 9001M   14 1344M    0     0  1791k      0  1:25:44  0:12:48  1:12:56 1815k
+ 14 9001M   14 1346M    0     0  1791k      0  1:25:44  0:12:49  1:12:55 1797k
+ 14 9001M   14 1348M    0     0  1791k      0  1:25:44  0:12:50  1:12:54 1789k--- proc ---
+946386 bash /tmp/dl_ms.sh
+/dev/mapper/openeuler-home  365G  296G   50G  86% /home
