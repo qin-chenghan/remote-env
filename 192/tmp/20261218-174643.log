@@ -1,0 +1,41 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:46:43Z
+### 写入：停失败链 + 重编 so + 重启串行 base→opt
+
+===== 1. 停掉本次失败链（只停自己的 tp2 进程） =====
+
+===== 2. 看 corex 目录实际文件 =====
+ls: cannot access '/usr/local/corex-5.0.0/lib64/libcudart*': No such file or directory
+ls: cannot access '/usr/local/corex-5.0.0/include': No such file or directory
+ls: cannot access '/usr/local/corex-5.0.0/include/cuda_runtime_api.h': No such file or directory
+ls: cannot access '/usr/local/corex/lib64/libcudart*': No such file or directory
+
+===== 3. 建临时 corex root（软链接）并重编 =====
+RT=
+ln: failed to create symbolic link '/tmp/corexroot/lib64/libcudart.so.10.2' -> '': No such file or directory
+ls: cannot access '/tmp/corexroot/include/cuda_runtime_api.h': No such file or directory
+/tmp/corexroot/lib64/:
+total 0
+drwxr-xr-x. 2 root root 40 Dec 18 17:46 .
+drwxr-xr-x. 3 root root 80 Dec 18 17:46 ..
+BUILD FAILED: CoreX Runtime not found
+Log: /home/qch/scripts/litehost_perf/liblitehost.build.log
+
+===== 4. 校验新 so =====
+0.5.0-launch
+1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d  /home/qch/scripts/litehost_perf/liblitehost.so
+build.json: 0.4.0-compat 1f7fbcbca53a5fab
+cuCtxSynchronize cudaDeviceSynchronize cudaEventSynchronize cudaEventSynchronize_ptsz cudaGraphLaunch cudaGraphLaunch_ptsz cudaStreamSynchronize cudaStreamSynchronize_ptsz cudaThreadSynchronize cuEventSynchronize cuGraphLaunch cuGraphLaunch_ptsz cuStreamSynchronize cuStreamSynchronize_ptsz ixDeviceSynchronize ixEventSynchronize ixGraphLaunch ixLaunchKernel ixStreamSynchronize litehost_abi_version litehost_begin litehost_build_version litehost_end litehost_launch_threshold_ns litehost_launch_timing 
+--- 容器内 LD_PRELOAD 验证（期望 version=0.4.0-compat abi=1）---
+version= 0.5.0-launch abi= 2
+
+===== 5. 清理失败的空目录 =====
+删除(无数据): tp2-base_20261218_173351
+删除(无数据): tp2-base_20261218_174512
+删除(无数据): tp2-opt_20261218_174622
+total 8
+drwxr-xr-x.  2 root root 4096 Dec 18 17:46 .
+drwxr-xr-x. 10 root root 4096 Dec 18 17:45 ..
+
+===== 6. 后台串行 base → opt =====
+仍有 TP2 在跑，跳过启动
