@@ -1,59 +1,47 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入（grub 参数，不重启）**。备份 grub 配置 → grubby 加 pci=disable_acs_redir（8 个 switch 下游口）→ 校验。
+# 本次：**只读**。确认 PCIe switch 是卡自带还是 CPU 侧：lspci -tv 树 + 桥的型号/slot 信息。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-KERNEL=/boot/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64
-PARAM="pci=disable_acs_redir='82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0'"
-
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：grubby 加 pci=disable_acs_redir（不重启）"
+  echo "### 只读：PCIe switch 归属（卡自带 vs CPU 侧）"
 
   echo
-  echo "===== 1. 备份 ====="
-  cp -a /boot/efi/EFI/openEuler/grub.cfg "/boot/efi/EFI/openEuler/grub.cfg.bak-$TS"
-  cp -a /etc/default/grub "/etc/default/grub.bak-$TS" 2>/dev/null || true
-  cp -a /boot/grub2/grub.cfg "/boot/grub2/grub.cfg.bak-$TS" 2>/dev/null || true
-  ls -la "/boot/efi/EFI/openEuler/grub.cfg.bak-$TS" 2>/dev/null
-  echo "回退: cp /boot/efi/EFI/openEuler/grub.cfg.bak-$TS /boot/efi/EFI/openEuler/grub.cfg"
+  echo "===== 1. lspci -tv（GPU 子树） ====="
+  lspci -tv 2>/dev/null | head -60
 
   echo
-  echo "===== 2. grubby 加参数 ====="
-  echo "PARAM=$PARAM"
-  grubby --update-kernel="$KERNEL" --args="$PARAM" 2>&1
+  echo "===== 2. 所有 PEX 桥的型号 + 物理槽位 ====="
+  for d in $(lspci -D 2>/dev/null | awk '{print $1}' | while read b; do lspci -s $b -nn 2>/dev/null | grep -qE "1000:c010|1000:c030" && echo $b; done); do
+    echo "-- $d --"
+    lspci -s $d -nn 2>/dev/null
+    lspci -s $d -vvv 2>/dev/null | grep -iE "Physical Slot|SltCap|SltSta|Bus: primary" | head -4
+  done
 
   echo
-  echo "===== 3. 校验 ====="
-  echo "--- grubby --info=DEFAULT ---"
-  grubby --info=DEFAULT 2>/dev/null | grep -E "^args="
-  echo "--- EFI grub.cfg 的 linuxefi 行 ---"
-  grep -n "linuxefi" /boot/efi/EFI/openEuler/grub.cfg 2>/dev/null | head -4
-  if grep -q "disable_acs_redir" /boot/efi/EFI/openEuler/grub.cfg 2>/dev/null; then
-    echo "OK: EFI grub.cfg 已含 disable_acs_redir"
-  else
-    echo "WARN: EFI grub.cfg 未含，写 /etc/default/grub 后 grub2-mkconfig 到 EFI 路径"
-    if ! grep -q "disable_acs_redir" /etc/default/grub 2>/dev/null; then
-      sed -i "s|^GRUB_CMDLINE_LINUX=\"\(.*\)\"|GRUB_CMDLINE_LINUX=\"\1 $PARAM\"|" /etc/default/grub
-    fi
-    grep -n "GRUB_CMDLINE_LINUX=" /etc/default/grub
-    grub2-mkconfig -o /boot/efi/EFI/openEuler/grub.cfg 2>&1 | tail -3
-    grep -n "disable_acs_redir" /boot/efi/EFI/openEuler/grub.cfg | head -3
-  fi
+  echo "===== 3. GPU 的物理槽位信息 ====="
+  for d in 85:00.0 88:00.0 e5:00.0 e8:00.0; do
+    echo "-- $d --"
+    lspci -s $d -vvv 2>/dev/null | grep -iE "Physical Slot|SltCap|SltSta|Bus:" | head -4
+  done
 
   echo
-  echo "===== 4. 下载进度（未重启，下载继续） ====="
+  echo "===== 4. /sys/bus/pci/slots ====="
+  ls /sys/bus/pci/slots/ 2>/dev/null | head -20
+  for s in /sys/bus/pci/slots/*; do [ -f "$s/address" ] && echo "$(basename $s): $(cat $s/address)"; done 2>/dev/null | head -20
+
+  echo
+  echo "===== 5. 下载进度 ====="
   du -sh /home/models/qwen3-8b-w8a8 2>/dev/null
   tail -1 /home/qch/dl_qwen3_8b_w8a8.log 2>/dev/null | tr '\r' '\n' | tail -1
-  pgrep -af dl_ms | grep -v pgrep | head -2 || echo "下载已结束"
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
 printf '\n### exit: %s\n' "$STATUS" | tee -a "$OUT"
 echo "结果已写入: $OUT"
-echo "生效需重启；确认后执行 reboot"
