@@ -1,0 +1,19 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T07:42:57Z
+### 写入：停 184 下载 + 192 pull watch；192 自己继续下
+
+===== 1. 停 192 的 pull_from_184 watch =====
+已停
+确认无残留
+
+===== 2. 停 184 的下载与 watch（192→184 免密 ssh） =====
+
+Authorized users only. All activities may be monitored and reported.
+/root/miniconda3/lib/python3.13/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.6.3) or chardet (7.1.0)/charset_normalizer (3.4.5) doesn't match a supported version!
+  warnings.warn(
+
+===== 3. 192 自己的下载进度 =====
+2.4G	/home/models/qwen3-8b-w8a8
+size=2548985856 / 9438580672 (27%)  speed=1661 KB/s
+946386 bash /tmp/dl_ms.sh
+ 26 9001M   26 2429M    0     0  1755k      0  1:27:31  0:23:37  1:03:54 1704k
