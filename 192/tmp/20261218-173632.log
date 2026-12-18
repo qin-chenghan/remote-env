@@ -1,0 +1,75 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:36:32Z
+### 写入：删多余目录 + 只读检查 TP2 状态
+
+===== 1. 宿主进程 =====
+(无)
+--- 容器内 ---
+(无)
+
+===== 2. 端口 / GPU 进程 =====
+8848 未监听
+/usr/local/corex-5.0.0/bin/ixsmi
+/usr/local/corex/bin/ixsmi
+/usr/local/corex/bin/ixsmi
+IXSMI=/usr/local/corex-5.0.0/bin/ixsmi
+0, 66 MiB, 0 %
+1, 66 MiB, 0 %
+2, 66 MiB, 0 %
+3, 66 MiB, 0 %
+
+===== 3. 日志 =====
+--- run log tail ---
+[2026-12-18 17:33:51] PREFIX=/opt/corex311
+[2026-12-18 17:33:51] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-18 17:33:51] TEST_ID=tp2-base_20261218_173351 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-18 17:33:51] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351
+[2026-12-18 17:33:51] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-18 17:33:51] 服务 PID=732；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/logs/server.log
+[2026-12-18 17:34:31] ERROR: 服务已退出，查看 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/logs/server.log
+[2026-12-18 17:34:31] FATAL: 启动失败
+[2026-12-18 17:34:31] 停止本次服务 PID=732（不使用全局 pkill）
+--- 当前目录: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351 ---
+total 24
+drwxr-xr-x. 3 root root 4096 Dec 18 17:34 .
+drwxr-xr-x. 5 root root 4096 Dec 18 17:33 ..
+-rw-r--r--. 1 root root  338 Dec 18 17:33 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 18 17:33 logs
+-rw-------. 1 root root   70 Dec 18 17:33 server.process.json
+-rw-------. 1 root root  883 Dec 18 17:33 session.json
+--- server.log tail ---
+(APIServer pid=732)     return func(*args, **kwargs)
+(APIServer pid=732)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=732)   File "/opt/corex311/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 963, in __init__
+(APIServer pid=732)     super().__init__(
+(APIServer pid=732)   File "/opt/corex311/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 573, in __init__
+(APIServer pid=732)     with launch_core_engines(
+(APIServer pid=732)   File "/opt/python-3.11.6/lib/python3.11/contextlib.py", line 144, in __exit__
+(APIServer pid=732)     next(self.gen)
+(APIServer pid=732)   File "/opt/corex311/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1190, in launch_core_engines
+(APIServer pid=732)     wait_for_engine_startup(
+(APIServer pid=732)   File "/opt/corex311/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1249, in wait_for_engine_startup
+(APIServer pid=732)     raise RuntimeError(
+(APIServer pid=732) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+(APIServer pid=732) sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+(APIServer pid=732) sys:1: ResourceWarning: unclosed <socket.socket fd=17, family=2, type=1, proto=0, laddr=('127.0.0.1', 8848)>
+--- 结果文件 ---
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/logs/preflight.log
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/logs/server.log
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/server.process.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/session.json
+
+===== 4. 删除多余目录（只删没有进程在用的旧目录） =====
+删除: tp2-base_20261218_173033
+删除: tp2-base_20261218_173117
+保留（最新目录）: tp2-base_20261218_173351
+--- 剩余 ---
+total 12
+drwxr-xr-x. 3 root root 4096 Dec 18 17:36 .
+drwxr-xr-x. 9 root root 4096 Dec 18 17:30 ..
+drwxr-xr-x. 3 root root 4096 Dec 18 17:34 tp2-base_20261218_173351
+
+===== 5. CPU / 负载 =====
+boost=0
+cpu64-127 avg=3100 MHz
+ 17:36:33 up 9 min,  2 users,  load average: 0.13, 0.32, 0.19
