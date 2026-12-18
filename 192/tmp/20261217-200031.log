@@ -1,0 +1,697 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-17T12:00:31Z
+### 写入：部署 extract_case.py；对 192 base 128/128 提取 ixsys+torch 指标
+
+===== 1. 部署提取脚本 =====
+-rw-r--r--. 1 root root 18690 Dec 17 20:00 /home/qch/scripts/litehost_perf/analysis/extract_case.py
+Python 3.11.6
+stdlib ok
+
+===== 2. 输入文件检查 =====
+-rw-r--r--. 1 root root 643514368 Dec 17 18:38 /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace
+total 404400
+drwxr-xr-x. 2 root root      4096 Dec 17 17:51 .
+drwxr-xr-x. 4 root root      4096 Dec 17 17:51 ..
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_0.txt
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_1.txt
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_2.txt
+-rw-r--r--. 1 root root     20652 Dec 17 17:51 profiler_out_3.txt
+-rw-r--r--. 1 root root 109330470 Dec 17 17:51 rank0.1797500986557327737.pt.trace.json.gz
+
+===== 3. ixsys 提取（只读 sqlite） =====
+wrote /home/qch/scripts/litehost_perf/analysis/192_ixsys_base_128_128.json 11785 bytes
+[ixsys extract] elapsed=2s
+-rw-r--r--. 1 root root 11785 Dec 17 20:00 /home/qch/scripts/litehost_perf/analysis/192_ixsys_base_128_128.json
+{
+  "ixsys": {
+    "bench_duration_s": 43.262069941993104,
+    "aggregate": {
+      "devices": 4,
+      "window_s_total": 173.04827976797242,
+      "window_s_mean": 43.262069941993104,
+      "idle_s_total": 7.172834175000001,
+      "idle_pct": 4.144990163795631,
+      "idle_pct_min": 3.7229802854084095,
+      "idle_pct_max": 4.311986778490374,
+      "decode_steps_total": 6546,
+      "decode_period_s_total": 153.24128130599988,
+      "decode_main_s_total": 141.40024898999997,
+      "decode_tail_s_total": 7.934967124000001,
+      "decode_idle_s_total": 3.9060651920000016,
+      "decode_tail_gap_s_total": 2.5640592510000015,
+      "decode_post_s_total": 1.3420059409999987,
+      "long_steps_total": 106,
+      "long_period_s_total": 19.393742458,
+      "long_main_s_total": 2.117204256,
+      "long_tail_s_total": 14.009824505000001,
+      "long_idle_s_total": 3.2667689830000004,
+      "long_tail_gap_s_total": 3.206332628,
+      "long_post_s_total": 0.060436355,
+      "graph_sum_s_total": 143.598692498,
+      "graph_main_sum_s_total": 143.598692498,
+      "graph_small_sum_s_total": 0.0,
+      "kernel_sum_s_total": 22.147456657,
+      "median_decode_mean": {
+        "period_ms": 23.519683125,
+        "main_ms": 21.6973065,
+        "tail_ms": 1.2282055,
+        "tail_gap_ms": 0.38232175,
+        "post_ms": 0.20477125000000002,
+        "idle_ms": 0.58847525
+      },
+      "median_long_mean": {
+        "period_ms": 118.698042875,
+        "main_ms": 20.86239925,
+        "tail_ms": 72.668178625,
+        "tail_gap_ms": 24.711788625,
+        "post_ms": 0.6534845,
+        "idle_ms": 25.38377925
+      }
+    },
+    "per_device": [
+      {
+        "device": 0,
+        "full_window_s": 49.90651673,
+        "window_start_offset_s": 6.644446788006899,
+        "window_s": 43.262069941993104,
+        "window_idle_s": 1.8654547360000004,
+        "window_idle_pct": 4.311986778490374,
+        "window_busy_s": 41.363471901,
+        "graph_sum_s": 35.871650622,
+        "graph_main_sum_s": 35.871650622,
+        "graph_small_sum_s": 0.0,
+        "kernel_sum_s": 5.491837949,
+        "steps": 1663,
+        "decode": {
+          "n": 1637,
+          "period_s": 38.32553715599995,
+          "main_s": 35.33342918000005,
+          "tail_s": 1.9831303640000002,
+          "idle_s": 1.0089776119999996,
+          "tail_gap_s": 0.6593596250000013,
+          "post_s": 0.34961798699999963
+        },
+        "long": {
+          "n": 26,
+          "period_s": 4.833319015999999,
+          "main_s": 0.5179245820000001,
+          "tail_s": 3.4589339800000007,
+          "idle_s": 0.856477124,
+          "tail_gap_s": 0.8395819670000002,
+          "post_s": 0.016895156999999997
+        },
+        "median_decode": {
+          "period_ms": 23.518384,
+          "main_ms": 21.680742,
+          "tail_ms": 1.227399,
+          "tail_gap_ms": 0.389466,
+          "post_ms": 0.212334,
+          "idle_ms": 0.603089
+        },
+        "median_long": {
+          "period_ms": 133.36812,
+          "main_ms": 19.981234,
+          "tail_ms": 85.192824,
+          "tail_gap_ms": 27.64189,
+          "post_ms": 0.7542095,
+          "idle_ms": 28.313596999999998
+        }
+      },
+      {
+        "device": 1,
+        "full_window_s": 49.906695676,
+        "window_start_offset_s": 6.644625734006891,
+        "window_s": 43.262069941993104,
+        "window_idle_s": 1.8440055919999978,
+        "window_idle_pct": 4.2624072183149995,
+        "window_busy_s": 41.385108035,
+        "graph_sum_s": 35.876186414,
+        "graph_main_sum_s": 35.876186414,
+        "graph_small_sum_s": 0.0,
+        "kernel_sum_s": 5.50892867,
+        "steps": 1663,
+        "decode": {
+          "n": 1636,
+          "period_s": 38.29392049199998,
+          "main_s": 35.316833369999955,
+          "tail_s": 1.9796421440000012,
+          "idle_s": 0.9974449780000002,
+          "tail_gap_s": 0.6568722269999997,
+          "post_s": 0.34057275100000056
+        },
+        "long": {
+          "n": 27,
+          "period_s": 4.864768593000001,
+          "main_s": 0.539075048,
+          "tail_s": 3.47913998,
+          "idle_s": 0.8465606139999998,
+          "tail_gap_s": 0.829808545,
+          "post_s": 0.016752068999999998
+        },
+        "median_decode": {
+          "period_ms": 23.519063,
+          "main_ms": 21.685746,
+          "tail_ms": 1.2264325,
+          "tail_gap_ms": 0.395173,
+          "post_ms": 0.2079745,
+          "idle_ms": 0.604547
+        },
+        "median_long": {
+          "period_ms": 104.016634,
+          "main_ms": 21.674738,
+          "tail_ms": 59.193707,
+          "tail_gap_ms": 22.581363,
+          "post_ms": 0.724348,
+          "idle_ms": 23.191212
+        }
+      },
+      {
+        "device": 2,
+        "full_window_s": 49.905965824,
+        "window_start_offset_s": 6.643895882006895,
+        "window_s": 43.262069941993104,
+        "window_idle_s": 1.6106383350000004,
+        "window_idle_pct": 3.7229802854084095,
+        "window_busy_s": 41.621067959,
+        "graph_sum_s": 35.99882085,
+        "graph_main_sum_s": 35.99882085,
+        "graph_small_sum_s": 0.0,
+        "kernel_sum_s": 5.622254998,
+        "steps": 1663,
+        "decode": {
+          "n": 1637,
+          "period_s": 38.32776308199993,
+          "main_s": 35.457206181999986,
+          "tail_s": 1.9893828010000012,
+          "idle_s": 0.8811740990000023,
+          "tail_gap_s": 0.5881466849999998,
+          "post_s": 0.2930274139999994
+        },
+        "long": {
+          "n": 26,
+          "period_s": 4.831093582,
+          "main_s": 0.52123358,
+          "tail_s": 3.5804036550000005,
+          "idle_s": 0.7294642360000001,
+          "tail_gap_s": 0.719077699,
+          "post_s": 0.010386537000000001
+        },
+        "median_decode": {
+          "period_ms": 23.52088,
+          "main_ms": 21.75315,
+          "tail_ms": 1.230996,
+          "tail_gap_ms": 0.34697,
+          "post_ms": 0.178203,
+          "idle_ms": 0.527321
+        },
+        "median_long": {
+          "period_ms": 133.4439595,
+          "main_ms": 20.138866999999998,
+          "tail_ms": 86.5496125,
+          "tail_gap_ms": 26.2542465,
+          "post_ms": 0.4343055,
+          "idle_ms": 26.84874
+        }
+      },
+      {
+        "device": 3,
+        "full_window_s": 49.906901456,
+        "window_start_offset_s": 6.644831514006896,
+        "window_s": 43.262069941993104,
+        "window_idle_s": 1.8527355120000022,
+        "window_idle_pct": 4.282586372968741,
+        "window_busy_s": 41.376445974,
+        "graph_sum_s": 35.852034612,
+        "graph_main_sum_s": 35.852034612,
+        "graph_small_sum_s": 0.0,
+        "kernel_sum_s": 5.52443504,
+        "steps": 1663,
+        "decode": {
+          "n": 1636,
+          "period_s": 38.294060576000014,
+          "main_s": 35.292780257999965,
+          "tail_s": 1.982811814999998,
+          "idle_s": 1.0184685029999996,
+          "tail_gap_s": 0.6596807140000008,
+          "post_s": 0.3587877889999992
+        },
+        "long": {
+          "n": 27,
+          "period_s": 4.864561267,
+          "main_s": 0.538971046,
+          "tail_s": 3.49134689,
+          "idle_s": 0.8342670090000002,
+          "tail_gap_s": 0.817864417,
+          "post_s": 0.016402591999999997
+        },
+        "median_decode": {
+          "period_ms": 23.520405500000003,
+          "main_ms": 21.669588,
+          "tail_ms": 1.2279944999999999,
+          "tail_gap_ms": 0.397678,
+          "post_ms": 0.2205735,
+          "idle_ms": 0.6189439999999999
+        },
+        "median_long": {
+          "period_ms": 103.963458,
+          "main_ms": 21.654758,
+          "tail_ms": 59.736571,
+          "tail_gap_ms": 22.369655,
+          "post_ms": 0.701075,
+          "idle_ms": 23.181568
+        }
+      }
+    ],
+    "kernel_breakdown_dev0": {
+      "device": 0,
+      "total_s": 5.491837949,
+      "count": 96699,
+      "categories_s": {
+        "elementwise": 0.163528838,
+        "other": 1.043069267,
+        "copy": 0.009676281,
+        "comm/allreduce": 1.83513038,
+        "norm": 0.167821409,
+        "quant": 0.119027194,
+        "gemm/gemv": 2.15358458
+      },
+      "top": [
+        {
+          "name": "void ixformer::comm::allreduce_ring_step_copy<__ix_bfloat16, 4u>(ixformer::comm::OpParams,",
+          "s": 0.93290629,
+          "count": 5031
+        },
+        {
+          "name": "cuinfer::impl::kernel::GemvImpl<__ix_bfloat16, __ix_bfloat16, float, float, __ix_bfloat16,",
+          "s": 0.882344888,
+          "count": 1512
+        },
+        {
+          "name": "void ixformer::comm::allreduce_ring_step_sum_fused<__ix_bfloat16, 4u>(ixformer::comm::OpPa",
+          "s": 0.655843872,
+          "count": 6708
+        },
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, 64u, true,",
+          "s": 0.65056949,
+          "count": 2304
+        },
+        {
+          "name": "void at::native::reduce_kernel<1024, 1, at::native::ReduceOp<float, at::native::ArgMaxOps<",
+          "s": 0.514912099,
+          "count": 1689
+        },
+        {
+          "name": "ixcclDevKernel_AllGather_RING_SIMPLE(ixcclDevKernelArgsStorage<512ul>)",
+          "s": 0.287005887,
+          "count": 1689
+        },
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<128u, 256u, 64u, 32u, 64u, true,",
+          "s": 0.267537173,
+          "count": 3328
+        },
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, 64u, true,",
+          "s": 0.211868494,
+          "count": 768
+        },
+        {
+          "name": "void ixformer::comm::allreduce_ring_step_copy_fused<__ix_bfloat16, 4u>(ixformer::comm::OpP",
+          "s": 0.140353077,
+          "count": 5031
+        },
+        {
+          "name": "void ixformer::kernels::infer::residual_rms_norm_kernel<__ix_bfloat16, 5u, 2u, false, true",
+          "s": 0.112158652,
+          "count": 3328
+        },
+        {
+          "name": "cuinfer::impl::kernel::GemvImpl<__ix_bfloat16, __ix_bfloat16, float, float, __ix_bfloat16,",
+          "s": 0.072928849,
+          "count": 126
+        },
+        {
+          "name": "void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_bfloat16, true, 3>(__ix_bfloat1",
+          "s": 0.063226134,
+          "count": 3328
+        },
+        {
+          "name": "void ixformer::comm::allreduce_ring_step_sum<__ix_bfloat16, 4u>(ixformer::comm::OpParams, ",
+          "s": 0.058853869,
+          "count": 3354
+        },
+        {
+          "name": "void ixformer::kernels::infer::fused_rms_norm_qk_kernel<__ix_bfloat16, (ixformer::kernels:",
+          "s": 0.055272824,
+          "count": 1664
+        },
+        {
+          "name": "void ixformer::kernels::infer::act_and_mul_kernel<__ix_bfloat16, 2, &(__ix_bfloat16 ixform",
+          "s": 0.049742858,
+          "count": 1664
+        },
+        {
+          "name": "void ixformer::comm::allreduce_ring_last_step_copy<__ix_bfloat16>(ixformer::comm::OpParams",
+          "s": 0.047173272,
+          "count": 3354
+        },
+        {
+          "name": "void cuinfer::impl::kernel::compute_flash_attn<128u, 64u, 16u, 128u, 128u, 128u, 1u, true,",
+          "s": 0.042361142,
+          "count": 1664
+        },
+        {
+          "name": "void at::native::reduce_kernel<1024, 1, at::native::ReduceOp<int, at::native::func_wrapper",
+          "s": 0.038128461,
+          "count": 3354
+        },
+        {
+          "name": "void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_bfloat16, true, 4>(__ix_bfloat1",
+          "s": 0.036479871,
+          "count": 1664
+        },
+        {
+          "name": "void ixformer::kernels::infer::rotary_embedding_kernel<__ix_bfloat16, __ix_bfloat16, true,",
+          "s": 0.035495157,
+          "count": 1664
+        }
+      ]
+    }
+  }
+}
+===== 4. torch 提取（解压读 rank trace，约几分钟） =====
+wrote /home/qch/scripts/litehost_perf/analysis/192_torch_base_128_128.json 9756 bytes
+[torch extract] elapsed=92s
+-rw-r--r--. 1 root root 9756 Dec 17 20:02 /home/qch/scripts/litehost_perf/analysis/192_torch_base_128_128.json
+{
+  "torch": {
+    "aggregate": {
+      "ranks": 4,
+      "span_s_total": 173.51233406249997,
+      "step_period_median_ms_mean": 23.548483154296875,
+      "inter_gap_s_total": 17.491060274414064,
+      "inter_gap_pct": 10.080586126006294,
+      "inter_gap_pct_min": 10.01069499618594,
+      "inter_gap_pct_max": 10.134255594516318,
+      "inter_gap_idle_s_total": 5.2865159941406255,
+      "inter_gap_idle_pct": 3.0467666882035007,
+      "visible_kernel_busy_pct": 13.754629606604029,
+      "sync_wait_share_pct_mean": 78.05159461649258
+    },
+    "ranks": [
+      {
+        "file": "rank0.1797500986557327737.pt.trace.json.gz",
+        "graph_launches": 1651,
+        "steps": 1651,
+        "step_period_median_ms": 23.549990234375,
+        "span_s": 43.37801713085938,
+        "sync_wait_share_pct": 77.43504454875709,
+        "inter_gap_count": 1650,
+        "inter_gap_s": 4.3897661015625,
+        "inter_gap_share_pct": 10.119794291933172,
+        "inter_gap_median_ms": 0.34872265625,
+        "inter_gap_idle_s": 1.3418087509765626,
+        "inter_gap_idle_pct": 3.093292039902838,
+        "inter_gap_busy_pct": 7.026502252030332,
+        "kernel_busy_pct_of_span": 13.717597714916261,
+        "kernel_busy_pct_of_kspan": 13.58329286083801,
+        "kernels": 124944,
+        "host_ev_cat_s": {
+          "user_annotation": 42.57315096199996,
+          "cpu_op": 72.3641895789927,
+          "python_function": 2112.5608506327117,
+          "gpu_memcpy": 0.34851252599997606,
+          "cuda_runtime": 71.94699065000125,
+          "kernel": 5.950436255000565,
+          "cuda_driver": 0.006447040999999992,
+          "gpu_user_annotation": 42.90561416800003,
+          "Trace": 43.849109917999996
+        },
+        "host_ev_cat_n": {
+          "user_annotation": 1731,
+          "cpu_op": 579542,
+          "python_function": 3683298,
+          "gpu_memcpy": 27027,
+          "cuda_runtime": 200899,
+          "kernel": 124944,
+          "cuda_driver": 1729,
+          "gpu_user_annotation": 1690,
+          "Trace": 1
+        },
+        "cuda_runtime_top": [
+          {
+            "name": "cudaEventSynchronize",
+            "s": 36.444919245000015,
+            "count": 3382
+          },
+          {
+            "name": "cudaStreamSynchronize",
+            "s": 33.58970696299999,
+            "count": 3354
+          },
+          {
+            "name": "cudaLaunchKernel",
+            "s": 1.5223693360000006,
+            "count": 123215
+          },
+          {
+            "name": "cudaMemcpyAsync",
+            "s": 0.17979219199999846,
+            "count": 27027
+          },
+          {
+            "name": "cudaGraphLaunch",
+            "s": 0.14933020099999994,
+            "count": 1651
+          },
+          {
+            "name": "cudaStreamWaitEvent",
+            "s": 0.016111897999999993,
+            "count": 1690
+          },
+          {
+            "name": "cudaEventRecord",
+            "s": 0.013046026999999964,
+            "count": 6814
+          },
+          {
+            "name": "cudaFuncGetAttributes",
+            "s": 0.00835376299999996,
+            "count": 6734
+          },
+          {
+            "name": "cudaStreamQuery",
+            "s": 0.006653673000000012,
+            "count": 1690
+          },
+          {
+            "name": "cudaOccupancyMaxActiveBlocksPerMultiprocessorWithFlags",
+            "s": 0.005962129000000003,
+            "count": 3367
+          },
+          {
+            "name": "cudaDeviceGetAttribute",
+            "s": 0.0034809600000000325,
+            "count": 10101
+          },
+          {
+            "name": "cudaEventQuery",
+            "s": 0.0030103359999999937,
+            "count": 1794
+          }
+        ],
+        "cpu_op_top": [
+          {
+            "name": "aten::item",
+            "s": 33.677384453999956,
+            "count": 3497
+          },
+          {
+            "name": "aten::_local_scalar_dense",
+            "s": 33.66981138000001,
+            "count": 3497
+          },
+          {
+            "name": "aten::copy_",
+            "s": 0.5870474149999996,
+            "count": 32175
+          },
+          {
+            "name": "aten::empty",
+            "s": 0.5060260560000017,
+            "count": 40209
+          },
+          {
+            "name": "aten::to",
+            "s": 0.43537026300000053,
+            "count": 17082
+          },
+          {
+            "name": "aten::empty_strided",
+            "s": 0.4349932389999989,
+            "count": 35191
+          },
+          {
+            "name": "aten::_to_copy",
+            "s": 0.4135896709999994,
+            "count": 10231
+          },
+          {
+            "name": "aten::empty_like",
+            "s": 0.37212026999999703,
+            "count": 26637
+          },
+          {
+            "name": "aten::cumsum",
+            "s": 0.28264512700000016,
+            "count": 3367
+          },
+          {
+            "name": "aten::index",
+            "s": 0.255915557,
+            "count": 3406
+          },
+          {
+            "name": "aten::slice",
+            "s": 0.24581589400000028,
+            "count": 104899
+          },
+          {
+            "name": "aten::fill_",
+            "s": 0.18098643800000025,
+            "count": 13584
+          }
+        ],
+        "kernel_top": [
+          {
+            "name": "void ixformer::comm::allreduce_ring_step_copy<__ix_bfloat16, 4u>(ixformer::comm:",
+            "s": 1.0041372799999975,
+            "count": 10062
+          },
+          {
+            "name": "cuinfer::impl::kernel::GemvImpl<__ix_bfloat16, __ix_bfloat16, float, float, __ix",
+            "s": 0.8822968550000019,
+            "count": 1512
+          },
+          {
+            "name": "void ixformer::comm::allreduce_ring_step_sum_fused<__ix_bfloat16, 4u>(ixformer::",
+            "s": 0.7124349199999966,
+            "count": 10062
+          },
+          {
+            "name": "void at::native::reduce_kernel<1024, 1, at::native::ReduceOp<float, at::native::",
+            "s": 0.5161706389999995,
+            "count": 1690
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, ",
+            "s": 0.3610218960000003,
+            "count": 2304
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<320u, 256u, 64u, 80u, ",
+            "s": 0.3482878680000002,
+            "count": 3328
+          },
+          {
+            "name": "ixcclDevKernel_AllGather_RING_SIMPLE(ixcclDevKernelArgsStorage<512ul>)",
+            "s": 0.2891439000000009,
+            "count": 1690
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<192u, 256u, 64u, 48u, ",
+            "s": 0.283189638000001,
+            "count": 3328
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<128u, 256u, 64u, 32u, ",
+            "s": 0.267645960000002,
+            "count": 3328
+          },
+          {
+            "name": "void ixformer::comm::allreduce_ring_step_copy_fused<__ix_bfloat16, 4u>(ixformer:",
+            "s": 0.13643992699999974,
+            "count": 5031
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, ",
+            "s": 0.11927950200000001,
+            "count": 768
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_kernel<__ix_bfloat16, 5u, 2u, f",
+            "s": 0.11610134900000017,
+            "count": 4992
+          }
+        ]
+      },
+      {
+        "file": "rank1.1797500985594449607.pt.trace.json.gz",
+        "graph_launches": 1651,
+        "steps": 1651,
+        "step_period_median_ms": 23.5468251953125,
+        "span_s": 43.378082359375,
+        "sync_wait_share_pct": 79.00654035285592,
+        "inter_gap_count": 1650,
+        "inter_gap_s": 4.362794122070312,
+        "inter_gap_share_pct": 10.05760025518374,
+        "inter_gap_median_ms": 0.331646484375,
+        "inter_gap_idle_s": 1.3217554921875,
+        "inter_gap_idle_pct": 3.047058376710003,
+        "inter_gap_busy_pct": 7.010541878473736,
+        "kernel_busy_pct_of_span": 13.715257757073848,
+        "kernel_busy_pct_of_kspan": 13.581043247755618,
+        "kernels": 124944
+      },
+      {
+        "file": "rank2.1797500985092812442.pt.trace.json.gz",
+        "graph_launches": 1651,
+        "steps": 1651,
+        "step_period_median_ms": 23.5486689453125,
+        "span_s": 43.377920065429684,
+        "sync_wait_share_pct": 77.87251283635086,
+        "inter_gap_count": 1650,
+        "inter_gap_s": 4.396029291015625,
+        "inter_gap_share_pct": 10.134255594516318,
+        "inter_gap_median_ms": 0.34833203125,
+        "inter_gap_idle_s": 1.4606912314453124,
+        "inter_gap_idle_pct": 3.3673611580316867,
+        "inter_gap_busy_pct": 6.766894436484632,
+        "kernel_busy_pct_of_span": 13.410561587029498,
+        "kernel_busy_pct_of_kspan": 13.27921061722366,
+        "kernels": 124944
+      },
+      {
+        "file": "rank3.1797500985571042641.pt.trace.json.gz",
+        "graph_launches": 1651,
+        "steps": 1651,
+        "step_period_median_ms": 23.5484482421875,
+        "span_s": 43.378314506835935,
+        "sync_wait_share_pct": 77.89228072800643,
+        "inter_gap_count": 1650,
+        "inter_gap_s": 4.342470759765625,
+        "inter_gap_share_pct": 10.01069499618594,
+        "inter_gap_median_ms": 0.3218427734375,
+        "inter_gap_idle_s": 1.16226051953125,
+        "inter_gap_idle_pct": 2.679358413863892,
+        "inter_gap_busy_pct": 7.331336582322048,
+        "kernel_busy_pct_of_span": 14.175097774192274,
+        "kernel_busy_pct_of_kspan": 14.036460588655267,
+        "kernels": 124944
+      }
+    ]
+  }
+}
+===== 5. 采集进度快照 =====
+[2026-12-17 19:57:33] PROFILE_ACTIVE_ITERATIONS=1000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-17 19:57:33] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-17 19:57:33] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-17 19:57:33] 服务 PID=79791 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+[2026-12-17 19:58:13] 服务就绪 (40s)
+[2026-12-17 19:58:13] ==== bs8_in128_out2048 | mode=torch | warmup=16 ====
+2026-12-17 19:59:19 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=53G | load=4.53 | mem=14/251G | gpu=30530,30534,30622,30534 | [2026-12-17 19:57:33] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 20:00:19 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=53G | load=8.27 | mem=14/251G | gpu=30530,30534,30622,30534 | [2026-12-17 19:57:33] ---- [1/2] bs8_in128_out2048 ----
+2026-12-17 20:01:20 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=53G | load=12.51 | mem=17/251G | gpu=30530,30534,30622,30534 | [2026-12-17 19:57:33] ---- [1/2] bs8_in128_out2048 ----
+
+### exit: 0
