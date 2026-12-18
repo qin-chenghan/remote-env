@@ -1,0 +1,50 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-18T08:24:16Z
+### 只读：下载重置原因
+
+===== 1. dl 日志尾部（去掉进度条） =====
+  rc=0 size=11422650
+[dl] tokenizer_config.json 2026-12-18 14:19:26
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100   694  100   694    0     0   1468      0 --:--:-- --:--:-- --:--:--  1467
+100   694  100   694    0     0   1468      0 --:--:-- --:--:-- --:--:--  1467
+  rc=0 size=694
+[dl] model.safetensors 2026-12-18 14:19:26
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100   351  100   351    0     0    843      0 --:--:-- --:--:-- --:--:--   843
+
+curl: (28) Operation timed out after 3599585 milliseconds with 6227572737 out of 9438580672 bytes received
+Warning: Problem : timeout. Will retry in 5 seconds. 3 retries left.
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100   351  100   351    0     0    549      0 --:--:-- --:--:-- --:--:--   549
+100   351  100   351    0     0    549      0 --:--:-- --:--:-- --:--:--   549
+
+curl: (28) Send failure: Broken pipe
+Warning: Problem : timeout. Will retry in 5 seconds. 2 retries left.
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100   351  100   351    0     0    417      0 --:--:-- --:--:-- --:--:--   418
+
+  0     0    0     0    0     0      0      0 --:--:--  0:00:01 --:--:--     0
+
+===== 2. 当前文件大小 / 进程 =====
+422068224
+946386 bash /tmp/dl_ms.sh
+946431 curl -fL --retry 3 --retry-delay 5 -m 3600 -C - -o /home/models/qwen3-8b-w8a8/model.safetensors https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+
+===== 3. 测试 Range 支持（代理下，Range: bytes=1000000000-1000000100） =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+http=206 size=101 content_range=bytes 1000000000-1000000100/9438580672
+--- 不带 Range ---
+http=302 size=0
+
+===== 4. 是否有 aria2c/wget =====
+/usr/bin/wget
