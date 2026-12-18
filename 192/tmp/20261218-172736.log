@@ -1,0 +1,64 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:27:36Z
+### 写入：重启后检查 + 设 2.9GHz
+
+===== 1. 重启后 cmdline =====
+BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+--- uptime ---
+ 17:27:36 up 0 min,  1 user,  load average: 0.57, 0.14, 0.05
+OK: disable_acs_redir in cmdline
+OK: amd_pstate in cmdline
+--- disable_acs_redir 完整值（是否含全部 8 个口） ---
+disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0
+
+===== 2. 调频驱动 / pstate =====
+acpi-cpufreq
+(无 amd_pstate status)
+--- available freqs ---
+3100000
+2300000
+1500000
+
+... count: 3
+cpu64 gov=performance max=3100000 cur=3746304 boost=1
+cpu96 gov=performance max=3100000 cur=3100000 boost=1
+cpu127 gov=performance max=3100000 cur=3100000 boost=1
+
+===== 3. ACS 状态（期望全 -） =====
+82:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+82:04.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+84:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+87:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+e2:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+e2:04.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+e4:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+e7:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+--- ixsmi topo ---
+        [4mGPU0[0m    [4mGPU1[0m    [4mGPU2[0m    [4mGPU3[0m    [4mCPU Affinity[0m              [4mNUMA Affinity[0m    
+GPU0     X      INTE    NODE    NODE    64-127,192-238,240-255    1
+GPU1    INTE     X      NODE    NODE    64-127,192-238,240-255    1
+GPU2    NODE    NODE     X      INTE    64-127,192-238,240-255    1
+GPU3    NODE    NODE    INTE     X      64-127,192-238,240-255    1
+
+Legend:
+  X    = Self
+
+===== 4. 设 CPU 2.9GHz =====
+boost=0
+avail:  1500000 2300000 3100000 
+TARGET=3100000
+cpu64 gov=performance max=3100000 cur=3100000
+cpu96 gov=performance max=3100000 cur=3100000
+cpu127 gov=performance max=3100000 cur=3100000
+--- 实测 MHz ---
+cpu64-127: n=64 avg=3099 min=3080 max=3100 MHz
+
+===== 5. 其他状态 =====
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+无采集进程
+-rw-r--r--. 1 root root 9438580672 Dec 18 16:50 /home/models/qwen3-8b-w8a8/model.safetensors
+/dev/mapper/openeuler-home  365G  304G   43G  88% /home

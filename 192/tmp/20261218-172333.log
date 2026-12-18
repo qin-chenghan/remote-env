@@ -1,0 +1,24 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-18T09:23:33Z
+### 写入：修 grub 引号(分号截断) + 重启
+
+===== 1. 备份 + 现状 =====
+backup: /boot/efi/EFI/openEuler/grub.cfg.bak-20261218-172333
+--- 当前 cmdline ---
+BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0
+--- grub.cfg 里含 disable_acs_redir 的行 ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+
+===== 2. 改 grub.cfg：给 disable_acs_redir 值加双引号，补 amd_pstate =====
+occurrences: 1
+--- 改后 grub.cfg 含 disable_acs_redir 的行 ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir="82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0" amd_pstate=active
+--- amd_pstate 行 ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir="82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0" amd_pstate=active
+
+===== 3. 校验 grub 语法（grub2-script-check 若可用） =====
+/usr/bin/grub2-script-check
+(无 script-check 工具，跳过)
+
+===== 4. 重启 =====
+reboot 已排队（5s 后）
