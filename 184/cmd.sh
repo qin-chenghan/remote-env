@@ -1,53 +1,91 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。取 gcov_bridge.c 全文 + stage8b 采集/合并方式（merge_profile.py、s8b 目录）。
+# 本次：**只读**。在 184 上找 10/30 之前的 vllmBench 9case 数据，定位是否做过
+#   绑核 / 非绑核（CPU_RANGE）的原始数据对比，或总结出来的 md 文档。
+#   只看 /home/huawei_ts_program 和 /home/qch 两个路径（另附其它用户目录的目录名线索）。
+#   不改文件、不跑 GPU、不碰容器。
 set -uo pipefail
+
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-A=/home/g30061491/cpy311_vllm_pgo_s8a_v1_g1_lto
-C=/home/g30061491/cpy311_vllm_pgo_s8c_v1_v1_lto_build
-R=/home/g30061491/cpy311_vllm_pgo
+CUTOFF="2026-11-01"   # 10/30 之前（含 10/30）
 
 {
   echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：gcov_bridge.c + stage8b 采集/合并"
+  echo "### 只读：找 10/30 前的 9case 绑核/非绑核数据与文档"
 
   echo
-  echo "===== 1. gcov_bridge.c 全文 ====="
-  cat "$A/gcov_bridge.c" 2>/dev/null
-
-  echo
-  echo "===== 2. s8b 目录 ====="
-  ls -la /home/g30061491/ 2>/dev/null | grep -i 's8b'
-  ls -la /home/g30061491/cpy311_vllm_pgo_s8b* 2>/dev/null | head -40
-
-  echo
-  echo "===== 3. merge_profile.py 关键（gcov-tool merge/用法）====="
-  grep -nE 'gcov-tool|merge|GCOV|strip|ORDER|weight|def ' "$C/merge_profile.py" 2>/dev/null | head -50
-
-  echo
-  echo "===== 4. stage8b README/脚本（六角色采集）====="
-  for d in /home/g30061491/cpy311_vllm_pgo_s8b*; do
-    echo "-- $d --"; ls "$d" 2>/dev/null | head -20
-    head -50 "$d/README.md" 2>/dev/null
+  echo "== 1. 两个路径下的 vllmBench 目录 =="
+  for root in /home/huawei_ts_program /home/qch; do
+    [ -d "$root" ] || { echo "-- $root 不存在"; continue; }
+    echo "-- $root --"
+    ls -la "$root" 2>/dev/null | head -30
+    echo "  [find vllmBench 目录]"
+    find "$root" -maxdepth 4 -type d -iname "*vllmBench*" 2>/dev/null | head -20
   done
 
   echo
-  echo "===== 5. 采集阶段哪个脚本管 reset/dump / GCOV_PREFIX ====="
-  grep -rlE '_PyPGO_Reset|ProfileControl|GCOV_PREFIX' /home/g30061491/cpy311_vllm_pgo_s8*/*.py 2>/dev/null | head
+  echo "== 2. 10/30 前的运行目录（按时间，含子目录）=="
+  for root in /home/huawei_ts_program /home/qch; do
+    [ -d "$root" ] || continue
+    echo "-- $root（mtime 早于 $CUTOFF 的 vllmBench 目录）--"
+    find "$root" -maxdepth 6 -type d -iname "*vllmBench*" -not -path "*/.git/*" ! -newermt "$CUTOFF" 2>/dev/null | head -30
+  done
 
   echo
-  echo "===== 6. 主目录 install/V1 现状（产物形态） ====="
-  ls "$R/install/V1" 2>/dev/null | head
-  ls "$R/install/V1"/*/bin 2>/dev/null | head
-  ls "$R/venvs/V1" 2>/dev/null | head
+  echo "== 3. 10/30 前日志里 CPU_RANGE 的取值分布 =="
+  find /home/huawei_ts_program /home/qch -maxdepth 6 -type f \( -name "*.log" -o -name "*.txt" -o -name "*.md" \) \
+       ! -newermt "$CUTOFF" 2>/dev/null \
+    | xargs -r grep -hoE "CPU_RANGE=[^ |\"']+" 2>/dev/null | sort | uniq -c | sort -rn | head -15
+
+  echo
+  echo "== 4. 有没有名字里带 bind/affinity/pin 的目录（10/30 前）=="
+  find /home/huawei_ts_program /home/qch -maxdepth 5 -type d \
+       \( -iname "*bind*" -o -iname "*affin*" -o -iname "*pin*" \) \
+       ! -path "*/.git/*" ! -newermt "$CUTOFF" 2>/dev/null | head -20
+
+  echo
+  echo "== 5. 10/30 前的 md/txt 里提到 绑核 / affinit / CPU_RANGE 的 =="
+  find /home/huawei_ts_program /home/qch -maxdepth 6 -type f \( -name "*.md" -o -name "*.txt" \) \
+       ! -newermt "$CUTOFF" 2>/dev/null | grep -viE "site-packages|node_modules|/usr/|vllm_topdown|/rust/|gperftools|third_party" \
+    | xargs -r grep -liE "绑核|affin|CPU_RANGE|taskset" 2>/dev/null | head -25
+
+  echo
+  echo "== 6. 10/30 前的 9case 运行目录（有 >=9 个 bs8_in*_out*.json）=="
+  for root in /home/huawei_ts_program /home/qch; do
+    [ -d "$root" ] || continue
+    find "$root" -maxdepth 6 -type d ! -newermt "$CUTOFF" -not -path "*/.git/*" 2>/dev/null | while read -r d; do
+      n=$(ls "$d"/bs8_in*_out*.json 2>/dev/null | wc -l)
+      [ "$n" -ge 9 ] && echo "  $d (json=$n)"
+    done | head -30
+  done
+
+  echo
+  echo "== 7. 10/30 前 vllmBench 脚本的 CPU_RANGE 默认值 =="
+  find /home/huawei_ts_program /home/qch -maxdepth 5 -type f -name "vllmBench_lite*.sh" ! -newermt "$CUTOFF" 2>/dev/null \
+    | while read -r f; do
+        v=$(grep -m1 -E "^CPU_RANGE=" "$f" 2>/dev/null)
+        echo "  $(basename "$f"): ${v:-（无 CPU_RANGE 行）}"
+      done | sort -u | head -25
+
+  echo
+  echo "== 8. 其它用户主目录的 vllmBench 线索（只列名字）=="
+  ls -d /home/*/ 2>/dev/null | grep -vE "huawei_ts_program|qch/" | while read -r h; do
+    find "$h" -maxdepth 3 -type d -iname "*vllmBench*" 2>/dev/null | head -3
+  done | head -20
+
+  echo
+  echo "### 完成：只读。日志在 $OUT"
+  # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
-STATUS=${PIPESTATUS[0]}
-printf '\n### exit: %s\n' "$STATUS" | tee -a "$OUT"
-echo "结果已写入: $OUT"
+rc=${PIPESTATUS[0]}
+echo
+echo "### exit: $rc"
+echo "### log: $OUT"
+exit "$rc"
