@@ -1,0 +1,19 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T07:39:07Z
+### 写入：192 从 184 拉模型（watch 184 下载完成）
+
+===== 1. 现状 =====
+2.1G	/home/models/qwen3-8b-w8a8
+--- 184 模型下载进度 ---
+/root/miniconda3/lib/python3.13/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.6.3) or chardet (7.1.0)/charset_normalizer (3.4.5) doesn't match a supported version!
+  warnings.warn(
+145174528
+3582097 bash /tmp/dl_ms_184.sh
+--- 192 现有下载进程 ---
+946386 bash /tmp/dl_ms.sh
+
+===== 2. 启动 192 侧拉取 watch（后台，每 60s 查一次） =====
+watch 进程: 957966 bash /tmp/pull_from_184.sh
+957971 bash /tmp/pull_from_184.sh
+进度: tail -f /home/qch/pull_from_184.log
+停止: pkill -f pull_from_184.sh
