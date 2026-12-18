@@ -1,62 +1,80 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。192 通信路径排查：P2P 拓扑/驱动参数/PCI 路径/IOMMU + 按 decode/prefill 分桶通信 kernel。
+# 本次：**写入**。清理失败的 torch out2048 目录；后台重跑 192 torch_base 的 2case(128/2048, 2048/128)，降低 profiler 迭代数。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+CT=corex5-py311
 D=/home/qch/scripts/litehost_perf
-AN=$D/analysis
-IX=$D/vllmBench-final/1219-final-ixsys-base_20261217_183401/bs8_in128_out128/bs8_in128_out128.ixsys.ptrace
+TB=$D/vllmBench-final/1219-final-torch-base_20261217_174757
+CASES=$D/cases_2.txt
+LOG=$D/final_base_run.log
+DRV=/tmp/run_1219_torch2.sh
+ITER="${TORCH_ITER:-300}"
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：192 通信路径排查（拓扑/P2P/参数/IOMMU + 分步 kernel 分桶）"
+  echo "### 写入：清理失败 torch out2048；后台重跑 torch_base 2case (ITER=$ITER)"
 
   echo
-  echo "===== 1. iluvatar 驱动参数（P2P 相关） ====="
-  for f in itr_p2p_disable_link_port itr_p2p_disable_switch_port itr_multi_compute_engine itr_disable_kthread_affinity itr_sched_policy itr_uva; do
-    printf "%s=%s\n" "$f" "$(cat /sys/module/iluvatar/parameters/$f 2>/dev/null)"
-  done
+  echo "===== 1. 上次 torch 失败原因（只读 grep） ====="
+  SL=$TB/logs/server_bs8_in128_out2048.log
+  ls -la "$SL" 2>/dev/null
+  grep -anE "Out of memory|oom|Killed|Profiler started|Profiler stopped|Stopping profiler|ERROR" "$SL" 2>/dev/null | head -15
+  dmesg 2>/dev/null | grep -i "out of memory" | tail -3
 
   echo
-  echo "===== 2. ixsmi topo -m ====="
-  LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi topo -m 2>&1 | head -16
-
-  echo
-  echo "===== 3. GPU PCI 路径与根桥 ====="
-  for b in 85:00.0 88:00.0 e5:00.0 e8:00.0; do
-    echo "$b: $(readlink -f /sys/bus/pci/devices/0000:$b 2>/dev/null | sed 's|/sys/devices/||')"
-  done
-  echo "--- pci root ---"
-  ls /sys/bus/pci/devices/0000:00:00.0 2>/dev/null >/dev/null && echo ok
-
-  echo
-  echo "===== 4. IOMMU / ACS / cmdline ====="
-  cat /proc/cmdline
-  dmesg 2>/dev/null | grep -iE "iommu|amd-vi|acs|p2p" | head -10
-  for b in 85:00.0 88:00.0 e5:00.0 e8:00.0; do
-    echo "-- $b --"
-    lspci -vvv -s "$b" 2>/dev/null | grep -iE "ACSCtl|AtnsCtl|LnkSta:|LnkCap:" | head -4
-  done
-  echo "--- p2p 开关文件/环境 ---"
-  ls /sys/module/iluvatar/parameters/ | grep -i p2p
-
-  echo
-  echo "===== 5. 按 decode/prefill 分桶的 kernel（ixsys 128/128） ====="
-  cp -f "$DIR/comm_by_step.py" "$AN/comm_by_step.py"
-  python3 "$AN/comm_by_step.py" "$IX" 2>&1 | head -70
-
-  echo
-  echo "===== 6. 采集进度 ====="
-  tail -8 "$D/final_base_run.log" 2>/dev/null
-  pgrep -af 'run_1219|vllmBench_lite_final|api_server|ixsys|bench serve' | grep -v pgrep | head -5 || echo "无采集进程"
-  tail -3 "$D/monitor_1219.log" 2>/dev/null
-  du -sh "$D"/vllmBench-final/1219-final-* 2>/dev/null
+  echo "===== 2. 清理失败的 torch out2048 目录 ====="
+  ls -la "$TB" 2>/dev/null
+  if [ -d "$TB/bs8_in128_out2048" ]; then
+    n=$(find "$TB/bs8_in128_out2048/trace" -name '*.pt.trace.json*' 2>/dev/null | wc -l | tr -d ' ')
+    echo "bs8_in128_out2048 trace files=$n"
+    rm -rf "$TB/bs8_in128_out2048"
+    echo "removed $TB/bs8_in128_out2048"
+  fi
+  echo "--- 清理后 ---"
+  ls "$TB" 2>/dev/null
+  du -sh "$TB" 2>/dev/null
   df -h /home | tail -1
+
+  echo
+  echo "===== 3. 后台启动 torch_base 2case ====="
+  printf '128 2048\n2048 128\n' > "$CASES"
+  cat "$CASES"
+  if pgrep -af 'vllmBench_lite_final|api_server|run_1219' | grep -v pgrep >/dev/null 2>&1; then
+    echo "已有采集/服务在跑，不启动："
+    pgrep -af 'vllmBench_lite_final|api_server|run_1219' | grep -v pgrep | head -5
+  else
+    cat > "$DRV" <<'SCRIPT'
+#!/usr/bin/env bash
+set -uo pipefail
+CT=corex5-py311
+D=/home/qch/scripts/litehost_perf
+CASES=$D/cases_2.txt
+LOG=$D/final_base_run.log
+ITER=${TORCH_ITER:-300}
+echo "[torch2] start ITER=$ITER $(date '+%F %T')" >> "$LOG"
+docker exec "$CT" bash -lc "cd $D && CASES_FILE=$CASES SKIP_EXISTING=1 TEST_ID=1219-final-torch-base_20261217_174757 PROFILE_ACTIVE_ITERATIONS=$ITER bash ./vllmBench_lite_final_torch_base.sh" >> "$LOG" 2>&1
+echo "[torch2] done rc=$? $(date '+%F %T')" >> "$LOG"
+SCRIPT
+    chmod +x "$DRV"
+    export TORCH_ITER="$ITER"
+    setsid nohup bash "$DRV" >/dev/null 2>&1 < /dev/null &
+    sleep 12
+    echo "-- 进程 --"
+    pgrep -af 'run_1219_torch2|vllmBench_lite_final|api_server' | grep -v pgrep | head -5
+    echo "-- 日志尾 --"
+    tail -12 "$LOG"
+  fi
+
+  echo
+  echo "===== 4. 状态 ====="
+  tail -3 "$D/monitor_1219.log" 2>/dev/null
+  date '+%F %T'
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
