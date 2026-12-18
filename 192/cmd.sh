@@ -8,7 +8,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 D=/home/qch/scripts/litehost_perf
-SRC32="${SRC32:-root@141.61.11.32}"
+SRC32="${SRC32:-root@141.61.11.32}"   # 32 与 192 同区内网直连（端口 22）
 MODEL=/home/models/qwen3-8b
 
 {
@@ -49,7 +49,7 @@ MODEL=/home/models/qwen3-8b
   if [ -d "$MODEL" ] && [ -f "$MODEL/model.safetensors.index.json" ]; then
     echo "已存在: $MODEL ($(du -sh "$MODEL" | cut -f1))"
   else
-    echo "开始拷贝 (后台)..."
+    echo "开始拷贝 (后台, 16G 内网约数分钟)..."
     LOG=/tmp/copy_qwen3_8b.log
     : > "$LOG"
     setsid nohup bash -c '
