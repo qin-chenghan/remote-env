@@ -1,0 +1,51 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T03:17:22Z
+### 写入：停掉当前 torch 重跑，清 out2048，重新启动 (ITER=300)
+
+===== 1. 停止当前采集 =====
+--- 残留 ---
+无残留
+8848 空闲
+
+===== 2. 清理 out2048 =====
+total 28
+drwxr-xr-x. 5 root root 4096 Dec 18 11:13 .
+drwxr-xr-x. 4 root root 4096 Dec 17 18:34 ..
+drwxr-xr-x. 4 root root 4096 Dec 17 18:13 bs8_in128_out1024
+drwxr-xr-x. 4 root root 4096 Dec 17 17:51 bs8_in128_out128
+-rw-r--r--. 1 root root  829 Dec 17 17:47 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 17 18:14 logs
+-rw-------. 1 root root   79 Dec 18 11:08 server.process.json
+removed /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+bs8_in128_out1024
+bs8_in128_out128
+config.txt
+logs
+server.process.json
+2.4G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+===== 3. 重新启动 torch 2case =====
+128 2048
+2048 128
+-- 进程 --
+918365 bash /tmp/run_1219_torch2.sh
+918368 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && CASES_FILE=/home/qch/scripts/litehost_perf/cases_2.txt SKIP_EXISTING=1 TEST_ID=1219-final-torch-base_20261217_174757 PROFILE_ACTIVE_ITERATIONS=300 bash ./vllmBench_lite_final_torch_base.sh
+918396 bash ./vllmBench_lite_final_torch_base.sh
+918433 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --profiler-config {"profiler":"torch","torch_profiler_dir":"/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace","delay_iterations":0,"max_iterations":0,"warmup_iterations":0,"active_iterations":300,"ignore_frontend":true}
+-- 日志尾 --
+[2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-18 11:08:40] 服务 PID=80946 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+[2026-12-18 11:09:50] 服务就绪 (70s)
+[2026-12-18 11:09:50] ==== bs8_in128_out2048 | mode=torch | warmup=16 ====
+[torch2] restart ITER=300 2026-12-18 11:17:34
+[2026-12-18 11:17:34] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-18 11:17:34] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757 | 每个 case 重启一次服务 | 2 个 case
+[2026-12-18 11:17:34] PROFILE_ACTIVE_ITERATIONS=300（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-18 11:17:34] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-18 11:17:34] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-18 11:17:34] 服务 PID=82100 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/final_base_run.log'
+
+### exit: 0
