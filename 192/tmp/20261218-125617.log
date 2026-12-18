@@ -1,0 +1,31 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:56:17Z
+### 写入：用 hf-mirror 下载 ramblingpolymath/Qwen3-8B-W8A8
+
+===== 1. 镜像连通性（容器内） =====
+-- direct hf-mirror (no proxy) --
+000
+-- hf-mirror via proxy --
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+000
+-- hf-mirror API (no proxy) --
+000
+
+===== 2. 后台下载 =====
+-- 进程 --
+3938 /usr/bin/python3 -s /usr/sbin/firewalld --nofork --nopid
+4891 /usr/bin/python3 -Es /usr/sbin/tuned -l -P
+935897 docker exec -e HF_HUB_ENABLE_HF_TRANSFER=1 -e HF_ENDPOINT=https://hf-mirror.com corex5-py311 bash -lc        set -e       unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY       echo "[start] $(date "+%F %T") mirror=https://hf-mirror.com repo=ramblingpolymath/Qwen3-8B-W8A8" >> /home/qch/dl_qwen3_8b_w8a8.log       env -u PYTHONPATH -u PYTHONHOME -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \         /opt/corex311/bin/python3 - <<PY >> /home/qch/dl_qwen3_8b_w8a8.log 2>&1 from huggingface_hub import snapshot_download p = snapshot_download("ramblingpolymath/Qwen3-8B-W8A8", local_dir="/home/models/qwen3-8b-w8a8") print("downloaded to", p) PY       echo "[done] $(date "+%F %T")" >> /home/qch/dl_qwen3_8b_w8a8.log       du -sh /home/models/qwen3-8b-w8a8 >> /home/qch/dl_qwen3_8b_w8a8.log 2>&1     
+-- 日志尾 --
+[start] 2026-12-18 12:56:38 mirror=https://hf-mirror.com repo=ramblingpolymath/Qwen3-8B-W8A8
+进度: tail -f /home/qch/dl_qwen3_8b_w8a8.log ; du -sh /home/models/qwen3-8b-w8a8
+
+===== 3. 磁盘/GPU =====
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+
+### exit: 0
