@@ -1,0 +1,20 @@
+### 192 model download status
+6.8G	/home/models/qwen3-8b-w8a8
+total 7062756
+drwxr-xr-x. 2 root root       4096 Dec 18 13:43 .
+drwxr-xr-x. 4 root root       4096 Dec 18 12:59 ..
+-rw-r--r--. 1 root root        707 Dec 18 12:59 added_tokens.json
+-rw-r--r--. 1 root root       4168 Dec 18 12:59 chat_template.jinja
+-rw-r--r--. 1 root root       2598 Dec 18 12:59 config.json
+-rw-r--r--. 1 root root        214 Dec 18 12:59 generation_config.json
+-rw-r--r--. 1 root root       1570 Dec 18 12:59 .gitattributes
+-rw-r--r--. 1 root root    1671853 Dec 18 12:59 merges.txt
+-rw-r--r--. 1 root root 4954286136 Dec 18 13:43 model-00001-of-00002.safetensors
+-rw-r--r--. 1 root root 2276237312 Dec 18 14:07 model-00002-of-00002.safetensors
+-rw-r--r--. 1 root root      20112 Dec 18 12:59 README.md
+--- log ---
+ 50 4276M   50 2167M    0     0  1559k      0  0:46:48  0:23:43  0:23:05 1586k
+ 50 4276M   50 2168M    0     0  1558k      0  0:46:48  0:23:44  0:23:04 1570k
+ 50 4276M   50 2170M    0     0  1559k      0  0:46:48  0:23:45  0:23:03 1585k--- proc ---
+936154 bash /tmp/dl_w8a8.sh
+/dev/mapper/openeuler-home  365G  302G   45G  88% /home
