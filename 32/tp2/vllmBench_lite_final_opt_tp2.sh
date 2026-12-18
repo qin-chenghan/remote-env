@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# TP2 版：模型 qwen3-8b(bf16)、TP=2、GPU 6,7；用于绕过 ACS 对比 zen4/鲲鹏的跨卡通信
+# TP2 版：模型 qwen3-8b-w8a8 (compressed-tensors W8A8, 9.4G)、TP=2、GPU 6,7；全优化点可使能
 # 32 全优化 opt：PGO venv + host opt(全子项) + mimalloc + fastpath + compact/slc
 # + hugetext + v1/v2/qkkv。绑核、UMD buffer、multi_engine 与 base 组一致。
 # 容器内运行：
 #   docker exec corex5-py311 bash -lc "bash /home/qch/vllmBench-final/vllmBench_lite_final_opt.sh"
 set -uo pipefail
 
-MODEL_PATH="/home/model/qwen3-8b"
+MODEL_PATH="/home/model/qwen3-8b-w8a8"
 TEST_ID="${TEST_ID:-tp2-opt_$(date +%Y%m%d_%H%M%S)}"
 PREFIX="${PREFIX:-/opt/corex311-cpython-vllm}"
 PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
@@ -151,7 +151,7 @@ SERVER_ARGS=(
     --host 127.0.0.1 --port "$PORT" --model "$MODEL_PATH" --trust_remote_code --dtype auto
     --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1
     --tensor_parallel_size "$GPUS_PER_INSTANCE" --data_parallel_size 1
-    --gpu_memory_utilization 0.9 --kv_cache_dtype auto
+    --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto
     --enable_chunked_prefill --compilation-config "$COMPILATION_CONFIG"
     --async-scheduling --no-enable-prefix-caching
 )
