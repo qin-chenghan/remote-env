@@ -1,0 +1,50 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:57:41Z
+### 只读：出网能力测试
+
+===== 1. 宿主走代理访问各站点 =====
+http.proxy=http://141.1.20.184:3129
+https.proxy=http://141.1.20.184:3129
+proxy=http://141.1.20.184:3129
+https://pypi.tuna.tsinghua.edu.cn/simple/ -> 200
+https://github.com -> 200
+https://modelscope.cn -> 200
+https://hf-mirror.com -> 200
+https://huggingface.co -> 000
+https://www.modelscope.cn -> 200
+
+===== 2. 宿主直连（无代理） =====
+https://modelscope.cn -> 000
+https://hf-mirror.com -> 000
+https://pypi.tuna.tsinghua.edu.cn/simple/ -> 000
+
+===== 3. 184 是否有外网/能否 ssh =====
+
+Authorized users only. All activities may be monitored and reported.
+/root/miniconda3/lib/python3.13/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.6.3) or chardet (7.1.0)/charset_normalizer (3.4.5) doesn't match a supported version!
+  warnings.warn(
+184 hostname=controller
+184 https://hf-mirror.com -> 000
+184 https://modelscope.cn -> 000
+184 https://huggingface.co -> 000
+MiMo-7B-Base
+Qwen3-32B
+Qwen3.5-27B-GPTQ-Int4
+Qwen3-8B
+
+===== 4. 203 是否能 ssh / 有外网 =====
+
+Authorized users only. All activities may be monitored and reported.
+root@141.61.11.203: Permission denied (publickey,gssapi-keyex,gssapi-with-mic,password).
+
+===== 5. 当前下载进程/日志 =====
+无下载进程
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/corex311/lib/python3.11/site-packages/huggingface_hub/_snapshot_download.py", line 324, in snapshot_download
+    raise LocalEntryNotFoundError(
+huggingface_hub.errors.LocalEntryNotFoundError: An error happened while trying to locate the files on the Hub and we cannot find the appropriate snapshot folder for the specified revision on the local disk. Please check your internet connection and try again.
+4.0K	/home/models/qwen3-8b-w8a8
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+### exit: 0
