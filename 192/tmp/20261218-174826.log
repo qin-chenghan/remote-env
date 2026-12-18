@@ -1,0 +1,61 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:48:26Z
+### 只读：找 corex runtime/头文件 + 残留进程
+
+===== 1. 宿主 /usr/local/corex* 结构 =====
+lrwxrwxrwx.  1 root root   23 Dec 16 15:01 corex -> /usr/local/corex-5.0.0/
+drwxr-xr-x.  4 root root 4096 Dec 16 15:01 corex-5.0.0
+/usr/local/corex
+/opt/maca-3.8.1/tools/cu-bridge/include/cuda_runtime_api.h
+
+===== 2. 容器内 corex 结构 =====
+lrwxrwxrwx. 1 root root   23 Sep  8 13:15 corex -> /usr/local/corex-5.0.0/
+drwxr-xr-x. 1 root root 4096 Oct 28 10:45 corex-5.0.0
+/usr/local/corex
+/usr/local/corex-5.0.0
+/usr/local/corex-5.0.0/copyright
+/usr/local/corex-5.0.0/ixplorer
+/usr/local/corex-5.0.0/ixplorer/ixkn
+/usr/local/corex-5.0.0/bin
+/usr/local/corex-5.0.0/bin/sancov
+/usr/local/corex-5.0.0/bin/mlir-reduce
+/usr/local/corex-5.0.0/bin/sanstats
+/usr/local/corex-5.0.0/bin/lli
+/usr/local/corex-5.0.0/bin/.toolkit_uninstall_manifests
+/usr/local/corex-5.0.0/bin/llvm-profdata
+/usr/local/corex-5.0.0/bin/llvm-debuginfod-find
+/usr/local/corex-5.0.0/bin/llvm-cfi-verify
+/usr/local/corex-5.0.0/bin/llvm-debuginfo-analyzer
+/usr/local/corex-5.0.0/bin/mlir-minimal-opt-canonicalize
+/usr/local/corex-5.0.0/bin/reduce-chunk-list
+/usr/local/corex-5.0.0/bin/llvm-addr2line
+/usr/local/corex-5.0.0/bin/llvm-modextract
+/usr/local/corex-5.0.0/bin/mlir-linalg-ods-yaml-gen
+/usr/local/corex-5.0.0/lib64/libcudart.so.10.2.89
+/usr/local/corex-5.0.0/lib64/libcudart.so.10.2
+/usr/local/corex-5.0.0/lib64/libcudart.so
+/usr/local/corex-5.0.0/include/cuda_runtime_api.h
+/usr/bin/gcc
+/usr/bin/g++
+/usr/bin/cc
+/usr/bin/c++
+/usr/bin/make
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+
+===== 3. 残留进程 =====
+--- 宿主 ---
+(无)
+--- 容器 ---
+(无)
+8848 未监听
+--- 容器列表 ---
+corex5-py311 Up 20 minutes
+
+===== 4. 容器里能否用 corex python 跑 build_corex（看 python3 路径） =====
+/opt/corex311/bin/python3
+Python 3.11.6
+/opt/corex311/bin/python3
+--- 宿主 /tmp/corexroot ---
+total 0
+drwxr-xr-x. 2 root root 40 Dec 18 17:46 .
+drwxr-xr-x. 3 root root 80 Dec 18 17:46 ..
