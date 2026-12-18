@@ -1,72 +1,37 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。停掉 192 所有采集与监控进程；清理失败的 out2048 目录；保留成功数据。
+# 本次：**只读**。看 192 4 卡路径上的 PCI 桥厂商/类型（是否有 PCIe switch）与 ACS。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-D=/home/qch/scripts/litehost_perf
-TB=$D/vllmBench-final/1219-final-torch-base_20261217_174757
-IX=$D/vllmBench-final/1219-final-ixsys-base_20261217_183401
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：停掉所有采集/监控；清理失败目录"
+  echo "### 只读：192 PCI 桥厂商/类型/ACS"
 
   echo
-  echo "===== 1. 停止采集与监控 ====="
-  pkill -f monitor_1219_base.sh 2>/dev/null || true
-  pkill -f run_1219_torch2.sh 2>/dev/null || true
-  pkill -f run_1219_2case.sh 2>/dev/null || true
-  pkill -f run_1219_base.sh 2>/dev/null || true
-  pkill -f vllmBench_lite_final 2>/dev/null || true
-  sleep 1
-  pkill -f "vllm.entrypoints.cli.main bench serve" 2>/dev/null || true
-  pkill -f "vllm.entrypoints.openai.api_server" 2>/dev/null || true
-  pkill -f "/usr/local/corex/bin/ixsys" 2>/dev/null || true
-  sleep 3
-  if pgrep -f 'vllmBench_lite_final|api_server|bench serve|/usr/local/corex/bin/ixsys|run_1219|monitor_1219' | grep -v pgrep >/dev/null 2>&1; then
-    sleep 4
-    pkill -9 -f 'vllmBench_lite_final|vllm.entrypoints.openai.api_server|vllm.entrypoints.cli.main bench serve|/usr/local/corex/bin/ixsys|run_1219|monitor_1219' 2>/dev/null || true
-  fi
-  sleep 2
-  echo "--- 残留 ---"
-  pgrep -af 'run_1219|vllmBench_lite_final|api_server|bench serve|ixsys|monitor_1219' | grep -v pgrep | head -6 || echo "无残留"
-  ss -ltnp 2>/dev/null | grep 8848 || echo "8848 空闲"
-
-  echo
-  echo "===== 2. 清理失败目录 ====="
-  echo "--- torch-base 现有 ---"
-  ls -la "$TB" 2>/dev/null
-  du -sh "$TB"/bs8_* 2>/dev/null
-  if [ -d "$TB/bs8_in128_out2048" ]; then
-    echo "rm -rf $TB/bs8_in128_out2048"
-    rm -rf "$TB/bs8_in128_out2048"
-  fi
-  echo "--- torch-base 清理后 ---"
-  ls "$TB" 2>/dev/null
-  du -sh "$TB" 2>/dev/null
-  echo "--- ixsys-base 现有 ---"
-  ls -la "$IX" 2>/dev/null
-  du -sh "$IX"/bs8_* 2>/dev/null
-  echo "--- ixsys-base 有无 partial/不完整 ---"
-  ls -d "$IX"/*.partial_* 2>/dev/null || echo "无 partial"
-  for d in "$IX"/bs8_*; do
-    [ -d "$d" ] || continue
-    n=$(ls "$d"/*.ixsys.ptrace 2>/dev/null | wc -l | tr -d ' ')
-    j=$(ls "$d"/*.json 2>/dev/null | wc -l | tr -d ' ')
-    echo "  $(basename "$d"): ptrace=$n json=$j"
+  echo "===== 1. 4 卡父链上每个设备的 lspci -nn ====="
+  for b in 85:00.0 88:00.0 e5:00.0 e8:00.0; do
+    echo "== $b =="
+    readlink -f /sys/bus/pci/devices/0000:$b | tr "/" "\n" | grep -E "^0000:" | while read d; do
+      lspci -s ${d#0000:} -nn 2>/dev/null | sed 's/^/   /'
+    done
   done
 
   echo
-  echo "===== 3. 最终状态 ====="
-  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
-  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used --format=csv,noheader 2>&1 | head -4
-  df -h /home | tail -1
-  du -sh "$D/vllmBench-final"/* 2>/dev/null
+  echo "===== 2. 所有 PCI bridge 列表（厂商） ====="
+  lspci -nn 2>/dev/null | grep -iE "PCI bridge" | head -40
+
+  echo
+  echo "===== 3. 桥的 ACS / ACSCtl ====="
+  for d in 81:00.0 82:00.0 83:00.0 84:00.0 e1:00.0 e2:00.0 e3:00.0 e4:00.0; do
+    echo "-- $d --"
+    lspci -vvv -s $d 2>/dev/null | grep -iE "ACSCtl|AtnsCtl|LnkSta:" | head -4
+  done
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
