@@ -1,0 +1,353 @@
+### server: 184 host=controller
+### time:   2026-12-18T01:34:30Z
+### 只读：读 cpubind_compare.md 与相关目录
+
+===== 1. /home/qch/scripts/cpubind_compare.md 全文 =====
+# vllmBench_lite_on.sh H+G
+
+**T / S / G / H 含义（来自 litehost report.txt 头注释，单位秒，均为每 rank 统计）**：
+- **T** = rank 的总墙钟时间（所有 formal scope 的累加跨度，含同步等待）。
+- **S** = T 中属于同步/等待（sync idle）的部分；报告里 `H = T - S + S*0/100`（此处系数 0/100=0），即 **H = T - S**。
+- **H** = 形式域内「CPU 真忙」耗时（formal scopes 累加、已排 warmup、扣掉同步）＝ T − S。**H 越小越说明 CPU 空泡少、执行越满**。
+- **G** = 相邻 formal scope 之间的 gap（`sum(start_next − end_current)` 跨 rank 累计），是 scope 之间的同步/空闲缝隙，**未扣**。
+- **H+G** = H_total + G_total，即含 gap 的总墙钟（四 rank 均值），越能反映真实端到端时长。
+
+> 汇总表取自每个 run 的 `litehost/bs8_in2048_out128/host_report/report.txt` FINAL 行四 rank 均值。
+
+| run (目录) | H (s) | G (s) | H+G (s) |
+|---|---|---|---|
+| off_cpubind_2048_128 | 62.045 | 1.031 | **63.076** |
+| off2_cpubind_2048_128 | 48.736 | 0.961 | **49.697** |
+| off3_cpubind_2048_128 | 69.608 | 1.075 | **70.683** |
+| taskset_off_2048_128 | 61.333 | 1.163 | **62.496** |
+| taskset_off2_2048_128 | 66.698 | 1.073 | **67.771** |
+| plugin_off_2048_128 | 45.011 | 0.932 | **45.943** |
+| plugin_off2_2048_128 | 44.993 | 0.951 | **45.944** |
+| plugin_off3_2048_128 | 57.405 | 1.025 | **58.430** |
+| on_cpubind_2048_128 | 44.780 | 0.917 | **45.698** |
+| on2_cpubind_2048_128 | 44.970 | 0.942 | **45.913** |
+| on3_cpubind_2048_128 | 44.786 | 0.908 | **45.694** |
+| taskset_on_2048_128 | 44.927 | 0.945 | **45.872** |
+| taskset_on2_2048_128 | 44.800 | 0.916 | **45.716** |
+| plugin_on_2048_128 | 44.713 | 0.879 | **45.592** |
+| plugin_on2_2048_128 | 44.776 | 0.897 | **45.673** |
+| off3（2048_2048）| 85.236 | 13.926 | **99.161** |
+| on3（2048_2048）| 81.889 | 13.157 | **95.045** |
+| on3.5（2048_2048）| 84.018 | 14.211 | **98.229** |
+
+**H+G 视角结论（与吞吐/TPOT 表一致）**：
+- ⚠️ **已核实：cpubind/taskset/plugin_off 这些不同名字的 off 运行，配置完全相同（server.log 全部无 --numa-bind/无 taskset/无绑定证据），即全是「不绑核」。名字只是标签，不代表不同绑法。**
+- **因此整个 off 集合（同一配置, n=8）H+G 分布为 45.94~70.68（中位 ~60.8，±21%）**；**plugin_off3 的 58.43 不是离群点**——它落在 off 分布里相当居中。真正“幸运”的是 plugin_off/off2(45.94) 和 off2_cpubind(49.70) 落到了好核。
+- **on 侧（真绑核）全部挤在 ~45.6~45.9s**，几乎无波动，明显低于 off 分布。
+- **on 比 off 总体少多少（当前 H+G 数据）**：off(不绑核,n=8) 均值 **58.01s** / 中位 60.46s；on(绑核,n=7) 均值 **45.74s** / 中位 45.70s。→ on 比 off **少 ~12.3s（均值，-26.8%）**，中位数口径更明显，少 ~14.8s（-32.3%）。此差值主要来自 off 固有高方差（跨节点随机游走），非插件开关收益。
+- **干净对照（plugin_off ↔ plugin_on，同系列只差插件开关）**：off 侧 45.94/58.43（noise 大）→ on 侧 45.59/45.67。由于 off 本身方差达 ±21%，插件开关的小收益（~0.2-0.7%）**淹没在 off 的固有噪声里**——需多采样或长稳态才能可靠分辨。
+- H+G 比单独 H 更能体现 off 的损失：off 坏放置时 H 本身就被拉大（62~69s，CPU 真正忙的时间被跨节点拖慢），G 也有抬升（≥1s）。
+
+
+# vllmBench_lite_on.sh
+| 数据                    | 时长 (s) | 请求吞吐 (req/s) | 输出tok/s | 总tok/s | TTFT (ms) | TTFT P50 | TTFT P99 | TPOT (ms) | TPOT P50 | TPOT P99 | ITL (ms) | ITL P50 | ITL P99 |
+|-----------------------|--------|--------------|---------|--------|-----------|----------|----------|-----------|----------|----------|----------|---------|---------|
+| off_cpubind_2048_128  | 143.81 | 0.695        | 89.0    | 1513.1 | 2114.3    | 2112.6   | 5837.3   | 72.0      | 76.5     | 96.9     | 72.0     | 58.2    | 728.3   |
+| off2_cpubind_2048_128 | 114.54 | 0.873        | 111.8   | 1899.8 | 1612.5    | 1778.8   | 3710.3   | 57.9      | 56.4     | 79.2     | 57.9     | 37.2    | 448.6   |
+| off3_cpubind_2048_128 | 161.22 | 0.620        | 79.4    | 1349.7 | 2301.0    | 2292.2   | 4588.2   | 81.4      | 80.5     | 95.9     | 81.4     | 58.3    | 731.5   |
+| taskset_off_2048_128  | 144.41 | 0.692        | 88.6    | 1506.8 | 2031.0    | 2124.4   | 3731.5   | 73.0      | 80.8     | 96.3     | 73.0     | 58.1    | 728.1   |
+| taskset_off2_2048_128 | 156.48 | 0.639        | 81.8    | 1390.6 | 2205.5    | 2285.0   | 3571.7   | 79.2      | 81.6     | 97.0     | 79.2     | 60.1    | 729.2   |
+| plugin_off_2048_128   | 104.81 | 0.954        | 122.1   | 2076.2 | 1495.3    | 1596.6   | 3576.3   | 52.7      | 50.7     | 60.1     | 52.7     | 37.4    | 448.2   |
+| plugin_off2_2048_128  | 104.5  | 0.957        | 122.5   | 2082.2 | 1493.0    | 1595.3   | 3569.0   | 52.5      | 50.5     | 60.0     | 52.5     | 37.2    | 447.7   |
+| plugin_off3_2048_128  | 128.87 | 0.776        | 99.3    | 1688.6 | 1918.9    | 2008.6   | 4761.4   | 64.5      | 63.8     | 89.6     | 64.5     | 37.4    | 727.0   |
+| on_cpubind_2048_128   | 104.40 | 0.958        | 122.6   | 2084.2 | 1488.6    | 1590.1   | 3557.6   | 52.5      | 50.4     | 59.9     | 52.5     | 37.2    | 446.5   |
+| on2_cpubind_2048_128  | 104.44 | 0.958        | 122.6   | 2083.6 | 1491.2    | 1594.0   | 3557.9   | 52.5      | 50.5     | 60.0     | 52.5     | 37.2    | 447.4   |
+| on3_cpubind_2048_128  | 104.59 | 0.956        | 122.4   | 2080.6 | 1488.9    | 1591.1   | 3560.3   | 52.6      | 50.6     | 60.0     | 52.6     | 37.3    | 446.5   |
+| taskset_on_2048_128   | 104.40 | 0.958        | 122.6   | 2084.2 | 1490.5    | 1592.1   | 3562.1   | 52.5      | 50.5     | 59.9     | 52.5     | 37.2    | 447.2   |
+| taskset_on2_2048_128  | 104.41 | 0.958        | 122.6   | 2084.2 | 1489.0    | 1591.1   | 3555.9   | 52.5      | 50.5     | 59.9     | 52.5     | 37.2    | 446.6   |
+| plugin_on_2048_128    | 104.37 | 0.958        | 122.6   | 2084.9 | 1489.2    | 1591.4   | 3556.8   | 52.5      | 50.5     | 59.9     | 52.5     | 37.2    | 446.7   |
+| plugin_on2_2048_128   | 104.41 | 0.958        | 122.6   | 2084.1 | 1489.1    | 1590.8   | 3562.2   | 52.5      | 50.5     | 59.9     | 52.5     | 37.2    | 446.8   |
+
+#### 关于 bench 波动: off 高方差, 不建议取全量平均
+- ⚠️ **已核实：cpubind/taskset/plugin_off 等不同名字的 off 运行，配置完全相同（server.log 均无 --numa-bind/无 taskset/无绑定），全是「不绑核」。名字只是标签。**
+- 所以 off 系列输出tok/s 在 **79.4~111.8** 间剧烈波动（±20%+）、时长 104~161s 乱跳，就是**同一不绑核配置的固有高方差**，不是测量误差。on 系列稳定在 **122.4~122.6**。off 波动来自未绑核并行 worker 在 NUMA 上的随机游走（容器 host 网络 + 无 cpuset），每次启动落到不同 core/NUMA。
+- 因此 **不要取全部 off 的算术平均**（会被 79.4/81.8 拉偏，无单一可信含义）；off 代表值用**中位数 + min/max 区间**（输出tok/s 中位~93，区间 79.4~122.5）。
+- **plugin_off3(99.3) 不是特殊离群**，只是 off 高方差的一个样本；plugin_off/off2(122 上下) 是侥幸落到好核。
+- **对照口径**：即使只看 plugin 系列（off 45.9~58.4 H+G ↔ on 45.6~45.7），off 方差达 ±21%，插件开关的小收益（~0.2-0.7%）**淹没在 off 固有噪声里**，需多采样或长稳态才能可靠分辨。
+- **结论**：插件绑定收益很小（~0.2-0.7%）且在 off 噪声范围内；off 对 on 的巨大落差主要是不绑核随机游走本身所致，而非插件开关。
+
+
+# timeline.sh
+| 数据                    | 时长 (s) | 请求吞吐 (req/s) | 输出tok/s | 总tok/s | TTFT (ms) | TTFT P50 | TTFT P99 | TPOT (ms) | TPOT P50 | TPOT P99 | ITL (ms) | ITL P50 | ITL P99 |
+|-----------------------|--------|--------------|---------|--------|-----------|----------|----------|-----------|----------|----------|----------|---------|---------|
+| timeline_off1_2048_128 | 34.37  | 0.93         | 119.17  | 2025.88| 1734.00   | 1872.22  | 3452.40  | 53.65     | 53.70    | 62.70    | 53.65    | 37.99   | 471.14  |
+| timeline_off2_2048_128 | 34.31  | 0.93         | 119.39  | 2029.61| 1676.82   | 1847.82  | 3486.55  | 53.65     | 52.95    | 62.34    | 53.65    | 37.83   | 468.00  |
+| timeline_on1_2048_128  | 33.83  | 0.95         | 121.09  | 2058.56| 1729.67   | 1844.10  | 3334.93  | 52.63     | 52.61    | 61.94    | 52.63    | 37.79   | 462.68  |
+| timeline_on2_2048_128  | 33.92  | 0.94         | 120.76  | 2052.85| 1671.26   | 1837.53  | 3500.45  | 53.21     | 52.51    | 61.75    | 53.21    | 37.59   | 462.97  |
+
+#### timeline.sh 收益总结 (off_avg vs on_avg, 各 n=2)
+- **TPOT**: off 53.65ms → on 52.92ms (**-1.36%**)
+- **总吞吐**: off 2027.75 tok/s → on 2055.71 tok/s (**+1.38%**)
+- **输出吞吐**: off 119.28 tok/s → on 120.93 tok/s (+1.38%)
+
+timeline 的 off 组两次采样几乎无波动 (119.17/119.39, <0.2%)，直接取平均可信。结论: 插件绑核带来 ~1-1.4% 的小幅稳定提升。
+
+
+# 差异对比
+
+## 两个脚本的负载差异（为什么 vllmBench off 高方差、timeline 却稳定且收益小）
+
+### 1. 负载口径不同（同一 case：2048 in / 128 out, TP=4, 并发 8, temp0, ignore_eos）
+
+| 参数 | vllmBench_lite_on.sh | timeline_off/on.sh |
+|---|---|---|
+| 请求数 num_prompts | **100** | **32**（已改 100，见下）|
+| warmup | **16** | **2**（已改 16，见下）|
+| torch profiler | **OFF**（profile=False）| **ON**（--profile）|
+| 单轮时长 | 104~161 s（持续长负载）| ~34 s（短促突刺）|
+| off 每轮独立起 server | 是 | 是 |
+| off 是否真无绑定 | 是（无 taskset/numa，Cpus_allowed=0-319）| 是（同）|
+| on 绑定方式 | 插件 generic / taskset 等 | 插件 generic（NUMA [1,1,3,3]）|
+
+### 2. 为什么 vllmBench 的 off 波动巨大、timeline 的 off 却稳定
+
+1. **测量暴露窗口不同（主因）**：机器 4-NUMA/320 核，node 间 distance 37/40（远端代价大）。未绑核时 worker 线程初始随机落核，但长负载给 OS 迁移留足时间：
+   - vllmBench 100 请求持续 100~160s，OS 有时间把线程跨 NUMA 来回调度、触发远端访问 → 输出tok/s 79.4~111.8（±20%+），时长 114~161s 乱跳。
+   - timeline 32 请求 34s，短促突刺，线程基本落在初始核就跑完，OS 没机会迁移 → 119.17/119.39 几乎无波动。
+2. **样本量 + 重复次数**：vllmBench n_prompts=100，3 次 off 重复覆盖到了坏放置（114~161s）；timeline off n=2 且只 32 请求，方差小，两次恰好落到好核。
+3. **timeline 全程开 torch profiler，把 off/on 差距磨平**：profiler 每轮 capture 加同步/flush，vLLM 执行被锁得更规整、确定；且 profiler 开销均匀叠加在 off 和 on 上 → 两者差距被均匀压缩，**收益看起来更小（~1.4%）**。vllmBench 无 profiler，纯稳态，off 的真实随机性完全暴露。
+4. **off 定义范围不同**：vllmBench 表里 off 行混了多种不同绑方案（裸 off / taskset / plugin_off），跨方案对比放大落差；timeline 只比「off 无绑 vs on 插件绑」同一方案开关，更干净，波动和收益都被"整理"掉。
+5. **warmup 不同**：timeline 只 2 次 warmup，CUDA graph 捕获/稳态可能未完全建立；vllmBench 16 次 warmup 稳态充分，反而把稳态后真实调度噪声也收录。
+
+### 3. off 不绑核时 worker 的真实核分布（2026-10-14 实采，机器 4-NUMA：n0=0-79, n1=80-159, n2=160-239, n3=240-319）
+
+**GPU→亲和 NUMA（插件实际解析，权威映射）**：GPU0/1(45:00.0,48:00.0)→node1；GPU2/3(AF:00.0,B2:00.0)→node3。**node0/node2 均非任何卡亲和节点**。
+
+**off（不绑核）活跃负载时各 worker 计算线程分布**（4 worker Cpus_allowed 全 0-319）：
+
+| Worker | 亲和应绑 | off 主线程 | off 实际线程分布 | 是否落到非亲和 node0 |
+|---|---|---|---|---|
+| TP0 | n1 | n3(psr278) | n3×28+n1×23+n2×1 | 主线程在远端 n3 ❌ |
+| TP1 | n1 | n1(psr80) | **n0×43**+n1×7 | **43 线程全在非亲和 n0** ❌ |
+| TP2 | n3 | **n0**(psr61) | n3×38+**n0×10**+n1×2 | 主线程在非亲和 n0 ❌ |
+| TP3 | n3 | **n0**(psr73) | n3×39+**n0×11** | 主线程在非亲和 n0 ❌ |
+
+- 4 个 worker 里 3 个（TP1/2/3）把主计算线程放到**非亲和的 node0**；TP2/3 主线程在 node0 而卡在 node3（distance 40 最远）。无任何 worker 主线程在自己的亲和节点上。
+- 这就是 off 高波动的物质基础：OS 随机撒核、跨 4 NUMA 打散、大量落到非亲和/最远 node0。
+
+### 4. 对结果的解读
+- **别用 timeline 的 ~1.4% 否定绑核收益**。timeline 是「短促 + 全程 profiler」，测量窗口短、噪音被 profiler 同步和确定性执行压制 → 稳定但收益被低估。
+- 判绑核收益应改用 **vllmBench 那类长稳态、无 profiler** 口径；off 侧多跑几次取**中位数/min-max**（勿算术平均，会被 79.4/81.8 离群拉偏）。干净对照 = plugin_off ↔ plugin_on（同方案只差开关），~0.2%。
+- 若要让两套数可比：timeline 需 num_prompts=100、关掉 profiler（已改，见《2026-10-14 修改》）。
+
+### 5. 2026-10-14 修改（统一两脚本长稳态同口径）
+- **timeline_off.sh / timeline_on.sh** 第 27/28 行：NUM_PROMPTS 32→**100**、NUM_WARMUPS 2→**16**。
+- 注释掉 run_case() 里的 `BENCH_PROFILE_ARGS=(--profile)`（off 原 218 / on 原 304 行），**关闭 profiler**（避免侵入测量窗口）。
+- ⚠️ 已修一个坑：注释掉 if 块唯一语句导致空 if 体 bash 语法错误，已把整个 if 块改为注释（仍可恢复）。两文件 `bash -n` 通过。
+===== 2. /home/qch/scripts/vllmBench 目录树（两层）=====
+total 192
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 .
+drwxrwxr-x+ 17 root root 4096 Nov 20 10:43 ..
+drwxrwxr-x+  6 root root 4096 Oct 13 17:19 litehost_compat_off1
+drwxrwxr-x+  6 root root 4096 Oct 13 18:34 litehost_compat_off2
+drwxrwxr-x+  6 root root 4096 Oct 14 09:31 litehost_compat_off2_cpubind_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 13 20:49 litehost_compat_off3
+drwxrwxr-x+  6 root root 4096 Oct 14 10:01 litehost_compat_off3_cpubind_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 09:08 litehost_compat_off_cpubind_2048_128
+drwxrwxr-x+  7 root root 4096 Oct 13 17:05 litehost_compat_on1
+drwxrwxr-x+  7 root root 4096 Oct 13 18:30 litehost_compat_on2
+drwxrwxr-x+  6 root root 4096 Oct 14 09:26 litehost_compat_on2_cpubind_2048_128
+drwxrwxr-x+  7 root root 4096 Oct 13 21:12 litehost_compat_on3
+drwxrwxr-x+  6 root root 4096 Oct 13 22:04 litehost_compat_on3.5
+drwxrwxr-x+  6 root root 4096 Oct 14 10:05 litehost_compat_on3_cpubind_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 08:41 litehost_compat_on_cpubind_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 11:20 litehost_compat_plugin_off_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 11:27 litehost_compat_plugin_off2_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 14:09 litehost_compat_plugin_off3_2048_128
+drwxrwxr-x+  7 root root 4096 Oct 14 10:51 litehost_compat_plugin_on_2048_128
+drwxrwxr-x+  7 root root 4096 Oct 14 14:15 litehost_compat_plugin_on2_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 10:26 litehost_compat_taskset_off_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 10:44 litehost_compat_taskset_off2_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 10:20 litehost_compat_taskset_on_2048_128
+drwxrwxr-x+  6 root root 4096 Oct 14 10:37 litehost_compat_taskset_on2_2048_128
+-- mtime/size --
+/home/qch/scripts/vllmBench
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128/control
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_plugin_off3_2048_128/logs
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128/control
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128/logs
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128/control
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128/logs
+/home/qch/scripts/vllmBench/litehost_compat_on2
+/home/qch/scripts/vllmBench/litehost_compat_on2/litehost
+/home/qch/scripts/vllmBench/litehost_compat_on2/control
+/home/qch/scripts/vllmBench/litehost_compat_on2/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_on2/bootstrap
+/home/qch/scripts/vllmBench/litehost_compat_on2/logs
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128/control
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_taskset_off2_2048_128/logs
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128/control
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128/logs
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128/litehost
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128/control
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128/host_summary
+/home/qch/scripts/vllmBench/litehost_compat_taskset_on2_2048_128/logs
+/home/qch/scripts/vllmBench/litehost_compat_off3
+/home/qch/scripts/vllmBench/litehost_compat_off3/litehost
+/home/qch/scripts/vllmBench/litehost_compat_off3/control
+
+===== 3. cpubind 目录内容 =====
+-- /home/qch/scripts/vllmBench/litehost_compat_off2_cpubind_2048_128 --
+total 88
+drwxrwxr-x+  6 root root 4096 Oct 14 09:31 .
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 ..
+-rw-rw----+  1 root root   85 Oct 14 09:28 bench.process.json
+-rw-rw-r--+  1 root root 1028 Oct 14 09:31 bs8_in2048_out128.json
+drwxrwxr-x+  2 root root 4096 Oct 14 09:28 control
+drwxrwxr-x+  2 root root 4096 Oct 14 09:31 host_summary
+drwxrwxr-x+  3 root root 4096 Oct 14 09:28 litehost
+drwxrwxr-x+  2 root root 4096 Oct 14 09:28 logs
+-rw-rw----+  1 root root   85 Oct 14 09:27 server.process.json
+-rw-rw----+  1 root root  855 Oct 14 09:27 session.json
+-rw-rw-r--+  1 root root  549 Oct 14 09:31 summary.csv
+  时间: 2026-10-14 09:31:23.228759296 +0800
+-- /home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128 --
+total 88
+drwxrwxr-x+  6 root root 4096 Oct 14 10:01 .
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 ..
+-rw-rw----+  1 root root   85 Oct 14 09:58 bench.process.json
+-rw-rw-r--+  1 root root 1032 Oct 14 10:01 bs8_in2048_out128.json
+drwxrwxr-x+  2 root root 4096 Oct 14 09:57 control
+drwxrwxr-x+  2 root root 4096 Oct 14 10:01 host_summary
+drwxrwxr-x+  3 root root 4096 Oct 14 09:58 litehost
+drwxrwxr-x+  2 root root 4096 Oct 14 09:58 logs
+-rw-rw----+  1 root root   85 Oct 14 09:57 server.process.json
+-rw-rw----+  1 root root  855 Oct 14 09:57 session.json
+-rw-rw-r--+  1 root root  550 Oct 14 10:01 summary.csv
+  时间: 2026-10-14 10:01:38.448759296 +0800
+-- /home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128 --
+total 88
+drwxrwxr-x+  6 root root 4096 Oct 14 09:08 .
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 ..
+-rw-rw----+  1 root root   85 Oct 14 09:05 bench.process.json
+-rw-rw-r--+  1 root root 1029 Oct 14 09:08 bs8_in2048_out128.json
+drwxrwxr-x+  2 root root 4096 Oct 14 09:05 control
+drwxrwxr-x+  2 root root 4096 Oct 14 09:08 host_summary
+drwxrwxr-x+  3 root root 4096 Oct 14 09:05 litehost
+drwxrwxr-x+  2 root root 4096 Oct 14 09:05 logs
+-rw-rw----+  1 root root   85 Oct 14 09:04 server.process.json
+-rw-rw----+  1 root root  855 Oct 14 09:04 session.json
+-rw-rw-r--+  1 root root  546 Oct 14 09:08 summary.csv
+  时间: 2026-10-14 09:08:43.836759296 +0800
+-- /home/qch/scripts/vllmBench/litehost_compat_on2_cpubind_2048_128 --
+total 88
+drwxrwxr-x+  6 root root 4096 Oct 14 09:26 .
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 ..
+-rw-rw----+  1 root root   85 Oct 14 09:24 bench.process.json
+-rw-rw-r--+  1 root root 1032 Oct 14 09:26 bs8_in2048_out128.json
+drwxrwxr-x+  2 root root 4096 Oct 14 09:24 control
+drwxrwxr-x+  2 root root 4096 Oct 14 09:26 host_summary
+drwxrwxr-x+  3 root root 4096 Oct 14 09:24 litehost
+drwxrwxr-x+  2 root root 4096 Oct 14 09:24 logs
+-rw-rw----+  1 root root   85 Oct 14 09:23 server.process.json
+-rw-rw----+  1 root root  855 Oct 14 09:23 session.json
+-rw-rw-r--+  1 root root  552 Oct 14 09:26 summary.csv
+  时间: 2026-10-14 09:26:57.388759296 +0800
+-- /home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128 --
+total 88
+drwxrwxr-x+  6 root root 4096 Oct 14 10:05 .
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 ..
+-rw-rw----+  1 root root   85 Oct 14 10:03 bench.process.json
+-rw-rw-r--+  1 root root 1030 Oct 14 10:05 bs8_in2048_out128.json
+drwxrwxr-x+  2 root root 4096 Oct 14 10:03 control
+drwxrwxr-x+  2 root root 4096 Oct 14 10:05 host_summary
+drwxrwxr-x+  3 root root 4096 Oct 14 10:03 litehost
+drwxrwxr-x+  2 root root 4096 Oct 14 10:03 logs
+-rw-rw----+  1 root root   85 Oct 14 10:02 server.process.json
+-rw-rw----+  1 root root  855 Oct 14 10:02 session.json
+-rw-rw-r--+  1 root root  551 Oct 14 10:05 summary.csv
+  时间: 2026-10-14 10:05:58.732759296 +0800
+-- /home/qch/scripts/vllmBench/litehost_compat_on_cpubind_2048_128 --
+total 88
+drwxrwxr-x+  6 root root 4096 Oct 14 08:41 .
+drwxrwxr-x+ 24 root root 4096 Oct 14 15:57 ..
+-rw-rw----+  1 root root   85 Oct 14 08:39 bench.process.json
+-rw-rw-r--+  1 root root 1031 Oct 14 08:41 bs8_in2048_out128.json
+drwxrwxr-x+  2 root root 4096 Oct 14 08:39 control
+drwxrwxr-x+  2 root root 4096 Oct 14 08:41 host_summary
+drwxrwxr-x+  3 root root 4096 Oct 14 08:39 litehost
+drwxrwxr-x+  2 root root 4096 Oct 14 08:39 logs
+-rw-rw----+  1 root root   85 Oct 14 08:38 server.process.json
+-rw-rw----+  1 root root  855 Oct 14 08:38 session.json
+-rw-rw-r--+  1 root root  550 Oct 14 08:41 summary.csv
+  时间: 2026-10-14 08:41:58.368759296 +0800
+
+===== 4. 脚本里 CPU_RANGE 在 cpubind 相关 run 时的值 =====
+/home/qch/scripts/vllmBench/litehost_compat_off2_cpubind_2048_128/logs/:
+bench_bs8_in2048_out128.log
+preflight.log
+server.log
+
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128/logs/:
+bench_bs8_in2048_out128.log
+preflight.log
+server.log
+
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128/logs/:
+bench_bs8_in2048_out128.log
+preflight.log
+server.log
+
+/home/qch/scripts/vllmBench/litehost_compat_on2_cpubind_2048_128/logs/:
+bench_bs8_in2048_out128.log
+preflight.log
+server.log
+
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128/logs/:
+bench_bs8_in2048_out128.log
+preflight.log
+server.log
+
+/home/qch/scripts/vllmBench/litehost_compat_on_cpubind_2048_128/logs/:
+bench_bs8_in2048_out128.log
+preflight.log
+server.log
+
+===== 5. 日期 =====
+  2026-10-14 09:31:23  litehost_compat_off2_cpubind_2048_128
+  2026-10-14 10:01:38  litehost_compat_off3_cpubind_2048_128
+  2026-10-14 09:08:43  litehost_compat_off_cpubind_2048_128
+  2026-10-14 09:26:57  litehost_compat_on2_cpubind_2048_128
+  2026-10-14 10:05:58  litehost_compat_on3_cpubind_2048_128
+  2026-10-14 08:41:58  litehost_compat_on_cpubind_2048_128
+
+===== 6. 有没有其它 cpubind/binding 相关脚本 =====
+-rw-rw-r--+ 1 root root 13894 Oct 14 18:02 /home/qch/scripts/cpubind_compare.md
+-rwxrwxr-x+ 1 root root  3883 Oct  8 15:58 /home/qch/scripts/followup_host_driver.sh
+-rwxrwxr-x+ 1 root root  4320 Oct  8 15:55 /home/qch/scripts/followup_tp4_run_inside.sh
+-rwxrwxr-x+ 1 root root  5429 Oct  8 15:51 /home/qch/scripts/followup_tp4_run.sh
+-rw-rw-r--+ 1 root root  1532 Oct 15 17:55 /home/qch/scripts/patch_203_cuda_graph.sh
+-rw-rw-r--+ 1 root root  6865 Oct  8 10:44 /home/qch/scripts/serve_tp4_stageD.sh
+-rw-rw-r--+ 1 root root  6084 Oct  8 14:15 /home/qch/scripts/stageE_F_runA.sh
+-rwxr-xr-x. 1 root root 12372 Nov 11 15:29 /home/qch/scripts/timeline_base.sh
+-rwxrwxr-x+ 1 root root 14418 Sep 30 16:55 /home/qch/scripts/timeline_cpu.sh
+-rwxrwxr-x+ 1 root root 12379 Oct 14 15:52 /home/qch/scripts/timeline_off.sh
+-rwxrwxr-x+ 1 root root 17401 Oct 14 15:53 /home/qch/scripts/timeline_on.sh
+-rwxr-xr-x. 1 root root 17079 Nov 14 15:49 /home/qch/scripts/timeline_opt.sh
+-rw-rw-r--+ 1 root root 12372 Oct 13 11:29 /home/qch/scripts/timeline.sh
+-rwxrwxr-x+ 1 root root  1901 Sep 24 15:45 /home/qch/scripts/tunnel_203.sh
+-rwxrwxr-x+ 1 root root 16301 Oct 14 08:38 /home/qch/scripts/vllmBench_lite_on.sh
+-rwxrwxr-x+ 1 root root 11381 Oct 13 16:44 /home/qch/scripts/vllmBench_lite.sh
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/184/tmp/20261218-093430.log
