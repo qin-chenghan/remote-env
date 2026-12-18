@@ -1,0 +1,91 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T03:47:37Z
+### 只读：192 运行状态 + torch out2048 退出原因
+
+===== 1. 进程 / 端口 / GPU =====
+739980 bash /home/qch/scripts/litehost_perf/monitor_1219_base.sh
+8848 无监听
+0, 66 MiB, 0 %
+1, 66 MiB, 0 %
+2, 66 MiB, 0 %
+3, 66 MiB, 0 %
+--- monitor ---
+2026-12-18 11:43:49 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.15 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:44:49 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.05 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:45:50 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.06 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:46:50 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.19 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:47:37
+               total        used        free      shared  buff/cache   available
+Mem:             251           4         211           0          36         246
+
+===== 2. 采集日志尾 =====
+[2026-12-18 11:17:34] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757 | 每个 case 重启一次服务 | 2 个 case
+[2026-12-18 11:17:34] PROFILE_ACTIVE_ITERATIONS=300（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-18 11:17:34] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-18 11:17:34] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-18 11:17:34] 服务 PID=82100 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+[2026-12-18 11:18:09] ERROR: 服务已退出，查看 /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/logs/server_bs8_in128_out2048.log
+[2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+[2026-12-18 11:18:09] FAILED=1
+[2026-12-18 11:18:09] 停止服务 PID=82100（等 profiler 落盘）
+[torch2] done rc=2 2026-12-18 11:18:13
+
+===== 3. torch out2048 退出原因（server log 尾 + error） =====
+-rw-r--r--. 1 root root 281025 Dec 18 11:18 /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/logs/server_bs8_in128_out2048.log
+1825:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+1826:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     return func(*args, **kwargs)
+1827:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]            ^^^^^^^^^^^^^^^^^^^^^
+1828:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 970, in __init__
+1829:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     super().__init__(
+1830:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 123, in __init__
+1831:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     self.model_executor = executor_class(vllm_config)
+1832:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1833:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 108, in __init__
+1834:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     super().__init__(vllm_config)
+1835:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+1836:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     return func(*args, **kwargs)
+1837:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]            ^^^^^^^^^^^^^^^^^^^^^
+1838:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 109, in __init__
+1839:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     self._init_executor()
+1840:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 201, in _init_executor
+1841:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     self.workers = WorkerProc.wait_for_ready(unready_workers)
+1842:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1843:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 762, in wait_for_ready
+1844:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235]     raise e from None
+1845:(EngineCore pid=82245) ERROR 12-18 11:17:59 [core.py:1235] Exception: WorkerProc initialization failed due to an exception in a background process. See stack trace for root cause.
+1847:(EngineCore pid=82245) Traceback (most recent call last):
+1885:(APIServer pid=82100) Traceback (most recent call last):
+1939:(APIServer pid=82100)     raise RuntimeError(
+1940:(APIServer pid=82100) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+--- tail 20 ---
+(APIServer pid=82100)     return AsyncMPClient(*client_args)
+(APIServer pid=82100)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=82100)   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=82100)     return func(*args, **kwargs)
+(APIServer pid=82100)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=82100)   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 963, in __init__
+(APIServer pid=82100)     super().__init__(
+(APIServer pid=82100)   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core_client.py", line 573, in __init__
+(APIServer pid=82100)     with launch_core_engines(
+(APIServer pid=82100)   File "/opt/cpython-vllm/V1/lib/python3.11/contextlib.py", line 144, in __exit__
+(APIServer pid=82100)     next(self.gen)
+(APIServer pid=82100)   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1190, in launch_core_engines
+(APIServer pid=82100)     wait_for_engine_startup(
+(APIServer pid=82100)   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/utils.py", line 1249, in wait_for_engine_startup
+(APIServer pid=82100)     raise RuntimeError(
+(APIServer pid=82100) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+(APIServer pid=82100) sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+(APIServer pid=82100) sys:1: ResourceWarning: unclosed <socket.socket fd=17, family=2, type=1, proto=0, laddr=('127.0.0.1', 8848)>
+/opt/cpython-vllm/V1/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+--- dmesg oom ---
+[123190.138010] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=294d49c7813ea7bcc206a936e613373624e643a2be6eb59ae59b36e4814f36ec,mems_allowed=0-1,global_oom,task_memcg=/docker/294d49c7813ea7bcc206a936e613373624e643a2be6eb59ae59b36e4814f36ec,task=VLLM::Worker_TP,pid=740626,uid=0
+[123190.139111] Out of memory: Killed process 740626 (VLLM::Worker_TP) total-vm:614882564kB, anon-rss:64439500kB, file-rss:0kB, shmem-rss:389608kB, UID:0 pgtables:131832kB oom_score_adj:0
+[123193.173870] oom_reaper: reaped process 740626 (VLLM::Worker_TP), now anon-rss:2684kB, file-rss:0kB, shmem-rss:0kB
+--- 目录 ---
+2.0G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024
+395M	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128
+12K	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+### exit: 0
