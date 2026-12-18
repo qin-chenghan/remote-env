@@ -1,0 +1,51 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:50:13Z
+### 写入：容器内重编 x86 liblitehost.so(0.4.0-compat) + 重启串行 base→opt
+
+===== 1. 现状 =====
+0.5.0-launch
+build.json: 0.4.0-compat 1f7fbcbca53a5fab
+1f7fbcbca53a5fab
+
+===== 2. 备份旧 so/build.json =====
+backup: /home/qch/scripts/litehost_perf/liblitehost.so.bak-20261218-175013
+
+===== 3. 容器内重编（corex root=/usr/local/corex-5.0.0） =====
+BUILD PASS: /home/qch/scripts/litehost_perf/liblitehost.so
+version=0.4.0-compat
+Typed entries: ixStreamSynchronize, ixEventSynchronize, ixDeviceSynchronize, ixGraphLaunch
+
+===== 4. 校验新 so =====
+0.4.0-compat
+6b6f6c8f8dcd2c67d5120365351b075cf3dd669a1be099ee5148379a7ffc0a16  /home/qch/scripts/litehost_perf/liblitehost.so
+build.json: 0.4.0-compat 6b6f6c8f8dcd2c67
+cuCtxSynchronize cudaDeviceSynchronize cudaEventSynchronize cudaEventSynchronize_ptsz cudaGraphLaunch cudaGraphLaunch_ptsz cudaStreamSynchronize cudaStreamSynchronize_ptsz cudaThreadSynchronize cuEventSynchronize cuGraphLaunch cuGraphLaunch_ptsz cuStreamSynchronize cuStreamSynchronize_ptsz ixDeviceSynchronize ixEventSynchronize ixGraphLaunch ixStreamSynchronize litehost_abi_version litehost_begin litehost_build_version litehost_end 
+--- 容器内 LD_PRELOAD 验证（期望 version=0.4.0-compat abi=1）---
+version= 0.4.0-compat abi= 1
+
+===== 5. 启动前检查 =====
+boost=0
+cpu64-127 avg=3100 MHz
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+无采集进程
+
+===== 6. 后台串行 base → opt 9case =====
+-- 进程 --
+1873 bash -lc cd /home/qch/scripts/litehost_perf && bash ./tp2_chain_run.sh > /home/qch/scripts/litehost_perf/tp2_chain_run.log 2>&1
+1880 bash ./tp2_chain_run.sh
+1883 bash ./vllmBench_lite_final_base_tp2.sh
+1901 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+-- 日志头 --
+[2026-12-18 17:50:15] ==== base 开始 TEST_ID=tp2-base_20261218_175015 ====
+[2026-12-18 17:50:15] PREFIX=/opt/corex311
+[2026-12-18 17:50:15] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-18 17:50:15] TEST_ID=tp2-base_20261218_175015 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-18 17:50:15] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_175015
+[2026-12-18 17:50:15] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-18 17:50:15] 服务 PID=1901；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_175015/logs/server.log
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/tp2_chain_run.log'
+结果: /home/qch/scripts/litehost_perf/vllmBench-tp2/
