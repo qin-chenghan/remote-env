@@ -17,21 +17,19 @@ LOG=$D/tp2_base_run.log
 
   echo
   echo "===== 1. 回退 amd_pstate=active ====="
-  cp -a "$GRUB" "$GRUB.bak-$TS"
-  echo "backup: $GRUB.bak-$TS"
-  echo "--- before ---"
-  grep -n "disable_acs_redir\|amd_pstate" "$GRUB" | head -4
-  python3 - "$GRUB" <<'PY'
-import sys,re
-p=sys.argv[1]
-s=open(p).read()
-n=s.count(' amd_pstate=active')
-s=s.replace(' amd_pstate=active','')
-open(p,'w').write(s)
-print('removed amd_pstate occurrences:', n)
-PY
-  echo "--- after ---"
-  grep -n "disable_acs_redir\|amd_pstate" "$GRUB" | head -4
+  for f in "$GRUB" /boot/grub2/grub.cfg; do
+    [ -f "$f" ] || continue
+    echo "--- $f ---"
+    if grep -q "amd_pstate=active" "$f"; then
+      cp -a "$f" "$f.bak-$TS"
+      echo "backup: $f.bak-$TS"
+      python3 -c 'import sys; p=sys.argv[1]; s=open(p).read(); n=s.count(" amd_pstate=active"); open(p,"w").write(s.replace(" amd_pstate=active","")); print("removed amd_pstate occurrences:", n)' "$f"
+    else
+      echo "(无 amd_pstate=active)"
+    fi
+    echo "--- after ($f) ---"
+    grep -n "disable_acs_redir\|amd_pstate" "$f" | head -4
+  done
   echo "(当前 boot 的 /proc/cmdline 仍含 amd_pstate=active，内核未启用该驱动、无害；下次重启后消失)"
   cat /proc/cmdline
 
