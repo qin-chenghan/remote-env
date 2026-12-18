@@ -1,0 +1,49 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:43:21Z
+### 写入：TP2 准备（脚本 + toolkit + 模型拷贝）
+
+===== 1. 现状 =====
+Qwen3-32B-W8A8
+32G	/home/models/Qwen3-32B-W8A8
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+/home/qch/scripts/litehost_perf/lhctl.py
+/home/qch/scripts/litehost_perf/liblitehost.so
+--- 192 toolkit 是否支持 --ranks ---
+6:from lh_common import VERSION,atomic_json,read_json,digest,all_ranks,name_ok
+41:    status=all_ranks(session,'status')
+46:    try:case['prepare_acks']=all_ranks(session,'prepare',case_id=case_id);case['status']='prepared';atomic_json(out/'case.json',case)
+
+===== 2. 部署 TP2 脚本 =====
+base syntax OK
+opt syntax OK
+
+===== 3. 同步新版 toolkit（保留本机 liblitehost.so/build.json） =====
+copied lhctl.py
+copied lh_common.py
+copied lh_runtime.py
+copied analyze_litehost.py
+copied bench_driver.py
+copied light_host_worker.py
+6:from lh_common import VERSION,atomic_json,read_json,digest,all_ranks,name_ok
+29:def init_session(run_dir,timeout,max_scopes,ranks=4):
+30:    if not 1<=ranks<=16:raise ValueError('Invalid ranks')
+
+===== 4. 拷 qwen3-8b 模型（16G，从 32 直 scp） =====
+开始拷贝 (后台, 16G 内网约数分钟)...
+拷贝进程: 
+[start] 2026-12-18 12:43:21
+ssh: connect to host 141.61.11.32 port 22: No route to host
+scp: Connection closed
+进度: tail -f /tmp/copy_qwen3_8b.log ; ls /home/models/qwen3-8b
+
+===== 5. dry-run（模型未就绪时也能跑：脚本只检查目录存在，先跳过） =====
+模型未就绪，暂不 dry-run
+
+===== 6. GPU/端口 =====
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+
+### exit: 0
