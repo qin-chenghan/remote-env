@@ -1,0 +1,24 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T03:49:47Z
+### 写入：等 GPU 显存释放 → 清 out2048 → 重启 torch 2case (ITER=300)
+
+===== 1. 现状 =====
+无采集进程
+0, 66 MiB, 32768 MiB
+1, 66 MiB, 32768 MiB
+2, 66 MiB, 32768 MiB
+3, 66 MiB, 32768 MiB
+
+===== 2. 等显存空闲（每卡 free>=20GiB，最多 120s） =====
+  try 1: min free = 32702 MiB
+ok=1
+
+===== 3. 清 out2048 并重启 =====
+removed /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+bs8_in128_out1024
+bs8_in128_out128
+config.txt
+logs
+server.process.json
+128 2048
+2048 128
