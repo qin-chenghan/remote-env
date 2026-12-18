@@ -1,0 +1,57 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T07:50:13Z
+### 写入：修 build.json version → 0.4.0-compat + dry-run
+
+===== 1. 修 build.json version =====
+before: 0.5.0-launch 1f7fbcbca53a5fab
+after : 0.4.0-compat 1f7fbcbca53a5fab
+{
+  "version": "0.4.0-compat",
+  "library_sha256": "1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d",
+  "header": "/usr/local/corex-5.0.0/include/cuda_runtime_api.h",
+  "header_sha256": "39aab426c74d43d5e82348668561aea15f757db1e804caa541cbd36049ccd751",
+  "runtime": "/usr/local/corex-5.0.0/lib64/libcudart.so.10.2.89",
+  "mapping": {
+    "ixStreamSynchronize": [
+      "ixStreamSynchronize",
+      1,
+      1
+    ],
+    "ixEventSynchronize": [
+      "ixEventSynchronize",
+      1,
+      2
+    ],
+    "ixDeviceSynchronize": [
+      "ixDeviceSynchronize",
+      0,
+      3
+    ],
+    "ixGraphLaunch": [
+      "ixGraphLaunch",
+      2,
+      0
+    ],
+    "ixLaunchKernel": [
+      "ixLaunchKernel",
+      6,
+      4
+    ]
+  }
+}
+===== 2. 校验一致性（lh_common VERSION vs build.json vs so sha） =====
+lh_common VERSION = 0.4.0-compat
+build.json version = 0.4.0-compat | match: True
+so sha = 1f7fbcbca53a5fab | build sha = 1f7fbcbca53a5fab | match: True
+
+===== 3. dry-run（模型未就绪会报错，先看脚本检查） =====
+[2026-12-18 15:50:13] PREFIX=/opt/corex311
+[2026-12-18 15:50:13] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-18 15:50:13] TEST_ID=tp2-base_20261218_155013 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-18 15:50:13] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_155013
+SERVER: taskset -c 64-127 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\ \"mode\":0\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+===== 4. 下载进度 =====
+3270303744
+946386 bash /tmp/dl_ms.sh
