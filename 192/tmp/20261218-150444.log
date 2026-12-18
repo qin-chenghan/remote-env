@@ -1,0 +1,49 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T07:04:44Z
+### 只读：ACS cap 偏移 + 内核 disable_acs_redir 支持
+
+===== 1. 所有相关端口 ACS cap 偏移 =====
+81:00.0 cap= | 
+82:00.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+82:04.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+82:1c.0 cap= | 
+83:00.0 cap= | 
+84:00.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+86:00.0 cap= | 
+87:00.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+e1:00.0 cap= | 
+e2:00.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+e2:04.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+e2:1c.0 cap= | 
+e3:00.0 cap= | 
+e4:00.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+e6:00.0 cap= | 
+e7:00.0 cap= | 		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans- 
+
+===== 2. 内核符号：disable_acs / acs_redir =====
+ffffffff8179b690 t __pfx_pci_acs_flags_enabled
+ffffffff8179b6a0 t pci_acs_flags_enabled
+ffffffff817a2c20 T __pfx_pci_acs_enabled
+ffffffff817a2c30 T pci_acs_enabled
+ffffffff817a2cb0 T __pfx_pci_acs_path_enabled
+ffffffff817a2cc0 T pci_acs_path_enabled
+ffffffff817a2d20 T __pfx_pci_acs_init
+ffffffff817a2d30 T pci_acs_init
+ffffffff817c2a50 t __pfx_pci_quirk_disable_intel_spt_pch_acs_redir
+ffffffff817c2a60 t pci_quirk_disable_intel_spt_pch_acs_redir
+ffffffff817c71b0 T __pfx_pci_dev_specific_disable_acs_redir
+ffffffff817c71c0 T pci_dev_specific_disable_acs_redir
+ffffffff83c5a488 b disable_acs_redir_param
+ffffffff83c5a490 b pci_acs_enable
+
+===== 3. 内核源码/文档是否含 disable_acs_redir =====
+无 kernel 源码
+/usr/src/kernels/6.6.0-145.3.22.153.oe2403sp3.x86_64/System.map:61690:ffffffff817c71b0 T __pfx_pci_dev_specific_disable_acs_redir
+/usr/src/kernels/6.6.0-145.3.22.153.oe2403sp3.x86_64/System.map:61691:ffffffff817c71c0 T pci_dev_specific_disable_acs_redir
+/usr/src/kernels/6.6.0-145.3.22.153.oe2403sp3.x86_64/System.map:164021:ffffffff83c5a488 b disable_acs_redir_param
+-- kernel-parameters 文档 --
+
+===== 4. 下载进度 =====
+4.5G	/home/models/qwen3-8b-w8a8
+ 50 9001M   50 4524M    0     0  1702k      0  1:30:12  0:45:20  0:44:52 1761k
+### exit: 0
