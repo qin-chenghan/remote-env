@@ -1,0 +1,42 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:48:15Z
+### 写入：从 184 备份目录拷 Qwen3-8B 回 192
+
+===== 1. 现状 =====
+Qwen3-32B-W8A8
+32G	/home/models/Qwen3-32B-W8A8
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+===== 2. 184 备份目录 =====
+
+Authorized users only. All activities may be monitored and reported.
+/root/miniconda3/lib/python3.13/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.6.3) or chardet (7.1.0)/charset_normalizer (3.4.5) doesn't match a supported version!
+  warnings.warn(
+total 24
+drwxr-xr-x. 6 root root 4096 Dec 17 17:12 .
+drwxr-xr-x. 3 root root 4096 Dec 16 13:46 ..
+drwxr-xr-x. 2 root root 4096 Dec 17 17:12 MiMo-7B-Base
+drwxr-xr-x. 2 root root 4096 Dec 16 14:17 Qwen3-32B
+drwxr-xr-x. 2 root root 4096 Dec 17 17:15 Qwen3.5-27B-GPTQ-Int4
+drwxr-xr-x. 2 root root 4096 Dec 16 14:08 Qwen3-8B
+15G	/home/models/141.61.11.192.bak/MiMo-7B-Base
+62G	/home/models/141.61.11.192.bak/Qwen3-32B
+29G	/home/models/141.61.11.192.bak/Qwen3.5-27B-GPTQ-Int4
+16G	/home/models/141.61.11.192.bak/Qwen3-8B
+
+===== 3. 拷贝（后台） =====
+拷贝进程: 934523 bash -c        set -e       echo "[start] $(date "+%F %T")" >> /tmp/copy_qwen3_8b.log       if ssh -o BatchMode=yes -o ConnectTimeout=8 root@141.61.11.184 "test -d /home/models/141.61.11.192.bak/Qwen3-8B"; then         scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 \           root@141.61.11.184:/home/models/141.61.11.192.bak/Qwen3-8B /home/models/qwen3-8b >> /tmp/copy_qwen3_8b.log 2>&1       else         echo "184 上没有 Qwen3-8B 备份" >> /tmp/copy_qwen3_8b.log       fi       echo "[done] $(date "+%F %T")" >> /tmp/copy_qwen3_8b.log       du -sh /home/models/qwen3-8b >> /tmp/copy_qwen3_8b.log 2>&1     
+934527 scp -r -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 root@141.61.11.184:/home/models/141.61.11.192.bak/Qwen3-8B /home/models/qwen3-8b
+[start] 2026-12-18 12:48:17
+
+Authorized users only. All activities may be monitored and reported.
+进度: tail -f /tmp/copy_qwen3_8b.log ; ls /home/models/qwen3-8b
+
+===== 4. GPU/端口 =====
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+
+### exit: 0
