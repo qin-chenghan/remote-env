@@ -1,0 +1,41 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T07:49:26Z
+### 只读：toolkit 版本一致性 + TP2 脚本依赖 + 下载进度
+
+===== 1. toolkit 版本一致性 =====
+lh_common VERSION: VERSION='0.4.0-compat'
+build.json:
+  version= 0.5.0-launch
+  library_sha256= 1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d
+liblitehost.so sha256: 1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d
+liblitehost.so 架构: /home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, x86-64, version 1 (SYSV), dynamically link
+--- 所有 toolkit 文件 ---
+-rw-r--r--. 1 root root 11736 Dec 18 12:43 /home/qch/scripts/litehost_perf/analyze_litehost.py
+-rw-r--r--. 1 root root  6391 Dec 18 12:43 /home/qch/scripts/litehost_perf/bench_driver.py
+-rw-r--r--. 1 root root  2501 Dec 18 12:43 /home/qch/scripts/litehost_perf/lh_common.py
+-rw-r--r--. 1 root root  7987 Dec 18 12:43 /home/qch/scripts/litehost_perf/lhctl.py
+-rw-r--r--. 1 root root  9896 Dec 18 12:43 /home/qch/scripts/litehost_perf/lh_runtime.py
+-rw-------. 1 root root   742 Dec 16 17:09 /home/qch/scripts/litehost_perf/liblitehost.build.json
+-rwxr-xr-x. 1 root root 22440 Dec 16 17:05 /home/qch/scripts/litehost_perf/liblitehost.so
+-rw-r--r--. 1 root root  2709 Dec 18 12:43 /home/qch/scripts/litehost_perf/light_host_worker.py
+-rw-r--r--. 1 root root  1696 Oct 15 18:07 /home/qch/scripts/litehost_perf/procutil.py
+
+===== 2. lhctl.py 是否支持 ranks =====
+29:def init_session(run_dir,timeout,max_scopes,ranks=4):
+3:Rank count comes from case['ranks'] (set by lhctl prepare); default 4 for old cases.
+38:    ranks_expected=int(case.get('ranks',4));rank_set=set(range(ranks_expected))
+
+===== 3. TP2 脚本 =====
+-rwxr-xr-x. 1 root root 13078 Dec 18 12:53 /home/qch/scripts/litehost_perf/vllmBench_lite_final_base_tp2.sh
+-rwxr-xr-x. 1 root root 18402 Dec 18 12:53 /home/qch/scripts/litehost_perf/vllmBench_lite_final_opt_tp2.sh
+5:MODEL_PATH="/home/models/qwen3-8b-w8a8"
+9:GPU_LIST="${GPU_LIST:-0,1}"
+10:GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-2}"
+76:    --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto
+221:        --timeout "$HOST_TIMEOUT" --max-scopes "$HOST_MAX_SCOPES" --ranks "$GPUS_PER_INSTANCE" > "$LOG_DIR/preflight.log" 2>&1 || { cat "$LOG_DIR/preflight.log"; exit 2; }
+
+===== 4. 下载进度 =====
+3.0G	/home/models/qwen3-8b-w8a8
+3191250944
+946386 bash /tmp/dl_ms.sh
+ 33 9001M   33 3043M    0     0  1736k      0  1:28:27  0:29:54  0:58:33 1618k/dev/mapper/openeuler-home  365G  298G   49G  87% /home
