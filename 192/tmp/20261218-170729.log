@@ -1,0 +1,59 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:07:29Z
+### 写入：验证模型 + 降频 2.9GHz
+
+===== 1. 模型文件 =====
+total 9228568
+drwxr-xr-x. 2 root root       4096 Dec 18 16:50 .
+drwxr-xr-x. 4 root root       4096 Dec 18 14:19 ..
+-rw-r--r--. 1 root root       4168 Dec 18 14:19 chat_template.jinja
+-rw-r--r--. 1 root root       2911 Dec 18 14:19 config.json
+-rw-r--r--. 1 root root         64 Dec 18 14:19 configuration.json
+-rw-r--r--. 1 root root        213 Dec 18 14:19 generation_config.json
+-rw-r--r--. 1 root root       2133 Dec 18 14:19 .gitattributes
+-rw-r--r--. 1 root root 9438580672 Dec 18 16:50 model.safetensors
+-rw-r--r--. 1 root root       2993 Dec 18 14:19 README.md
+-rw-r--r--. 1 root root        597 Dec 18 14:19 recipe.yaml
+-rw-r--r--. 1 root root        694 Dec 18 14:19 tokenizer_config.json
+-rw-r--r--. 1 root root   11422650 Dec 18 14:19 tokenizer.json
+8.9G	/home/models/qwen3-8b-w8a8
+--- config.json ---
+arch ['Qwen3ForCausalLM'] type qwen3 layers 36 hidden 4096
+quant_method compressed-tensors format int-quantized
+ignore ['lm_head']
+acts int dyn True | weights int channel
+--- safetensors index ---
+(无 index，单文件 9.4G 正常)
+/dev/mapper/openeuler-home  365G  304G   43G  88% /home
+
+===== 2. 降频到 2.9GHz（绑核 64-127） =====
+== before ==
+cpu64 gov=performance max=3100000 cur=3100000
+cpu96 gov=performance max=3100000 cur=3743832
+cpu127 gov=performance max=3100000 cur=3100000
+write fail count=0 (cores 64-127)
+== after ==
+cpu64 gov=performance max=2300000 cur=3738708
+cpu96 gov=performance max=2300000 cur=3742403
+cpu127 gov=performance max=2300000 cur=3724806
+--- /proc/cpuinfo cpu64-127 实时 MHz ---
+cpu64-127: n=64 avg=3735 min=3725 max=3744 MHz
+--- boost ---
+1
+
+===== 3. 降频后状态 =====
+--- /proc/cpuinfo 抽样 ---
+64 3738.708
+65 3736.039
+66 3740.428
+67 3736.366
+--- GPU / 端口 ---
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+无残留进程
+--- ACS 现状（是否仍需改 grub） ---
+		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+		ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
