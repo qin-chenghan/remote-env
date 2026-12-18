@@ -1,0 +1,132 @@
+### server: 184 host=controller
+### time:   2026-12-18T01:32:09Z
+### 只读：找 10/30 前的 9case 绑核/非绑核数据与文档
+
+== 1. 两个路径下的 vllmBench 目录 ==
+-- /home/huawei_ts_program --
+total 44
+drwxrwxr-x+  6 root root 4096 Nov  6 08:58 .
+drwxr-xr-x+ 60 root root 4096 Dec 17 17:36 ..
+drwxrwxr-x+  3 root root 4096 Dec  9 10:16 analysis
+drwxr-xr-x.  7 root root 4096 Dec 17 19:49 litehost_perf_opt
+drwxrwxr-x+  3 root root 4096 Oct 15 15:43 test_metrics
+drwxrwxr-x+  2 root root 4096 Nov  6 09:14 .vscode
+  [find vllmBench 目录]
+/home/huawei_ts_program/litehost_perf_opt/vllmBench
+-- /home/qch --
+total 308
+drwxrwxr-x+ 26 root root  4096 Dec  7 16:26 .
+drwxr-xr-x+ 60 root root  4096 Dec 17 17:36 ..
+drwxrwxr-x+  6 root root  4096 Aug 27 10:26 203
+drwxrwxr-x+  3 root root  4096 Nov  3 10:04 analysis
+drwxr-xr-x.  2 root root  4096 Nov 12 17:01 backup
+drwxr-xr-x.  3 root root  4096 Dec  7 16:27 boostkit
+drwxr-xr-x.  4 root root  4096 Nov  3 15:24 corex-opt-data
+drwxrwxr-x+  2 root root  4096 Sep  8 09:49 corex-serve
+drwxrwxr-x+  2 root root  4096 Sep  8 14:50 cpython-src
+drwxrwxr-x+  3 root root  4096 Aug 14 16:38 data
+drwxrwxr-x+  2 root root  4096 Oct 21 21:08 docs
+drwxrwxr-x+  2 root root  4096 Oct 28 09:36 env
+drwxrwxr-x+  2 root root  4096 Oct  8 08:43 kunpeng-affinity-fix
+drwxrwxr-x+  3 root root  4096 Sep 29 18:07 kunpeng-affinity-results
+drwxrwxr-x+  6 root root  4096 Sep 30 13:54 outputs
+drwxr-xr-x.  3 root root  4096 Nov 10 19:26 pmu_litehost_runs
+drwxr-xr-x.  3 root root  4096 Nov 12 16:28 pmu_litehost_toolkit
+drwxrwxr-x+  2 root root  4096 Aug 23 18:41 profile
+drwxrwxr-x+ 17 root root  4096 Nov 20 10:43 scripts
+-rwxrwxr-x+  1 root root   827 Sep 30 10:19 set_proxy.sh.bak
+drwxrwxr-x+  3 root root  4096 Nov 24 10:30 tmp
+drwxrwxr-x+  9 root root  4096 Nov 11 10:55 tools
+drwxrwxr-x+  2 root root  4096 Aug 26 12:23 topdown
+drwxrwxr-x+  2 root root  4096 Oct 28 20:05 trace_scripts
+drwxrwxr-x+  2 root root  4096 Oct 28 20:03 trace_work
+drwxrwxr-x+  6 root root  4096 Nov 19 08:47 transfer
+-rw-rw-r--+  1 root root 21402 Oct 15 18:17 vllm023_topdown_instrument_full.patch
+-rw-rw-r--+  1 root root  5239 Oct 13 21:58 vllm_topdown_0012_184_vs_247.md
+-rw-rw-r--+  1 root root  4216 Oct 15 18:14 vllm_topdown_gpu_worker_instrument.patch
+  [find vllmBench 目录]
+/home/qch/scripts/vllmBench
+/home/qch/scripts/litehost_perf/vllmBench
+/home/qch/pmu_litehost_runs/vllmBench
+
+== 2. 10/30 前的运行目录（按时间，含子目录）==
+-- /home/huawei_ts_program（mtime 早于 2026-11-01 的 vllmBench 目录）--
+-- /home/qch（mtime 早于 2026-11-01 的 vllmBench 目录）--
+/home/qch/scripts/vllmBench
+
+== 3. 10/30 前日志里 CPU_RANGE 的取值分布 ==
+      1 CPU_RANGE=80-159,240-319
+
+== 4. 有没有名字里带 bind/affinity/pin 的目录（10/30 前）==
+/home/qch/scripts/vllmBench/litehost_compat_off_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_on3_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_off3_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_on_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_on2_cpubind_2048_128
+/home/qch/scripts/vllmBench/litehost_compat_off2_cpubind_2048_128
+/home/qch/kunpeng-affinity-results
+/home/qch/kunpeng-affinity-fix
+/home/qch/tools/kunpeng-affinity-plugin
+/home/qch/tools/kunpeng-affinity-plugin/src/kunpeng_affinity
+/home/qch/tools/kunpeng-affinity-results
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-20260924-102238
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-v3-20260924-140613
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-v4-20260926-143847
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-v6-20260928_161201
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-v2-run2-20260924-112441
+/home/qch/tools/kunpeng-affinity-results/affinity-validate-v2-20260924-112024
+
+== 5. 10/30 前的 md/txt 里提到 绑核 / affinit / CPU_RANGE 的 ==
+/home/huawei_ts_program/litehost_perf_opt/README.md
+/home/huawei_ts_program/test_metrics/litehost_perf/README.md
+/home/qch/scripts/cpubind_compare.md
+/home/qch/scripts/litehost_perf/README.md
+/home/qch/analysis/kunpeng-affinity-plugin_SGLang_165_SR.md
+/home/qch/kunpeng-affinity-results/selfval_20260929_180710/report.md
+/home/qch/kunpeng-affinity-results/selfval_20260929_180710/README.md
+/home/qch/transfer/litehost_perf_bak/README.md
+/home/qch/203/package/README.md
+/home/qch/203/package/203/README.md
+/home/qch/203/package/203/SYNC_TODO.md
+/home/qch/203/203/README.md
+/home/qch/tools/kunpeng-affinity-plugin/README.md
+/home/qch/tools/kunpeng-affinity-plugin/AGENT.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/generic-affinity-probe.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/kunpeng-affinity-plugin-delivery-design.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/vllm-generic-spawn-demo.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/provider-batch-demo.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/iluvatar-runtime-provider.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/topology-demo.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/sglang-ascend-tp4-validation-progress.md
+/home/qch/tools/kunpeng-affinity-plugin/docs/sglang-generic-affinity.md
+/home/qch/tools/kunpeng-affinity-plugin/validation/iluvatar/README.md
+/home/qch/tools/kunpeng-affinity-results/vllm_gain1/run-summary.txt
+/home/qch/tools/kunpeng-affinity-results/vllm_gain1/environment.txt
+
+== 6. 10/30 前的 9case 运行目录（有 >=9 个 bs8_in*_out*.json）==
+  /home/qch/scripts/litehost_perf/vllmBench/before_reboot/base (json=9)
+  /home/qch/scripts/litehost_perf/vllmBench/before_reboot/opt (json=9)
+  /home/qch/scripts/litehost_perf/vllmBench/base (json=9)
+  /home/qch/scripts/litehost_perf/vllmBench/opt (json=9)
+
+== 7. 10/30 前 vllmBench 脚本的 CPU_RANGE 默认值 ==
+  vllmBench_lite_base.sh: CPU_RANGE="${CPU_RANGE-80-159,240-319}"
+  vllmBench_lite_on.sh: CPU_RANGE="${CPU_RANGE-80-159,240-319}"
+  vllmBench_lite_opt.sh: CPU_RANGE="${CPU_RANGE-80-159,240-319}"
+  vllmBench_lite.sh: CPU_RANGE="${CPU_RANGE-80-159,240-319}"
+
+== 8. 其它用户主目录的 vllmBench 线索（只列名字）==
+/home/c00986490/vllmBench
+/home/g30061491/vllmBench
+/home/lw/vllmBench
+/home/s00806700/old_script/vllmBench
+/home/s00806700/litehost_perf_gen/vllmBench
+/home/s00806700/litehost_perf_opt/vllmBench
+/home/wy00937119/vllmBench
+/home/z00992651/vllmBench
+/home/z00992651/litehost_perf/vllmBench
+/home/z30059427/cinderx-callinline-ab-20261019/vllmBench
+/home/z30059427/litehost_perf_py312/vllmBench
+/home/z30059427/vllmBench
+
+### 完成：只读。日志在 /home/qch/tools/remote-env/184/tmp/20261218-093209.log
