@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查 203（海光 x86）GPU PCIe 拓扑与 P2P 参数，确认是否与 32 一致（PXB）。
+# 本次：**只读**。不依赖驱动，用 sysfs/lspci 查 203 4 卡 PCI 路径与 root complex 归属。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -11,31 +11,33 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：203 GPU PCIe 拓扑 / P2P / 参数"
+  echo "### 只读：203 4 卡 PCI 路径/root（sysfs，不依赖驱动）"
 
   echo
-  echo "===== 1. ixsmi topo -m ====="
-  LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi topo -m 2>&1 | head -16
-  echo "--- ixsmi 卡列表 ---"
-  LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64 /usr/local/corex/bin/ixsmi -L 2>&1 | head -8
-
-  echo
-  echo "===== 2. GPU PCI 路径 ====="
-  for b in $(ls /sys/bus/pci/devices/ | while read d; do c=$(cat /sys/bus/pci/devices/$d/vendor 2>/dev/null); [ "$c" = 0x1e3e ] && echo "$d"; done); do
-    echo "$b: $(readlink -f /sys/bus/pci/devices/$b | sed 's|/sys/devices/||')"
+  echo "===== 1. 4 卡 sysfs 路径（看 root complex） ====="
+  for b in 0000:10:00.0 0000:13:00.0 0000:19:00.0 0000:1c:00.0; do
+    echo "$b: $(readlink -f /sys/bus/pci/devices/$b 2>/dev/null | sed 's|/sys/devices/||')"
+    echo "    numa=$(cat /sys/bus/pci/devices/$b/numa_node 2>/dev/null) link=$(cat /sys/bus/pci/devices/$b/current_link_speed 2>/dev/null) x$(cat /sys/bus/pci/devices/$b/current_link_width 2>/dev/null)"
   done
 
   echo
-  echo "===== 3. iluvatar 参数 / cmdline / IOMMU ====="
-  for f in itr_p2p_disable_link_port itr_p2p_disable_switch_port itr_multi_compute_engine; do
-    printf "%s=%s\n" "$f" "$(cat /sys/module/iluvatar/parameters/$f 2>/dev/null)"
+  echo "===== 2. lspci 桥/root 结构（GPU 周边） ====="
+  lspci 2>/dev/null | grep -iE "1e3e|PCI bridge|Root" | head -40
+
+  echo
+  echo "===== 3. 每卡到根的父链上 host bridge 数 ====="
+  for b in 0000:10:00.0 0000:13:00.0 0000:19:00.0 0000:1c:00.0; do
+    p=$(readlink -f /sys/bus/pci/devices/$b 2>/dev/null)
+    echo "-- $b --"
+    echo "$p" | tr '/' '\n' | grep -E "^0000:" | head -12
   done
-  cat /proc/cmdline
-  dmesg 2>/dev/null | grep -iE "iommu|amd-vi" | head -5
-  echo "--- LnkSta ---"
-  for b in $(ls /sys/bus/pci/devices/ | while read d; do c=$(cat /sys/bus/pci/devices/$d/vendor 2>/dev/null); [ "$c" = 0x1e3e ] && echo "$d"; done); do
-    echo "$b: $(cat /sys/bus/pci/devices/$b/current_link_speed 2>/dev/null) x$(cat /sys/bus/pci/devices/$b/current_link_width 2>/dev/null)"
-  done
+
+  echo
+  echo "===== 4. 驱动/卡可见性 ====="
+  lsmod 2>/dev/null | grep -i iluvatar || echo "iluvatar 模块未加载"
+  ls /dev/iluvatar* 2>/dev/null || echo "无 /dev/iluvatar*"
+  cat /sys/module/iluvatar/parameters/itr_p2p_disable_link_port 2>/dev/null
+  cat /sys/module/iluvatar/parameters/itr_p2p_disable_switch_port 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
