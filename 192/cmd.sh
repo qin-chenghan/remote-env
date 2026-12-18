@@ -1,76 +1,72 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。等 GPU 显存释放后重启 torch_base 2case(128/2048, 2048/128, ITER=300)。
+# 本次：**写入**。停掉 192 所有采集与监控进程；清理失败的 out2048 目录；保留成功数据。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-CT=corex5-py311
 D=/home/qch/scripts/litehost_perf
 TB=$D/vllmBench-final/1219-final-torch-base_20261217_174757
-CASES=$D/cases_2.txt
-LOG=$D/final_base_run.log
-DRV=/tmp/run_1219_torch2.sh
-ITER="${TORCH_ITER:-300}"
+IX=$D/vllmBench-final/1219-final-ixsys-base_20261217_183401
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：等 GPU 显存释放 → 清 out2048 → 重启 torch 2case (ITER=$ITER)"
+  echo "### 写入：停掉所有采集/监控；清理失败目录"
 
   echo
-  echo "===== 1. 现状 ====="
-  pgrep -af 'run_1219|vllmBench_lite_final|api_server|bench serve' | grep -v pgrep | head -5 || echo "无采集进程"
-  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
-  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,memory.total --format=csv,noheader 2>&1 | head -4
-
-  echo
-  echo "===== 2. 等显存空闲（每卡 free>=20GiB，最多 120s） ====="
-  ok=0
-  for i in $(seq 1 24); do
-    free_min=$(/usr/local/corex/bin/ixsmi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | tr -d ' ' | sort -n | head -1)
-    echo "  try $i: min free = ${free_min:-?} MiB"
-    if [ -n "$free_min" ] && [ "$free_min" -ge 20480 ]; then ok=1; break; fi
-    sleep 5
-  done
-  echo "ok=$ok"
-  if [ "$ok" != 1 ]; then
-    echo "!! 显存未释放，停止。占用进程："
-    /usr/local/corex/bin/ixsmi --query-compute-apps=pid,process_name,used_memory --format=csv 2>&1 | head -8
-    ps aux | grep -E 'vllm|python3' | grep -v grep | head -8
-    exit 1
+  echo "===== 1. 停止采集与监控 ====="
+  pkill -f monitor_1219_base.sh 2>/dev/null || true
+  pkill -f run_1219_torch2.sh 2>/dev/null || true
+  pkill -f run_1219_2case.sh 2>/dev/null || true
+  pkill -f run_1219_base.sh 2>/dev/null || true
+  pkill -f vllmBench_lite_final 2>/dev/null || true
+  sleep 1
+  pkill -f "vllm.entrypoints.cli.main bench serve" 2>/dev/null || true
+  pkill -f "vllm.entrypoints.openai.api_server" 2>/dev/null || true
+  pkill -f "/usr/local/corex/bin/ixsys" 2>/dev/null || true
+  sleep 3
+  if pgrep -f 'vllmBench_lite_final|api_server|bench serve|/usr/local/corex/bin/ixsys|run_1219|monitor_1219' | grep -v pgrep >/dev/null 2>&1; then
+    sleep 4
+    pkill -9 -f 'vllmBench_lite_final|vllm.entrypoints.openai.api_server|vllm.entrypoints.cli.main bench serve|/usr/local/corex/bin/ixsys|run_1219|monitor_1219' 2>/dev/null || true
   fi
+  sleep 2
+  echo "--- 残留 ---"
+  pgrep -af 'run_1219|vllmBench_lite_final|api_server|bench serve|ixsys|monitor_1219' | grep -v pgrep | head -6 || echo "无残留"
+  ss -ltnp 2>/dev/null | grep 8848 || echo "8848 空闲"
 
   echo
-  echo "===== 3. 清 out2048 并重启 ====="
-  rm -rf "$TB/bs8_in128_out2048"
-  echo "removed $TB/bs8_in128_out2048"
+  echo "===== 2. 清理失败目录 ====="
+  echo "--- torch-base 现有 ---"
+  ls -la "$TB" 2>/dev/null
+  du -sh "$TB"/bs8_* 2>/dev/null
+  if [ -d "$TB/bs8_in128_out2048" ]; then
+    echo "rm -rf $TB/bs8_in128_out2048"
+    rm -rf "$TB/bs8_in128_out2048"
+  fi
+  echo "--- torch-base 清理后 ---"
   ls "$TB" 2>/dev/null
-  printf '128 2048\n2048 128\n' > "$CASES"
-  cat "$CASES"
-  cat > "$DRV" <<'SCRIPT'
-#!/usr/bin/env bash
-set -uo pipefail
-CT=corex5-py311
-D=/home/qch/scripts/litehost_perf
-CASES=$D/cases_2.txt
-LOG=$D/final_base_run.log
-ITER=${TORCH_ITER:-300}
-echo "[torch2] restart2 ITER=$ITER $(date '+%F %T')" >> "$LOG"
-docker exec "$CT" bash -lc "cd $D && CASES_FILE=$CASES SKIP_EXISTING=1 TEST_ID=1219-final-torch-base_20261217_174757 PROFILE_ACTIVE_ITERATIONS=$ITER bash ./vllmBench_lite_final_torch_base.sh" >> "$LOG" 2>&1
-echo "[torch2] done rc=$? $(date '+%F %T')" >> "$LOG"
-SCRIPT
-  chmod +x "$DRV"
-  export TORCH_ITER="$ITER"
-  setsid nohup bash "$DRV" >/dev/null 2>&1 < /dev/null &
-  sleep 15
-  echo "-- 进程 --"
-  pgrep -af 'run_1219_torch2|vllmBench_lite_final|api_server' | grep -v pgrep | head -5
-  echo "-- 日志尾 --"
-  tail -10 "$LOG"
-  echo "进度: docker exec $CT bash -lc 'tail -f $LOG'"
+  du -sh "$TB" 2>/dev/null
+  echo "--- ixsys-base 现有 ---"
+  ls -la "$IX" 2>/dev/null
+  du -sh "$IX"/bs8_* 2>/dev/null
+  echo "--- ixsys-base 有无 partial/不完整 ---"
+  ls -d "$IX"/*.partial_* 2>/dev/null || echo "无 partial"
+  for d in "$IX"/bs8_*; do
+    [ -d "$d" ] || continue
+    n=$(ls "$d"/*.ixsys.ptrace 2>/dev/null | wc -l | tr -d ' ')
+    j=$(ls "$d"/*.json 2>/dev/null | wc -l | tr -d ' ')
+    echo "  $(basename "$d"): ptrace=$n json=$j"
+  done
+
+  echo
+  echo "===== 3. 最终状态 ====="
+  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
+  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used --format=csv,noheader 2>&1 | head -4
+  df -h /home | tail -1
+  du -sh "$D/vllmBench-final"/* 2>/dev/null
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
