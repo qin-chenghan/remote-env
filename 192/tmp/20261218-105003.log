@@ -1,0 +1,150 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T02:50:03Z
+### 只读：192 通信路径排查（拓扑/P2P/参数/IOMMU + 分步 kernel 分桶）
+
+===== 1. iluvatar 驱动参数（P2P 相关） =====
+itr_p2p_disable_link_port=0
+itr_p2p_disable_switch_port=0
+itr_multi_compute_engine=1
+itr_disable_kthread_affinity=0
+itr_sched_policy=0
+itr_uva=0
+
+===== 2. ixsmi topo -m =====
+        [4mGPU0[0m    [4mGPU1[0m    [4mGPU2[0m    [4mGPU3[0m    [4mCPU Affinity[0m              [4mNUMA Affinity[0m    
+GPU0     X      INTE    NODE    NODE    64-127,192-238,240-255    1
+GPU1    INTE     X      NODE    NODE    64-127,192-238,240-255    1
+GPU2    NODE    NODE     X      INTE    64-127,192-238,240-255    1
+GPU3    NODE    NODE    INTE     X      64-127,192-238,240-255    1
+
+Legend:
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  INTE = Connection traversing at most a single on-board PCIe bridge
+  IX#  = Connection traversing a bonded set of # IXLinks
+
+===== 3. GPU PCI 路径与根桥 =====
+85:00.0: pci0000:80/0000:80:01.1/0000:81:00.0/0000:82:00.0/0000:83:00.0/0000:84:00.0/0000:85:00.0
+88:00.0: pci0000:80/0000:80:01.1/0000:81:00.0/0000:82:04.0/0000:86:00.0/0000:87:00.0/0000:88:00.0
+e5:00.0: pci0000:e0/0000:e0:01.1/0000:e1:00.0/0000:e2:00.0/0000:e3:00.0/0000:e4:00.0/0000:e5:00.0
+e8:00.0: pci0000:e0/0000:e0:01.1/0000:e1:00.0/0000:e2:04.0/0000:e6:00.0/0000:e7:00.0/0000:e8:00.0
+--- pci root ---
+ok
+
+===== 4. IOMMU / ACS / cmdline =====
+BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off
+[    0.003980] ACPI: FACS 0x00000000A54AA000 000040
+[    0.004015] ACPI: Reserving FACS table memory at [mem 0xa54aa000-0xa54aa03f]
+[    0.022009] Kernel command line: BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off
+[    0.876305] iommu: Default domain type: Passthrough
+-- 85:00.0 --
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkSta:	Speed 16GT/s, Width x16
+-- 88:00.0 --
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkSta:	Speed 16GT/s, Width x16
+-- e5:00.0 --
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkSta:	Speed 16GT/s, Width x16
+-- e8:00.0 --
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkSta:	Speed 16GT/s, Width x16
+--- p2p 开关文件/环境 ---
+itr_p2p_disable_link_port
+itr_p2p_disable_switch_port
+
+===== 5. 按 decode/prefill 分桶的 kernel（ixsys 128/128） =====
+device 0 steps={'long': 30, 'decode': 1889}
+  [decode] total kernel 2.292s
+      1.101s n= 1889   583.1us  cuinfer::impl::kernel::GemvImpl<__ix_bfloat16, __ix_bfloat16
+      0.588s n= 1889   311.4us  void at::native::reduce_kernel<1024, 1, at::native::ReduceOp
+      0.318s n= 1889   168.3us  ixcclDevKernel_AllGather_RING_SIMPLE(ixcclDevKernelArgsStora
+      0.073s n=11334     6.4us  void at::native::elementwise_kernel<512, 4, at::native::core
+      0.043s n= 3778    11.4us  void at::native::reduce_kernel<1024, 1, at::native::ReduceOp
+      0.028s n= 7556     3.7us  void at::native::vectorized_elementwise_kernel<4, at::native
+      0.024s n= 1889    12.7us  void at::native::corex::modern::elementwise_kernel_v3<at::na
+      0.018s n= 1904     9.5us  void at::native::index_elementwise_kernel<128, 4, at::native
+      0.013s n= 1889     6.7us  void at_cuda_detail::cub::DeviceScanKernel<at_cuda_detail::c
+      0.012s n= 1889     6.6us  _compute_slot_mapping_kernel
+      0.011s n= 1889     6.0us  void at_cuda_detail::cub::DeviceScanKernel<at_cuda_detail::c
+      0.011s n= 1889     5.6us  void at::native::corex::indexed_row_copy_kernel<c10::BFloat1
+  [long] total kernel 4.022s
+      1.090s n= 5805   187.8us  void ixformer::comm::allreduce_ring_step_copy<__ix_bfloat16,
+      1.045s n= 3840   272.2us  void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<25
+      0.753s n= 7482   100.7us  void ixformer::comm::allreduce_ring_step_sum_fused<__ix_bflo
+      0.288s n= 3584    80.4us  void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<12
+      0.150s n= 5418    27.7us  void ixformer::comm::allreduce_ring_step_copy_fused<__ix_bfl
+      0.129s n= 3712    34.6us  void ixformer::kernels::infer::residual_rms_norm_kernel<__ix
+      0.072s n= 3712    19.5us  void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_b
+      0.067s n= 3741    17.8us  void ixformer::comm::allreduce_ring_step_sum<__ix_bfloat16, 
+      0.063s n= 1856    34.1us  void ixformer::kernels::infer::fused_rms_norm_qk_kernel<__ix
+      0.057s n= 1856    30.7us  void ixformer::kernels::infer::act_and_mul_kernel<__ix_bfloa
+      0.053s n= 3741    14.1us  void ixformer::comm::allreduce_ring_last_step_copy<__ix_bflo
+      0.048s n= 1856    25.9us  void cuinfer::impl::kernel::compute_flash_attn<128u, 64u, 16
+device 1 steps={'long': 31, 'decode': 1888}
+  [decode] total kernel 2.289s
+      1.100s n= 1888   582.9us  cuinfer::impl::kernel::GemvImpl<__ix_bfloat16, __ix_bfloat16
+      0.588s n= 1888   311.3us  void at::native::reduce_kernel<1024, 1, at::native::ReduceOp
+      0.316s n= 1888   167.2us  ixcclDevKernel_AllGather_RING_SIMPLE(ixcclDevKernelArgsStora
+      0.073s n=11328     6.4us  void at::native::elementwise_kernel<512, 4, at::native::core
+      0.043s n= 3776    11.4us  void at::native::reduce_kernel<1024, 1, at::native::ReduceOp
+      0.028s n= 7552     3.7us  void at::native::vectorized_elementwise_kernel<4, at::native
+      0.024s n= 1888    12.7us  void at::native::corex::modern::elementwise_kernel_v3<at::na
+      0.018s n= 1903     9.5us  void at::native::index_elementwise_kernel<128, 4, at::native
+      0.013s n= 1888     6.7us  void at_cuda_detail::cub::DeviceScanKernel<at_cuda_detail::c
+      0.012s n= 1888     6.6us  _compute_slot_mapping_kernel
+      0.011s n= 1888     6.0us  void at_cuda_detail::cub::DeviceScanKernel<at_cuda_detail::c
+      0.011s n= 1888     5.6us  void at::native::corex::indexed_row_copy_kernel<c10::BFloat1
+  [long] total kernel 4.043s
+      1.084s n= 5805   186.7us  void ixformer::comm::allreduce_ring_step_copy<__ix_bfloat16,
+      1.045s n= 3840   272.2us  void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<25
+      0.773s n= 7482   103.3us  void ixformer::comm::allreduce_ring_step_sum_fused<__ix_bflo
+      0.289s n= 3584    80.5us  void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<12
+      0.154s n= 5418    28.5us  void ixformer::comm::allreduce_ring_step_copy_fused<__ix_bfl
+      0.129s n= 3712    34.7us  void ixformer::kernels::infer::residual_rms_norm_kernel<__ix
+      0.072s n= 3712    19.5us  void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_b
+      0.063s n= 1856    34.1us  void ixformer::kernels::infer::fused_rms_norm_qk_kernel<__ix
+      0.057s n= 3741    15.3us  void ixformer::comm::allreduce_ring_last_step_copy<__ix_bflo
+      0.057s n= 1856    30.7us  void ixformer::kernels::infer::act_and_mul_kernel<__ix_bfloa
+      0.055s n= 3741    14.6us  void ixformer::comm::allreduce_ring_step_sum<__ix_bfloat16, 
+      0.048s n= 1856    25.8us  void cuinfer::impl::kernel::compute_flash_attn<128u, 64u, 16
+device 2 steps={'long': 30, 'decode': 1889}
+  [decode] total kernel 2.299s
+      1.101s n= 1889   583.1us  cuinfer::impl::kernel::GemvImpl<__ix_bfloat16, __ix_bfloat16
+      0.588s n= 1889   311.4us  void at::native::reduce_kernel<1024, 1, at::native::ReduceOp
+      0.324s n= 1889   171.4us  ixcclDevKernel_AllGather_RING_SIMPLE(ixcclDevKernelArgsStora
+      0.073s n=11334     6.4us  void at::native::elementwise_kernel<512, 4, at::native::core
+      0.043s n= 3778    11.4us  void at::native::reduce_kernel<1024, 1, at::native::ReduceOp
+      0.028s n= 7556     3.7us  void at::native::vectorized_elementwise_kernel<4, at::native
+      0.024s n= 1889    12.7us  void at::native::corex::modern::elementwise_kernel_v3<at::na
+      0.018s n= 1904     9.5us  void at::native::index_elementwise_kernel<128, 4, at::native
+      0.013s n= 1889     6.7us  void at_cuda_detail::cub::DeviceScanKernel<at_cuda_detail::c
+      0.012s n= 1889     6.6us  _compute_slot_mapping_kernel
+      0.011s n= 1889     6.0us  void at_cuda_detail::cub::DeviceScanKernel<at_cuda_detail::c
+      0.011s n= 1889     5.6us  void at::native::corex::indexed_row_copy_kernel<c10::BFloat1
+  [long] total kernel 4.141s
+      1.077s n= 5805   185.5us  void ixformer::comm::allreduce_ring_step_copy<__ix_bfloat16,
+
+===== 6. 采集进度 =====
+[2026-12-17 20:15:20] 停止服务 PID=79791（等 profiler 落盘）
+[2026-12-17 20:15:32] torch trace 文件数=0 (4.0K)
+[2026-12-17 20:15:32] ERROR: torch trace 不足 4 个 rank 文件
+[2026-12-17 20:15:32] 保留诊断：/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+[2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+[2026-12-17 20:15:32] FAILED=1
+[2case] torch_base done rc=2 2026-12-17 20:15:32
+[2case] all done 2026-12-17 20:15:32
+无采集进程
+2026-12-18 10:47:39 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.07 | mem=4/251G | gpu=66,66,66,66 | [2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+2026-12-18 10:48:40 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.17 | mem=4/251G | gpu=66,66,66,66 | [2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+2026-12-18 10:49:40 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.11 | mem=4/251G | gpu=66,66,66,66 | [2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+7.3G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-ixsys-base_20261217_183401
+2.4G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+### exit: 0
