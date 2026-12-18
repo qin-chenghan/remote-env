@@ -1,0 +1,23 @@
+### server: 184 host=controller arch=aarch64
+### time:   2026-12-18T07:06:00Z
+### 写入：184 下载 Qwen3-8B-W8A8 + watch 进度 + 完成后 scp 到 192
+
+===== 1. 现状 =====
+无模型目录
+/dev/nvme0n1p6  6.9T  4.2T  2.4T  64% /home
+-rwxrwxr-x+ 1 root root 1074 Dec  7 08:36 /home/qch/env/set_proxy.sh
+-rw-------. 1 root root 2610 Sep  8  2025 /root/.ssh/id_rsa
+-rw-r--r--. 1 root root  580 Sep  8  2025 /root/.ssh/id_rsa.pub
+--- 到 192 的免密 ---
+Host key verification failed.
+
+===== 2. 启动下载（后台） =====
+下载进程: 3582097 bash /tmp/dl_ms_184.sh
+ 18 10.8M   18 2111k    0     0   950k      0  0:00:11  0:00:02  0:00:09 1551k
+ 30 10.8M   30 3409k    0     0  1061k      0  0:00:10  0:00:03  0:00:07 1432k
+===== 3. 启动 watch 监控（每 60s 记录，下完自动 scp 到 192） =====
+watch 进程: 3582240 bash /tmp/watch_dl_184.sh
+进度查看: tail -f /home/qch/dl_qwen3_8b_w8a8.watch.log ; tail -f /home/qch/dl_qwen3_8b_w8a8.log
+停止: pkill -f watch_dl_184.sh
+
+### exit: 0
