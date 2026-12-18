@@ -1,0 +1,29 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:33:51Z
+### 写入：回退 amd_pstate（grub 去掉，不重启）+ 启动 TP2 base 9case
+
+===== 1. 回退 amd_pstate=active =====
+backup: /boot/efi/EFI/openEuler/grub.cfg.bak-20261218-173351
+--- before ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir="82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0"
+removed amd_pstate occurrences: 0
+--- after ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir="82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0"
+(当前 boot 的 /proc/cmdline 仍含 amd_pstate=active，内核未启用该驱动、无害；下次重启后消失)
+BOOT_IMAGE=/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+
+===== 2. 启动前检查 =====
+boost=0
+cpu64-127: avg=3100 min=3095 max=3100 MHz
+82:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+e2:00.0: ACSCtl:	SrcValid+ TransBlk- ReqRedir- CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans-
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+无采集进程
+-rw-r--r--. 1 root root 9438580672 Dec 18 16:50 /home/models/qwen3-8b-w8a8/model.safetensors
+
+===== 3. 后台启动 TP2 base 9case =====
+TEST_ID=tp2-base_20261218_173351

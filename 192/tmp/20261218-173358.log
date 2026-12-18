@@ -1,0 +1,54 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:33:58Z
+### 只读：TP2 进度 + grub2 检查
+
+===== 1. TP2 进程 =====
+707 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=tp2-base_20261218_173351 bash ./vllmBench_lite_final_base_tp2.sh > /home/qch/scripts/litehost_perf/tp2_base_run.log 2>&1
+714 bash ./vllmBench_lite_final_base_tp2.sh
+732 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+
+===== 2. 运行日志（尾部） =====
+[2026-12-18 17:33:51] PREFIX=/opt/corex311
+[2026-12-18 17:33:51] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-18 17:33:51] TEST_ID=tp2-base_20261218_173351 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-18 17:33:51] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351
+[2026-12-18 17:33:51] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-18 17:33:51] 服务 PID=732；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/logs/server.log
+
+===== 3. 结果目录 =====
+total 20
+drwxr-xr-x. 5 root root 4096 Dec 18 17:33 .
+drwxr-xr-x. 9 root root 4096 Dec 18 17:30 ..
+drwxr-xr-x. 3 root root 4096 Dec 18 17:31 tp2-base_20261218_173033
+drwxr-xr-x. 3 root root 4096 Dec 18 17:31 tp2-base_20261218_173117
+drwxr-xr-x. 3 root root 4096 Dec 18 17:33 tp2-base_20261218_173351
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173033 ---
+config.txt
+logs
+server.process.json
+session.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173033/server.process.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173033/session.json
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173117 ---
+config.txt
+logs
+server.process.json
+session.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173117/server.process.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173117/session.json
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351 ---
+config.txt
+logs
+server.pid
+server.process.json
+session.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/server.process.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_173351/session.json
+
+===== 4. grub2 里的 amd_pstate =====
+(无)
+
+===== 5. CPU / 端口 =====
+boost=0
+cpu64-127 avg=3099 MHz
+8848 空闲
