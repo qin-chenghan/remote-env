@@ -1,0 +1,25 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:14:55Z
+### 写入：grub 加 disable_acs_redir + amd_pstate=active → 校验 → 重启
+
+===== 1. 备份 =====
+-rwx------. 1 root root 9002 Jul 25 11:13 /boot/efi/EFI/openEuler/grub.cfg.bak-20261218-171455
+回退: cp /boot/efi/EFI/openEuler/grub.cfg.bak-20261218-171455 /boot/efi/EFI/openEuler/grub.cfg && reboot
+
+===== 2. grubby 加参数 =====
+ACS=pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0
+PSTATE=amd_pstate=active
+
+===== 3. 校验 EFI grub.cfg =====
+args="ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active"
+--- EFI grub.cfg linuxefi ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+150:	linuxefi	/vmlinuz-6.6.0-145.1.19.156.oe2403sp1.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off
+OK: EFI grub.cfg 含两个参数
+--- 确认 EFI grub.cfg 最终含两参数 ---
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+133:	linuxefi	/vmlinuz-6.6.0-145.3.22.153.oe2403sp3.x86_64 root=/dev/mapper/openeuler-root ro resume=/dev/mapper/openeuler-swap rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=512M iommu=off pci=disable_acs_redir=82:00.0;82:04.0;84:00.0;87:00.0;e2:00.0;e2:04.0;e4:00.0;e7:00.0 amd_pstate=active
+
+===== 4. 重启 =====
+立即重启（5 秒后）...
+reboot 已排队；重启后重新登录执行后续检查
