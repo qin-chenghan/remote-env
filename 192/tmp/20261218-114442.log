@@ -1,0 +1,52 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T03:44:42Z
+### 只读：192 精确 kernel 类别聚合 + torch 2case 状态
+
+===== 1. 192 128/128 类别聚合 =====
+total 5.4918s n=96699
+  gemm/gemv        2.1536s  n=8345
+  allreduce        1.8351s  n=23478
+  other            0.6978s  n=18485
+  allgather        0.2870s  n=1689
+  norm             0.1678s  n=5018
+  elementwise      0.1635s  n=28843
+  quant            0.1190s  n=6656
+  attention        0.0582s  n=2496
+  copy(misc)       0.0097s  n=1689
+
+===== 2. torch 2case 状态 =====
+[2026-12-18 11:08:40] 服务 PID=80946 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+[2026-12-18 11:09:50] 服务就绪 (70s)
+[2026-12-18 11:09:50] ==== bs8_in128_out2048 | mode=torch | warmup=16 ====
+[torch2] restart ITER=300 2026-12-18 11:17:34
+[2026-12-18 11:17:34] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-18 11:17:34] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757 | 每个 case 重启一次服务 | 2 个 case
+[2026-12-18 11:17:34] PROFILE_ACTIVE_ITERATIONS=300（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-18 11:17:34] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-18 11:17:34] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-18 11:17:34] 服务 PID=82100 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+[2026-12-18 11:18:09] ERROR: 服务已退出，查看 /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/logs/server_bs8_in128_out2048.log
+[2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+[2026-12-18 11:18:09] FAILED=1
+[2026-12-18 11:18:09] 停止服务 PID=82100（等 profiler 落盘）
+[torch2] done rc=2 2026-12-18 11:18:13
+无采集进程
+2026-12-18 11:41:49 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.09 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:42:49 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.08 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:43:49 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.15 | mem=4/251G | gpu=66,66,66,66 | [2026-12-18 11:18:09] 全部结束：mode=torch elapsed=0min
+2026-12-18 11:44:42
+--- torch 目录 ---
+2.0G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024
+395M	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128
+12K	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024/trace/rank0.1797501682427172548.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024/trace/rank1.1797501674546186063.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024/trace/rank2.1797501675340331279.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024/trace/rank3.1797501675684968922.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace/rank0.1797500986557327737.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace/rank1.1797500985594449607.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace/rank2.1797500985092812442.pt.trace.json.gz
+/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128/trace/rank3.1797500985571042641.pt.trace.json.gz
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+### exit: 0
