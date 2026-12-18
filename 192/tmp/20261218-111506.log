@@ -1,0 +1,55 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T03:15:06Z
+### 只读：torch 2case 重跑状态
+
+===== 1. 进程 =====
+916086 bash /tmp/run_1219_torch2.sh
+916089 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && CASES_FILE=/home/qch/scripts/litehost_perf/cases_2.txt SKIP_EXISTING=1 TEST_ID=1219-final-torch-base_20261217_174757 PROFILE_ACTIVE_ITERATIONS=300 bash ./vllmBench_lite_final_torch_base.sh
+916118 bash ./vllmBench_lite_final_torch_base.sh
+916155 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --profiler-config {"profiler":"torch","torch_profiler_dir":"/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace","delay_iterations":0,"max_iterations":0,"warmup_iterations":0,"active_iterations":300,"ignore_frontend":true}
+916961 timeout 3600 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.cli.main bench serve --backend vllm --num_prompts 100 --num-warmups 16 --max-concurrency 8 --dataset_name random --random_input_len 128 --random_output_len 2048 --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --ignore_eos --top_p 1 --top_k -1 --temperature 0 --seed 42 --profile --save-result --result-dir /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048 --result_filename bs8_in128_out2048.json
+916962 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.cli.main bench serve --backend vllm --num_prompts 100 --num-warmups 16 --max-concurrency 8 --dataset_name random --random_input_len 128 --random_output_len 2048 --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --ignore_eos --top_p 1 --top_k -1 --temperature 0 --seed 42 --profile --save-result --result-dir /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048 --result_filename bs8_in128_out2048.json
+
+===== 2. 日志尾 =====
+[2026-12-17 20:15:32] ERROR: torch trace 不足 4 个 rank 文件
+[2026-12-17 20:15:32] 保留诊断：/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+[2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+[2026-12-17 20:15:32] FAILED=1
+[2case] torch_base done rc=2 2026-12-17 20:15:32
+[2case] all done 2026-12-17 20:15:32
+[torch2] start ITER=300 2026-12-18 11:08:40
+[2026-12-18 11:08:40] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-18 11:08:40] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757 | 每个 case 重启一次服务 | 2 个 case
+[2026-12-18 11:08:40] PROFILE_ACTIVE_ITERATIONS=300（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-18 11:08:40] 服务 PID=80946 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+[2026-12-18 11:09:50] 服务就绪 (70s)
+[2026-12-18 11:09:50] ==== bs8_in128_out2048 | mode=torch | warmup=16 ====
+
+===== 3. 监控尾 =====
+2026-12-18 11:11:44 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=6.18 | mem=14/251G | gpu=30534,30532,30618,30534 | [2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+2026-12-18 11:12:44 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=11.18 | mem=15/251G | gpu=30534,30532,30618,30534 | [2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+2026-12-18 11:13:44 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=52G | load=13.04 | mem=16/251G | gpu=30534,30532,30618,30534 | [2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+2026-12-18 11:14:44 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=2 | size=2.4G | /home_free=52G | load=13.79 | mem=17/251G | gpu=30534,30532,30618,30534 | [2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+2026-12-18 11:15:06
+               total        used        free      shared  buff/cache   available
+Mem:             251          18         198           2          38         232
+[117095.413298] Out of memory: Killed process 714151 (VLLM::Worker_TP) total-vm:621527324kB, anon-rss:66085748kB, file-rss:35528kB, shmem-rss:387580kB, UID:0 pgtables:134704kB oom_score_adj:0
+[123190.139111] Out of memory: Killed process 740626 (VLLM::Worker_TP) total-vm:614882564kB, anon-rss:64439500kB, file-rss:0kB, shmem-rss:389608kB, UID:0 pgtables:131832kB oom_score_adj:0
+
+===== 4. out2048 目录 =====
+2.0G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out1024
+395M	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out128
+--- server log 尾部 ---
+(APIServer pid=80946) INFO:     127.0.0.1:58086 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO:     127.0.0.1:58126 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO:     127.0.0.1:58078 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO:     127.0.0.1:58060 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO:     127.0.0.1:58112 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO:     127.0.0.1:58094 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO:     127.0.0.1:58070 - "POST /v1/completions HTTP/1.1" 200 OK
+(APIServer pid=80946) INFO 12-18 11:14:57 [loggers.py:273] Engine 000: Avg prompt throughput: 102.4 tokens/s, Avg generation throughput: 312.8 tokens/s, Running: 8 reqs, Waiting: 0 reqs, GPU KV cache usage: 0.5%, Prefix cache hit rate: 0.0%
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+### exit: 0
