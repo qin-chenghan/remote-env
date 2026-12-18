@@ -1,0 +1,74 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T03:08:40Z
+### 写入：清理失败 torch out2048；后台重跑 torch_base 2case (ITER=300)
+
+===== 1. 上次 torch 失败原因（只读 grep） =====
+-rw-r--r--. 1 root root 186432 Dec 17 20:15 /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/logs/server_bs8_in128_out2048.log
+224:(APIServer pid=70472) INFO 12-17 18:17:23 [api_router.py:25] Profiler started.
+395:(APIServer pid=70472) INFO 12-17 18:28:10 [api_router.py:31] Stopping profiler...
+402:(EngineCore pid=70618) ERROR 12-17 18:33:33 [multiproc_executor.py:284] Worker proc VllmWorker-2 died unexpectedly, shutting down executor.
+415:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453] Invocation of profile method failed
+416:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453] Traceback (most recent call last):
+417:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1443, in _invoke_utility_method
+418:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     result = get_result()
+419:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]              ^^^^^^^^^^^^
+420:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 1398, in <lambda>
+421:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     and method(*self._convert_msgspec_args(method, args))
+422:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+423:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/engine/core.py", line 669, in profile
+424:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     self.model_executor.profile(is_start, profile_prefix)
+425:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]   File "/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/abstract.py", line 257, in profile
+426:(EngineCore pid=70618) ERROR 12-17 18:33:42 [core.py:1453]     self.collective_rpc("profile", args=(is_start, profile_prefix))
+[117095.413298] Out of memory: Killed process 714151 (VLLM::Worker_TP) total-vm:621527324kB, anon-rss:66085748kB, file-rss:35528kB, shmem-rss:387580kB, UID:0 pgtables:134704kB oom_score_adj:0
+[123190.139111] Out of memory: Killed process 740626 (VLLM::Worker_TP) total-vm:614882564kB, anon-rss:64439500kB, file-rss:0kB, shmem-rss:389608kB, UID:0 pgtables:131832kB oom_score_adj:0
+
+===== 2. 清理失败的 torch out2048 目录 =====
+total 32
+drwxr-xr-x. 6 root root 4096 Dec 17 19:57 .
+drwxr-xr-x. 4 root root 4096 Dec 17 18:34 ..
+drwxr-xr-x. 4 root root 4096 Dec 17 18:13 bs8_in128_out1024
+drwxr-xr-x. 4 root root 4096 Dec 17 17:51 bs8_in128_out128
+drwxr-xr-x. 4 root root 4096 Dec 17 20:15 bs8_in128_out2048
+-rw-r--r--. 1 root root  829 Dec 17 17:47 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 17 18:14 logs
+-rw-------. 1 root root   79 Dec 17 19:57 server.process.json
+bs8_in128_out2048 trace files=0
+removed /home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+--- 清理后 ---
+bs8_in128_out1024
+bs8_in128_out128
+config.txt
+logs
+server.process.json
+2.4G	/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+===== 3. 后台启动 torch_base 2case =====
+128 2048
+2048 128
+-- 进程 --
+916086 bash /tmp/run_1219_torch2.sh
+916089 docker exec corex5-py311 bash -lc cd /home/qch/scripts/litehost_perf && CASES_FILE=/home/qch/scripts/litehost_perf/cases_2.txt SKIP_EXISTING=1 TEST_ID=1219-final-torch-base_20261217_174757 PROFILE_ACTIVE_ITERATIONS=300 bash ./vllmBench_lite_final_torch_base.sh
+916118 bash ./vllmBench_lite_final_torch_base.sh
+916155 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --profiler-config {"profiler":"torch","torch_profiler_dir":"/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace","delay_iterations":0,"max_iterations":0,"warmup_iterations":0,"active_iterations":300,"ignore_frontend":true}
+-- 日志尾 --
+[2026-12-17 20:15:32] 保留诊断：/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048
+[2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+[2026-12-17 20:15:32] FAILED=1
+[2case] torch_base done rc=2 2026-12-17 20:15:32
+[2case] all done 2026-12-17 20:15:32
+[torch2] start ITER=300 2026-12-18 11:08:40
+[2026-12-18 11:08:40] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1,2,3 | port=8848
+[2026-12-18 11:08:40] OUT=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757 | 每个 case 重启一次服务 | 2 个 case
+[2026-12-18 11:08:40] PROFILE_ACTIVE_ITERATIONS=300（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 旧数据无效，重跑 ----
+[2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+[2026-12-18 11:08:40] 服务 PID=80946 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-final/1219-final-torch-base_20261217_174757/bs8_in128_out2048/trace
+
+===== 4. 状态 =====
+2026-12-18 11:06:43 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.11 | mem=4/251G | gpu=66,66,66,66 | [2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+2026-12-18 11:07:43 | alive=no | ? | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.13 | mem=4/251G | gpu=66,66,66,66 | [2026-12-17 20:15:32] 全部结束：mode=torch elapsed=17min
+2026-12-18 11:08:43 | alive=yes | 1/2 | case=1219-final-torch-base_20261217_174757 | cases_done=3 | size=2.4G | /home_free=52G | load=0.11 | mem=5/251G | gpu=66,66,66,66 | [2026-12-18 11:08:40] ---- [1/2] bs8_in128_out2048 ----
+2026-12-18 11:08:52
+
+### exit: 0
