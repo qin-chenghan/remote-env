@@ -1,42 +1,37 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。184 速度(1.4MB/s) < 192(1.7MB/s)，停掉 184 下载与 192 的 pull watch，192 自己下完。
+# 本次：**写入**。挂一个前台等待：每 60s 打进度，下载完成即退出（第一行 DONE 便于识别）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+MODEL=/home/models/qwen3-8b-w8a8
+TOT=9438580672
 {
-  echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
+  echo "### server: $SERVER host=$(hostname)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：停 184 下载 + 192 pull watch；192 自己继续下"
-
-  echo
-  echo "===== 1. 停 192 的 pull_from_184 watch ====="
-  pkill -f pull_from_184.sh 2>/dev/null && echo "已停" || echo "无 watch"
-  sleep 1
-  pgrep -af pull_from_184 | grep -v pgrep | head -2 || echo "确认无残留"
-
-  echo
-  echo "===== 2. 停 184 的下载与 watch（192→184 免密 ssh） ====="
-  ssh -o BatchMode=yes -o ConnectTimeout=8 root@141.61.11.184 '
-    pkill -f dl_ms_184.sh 2>/dev/null || true
-    pkill -f watch_dl_184.sh 2>/dev/null || true
-    sleep 1
-    pkill -f "curl.*modelscope" 2>/dev/null || true
-    sleep 1
-    pgrep -af "dl_ms_184|watch_dl_184" | grep -v pgrep | head -3 || echo "184 已无下载/监控进程"
-  ' 2>&1 | tail -4
-
-  echo
-  echo "===== 3. 192 自己的下载进度 ====="
-  du -sh /home/models/qwen3-8b-w8a8 2>/dev/null
-  s1=$(stat -c %s /home/models/qwen3-8b-w8a8/model.safetensors 2>/dev/null || echo 0)
-  sleep 10
-  s2=$(stat -c %s /home/models/qwen3-8b-w8a8/model.safetensors 2>/dev/null || echo 0)
-  echo "size=$s2 / 9438580672 ($(( s2*100/9438580672 ))%)  speed=$(( (s2-s1)/10/1024 )) KB/s"
-  pgrep -af dl_ms | grep -v pgrep | head -2 || echo "192 下载进程已结束"
-  tail -1 /home/qch/dl_qwen3_8b_w8a8.log 2>/dev/null | tr '\r' '\n' | tail -1
+  echo "### 等待 192 模型下载完成（每 60s 打进度，完成退出）"
+  echo "开始等待 $(date '+%F %T')  target=$TOT bytes"
+  echo "提示: 按 Ctrl-C 可中断等待（下载在后台不受影响）"
+  while true; do
+    sz=$(stat -c %s "$MODEL/model.safetensors" 2>/dev/null || echo 0)
+    busy=$(pgrep -fc 'dl_ms' 2>/dev/null || echo 0)
+    pct=$(( sz*100/TOT ))
+    printf '%s  size=%s/%s (%s%%)  dl_proc=%s\n' "$(date '+%F %T')" "$sz" "$TOT" "$pct" "$busy"
+    if [ "$sz" -ge "$TOT" ] && [ "$busy" = "0" ]; then
+      echo "================================================"
+      echo "DONE $(date '+%F %T')  size=$sz"
+      echo "================================================"
+      break
+    fi
+    if [ "$busy" = "0" ] && [ "$sz" -lt "$TOT" ]; then
+      echo "WARN $(date '+%F %T') 下载进程已退出但大小不足 ($sz < $TOT)，请检查 /home/qch/dl_qwen3_8b_w8a8.log"
+      tail -5 /home/qch/dl_qwen3_8b_w8a8.log 2>/dev/null | tr '\r' '\n' | tail -5
+      break
+    fi
+    sleep 60
+  done
 } 2>&1 | tee "$OUT"
 echo "结果已写入: $OUT"
