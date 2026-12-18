@@ -1,0 +1,69 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T09:45:11Z
+### 写入：重编 x86 liblitehost.so(0.4.0-compat) + 串行 base→opt 9case
+
+===== 1. 现状 =====
+--- so 版本字符串 / build.json ---
+0.5.0-launch
+build.json: 0.4.0-compat 1f7fbcbca53a5fab
+1f7fbcbca53a5fab
+5:VERSION='0.4.0-compat'
+/usr/local/corex:
+bin
+copyright
+EULA.txt
+lib
+lib64
+/usr/bin/gcc
+/usr/bin/g++
+/usr/bin/make
+/usr/bin/cc
+/usr/bin/c++
+
+===== 2. 备份 + 放入 0.4.0-compat C 源码 =====
+backup: /home/qch/scripts/litehost_perf/liblitehost.so.bak-20261218-174511
+bc381393ff56d92613055b0afbc70ca836ea3de2cbf4fbb1c00814b87365e659  /home/qch/scripts/litehost_perf/csrc_040/build_corex.py
+15bc0c55013f6b51a02ed38b0f4e90dd0c0e72c690dcef41d69b9632359b7ef4  /home/qch/scripts/litehost_perf/csrc_040/litehost.c
+fb999a194ea1055da5a89f5121552fad2a9c43038d0ff8c7be5a511360204285  /home/qch/scripts/litehost_perf/csrc_040/litehost_internal.h
+6c9029f2253e1f43428a4d992459b7e153c3e45c56beb50163a3fac963ee4594  /home/qch/scripts/litehost_perf/csrc_040/Makefile
+17:const char*litehost_build_version(void){return "0.4.0-compat";}
+
+===== 3. 编译 x86 liblitehost.so =====
+COREX_ROOT=/usr/local/corex-5.0.0
+BUILD FAILED: CoreX Runtime not found
+Log: /home/qch/scripts/litehost_perf/liblitehost.build.log
+
+===== 4. 校验新 so =====
+0.5.0-launch
+1f7fbcbca53a5faba99062b85dbcf5360ace0e256133204e8355c344b159d38d  /home/qch/scripts/litehost_perf/liblitehost.so
+build.json: 0.4.0-compat 1f7fbcbca53a5fab
+cuCtxSynchronize cudaDeviceSynchronize cudaEventSynchronize cudaEventSynchronize_ptsz cudaGraphLaunch cudaGraphLaunch_ptsz cudaStreamSynchronize cudaStreamSynchronize_ptsz cudaThreadSynchronize cuEventSynchronize cuGraphLaunch cuGraphLaunch_ptsz cuStreamSynchronize cuStreamSynchronize_ptsz ixDeviceSynchronize ixEventSynchronize ixGraphLaunch ixLaunchKernel ixStreamSynchronize litehost_abi_version litehost_begin litehost_build_version litehost_end litehost_launch_threshold_ns litehost_launch_timing 
+--- 容器内加载验证（应打印 0.4.0-compat / abi=1）---
+version= 0.5.0-launch abi= 2
+
+===== 5. CPU / GPU 状态 =====
+boost=0
+cpu64-127 avg=3099 MHz
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+无采集进程
+
+===== 6. 后台串行启动 base → opt 9case =====
+-- 进程 --
+1081 bash -lc cd /home/qch/scripts/litehost_perf && bash ./tp2_chain_run.sh > /home/qch/scripts/litehost_perf/tp2_chain_run.log 2>&1
+1088 bash ./tp2_chain_run.sh
+1091 bash ./vllmBench_lite_final_base_tp2.sh
+1109 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+-- 日志头 --
+[2026-12-18 17:45:12] ==== base 开始 TEST_ID=tp2-base_20261218_174512 ====
+[2026-12-18 17:45:12] PREFIX=/opt/corex311
+[2026-12-18 17:45:12] multi_engine=1 | CPU_RANGE=64-127
+[2026-12-18 17:45:12] TEST_ID=tp2-base_20261218_174512 | MODE=lite | WARMUP=16 | CPU_RANGE=64-127
+[2026-12-18 17:45:12] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_174512
+[2026-12-18 17:45:12] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-18 17:45:12] 服务 PID=1109；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261218_174512/logs/server.log
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/tp2_chain_run.log'
+结果: /home/qch/scripts/litehost_perf/vllmBench-tp2/
