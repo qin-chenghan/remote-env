@@ -1,37 +1,43 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。看 192 4 卡路径上的 PCI 桥厂商/类型（是否有 PCIe switch）与 ACS。
+# 本次：**只读**。查 192 可用模型、litehost toolkit 是否支持 --ranks（TP2 需要）、脚本目录。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+D=/home/qch/scripts/litehost_perf
 
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：192 PCI 桥厂商/类型/ACS"
+  echo "### 只读：192 模型 / litehost toolkit ranks 支持 / 脚本"
 
   echo
-  echo "===== 1. 4 卡父链上每个设备的 lspci -nn ====="
-  for b in 85:00.0 88:00.0 e5:00.0 e8:00.0; do
-    echo "== $b =="
-    readlink -f /sys/bus/pci/devices/0000:$b | tr "/" "\n" | grep -E "^0000:" | while read d; do
-      lspci -s ${d#0000:} -nn 2>/dev/null | sed 's/^/   /'
-    done
-  done
+  echo "===== 1. /home/models ====="
+  ls -la /home/models/ 2>/dev/null
+  du -sh /home/models/* 2>/dev/null
+  echo "--- 184 上备份的模型（可回拷）---"
+  ssh -o BatchMode=yes -o ConnectTimeout=8 root@141.61.11.184 'du -sh /home/models/141.61.11.192.bak/* 2>/dev/null' 2>/dev/null
 
   echo
-  echo "===== 2. 所有 PCI bridge 列表（厂商） ====="
-  lspci -nn 2>/dev/null | grep -iE "PCI bridge" | head -40
+  echo "===== 2. litehost toolkit 是否支持 --ranks ====="
+  grep -n "ranks" "$D/lhctl.py" 2>/dev/null | head -8
+  echo "--- analyze_litehost ---"
+  grep -n "ranks" "$D/analyze_litehost.py" 2>/dev/null | head -5
+  echo "--- lh_common ---"
+  grep -n "ranks" "$D/lh_common.py" 2>/dev/null | head -5
 
   echo
-  echo "===== 3. 桥的 ACS / ACSCtl ====="
-  for d in 81:00.0 82:00.0 83:00.0 84:00.0 e1:00.0 e2:00.0 e3:00.0 e4:00.0; do
-    echo "-- $d --"
-    lspci -vvv -s $d 2>/dev/null | grep -iE "ACSCtl|AtnsCtl|LnkSta:" | head -4
-  done
+  echo "===== 3. 脚本目录 ====="
+  ls -la "$D" 2>/dev/null | grep -E "vllmBench|lhctl|analyze" | head -20
+
+  echo
+  echo "===== 4. 磁盘/GPU ====="
+  df -h /home | tail -1
+  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
+  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used --format=csv,noheader 2>&1 | head -4
 } 2>&1 | tee "$OUT"
 
 STATUS=${PIPESTATUS[0]}
