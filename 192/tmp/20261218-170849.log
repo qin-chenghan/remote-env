@@ -1,0 +1,34 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-18T09:08:49Z
+### 写入：降频修正（关 boost + 查频点）
+
+===== 1. 当前状态 =====
+cpu64 gov=performance max=2300000 cur=2300000 boost=1
+cpu96 gov=performance max=2300000 cur=2300000 boost=1
+cpu127 gov=performance max=2300000 cur=2300000 boost=1
+--- 可用频点 ---
+3100000 2300000 1500000 
+--- 驱动 / pstate ---
+acpi-cpufreq
+(无 amd_pstate)
+--- cmdline amd_pstate ---
+(cmdline 无 amd_pstate)
+--- /etc/default/grub 里的 amd_pstate ---
+8:amd_pstate=active
+
+===== 2. 关 boost =====
+boost 已设 0
+0
+cpu64 max=2300000 cur=2300000
+cpu96 max=2300000 cur=2300000
+cpu127 max=2300000 cur=2300000
+
+===== 3. 设 max_freq 到最接近 2.9GHz 的可用档 =====
+avail:  1500000 2300000 3100000 
+chosen TARGET=3100000
+cpu64 max=3100000 cur=3100000
+cpu96 max=3100000 cur=3100000
+cpu127 max=3100000 cur=3100000
+
+===== 4. 实测 MHz =====
+cpu64-127: n=64 avg=3100 min=3092 max=3111 MHz
