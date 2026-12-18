@@ -1,0 +1,37 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-18T04:53:56Z
+### 写入：停旧拷贝+清 bf16；下载 Qwen3-8B-W8A8；部署 TP2 脚本
+
+===== 1. 现状 =====
+Qwen3-32B-W8A8
+qwen3-8b
+32G	/home/models/Qwen3-32B-W8A8
+16G	/home/models/qwen3-8b
+/dev/mapper/openeuler-home  365G  310G   37G  90% /home
+无拷贝进程
+
+===== 2. 停掉旧 bf16 拷贝并清理 =====
+rm -rf /home/models/qwen3-8b (16G)
+Qwen3-32B-W8A8
+/dev/mapper/openeuler-home  365G  295G   52G  86% /home
+
+===== 3. 部署 TP2 脚本 =====
+base syntax OK
+opt syntax OK
+5:MODEL_PATH="/home/models/qwen3-8b-w8a8"
+9:GPU_LIST="${GPU_LIST:-0,1}"
+10:GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-2}"
+76:    --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto
+
+===== 4. 后台下载 ramblingpolymath/Qwen3-8B-W8A8 =====
+下载进程: 
+进度: tail -f /tmp/dl_qwen3_8b_w8a8.log ; du -sh /home/models/qwen3-8b-w8a8
+
+===== 5. GPU/端口 =====
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+
+### exit: 0
