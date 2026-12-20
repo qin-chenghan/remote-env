@@ -37,8 +37,12 @@ LOG=$D/tp2_opt_run.log
   ls -la "$D/vllmBench-tp2/"
 
   echo
-  echo "===== 3. 下载 base 的 summary/report 到本地前先看存在 ====="
-  ls -la "$D/vllmBench-tp2/tp2-base_20261218_175015/summary.csv" "$D/vllmBench-tp2/tp2-base_20261218_175015/host_summary/report.txt" 2>&1
+  echo "===== 3. 打印 192 base summary + host report ====="
+  B=$D/vllmBench-tp2/tp2-base_20261218_175015
+  echo "--- base summary.csv ---"
+  cat "$B/summary.csv" 2>/dev/null
+  echo "--- base host_summary/report.txt 关键行 ---"
+  grep -E "^CASE:|^FINAL" "$B/host_summary/report.txt" 2>/dev/null
 
   echo
   echo "===== 4. 后台启动 opt 9case ====="
