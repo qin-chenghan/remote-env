@@ -1,0 +1,39 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-20T07:36:32Z
+### 只读：运行中采样真实频率
+
+===== 1. 当前 opt 进程/负载 =====
+6212 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=tp2-opt_20261220_150109 bash ./vllmBench_lite_final_opt_tp2.sh > /home/qch/scripts/litehost_perf/tp2_opt_run.log 2>&1
+6219 bash ./vllmBench_lite_final_opt_tp2.sh
+ 15:36:32 up 1 day, 22:09,  2 users,  load average: 4.11, 3.31, 2.85
+
+===== 2. 配置（driver/governor/max/boost） =====
+cpu64 scaling_driver=acpi-cpufreq
+cpu64 scaling_governor=performance
+cpu64 scaling_max_freq=3100000
+cpu64 scaling_min_freq=1500000
+boost=0
+--- time_in_state 是否存在 ---
+stats
+(无全局 stats)
+3100000 16615875
+2300000 0
+1500000 0
+
+===== 3. 运行中采样（每 2s 一次，共 10 次） =====
+15:36:32 | cpuinfo64-127 avg=3095 min=3080 max=3100 | scaling_cur=3088493 | load=4.11
+15:36:34 | cpuinfo64-127 avg=3096 min=3087 max=3100 | scaling_cur=3091898 | load=4.11
+15:36:36 | cpuinfo64-127 avg=3096 min=3086 max=3100 | scaling_cur=3094065 | load=4.10
+15:36:38 | cpuinfo64-127 avg=3097 min=3089 max=3100 | scaling_cur=3091114 | load=4.10
+15:36:40 | cpuinfo64-127 avg=3096 min=3087 max=3100 | scaling_cur=3091868 | load=4.10
+15:36:42 | cpuinfo64-127 avg=3095 min=3087 max=3100 | scaling_cur=3092813 | load=4.09
+15:36:44 | cpuinfo64-127 avg=3096 min=3085 max=3100 | scaling_cur=3092111 | load=4.09
+15:36:46 | cpuinfo64-127 avg=3095 min=3083 max=3100 | scaling_cur=3094626 | load=4.17
+15:36:48 | cpuinfo64-127 avg=3096 min=3087 max=3100 | scaling_cur=3092460 | load=4.17
+15:36:50 | cpuinfo64-127 avg=3096 min=3084 max=3100 | scaling_cur=3100000 | load=4.17
+
+===== 4. opt 结果进度 =====
+tp2-opt_20261220_150109: 8 json, summary=no
+[2026-12-20 15:32:59] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261220_150109/litehost/bs8_in2048_out2048
+[2026-12-20 15:33:59] ==== bs8_in2048_out2048 | mode=lite | warmup=16 | 同一服务 ====
