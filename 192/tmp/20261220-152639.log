@@ -1,0 +1,97 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-20T07:26:39Z
+### 只读：192 base host report T/S + opt 进度
+
+===== 1. 192 TP2 base host_summary/report.txt =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; rank-count means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in1024_out1024  run_id=57c5c99a493545b5b8842d5d46e09397
+  rank0 pid=2197 formal=13342 warmup_excluded=2058 T_total=158.271237s S_total=142.687960s H_total=15.583278s G_total=5.881531s H+G=21.464808s
+  rank1 pid=2198 formal=13342 warmup_excluded=2058 T_total=159.084834s S_total=143.628440s H_total=15.456393s G_total=5.067961s H+G=20.524354s
+  all_formal       ranks=2 rank_mean_total_H_s=15.519835
+  graph_formal     ranks=2 rank_mean_total_H_s=14.025364
+  no_graph_formal  ranks=2 rank_mean_total_H_s=1.494471
+FINAL [bs8_in1024_out1024]: ranks=2 rank_mean_total_H_s = 15.519835 s G_total=5.474746s H+G=20.994581s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out128  run_id=9b555c6efaef4fd399c20be5f842a3b5
+  rank0 pid=2197 formal=1694 warmup_excluded=266 T_total=25.560964s S_total=22.344731s H_total=3.216233s G_total=0.778166s H+G=3.994399s
+  rank1 pid=2198 formal=1694 warmup_excluded=266 T_total=25.667618s S_total=22.438166s H_total=3.229452s G_total=0.671493s H+G=3.900945s
+  all_formal       ranks=2 rank_mean_total_H_s=3.222842
+  graph_formal     ranks=2 rank_mean_total_H_s=1.702188
+  no_graph_formal  ranks=2 rank_mean_total_H_s=1.520654
+FINAL [bs8_in1024_out128]: ranks=2 rank_mean_total_H_s = 3.222842 s G_total=0.724830s H+G=3.947672s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out2048  run_id=fa3a5bac4fbd475d847e29776b6fc01b
+  rank0 pid=2197 formal=26654 warmup_excluded=4106 T_total=320.800613s S_total=290.855049s H_total=29.945564s G_total=11.749242s H+G=41.694806s
+  rank1 pid=2198 formal=26654 warmup_excluded=4106 T_total=322.628450s S_total=293.631040s H_total=28.997410s G_total=9.921404s H+G=38.918814s
+  all_formal       ranks=2 rank_mean_total_H_s=29.471487
+  graph_formal     ranks=2 rank_mean_total_H_s=27.976665
+  no_graph_formal  ranks=2 rank_mean_total_H_s=1.494822
+FINAL [bs8_in1024_out2048]: ranks=2 rank_mean_total_H_s = 29.471487 s G_total=10.835323s H+G=40.306810s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out1024  run_id=bf0aaa4c94b24cd2ac7bd1081e90bc4f
+  rank0 pid=2197 formal=13340 warmup_excluded=2054 T_total=141.842371s S_total=127.127631s H_total=14.714740s G_total=5.847740s H+G=20.562479s
+  rank1 pid=2198 formal=13340 warmup_excluded=2054 T_total=142.680573s S_total=128.135510s H_total=14.545063s G_total=5.009463s H+G=19.554526s
+  all_formal       ranks=2 rank_mean_total_H_s=14.629901
+  graph_formal     ranks=2 rank_mean_total_H_s=14.030757
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.599145
+FINAL [bs8_in128_out1024]: ranks=2 rank_mean_total_H_s = 14.629901 s G_total=5.428601s H+G=20.058503s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out128  run_id=b4ed6b4271474205b54e18d5cecf0fd4
+  rank0 pid=2197 formal=1692 warmup_excluded=262 T_total=17.921955s S_total=15.565435s H_total=2.356520s G_total=0.759391s H+G=3.115911s
+  rank1 pid=2198 formal=1692 warmup_excluded=262 T_total=18.032484s S_total=15.698885s H_total=2.333600s G_total=0.648799s H+G=2.982399s
+  all_formal       ranks=2 rank_mean_total_H_s=2.345060
+  graph_formal     ranks=2 rank_mean_total_H_s=1.747314
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.597746
+FINAL [bs8_in128_out128]: ranks=2 rank_mean_total_H_s = 2.345060 s G_total=0.704095s H+G=3.049155s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out2048  run_id=f184a15124994bc4965d9c39ab2a7a00
+  rank0 pid=2197 formal=26652 warmup_excluded=4102 T_total=294.217452s S_total=265.369744s H_total=28.847708s G_total=11.695143s H+G=40.542851s
+  rank1 pid=2198 formal=26652 warmup_excluded=4102 T_total=295.898633s S_total=267.516583s H_total=28.382051s G_total=10.013993s H+G=38.396044s
+  all_formal       ranks=2 rank_mean_total_H_s=28.614879
+  graph_formal     ranks=2 rank_mean_total_H_s=28.202785
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.412094
+FINAL [bs8_in128_out2048]: ranks=2 rank_mean_total_H_s = 28.614879 s G_total=10.854568s H+G=39.469447s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out1024  run_id=f26bc8e0392640f0a8ea888ff9f6b5be
+  rank0 pid=2197 formal=13355 warmup_excluded=2062 T_total=177.458227s S_total=161.375166s H_total=16.083061s G_total=5.917746s H+G=22.000807s
+  rank1 pid=2198 formal=13355 warmup_excluded=2062 T_total=178.434262s S_total=162.816283s H_total=15.617979s G_total=4.941692s H+G=20.559671s
+  all_formal       ranks=2 rank_mean_total_H_s=15.850520
+  graph_formal     ranks=2 rank_mean_total_H_s=13.842031
+  no_graph_formal  ranks=2 rank_mean_total_H_s=2.008489
+FINAL [bs8_in2048_out1024]: ranks=2 rank_mean_total_H_s = 15.850520 s G_total=5.429719s H+G=21.280239s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out128  run_id=1620786247984c4dbdddbf39b5305714
+  rank0 pid=2197 formal=1707 warmup_excluded=270 T_total=34.641455s S_total=30.967276s H_total=3.674179s G_total=0.800101s H+G=4.474280s
+  rank1 pid=2198 formal=1707 warmup_excluded=270 T_total=34.763734s S_total=31.111613s H_total=3.652122s G_total=0.677823s H+G=4.329945s
+  all_formal       ranks=2 rank_mean_total_H_s=3.663150
+  graph_formal     ranks=2 rank_mean_total_H_s=1.663754
+  no_graph_formal  ranks=2 rank_mean_total_H_s=1.999396
+FINAL [bs8_in2048_out128]: ranks=2 rank_mean_total_H_s = 3.663150 s G_total=0.738962s H+G=4.402112s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=24d4f2e7fbd24f7faf64ffad6484101f
+  rank0 pid=2197 formal=26667 warmup_excluded=4110 T_total=356.201138s S_total=326.206584s H_total=29.994554s G_total=11.664324s H+G=41.658878s
+  rank1 pid=2198 formal=26667 warmup_excluded=4110 T_total=358.000809s S_total=328.587420s H_total=29.413388s G_total=9.864678s H+G=39.278066s
+  all_formal       ranks=2 rank_mean_total_H_s=29.703971
+  graph_formal     ranks=2 rank_mean_total_H_s=27.702640
+  no_graph_formal  ranks=2 rank_mean_total_H_s=2.001331
+FINAL [bs8_in2048_out2048]: ranks=2 rank_mean_total_H_s = 29.703971 s G_total=10.764501s H+G=40.468472s (all_formal, no warmup, gap sync NOT subtracted)
+
+
+===== 2. 192 TP2 opt 状态 =====
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261220_150109
+--- tp2-opt_20261220_150109 ---
+bs8_in1024_out1024.json bs8_in1024_out128.json bs8_in1024_out2048.json bs8_in128_out1024.json bs8_in128_out128.json bs8_in128_out2048.json 
+--- 进程/端口 ---
+6212 bash -lc cd /home/qch/scripts/litehost_perf && TEST_ID=tp2-opt_20261220_150109 bash ./vllmBench_lite_final_opt_tp2.sh > /home/qch/scripts/litehost_perf/tp2_opt_run.log 2>&1
+6219 bash ./vllmBench_lite_final_opt_tp2.sh
+6241 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+8848 空闲
+[2026-12-20 15:19:05] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261220_150109/litehost/bs8_in1024_out2048
+[2026-12-20 15:20:05] ==== bs8_in1024_out2048 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-20 15:26:30] 完成 bs8_in1024_out2048 → /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261220_150109/bs8_in1024_out2048.json
+[2026-12-20 15:26:30] 等待 60s
