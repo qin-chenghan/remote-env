@@ -1,0 +1,117 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-20T08:24:59Z
+### 只读：192 TP2 opt 结果
+
+===== 1. 进程 / 端口 =====
+8848 空闲
+
+===== 2. 结果目录 =====
+--- tp2-opt_20261220_150109 ---
+json: 9
+bs8_in1024_out1024.json bs8_in1024_out128.json bs8_in1024_out2048.json bs8_in128_out1024.json bs8_in128_out128.json bs8_in128_out2048.json bs8_in2048_out1024.json bs8_in2048_out128.json bs8_in2048_out2048.json 
+summary: yes  host_report: yes
+
+===== 3. opt summary.csv =====
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+tp2-opt_20261220_150109,bs8_in1024_out1024,100,158.1198996869789,0.6324314662352075,647.6098214248525,1295.219642849705,237.30094579834258,229.27015549794305,575.213161931315,11.710855202826014,11.76135727810186,11.889237015695484,11.710855327372201,11.423463991377503,11.888322912855072
+tp2-opt_20261220_150109,bs8_in1024_out128,100,25.040914590994362,3.9934643615598486,511.1634382796606,4600.470944516946,235.27676784840878,226.88324000046123,575.237018376647,13.486519094960356,13.601422917274721,14.615423852675429,13.486520226624991,11.054330505430698,76.80296014179476
+tp2-opt_20261220_150109,bs8_in1024_out2048,100,323.3762762900151,0.30923727970173215,633.3179488291474,949.9769232437211,245.79509646137012,241.31915249745362,575.4255997925065,12.08034310764965,12.074128998042884,12.376026639091785,12.08034317448424,11.894741008291021,13.204156703432092
+tp2-opt_20261220_150109,bs8_in128_out1024,100,142.24544582201634,0.703010204805603,719.8824497209374,809.8677559360546,80.22610830899794,86.78316400619224,97.33502627757844,10.63873481936383,10.656363429131353,10.712650735778457,10.638734928374033,10.634050500812009,11.125347205088472
+tp2-opt_20261220_150109,bs8_in128_out128,100,17.973728156008292,5.563676001551843,712.1505281986359,1424.3010563972719,80.06741992081515,86.92479650198948,96.56173095689155,10.27339447025021,10.228858346543019,10.630573129439984,10.273395389378965,10.22686499345582,10.876086127245799
+tp2-opt_20261220_150109,bs8_in128_out2048,100,294.65459917197586,0.33938041449553197,695.0510888868495,738.4917819422776,74.93871095852228,86.6722875070991,97.68049861653708,11.070254955413006,11.102654394231253,11.133412453504056,11.07025501668176,11.0727385035716,11.979358108947054
+tp2-opt_20261220_150109,bs8_in2048_out1024,100,177.101031831,0.564649448770156,578.2010355406397,1734.603106621919,504.8781239212258,541.8722319882363,1172.156529846543,12.91284921682278,12.90062371604015,13.324873882611803,12.912849352922587,12.303794996114448,12.799118395196274
+tp2-opt_20261220_150109,bs8_in2048_out128,100,33.66470312498859,2.9704702765007345,380.220195392094,6463.743321665598,484.2798037000466,519.2704759974731,1171.1880639227456,16.917297559914978,16.309074409430714,19.38799961920375,16.917298752514327,11.956284011830576,147.0048500172561
+tp2-opt_20261220_150109,bs8_in2048_out2048,100,360.93009303399595,0.27706196277344214,567.4228997600095,1134.845799520019,531.2139187703724,558.1523259897949,1179.5028882962652,13.37566067986784,13.485537317784107,13.907600759770878,13.375660746531677,13.048446984612383,14.296544017270207
+
+===== 4. opt host_summary/report.txt =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; rank-count means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in1024_out1024  run_id=37f35507dc1b49c5931b2d3650367848
+  rank0 pid=6537 formal=13342 warmup_excluded=2058 T_total=153.562355s S_total=142.372056s H_total=11.190300s G_total=4.548080s H+G=15.738379s
+  rank1 pid=6538 formal=13342 warmup_excluded=2058 T_total=154.440645s S_total=144.588362s H_total=9.852282s G_total=3.669752s H+G=13.522035s
+  all_formal       ranks=2 rank_mean_total_H_s=10.521291
+  graph_formal     ranks=2 rank_mean_total_H_s=10.521014
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000277
+FINAL [bs8_in1024_out1024]: ranks=2 rank_mean_total_H_s = 10.521291 s G_total=4.108916s H+G=14.630207s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out128  run_id=7fb3080d97294bd28a6fa519e09e7afe
+  rank0 pid=6537 formal=1694 warmup_excluded=266 T_total=24.431724s S_total=22.156407s H_total=2.275317s G_total=0.598725s H+G=2.874042s
+  rank1 pid=6538 formal=1694 warmup_excluded=266 T_total=24.546602s S_total=22.471778s H_total=2.074824s G_total=0.483868s H+G=2.558692s
+  all_formal       ranks=2 rank_mean_total_H_s=2.175071
+  graph_formal     ranks=2 rank_mean_total_H_s=2.174834
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000237
+FINAL [bs8_in1024_out128]: ranks=2 rank_mean_total_H_s = 2.175071 s G_total=0.541297s H+G=2.716367s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out2048  run_id=13740036aff948a4b2c7de315d1b9ba0
+  rank0 pid=6537 formal=26654 warmup_excluded=4106 T_total=314.290562s S_total=292.789029s H_total=21.501534s G_total=9.075899s H+G=30.577432s
+  rank1 pid=6538 formal=26654 warmup_excluded=4106 T_total=316.015235s S_total=297.217070s H_total=18.798165s G_total=7.351234s H+G=26.149399s
+  all_formal       ranks=2 rank_mean_total_H_s=20.149849
+  graph_formal     ranks=2 rank_mean_total_H_s=20.149555
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000294
+FINAL [bs8_in1024_out2048]: ranks=2 rank_mean_total_H_s = 20.149849 s G_total=8.213566s H+G=28.363416s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out1024  run_id=15c3779f910645f784c4b19b080c9a46
+  rank0 pid=6537 formal=13340 warmup_excluded=2054 T_total=137.706527s S_total=127.311073s H_total=10.395454s G_total=4.530956s H+G=14.926409s
+  rank1 pid=6538 formal=13340 warmup_excluded=2054 T_total=138.631049s S_total=129.631019s H_total=9.000031s G_total=3.606390s H+G=12.606420s
+  all_formal       ranks=2 rank_mean_total_H_s=9.697742
+  graph_formal     ranks=2 rank_mean_total_H_s=9.697487
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000255
+FINAL [bs8_in128_out1024]: ranks=2 rank_mean_total_H_s = 9.697742 s G_total=4.068673s H+G=13.766415s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out128  run_id=dcff48cefc9343cb90faacff3b8d0487
+  rank0 pid=6537 formal=1692 warmup_excluded=262 T_total=17.371256s S_total=15.839206s H_total=1.532050s G_total=0.594909s H+G=2.126959s
+  rank1 pid=6538 formal=1692 warmup_excluded=262 T_total=17.486580s S_total=16.118829s H_total=1.367752s G_total=0.479571s H+G=1.847323s
+  all_formal       ranks=2 rank_mean_total_H_s=1.449901
+  graph_formal     ranks=2 rank_mean_total_H_s=1.449672
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000229
+FINAL [bs8_in128_out128]: ranks=2 rank_mean_total_H_s = 1.449901 s G_total=0.537240s H+G=1.987141s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in128_out2048  run_id=059ec4cc35eb49e28407a056ee7e7ad3
+  rank0 pid=6537 formal=26652 warmup_excluded=4102 T_total=285.658980s S_total=265.018747s H_total=20.640233s G_total=8.987302s H+G=29.627535s
+  rank1 pid=6538 formal=26652 warmup_excluded=4102 T_total=287.410430s S_total=269.504448s H_total=17.905982s G_total=7.235835s H+G=25.141817s
+  all_formal       ranks=2 rank_mean_total_H_s=19.273107
+  graph_formal     ranks=2 rank_mean_total_H_s=19.272851
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000256
+FINAL [bs8_in128_out2048]: ranks=2 rank_mean_total_H_s = 19.273107 s G_total=8.111569s H+G=27.384676s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out1024  run_id=b4c1a63f207b4732ae0a275221e82000
+  rank0 pid=6537 formal=13355 warmup_excluded=2062 T_total=172.511833s S_total=160.861986s H_total=11.649847s G_total=4.575413s H+G=16.225260s
+  rank1 pid=6538 formal=13355 warmup_excluded=2062 T_total=173.399106s S_total=163.127753s H_total=10.271353s G_total=3.688114s H+G=13.959467s
+  all_formal       ranks=2 rank_mean_total_H_s=10.960600
+  graph_formal     ranks=2 rank_mean_total_H_s=10.960285
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000315
+FINAL [bs8_in2048_out1024]: ranks=2 rank_mean_total_H_s = 10.960600 s G_total=4.131763s H+G=15.092363s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out128  run_id=3feb578c67394beca3dfbf6ab82de389
+  rank0 pid=6537 formal=1707 warmup_excluded=270 T_total=33.032123s S_total=30.361968s H_total=2.670155s G_total=0.620206s H+G=3.290361s
+  rank1 pid=6538 formal=1707 warmup_excluded=270 T_total=33.154213s S_total=30.690169s H_total=2.464044s G_total=0.498014s H+G=2.962058s
+  all_formal       ranks=2 rank_mean_total_H_s=2.567100
+  graph_formal     ranks=2 rank_mean_total_H_s=2.566847
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000253
+FINAL [bs8_in2048_out128]: ranks=2 rank_mean_total_H_s = 2.567100 s G_total=0.559110s H+G=3.126210s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=0ffa13f60abf4974bbbb2d7c73b37373
+  rank0 pid=6537 formal=26667 warmup_excluded=4110 T_total=351.736806s S_total=329.600474s H_total=22.136332s G_total=9.179689s H+G=31.316021s
+  rank1 pid=6538 formal=26667 warmup_excluded=4110 T_total=353.545774s S_total=334.246429s H_total=19.299345s G_total=7.370700s H+G=26.670045s
+  all_formal       ranks=2 rank_mean_total_H_s=20.717839
+  graph_formal     ranks=2 rank_mean_total_H_s=20.717492
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000346
+FINAL [bs8_in2048_out2048]: ranks=2 rank_mean_total_H_s = 20.717839 s G_total=8.275195s H+G=28.993033s (all_formal, no warmup, gap sync NOT subtracted)
+
+
+===== 5. 运行日志尾部 =====
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000253
+FINAL [bs8_in2048_out128]: ranks=2 rank_mean_total_H_s = 2.567100 s G_total=0.559110s H+G=3.126210s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=0ffa13f60abf4974bbbb2d7c73b37373
+  rank0 pid=6537 formal=26667 warmup_excluded=4110 T_total=351.736806s S_total=329.600474s H_total=22.136332s G_total=9.179689s H+G=31.316021s
+  rank1 pid=6538 formal=26667 warmup_excluded=4110 T_total=353.545774s S_total=334.246429s H_total=19.299345s G_total=7.370700s H+G=26.670045s
+  all_formal       ranks=2 rank_mean_total_H_s=20.717839
+  graph_formal     ranks=2 rank_mean_total_H_s=20.717492
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000346
+FINAL [bs8_in2048_out2048]: ranks=2 rank_mean_total_H_s = 20.717839 s G_total=8.275195s H+G=28.993033s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-20 15:41:13] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261220_150109/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261220_150109/host_summary/report.txt
