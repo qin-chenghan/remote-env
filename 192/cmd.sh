@@ -1,43 +1,42 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**只读**。查 192 TP2 opt 是否完成，打印 summary + host report（T/S/H/G）。
+# 本次：**只读**。TP2 timeline 采集前置检查（GPU/端口/磁盘/ixsys/插件/频率）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
-D=/home/qch/scripts/litehost_perf
 {
-  echo "### server: $SERVER host=$(hostname)"
+  echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：192 TP2 opt 结果"
+  echo "### 只读：TP2 timeline 前置检查"
 
   echo
-  echo "===== 1. 进程 / 端口 ====="
-  docker exec corex5-py311 bash -lc "pgrep -af 'vllmBench_lite_final_opt_tp2|api_server' | grep -v pgrep | head -4" || echo "(无进程)"
+  echo "===== 1. GPU / 端口 / 进程 ====="
+  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
+  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -4
   ss -ltnp 2>/dev/null | grep 8848 || echo "8848 空闲"
+  docker exec corex5-py311 bash -lc "pgrep -af 'vllmBench|api_server|ixsys' | grep -v pgrep | head -4" || echo "无进程"
 
   echo
-  echo "===== 2. 结果目录 ====="
-  for d in "$D"/vllmBench-tp2/tp2-opt_*; do
-    [ -d "$d" ] || continue
-    echo "--- $(basename "$d") ---"
-    echo "json: $(ls "$d"/bs8_*.json 2>/dev/null | wc -l)"
-    ls "$d"/bs8_*.json 2>/dev/null | xargs -n1 basename 2>/dev/null | tr '\n' ' '; echo
-    echo "summary: $([ -f "$d/summary.csv" ] && echo yes || echo no)  host_report: $([ -f "$d/host_summary/report.txt" ] && echo yes || echo no)"
-  done
+  echo "===== 2. 频率 / boost ====="
+  echo "boost=$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null)"
+  for c in 64 96 127; do echo "cpu$c max=$(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_max_freq 2>/dev/null) cur=$(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq 2>/dev/null)"; done
 
   echo
-  echo "===== 3. opt summary.csv ====="
-  for d in "$D"/vllmBench-tp2/tp2-opt_*; do [ -f "$d/summary.csv" ] && cat "$d/summary.csv"; done
+  echo "===== 3. 磁盘 ====="
+  df -h /home | tail -1
+  du -sh /home/qch/scripts/litehost_perf/vllmBench-tp2 2>/dev/null
+  du -sh /home/qch/scripts/litehost_perf/vllmBench-final 2>/dev/null
 
   echo
-  echo "===== 4. opt host_summary/report.txt ====="
-  for d in "$D"/vllmBench-tp2/tp2-opt_*; do [ -f "$d/host_summary/report.txt" ] && cat "$d/host_summary/report.txt"; done
+  echo "===== 4. 容器内工具 / 插件路径 ====="
+  docker exec corex5-py311 bash -lc 'ls -la /usr/local/corex/bin/ixsys /usr/local/corex/bin/ixsmi 2>&1 | head -4
+    for p in /opt/corex311/bin/python3 /opt/corex311-cpython-vllm/bin/python3 /home/qch/plugins/prefill_fuse /home/qch/plugins/qkkv /home/qch/plugins/hugetext/runtime /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 /home/qch/plugins/ext_build /home/qch/scripts/litehost_perf/procutil.py; do [ -e "$p" ] && echo "OK   $p" || echo "MISS $p"; done'
 
   echo
-  echo "===== 5. 运行日志尾部 ====="
-  tail -12 "$D/tp2_opt_run.log" 2>/dev/null
+  echo "===== 5. 已有 TP4 timeline 脚本（模板参考） ====="
+  ls -la /home/qch/scripts/litehost_perf/vllmBench_lite_final_*torch*.sh /home/qch/scripts/litehost_perf/vllmBench_lite_final_*ixsys*.sh 2>&1 | head -8
 } 2>&1 | tee "$OUT"
 echo "结果已写入: $OUT"
