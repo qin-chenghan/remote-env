@@ -39,7 +39,9 @@ LOG=$D/tp2_timeline_chain.log
 
   echo
   echo "===== 4. 后台启动串行链 ====="
-  if docker exec corex5-py311 bash -lc "pgrep -f 'chain_tp2_timeline|vllmBench_lite_final_.*_tp2' | grep -v pgrep" >/dev/null 2>&1; then
+  running=$(docker exec corex5-py311 bash -lc "pgrep -af '^bash ./chain_tp2_timeline.sh|^bash /home/qch/scripts/litehost_perf/vllmBench_lite_final_.*_tp2.sh' | grep -v pgrep | head -3")
+  echo "running=[$running]"
+  if [[ -n "$running" ]]; then
     echo "已有 TP2 任务在跑，跳过启动"
   else
     : > "$LOG"
