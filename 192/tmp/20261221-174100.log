@@ -1,0 +1,59 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-21T09:41:00Z
+### 写入：部署并启动 192 TP2 timeline（torch/ixsys × base/opt，3 case）
+
+===== 1. 前置检查 =====
+boost=0
+cpu64 max=3100000 cur=3100000
+cpu96 max=3100000 cur=3100000
+cpu127 max=3100000 cur=3100000
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+/dev/mapper/openeuler-home  365G  304G   43G  88% /home
+(vllmBench-tp2-final 不存在，首次创建)
+
+===== 2. 部署四份脚本 + chain =====
+ok vllmBench_lite_final_torch_base_tp2.sh
+ok vllmBench_lite_final_torch_opt_tp2.sh
+ok vllmBench_lite_final_ixsys_base_tp2.sh
+ok vllmBench_lite_final_ixsys_opt_tp2.sh
+ok chain_tp2_timeline.sh
+
+===== 3. 容器内 dry-run =====
+--- vllmBench_lite_final_torch_base_tp2.sh
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+SERVER: taskset -c 64-127 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto 
+CASES : 1 2048 2048 1 1024 1024
+--- vllmBench_lite_final_torch_opt_tp2.sh
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+SERVER: taskset -c 64-127 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto 
+CASES : 1 2048 2048 1 1024 1024
+--- vllmBench_lite_final_ixsys_base_tp2.sh
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+SERVER: /usr/local/corex/bin/ixsys -o \<case\>.ptrace -t cuda --print-api-summary --print-gpu-summary env LD_PRELOAD=/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 /opt/corex311-cpython-vll
+CASES : 1 2048 2048 1 1024 1024
+--- vllmBench_lite_final_ixsys_opt_tp2.sh
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+SERVER: /usr/local/corex/bin/ixsys -o \<case\>.ptrace -t cuda --print-api-summary --print-gpu-summary env PYTHONPATH=/home/qch/plugins/prefill_fuse:/home/qch/plugins/qkkv:/home/qch/plugins/hugetext/ru
+CASES : 1 2048 2048 1 1024 1024
+
+===== 4. 后台启动串行链 =====
+running=[]
+-- 进程 --
+10654 bash -lc cd /home/qch/scripts/litehost_perf && bash ./chain_tp2_timeline.sh > /home/qch/scripts/litehost_perf/tp2_timeline_chain.log 2>&1
+10661 bash ./chain_tp2_timeline.sh
+10671 bash /home/qch/scripts/litehost_perf/vllmBench_lite_final_torch_base_tp2.sh
+10690 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --profiler-config {"profiler":"torch","torch_profiler_dir":"/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace","delay_iterations":0,"max_iterations":0,"warmup_iterations":0,"active_iterations":2000,"ignore_frontend":true}
+-- 日志头 --
+2026-12-21 17:41:00 === TP2 timeline 链路启动 ===
+2026-12-21 17:41:00 开始 vllmBench_lite_final_torch_base_tp2.sh
+[2026-12-21 17:41:00] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1 | port=8848
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+[2026-12-21 17:41:00] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-21 17:41:00] ---- [1/3] bs8_in1_out2048 ----
+[2026-12-21 17:41:00] 服务 PID=10690 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace
+进度: docker exec corex5-py311 bash -lc 'tail -f /home/qch/scripts/litehost_perf/tp2_timeline_chain.log'
+结果: /home/qch/scripts/litehost_perf/vllmBench-tp2-final/
