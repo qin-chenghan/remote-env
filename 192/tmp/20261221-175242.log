@@ -1,0 +1,48 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-21T09:52:42Z
+### 只读：TP2 timeline 链进度
+
+===== 1. chain 日志（尾部 20 行） =====
+2026-12-21 17:41:00 === TP2 timeline 链路启动 ===
+2026-12-21 17:41:00 开始 vllmBench_lite_final_torch_base_tp2.sh
+[2026-12-21 17:41:00] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1 | port=8848
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+[2026-12-21 17:41:00] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-21 17:41:00] ---- [1/3] bs8_in1_out2048 ----
+[2026-12-21 17:41:00] 服务 PID=10690 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace
+[2026-12-21 17:41:35] 服务就绪 (35s)
+[2026-12-21 17:41:35] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+
+===== 2. 进程 / 端口 / GPU =====
+10654 bash -lc cd /home/qch/scripts/litehost_perf && bash ./chain_tp2_timeline.sh > /home/qch/scripts/litehost_perf/tp2_timeline_chain.log 2>&1
+10661 bash ./chain_tp2_timeline.sh
+10671 bash /home/qch/scripts/litehost_perf/vllmBench_lite_final_torch_base_tp2.sh
+10690 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --t
+8848 未监听
+0, 30338 MiB, 0 %
+1, 30342 MiB, 0 %
+2, 66 MiB, 0 %
+3, 66 MiB, 0 %
+
+===== 3. 结果目录 / trace 文件 =====
+total 12
+drwxr-xr-x.  3 root root 4096 Dec 21 17:41 .
+drwxr-xr-x. 11 root root 4096 Dec 21 17:41 ..
+drwxr-xr-x.  4 root root 4096 Dec 21 17:41 tp2-torch-base_20261221_174100
+--- tp2-torch-base_20261221_174100 ---
+  bs8_in1_out2048: json=0 size=28M
+     29216864 17:52:43 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace/rank1.1797846661172756092.pt.trace.json.gz
+--- config ---
+mode=torch
+started=2026-12-21T17:41:00+08:00
+prefix=/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=64-127
+model_path=/home/models/qwen3-8b-w8a8
+gpus=0,1 tp=2 port=8848
+prompts=100 concurrency=8 warmups=16 interval=60
+
+===== 4. 当前 bench 尾部 =====
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/bench.log
+100%|██████████| 100/100 [05:29<00:00,  3.30s/it]
+--- server log 错误行 ---
