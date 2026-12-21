@@ -1,0 +1,44 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-21T09:40:21Z
+### 写入：部署并启动 192 TP2 timeline（torch/ixsys × base/opt，3 case）
+
+===== 1. 前置检查 =====
+boost=0
+cpu64 max=3100000 cur=3100000
+cpu96 max=3100000 cur=3100000
+cpu127 max=3100000 cur=3100000
+0, 66 MiB
+1, 66 MiB
+2, 66 MiB
+3, 66 MiB
+8848 空闲
+/dev/mapper/openeuler-home  365G  304G   43G  88% /home
+(vllmBench-tp2-final 不存在，首次创建)
+
+===== 2. 部署四份脚本 + chain =====
+ok vllmBench_lite_final_torch_base_tp2.sh
+ok vllmBench_lite_final_torch_opt_tp2.sh
+ok vllmBench_lite_final_ixsys_base_tp2.sh
+ok vllmBench_lite_final_ixsys_opt_tp2.sh
+ok chain_tp2_timeline.sh
+
+===== 3. 容器内 dry-run =====
+--- vllmBench_lite_final_torch_base_tp2.sh
+[2026-12-21 17:40:22] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174022 | 每个 case 重启一次服务 | 3 个 case
+SERVER: taskset -c 64-127 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto 
+CASES : 1 2048 2048 1 1024 1024
+--- vllmBench_lite_final_torch_opt_tp2.sh
+[2026-12-21 17:40:22] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_174022 | 每个 case 重启一次服务 | 3 个 case
+SERVER: taskset -c 64-127 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto 
+CASES : 1 2048 2048 1 1024 1024
+--- vllmBench_lite_final_ixsys_base_tp2.sh
+[2026-12-21 17:40:22] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_174022 | 每个 case 重启一次服务 | 3 个 case
+SERVER: /usr/local/corex/bin/ixsys -o \<case\>.ptrace -t cuda --print-api-summary --print-gpu-summary env LD_PRELOAD=/home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 /opt/corex311-cpython-vll
+CASES : 1 2048 2048 1 1024 1024
+--- vllmBench_lite_final_ixsys_opt_tp2.sh
+[2026-12-21 17:40:22] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_174022 | 每个 case 重启一次服务 | 3 个 case
+SERVER: /usr/local/corex/bin/ixsys -o \<case\>.ptrace -t cuda --print-api-summary --print-gpu-summary env PYTHONPATH=/home/qch/plugins/prefill_fuse:/home/qch/plugins/qkkv:/home/qch/plugins/hugetext/ru
+CASES : 1 2048 2048 1 1024 1024
+
+===== 4. 后台启动串行链 =====
+已有 TP2 任务在跑，跳过启动
