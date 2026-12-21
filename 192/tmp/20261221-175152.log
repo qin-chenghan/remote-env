@@ -1,0 +1,47 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-21T09:51:52Z
+### 只读：TP2 timeline 链进度
+
+===== 1. chain 日志 =====
+2026-12-21 17:41:00 === TP2 timeline 链路启动 ===
+2026-12-21 17:41:00 开始 vllmBench_lite_final_torch_base_tp2.sh
+[2026-12-21 17:41:00] MODE=torch | prefix cache=OFF | CPU_RANGE=64-127 | GPU=0,1 | port=8848
+[2026-12-21 17:41:00] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100 | 每个 case 重启一次服务 | 3 个 case
+[2026-12-21 17:41:00] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-21 17:41:00] ---- [1/3] bs8_in1_out2048 ----
+[2026-12-21 17:41:00] 服务 PID=10690 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace
+[2026-12-21 17:41:35] 服务就绪 (35s)
+[2026-12-21 17:41:35] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+
+===== 2. 进程 / 端口 / GPU =====
+10654 bash -lc cd /home/qch/scripts/litehost_perf && bash ./chain_tp2_timeline.sh > /home/qch/scripts/litehost_perf/tp2_timeline_chain.log 2>&1
+10661 bash ./chain_tp2_timeline.sh
+10671 bash /home/qch/scripts/litehost_perf/vllmBench_lite_final_torch_base_tp2.sh
+10690 /opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remot
+8848 未监听
+0, 30338 MiB, 0 %
+1, 30342 MiB, 0 %
+2, 66 MiB, 0 %
+3, 66 MiB, 0 %
+
+===== 3. 结果目录 =====
+total 12
+drwxr-xr-x.  3 root root 4096 Dec 21 17:41 .
+drwxr-xr-x. 11 root root 4096 Dec 21 17:41 ..
+drwxr-xr-x.  4 root root 4096 Dec 21 17:41 tp2-torch-base_20261221_174100
+--- tp2-torch-base_20261221_174100 ---
+  bs8_in1_out2048: json=0 trace_files=0 size=20K
+84K	/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100
+
+===== 4. 当前 bench 进度 =====
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/bench.log
+ 97%|█████████▋| 97/100 [05:29<00:09,  3.13s/it]
+100%|██████████| 100/100 [05:29<00:00,  3.30s/it]
+
+===== 5. 运行中频率（每 2s×5） =====
+17:51:52 | avg=3097 MHz
+17:51:54 | avg=3097 MHz
+17:51:56 | avg=3098 MHz
+17:51:58 | avg=3097 MHz
+17:52:00 | avg=3097 MHz
+boost=0
