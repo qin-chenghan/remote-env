@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**写入**。部署 192 TP2 timeline 四份脚本 + 串行链，dry-run 后后台启动（仅 192）。
+# 本次：**只读**。查 192 TP2 timeline 链进度 + 运行中频率采样。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,51 +8,51 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 D=/home/qch/scripts/litehost_perf
-LOG=$D/tp2_timeline_chain.log
 {
   echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：部署并启动 192 TP2 timeline（torch/ixsys × base/opt，3 case）"
+  echo "### 只读：TP2 timeline 链进度"
 
   echo
-  echo "===== 1. 前置检查 ====="
-  echo "boost=$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null)"
-  for c in 64 96 127; do echo "cpu$c max=$(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_max_freq 2>/dev/null) cur=$(cat /sys/devices/system/cpu/cpu$c/cpufreq/scaling_cur_freq 2>/dev/null)"; done
+  echo "===== 1. chain 日志 ====="
+  cat "$D/tp2_timeline_chain.log" 2>/dev/null | tail -25
+
+  echo
+  echo "===== 2. 进程 / 端口 / GPU ====="
+  docker exec corex5-py311 bash -lc "pgrep -af 'chain_tp2_timeline|vllmBench_lite_final_.*_tp2|api_server|ixsys' | grep -v pgrep | head -5" | cut -c1-160
+  ss -ltnp 2>/dev/null | grep 8848 || echo "8848 未监听"
   export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
-  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used --format=csv,noheader 2>&1 | head -4
-  ss -ltnp 2>/dev/null | grep 8848 || echo "8848 空闲"
-  docker exec corex5-py311 bash -lc "pgrep -af 'vllmBench|api_server|ixsys' | grep -v pgrep | head -4" || echo "无进程"
-  df -h /home | tail -1
-  ls -la "$D/vllmBench-tp2-final" 2>/dev/null || echo "(vllmBench-tp2-final 不存在，首次创建)"
+  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -4
 
   echo
-  echo "===== 2. 部署四份脚本 + chain ====="
-  for f in vllmBench_lite_final_torch_base_tp2.sh vllmBench_lite_final_torch_opt_tp2.sh vllmBench_lite_final_ixsys_base_tp2.sh vllmBench_lite_final_ixsys_opt_tp2.sh chain_tp2_timeline.sh; do
-    cp -f "$DIR/tp2/$f" "$D/$f"
-    chmod +x "$D/$f"
-    bash -n "$D/$f" && echo "ok $f"
+  echo "===== 3. 结果目录 ====="
+  ls -la "$D/vllmBench-tp2-final/" 2>/dev/null
+  for d in "$D"/vllmBench-tp2-final/tp2-*; do
+    [ -d "$d" ] || continue
+    echo "--- $(basename "$d") ---"
+    for c in "$d"/bs8_*; do
+      [ -d "$c" ] || continue
+      echo "  $(basename "$c"): json=$(ls "$c"/*.json 2>/dev/null | wc -l) trace_files=$(find "$c" -name '*.gz' -o -name '*.ptrace' 2>/dev/null | wc -l) size=$(du -sh "$c" 2>/dev/null | cut -f1)"
+    done
+    du -sh "$d" 2>/dev/null
+    [ -f "$d/manifest.txt" ] && cat "$d/manifest.txt"
   done
 
   echo
-  echo "===== 3. 容器内 dry-run ====="
-  docker exec corex5-py311 bash -lc "D=$D; for f in vllmBench_lite_final_torch_base_tp2.sh vllmBench_lite_final_torch_opt_tp2.sh vllmBench_lite_final_ixsys_base_tp2.sh vllmBench_lite_final_ixsys_opt_tp2.sh; do echo \"--- \$f\"; HOST_DRY_RUN=1 bash \$D/\$f 2>&1 | grep -E 'OUT=|SERVER:|CASES|ERROR' | cut -c1-200; done" 2>&1
+  echo "===== 4. 当前 bench 进度 ====="
+  for f in "$D"/vllmBench-tp2-final/tp2-*/bs8_*/bench.log; do
+    [ -f "$f" ] || continue
+    echo "--- $f"
+    tail -c 250 "$f" | tr '\r' '\n' | tail -2
+  done
 
   echo
-  echo "===== 4. 后台启动串行链 ====="
-  running=$(docker exec corex5-py311 bash -lc "pgrep -af '^bash ./chain_tp2_timeline.sh|^bash /home/qch/scripts/litehost_perf/vllmBench_lite_final_.*_tp2.sh' | grep -v pgrep | head -3")
-  echo "running=[$running]"
-  if [[ -n "$running" ]]; then
-    echo "已有 TP2 任务在跑，跳过启动"
-  else
-    : > "$LOG"
-    docker exec -d corex5-py311 bash -lc "cd $D && bash ./chain_tp2_timeline.sh > $LOG 2>&1"
-    sleep 15
-    echo "-- 进程 --"
-    docker exec corex5-py311 bash -lc "pgrep -af 'chain_tp2_timeline|vllmBench_lite_final_.*_tp2|api_server|ixsys' | grep -v pgrep | head -5"
-    echo "-- 日志头 --"
-    tail -8 "$LOG" 2>/dev/null
-    echo "进度: docker exec corex5-py311 bash -lc 'tail -f $LOG'"
-    echo "结果: $D/vllmBench-tp2-final/"
-  fi
+  echo "===== 5. 运行中频率（每 2s×5） ====="
+  for i in 1 2 3 4 5; do
+    vals=$(awk '/^processor/{p=$3} /cpu MHz/{if(p>=64 && p<128) print $4}' /proc/cpuinfo)
+    echo "$(date '+%H:%M:%S') | $(echo "$vals" | awk '{s+=$1;n++} END{if(n)printf "avg=%.0f MHz", s/n}')"
+    sleep 2
+  done
+  echo "boost=$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null)"
 } 2>&1 | tee "$OUT"
 echo "结果已写入: $OUT"
