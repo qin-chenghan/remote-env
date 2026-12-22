@@ -1,0 +1,294 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T09:04:18Z
+### script: 132 只读收集 V4.1 适配信息
+
+== 1. /home/qch/moe-offload 两个 fork 仓 ==
+总用量 4
+drwxr-xr-x  4 root root   48 12月 22 16:43 .
+drwxr-xr-x  5 root root   49 12月 22 16:39 ..
+drwxr-xr-x  7 root root  145 12月 22 16:42 cpu_moe_compute
+drwxr-xr-x 18 root root 4096 12月 22 16:50 vllm-ascend
+-- vllm-ascend --
+97831c71b fix: align CPU MoE task ownership and BF16 execution
+cpu-moe-upstream-review
+origin	https://github.com/qin-chenghan/vllm-ascend.git (fetch)
+origin	https://github.com/qin-chenghan/vllm-ascend.git (push)
+-- cpu_moe_compute --
+3b32209 docs: add English labels for CPU MoE architecture figure
+main
+origin	https://github.com/qin-chenghan/cpu_moe_compute.git (fetch)
+origin	https://github.com/qin-chenghan/cpu_moe_compute.git (push)
+upstream	https://github.com/yxk-fdu/cpu_moe_compute.git (fetch)
+upstream	https://github.com/yxk-fdu/cpu_moe_compute.git (push)
+
+== 2. 1017 config.json 全文（text_config 等） ==
+{
+  "architectures": [
+    "DeepseekV41ForCausalLM"
+  ],
+  "model_type": "deepseek_v41",
+  "dtype": "bfloat16",
+  "transformers_version": "5.6.0",
+  "bos_token_id": 0,
+  "eos_token_id": 1,
+  "pad_token_id": 2,
+  "image_token_id": 129264,
+  "quantization_config": {
+    "quant_method": "fp8",
+    "activation_scheme": "dynamic",
+    "weight_block_size": [
+      32,
+      32
+    ],
+    "scale_fmt": "ue8m0",
+    "expert_dtype": "fp4"
+  },
+  "text_config": {
+    "model_type": "deepseek_v41_text",
+    "vocab_size": 129280,
+    "hidden_size": 5120,
+    "moe_intermediate_size": 2304,
+    "num_hidden_layers": 40,
+    "num_attention_heads": 64,
+    "num_key_value_heads": 1,
+    "head_dim": 512,
+    "qk_rope_head_dim": 64,
+    "q_lora_rank": 1280,
+    "o_lora_rank": 1024,
+    "o_groups": 8,
+    "hidden_act": "silu",
+    "swiglu_limit": 10.0,
+    "rms_norm_eps": 1e-20,
+    "attention_bias": false,
+    "attention_dropout": 0.0,
+    "initializer_range": 0.02,
+    "use_cache": true,
+    "tie_word_embeddings": false,
+    "max_position_embeddings": 1048576,
+    "rope_theta": 10000,
+    "rope_scaling": {
+      "rope_type": "yarn",
+      "factor": 16,
+      "beta_fast": 32,
+      "beta_slow": 1,
+      "original_max_position_embeddings": 65536
+    },
+    "n_routed_experts": 384,
+    "n_shared_experts": 1,
+    "num_experts_per_tok": 6,
+    "scoring_func": "sqrtsoftplus",
+    "topk_method": "noaux_tc",
+    "norm_topk_prob": true,
+    "routed_scaling_factor": 1.5,
+    "sliding_window": 128,
+    "compress_ratios": [
+      0,
+      0,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "compress_rope_theta": 160000,
+    "kv_source_layer_ids": [
+      2,
+      8,
+      14,
+      20
+    ],
+    "index_source_layer_ids": [
+      2,
+      8,
+      14,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "index_n_heads": 32,
+    "index_head_dim": 128,
+    "index_topk": 512,
+    "candidate_source_layer_id": 20,
+    "candidate_topk_blocks": 2048,
+    "candidate_block_size": 8,
+    "hc_mult": 4,
+    "hc_sinkhorn_iters": 20,
+    "hc_eps": 1e-06,
+    "engram_layer_ids": [
+      1,
+      14
+    ],
+    "engram_num_embeddings": [
+      384006168,
+      384016682
+    ],
+    "engram_max_ngram_size": 4,
+    "engram_vocab_size": 16000000,
+    "engram_n_heads": 8,
+    "engram_head_dim": 256,
+    "engram_pad_token_id": 2,
+    "engram_compressed_vocab_size": 99092,
+    "num_nextn_predict_layers": 3,
+    "dspark_block_size": 5,
+    "dspark_noise_token_id": 128799,
+    "dspark_target_layer_ids": [
+      37,
+      38,
+      39
+    ],
+    "dspark_markov_rank": 256,
+    "dspark_n_routed_experts": 128,
+    "dspark_num_experts_per_tok": 3
+  },
+  "vision_config": {
+    "model_type": "deepseek_v41_vision",
+    "num_hidden_layers": 32,
+    "hidden_size": 1024,
+    "num_attention_heads": 16,
+    "intermediate_size": 2816,
+    "patch_size": 14,
+    "rope_theta": 10000,
+    "downsample_ratio": 3,
+    "max_image_tokens": 1024,
+    "min_pixels": 295936,
+    "max_wh_ratio": null
+  }
+}
+
+== 3. 容器 cpu_moe 内 vllm dspark 校验（n_predict） ==
+INFO 12-22 17:04:23 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 17:04:23 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 17:04:23 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 17:04:23 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 17:04:24 [platform.py:72] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+vllm file: /usr/local/python3.11.10/lib/python3.11/site-packages/vllm/__init__.py
+652:            n_predict = getattr(hf_config, "num_nextn_predict_layers", 1)
+655:                mtp_layer_types = ["sliding_attention"] * n_predict
+656:            if len(mtp_layer_types) != n_predict:
+659:                    f"got {len(mtp_layer_types)} for {n_predict} layers"
+664:                {"n_predict": n_predict, "architectures": ["Dots3NoteMTPModel"]}
+673:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+676:                    "n_predict": n_predict,
+686:            # ``n_predict``; ``method="mtp"`` on V4.1 is rejected below.
+689:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+690:            overrides = {"n_predict": n_predict}
+697:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+699:                {"n_predict": n_predict, "architectures": ["OpenPanguMTPModel"]}
+706:            n_predict = getattr(text_config, "num_nextn_predict_layers", None)
+709:                {"n_predict": n_predict, "architectures": ["KimiK3MTPModel"]}
+714:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+718:                    "n_predict": n_predict,
+738:            n_predict = _MIMO_V2_PRO_NUM_MTP_LAYERS
+742:                    "n_predict": n_predict,
+743:                    "num_nextn_predict_layers": n_predict,
+755:            n_predict = _MIMO_V2_FLASH_NUM_MTP_LAYERS
+-- vllm_ascend 安装包版本/来源 --
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+vllm_ascend: /usr/local/python3.11.10/lib/python3.11/site-packages/vllm_ascend/__init__.py
+INFO 12-22 17:04:26 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 17:04:26 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 17:04:26 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 17:04:26 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 17:04:27 [platform.py:72] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+has distributed/expert_transfer: False
+has models/deepseek_v41: True
+so files: ['/usr/local/python3.11.10/lib/python3.11/site-packages/vllm_ascend/vllm_ascend_C.cpython-311-x86_64-linux-gnu.so']
+
+== 4. 容器构建条件 ==
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.0
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.0
+/usr/local/Ascend/ascend-toolkit/latest
+/usr/local/Ascend/cann-9.2.0
+torch 2.10.0+cpu
+torch_npu 2.10.0.post7
+python 3.11.10
+pybind11 True
+scikit_build_core False
+setuptools True
+wheel True
+ninja True
+-- headers/libs --
+/usr/include/hwloc.h
+/usr/include/numa.h
+/usr/include/numaif.h
+-- torch_npu include --
+/usr/local/python3.11.10/lib/python3.11/site-packages/torch_npu
+acl
+aml
+ge
+graph
+op_proto
+-- /vllm-workspace --
+ls: cannot access '/vllm-workspace': No such file or directory
+ls: cannot access '/vllm-workspace/vllm': No such file or directory
+
+== 5. 参考构建产物（/data/l00955465/cpu_moe/vllm-ascend） ==
+/data/l00955465/cpu_moe/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-311-x86_64-linux-gnu.so
+libcust_opapi.so
+-- 153 栈 cpu_moe_compute 包 --
+diagnostics
+dispatch
+execution
+include
+__init__.py
+_kernels.cpython-311-x86_64-linux-gnu.so
+placement
+policy
+__pycache__
+runtime.py
+transfer
+ls: 无法访问'/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/transfer/lib': 没有那个文件或目录
+
+== 6. 容器内已装 vllm_ascend 与 fork 的差异（expert_offload_config 关键行） ==
+
+### 完成：V4.1 适配信息收集
