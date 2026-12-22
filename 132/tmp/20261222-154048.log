@@ -1,0 +1,94 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T07:40:48Z
+### script: 132 增量只读检查（容器内版本 / 源码状态 / 构建产物）
+
+== 1. 容器 cpu_moe 内 torch / torch_npu / vllm 版本 ==
+torch 2.10.0+cpu
+torch_npu 2.10.0.post7
+INFO 12-22 15:40:56 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 15:40:56 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 15:40:56 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 15:40:56 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 15:40:56 [platform.py:72] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+vllm 0.30.0
+vllm_ascend ?
+
+== 2. 模型目录候选（只读） ==
+-- /data/codex-models --
+(不存在)
+-- /data/l00955465 --
+drwxr-xr-x 23 root root 4096 12月 18 09:33 /data/l00955465
+aisbench_auto_tools_prefix
+base
+benchmark
+codex-review-mrv2-e0c_34tr
+connect.sh
+cpu_moe
+dsv4_1
+gsm8k_moe_comparison_20261203
+gsm8k_moe_comparison_20261203.zip
+gsm8k_moe_comparison_20261207_zh
+gsm8k_moe_comparison_20261207_zh.zip
+gsm8k_moe_hit_rate.py
+gsm8k_moe_hit_rate_usage.txt
+gsm8k_moe_prepared20
+gsm8k_moe_results
+-- /home/share --
+drwxr-xr-x 3 root root 22 8月  17 15:34 /home/share
+seq_0810
+/data/miniconda3/envs/test_llm_deepseekv3
+/data/dataset/deepseek3_bf16
+/data/dataset/deepseek3
+/data/weights/DeepSeek-V4.1-Flash-1017
+/data/weights/DeepSeek-V4.1-Flash-1017/DeepSeek-V4.1-Flash-1017
+/data/s00988094/model/DeepSeek-V4-Flash-0731-w4a4
+/data/g00872988/DeepSeek-V4-Flash-0731-32x32-noperm-hot5050125-identity-v3-20261113-scale13zero
+
+== 3. work/native-current-v2 内的版本/来源信息 ==
+-- source_manifest.json --
+{
+  "MANIFEST.in": "a7d59c0d03f7483c491b4e3843f77d7a961dc18e5cf930d8bf7e0994addd55ca",
+  "NATIVE_DISPATCH.md": "1bc9e5fa53ba0083e0bf84252dde996b87ebb3b0d6ec35267eae0de25f6f184e",
+  "cpu_moe_dispatch_api.h": "231fd2829c4398eaef59dc3238d9241418535acd73fcd23551e31d562219a379",
+  "lrc.cpp": "0cbb821b155cc5a0449ce840ea15e004124f5b41a4efc5aed4826b3a52677d5a",
+  "native_dispatch.h": "60111dfe2df96f99752df426e14efa78e9c33c51a61a4d3bfea837a3a9dceeff",
+  "native_dma.h": "d070ca173843d6109d36ae4ca3d44caf2915fcff9ef739cfd5d4a93f6e3a52d0",
+  "npu_prefetch_wait.cpp": "5d95171674de1d9a03b04ca38918c446e12e883fc562e7a3a26ce965db96b933",
+  "pyproject.toml": "3bf079cf2edc095ccddb54f29695e373f6ce57abbe4e620f85d915ec5360a520",
+  "setup.py": "d8dfb3d06ed208c49acd0ae1de5105140e5de20472341707e6502c053aa50d27",
+  "setup_npu_wait.py": "ce3336853c0e31d36cdb10b44dabc98078eefb6e9a76648951c6ebf20be072a7"
+}
+
+-- reuse_manifest.json --
+{
+  "extension": "backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so",
+  "extension_sha256": "bbb789ad17b30108d109109a9ca1007d769c8539df3e0c986f4c3e44180c6fbe"
+}
+
+-- ascend_artifacts_manifest.json --
+{
+  "vllm_ascend/vllm_ascend_C.cpython-311-x86_64-linux-gnu.so": {
+    "sha256": "7161406ab47de29b7a12e4fb6637b9851182ba205100d7859b07a78841ea2bfa"
+  },
+  "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so": {
+    "sha256": "9529bf64be136f44188d050b516efbd9150e8763d132dc84c3aead006ff47510"
+  },
+  "vllm_ascend/expert_offload/cpu_backend/lib/libcpu_moe_mapped_combine_dispatch.so": {
+    "sha256": "a0d6c842a00eacda58249b2a4c906e625efacfeb0a0b9ce7566d151c7b088391"
+  },
+  "vllm_ascend/expert_offload/cpu_backend/lib/libcpu_moe_mapped_combine.so": {
+    "sha256": "664ef577aad76c9e90fe383ca6bb2df55d2f9d6bf3150217f69e001390644778"
+  }
+}
+
+
+== 4. vllm-ascend 工作区是否干净 / 有未提交改动 ==
+
+### 完成：132 增量只读检查
