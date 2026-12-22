@@ -1,0 +1,223 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T09:18:18Z
+### script: 132 V4.1 适配前置只读探测
+
+== 1. 容器内 vllm / vllm_ascend 版本与 V4.1 模块 ==
+INFO 12-22 17:18:23 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 17:18:23 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 17:18:23 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 17:18:24 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 17:18:24 [platform.py:72] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+vllm 0.30.0 /usr/local/python3.11.10/lib/python3.11/site-packages/vllm
+vllm.models.deepseek_v41 -> /usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/__init__.py
+WARNING 12-22 17:18:27 [indexer_topk.py:29] Failed to import the DeepSelect extension (vllm._deepselect_C): No module named 'vllm._deepselect_C'
+vllm.models.deepseek_v41.common.engram -> /usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/common/engram.py
+vllm.models.deepseek_v4 -> /usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v4/__init__.py
+vllm_ascend dir: /usr/local/python3.11.10/lib/python3.11/site-packages/vllm_ascend
+has distributed/expert_transfer: False
+vllm_ascend_C: ['/usr/local/python3.11.10/lib/python3.11/site-packages/vllm_ascend/vllm_ascend_C.cpython-311-x86_64-linux-gnu.so']
+_cann_ops_custom: True
+
+== 2. vllm speculative n_predict 校验（找 num_speculative_tokens / n_predict 规则） ==
+-- dspark / n_predict in speculative.py --
+652:            n_predict = getattr(hf_config, "num_nextn_predict_layers", 1)
+655:                mtp_layer_types = ["sliding_attention"] * n_predict
+656:            if len(mtp_layer_types) != n_predict:
+659:                    f"got {len(mtp_layer_types)} for {n_predict} layers"
+664:                {"n_predict": n_predict, "architectures": ["Dots3NoteMTPModel"]}
+673:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+676:                    "n_predict": n_predict,
+686:            # ``n_predict``; ``method="mtp"`` on V4.1 is rejected below.
+689:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+690:            overrides = {"n_predict": n_predict}
+697:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+699:                {"n_predict": n_predict, "architectures": ["OpenPanguMTPModel"]}
+706:            n_predict = getattr(text_config, "num_nextn_predict_layers", None)
+709:                {"n_predict": n_predict, "architectures": ["KimiK3MTPModel"]}
+714:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+718:                    "n_predict": n_predict,
+738:            n_predict = _MIMO_V2_PRO_NUM_MTP_LAYERS
+742:                    "n_predict": n_predict,
+743:                    "num_nextn_predict_layers": n_predict,
+755:            n_predict = _MIMO_V2_FLASH_NUM_MTP_LAYERS
+759:                    "n_predict": n_predict,
+760:                    "num_nextn_predict_layers": n_predict,
+767:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+770:                    "n_predict": n_predict,
+777:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+781:                    "n_predict": n_predict,
+788:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+792:                    "n_predict": n_predict,
+800:            n_predict = getattr(hf_config, "num_nextn_predict_layers", None)
+802:                {"n_predict": n_predict, "architectures": ["ErnieMTPModel"]}
+
+== 3. 量化名 deepseek_v4_fp8 如何被选中 ==
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/__init__.py:38:    "deepseek_v4_fp8",
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/__init__.py:124:            DeepseekV4FP8Config as DeepseekV41FP8Config,
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/__init__.py:129:        from vllm.models.deepseek_v4 import DeepseekV4FP8Config
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/__init__.py:131:        deepseek_config = DeepseekV4FP8Config
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/__init__.py:177:        "deepseek_v4_fp8": deepseek_config,
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/__init__.py:7:from .quant_config import DeepseekV4FP8Config
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/__init__.py:18:    "DeepseekV4FP8Config",
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:33:class DeepseekV4FP8Config(Fp8Config):
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:122:        return "deepseek_v4_fp8"
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:145:                hf_quant_cfg.get("quant_method") in ("fp8", "deepseek_v4_fp8")
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:162:            or user_quant == "deepseek_v4_fp8"
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:164:            return "deepseek_v4_fp8"
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:168:    def from_config(cls, config: dict) -> DeepseekV4FP8Config:
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/models/deepseek_v41/quant_config.py:184:        return cast("DeepseekV4FP8Config", super().from_config(config))
+-- override_quantization_method in vllm --
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/auto_awq.py:260:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/auto_gptq.py:216:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/base_config.py:155:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/humming.py:175:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/inc/inc.py:361:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/modelopt.py:443:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/modelopt.py:757:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/modelopt.py:1164:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/modelopt.py:1572:    def override_quantization_method(
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/model_executor/layers/quantization/moe_wna16.py:145:    def override_quantization_method(
+
+== 4. fork vllm-ascend 在容器内能否导入（PYTHONPATH 指向 /home/qch/moe-offload/vllm-ascend） ==
+  File "/usr/local/python3.11.10/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/platform.py", line 35, in <module>
+    from vllm_ascend.ascend_config import (
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/ascend_config.py", line 35, in <module>
+    from vllm_ascend.device.device_config import is_950
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/device/__init__.py", line 2, in <module>
+    from vllm_ascend.device.hardware_profile import (
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/device/hardware_profile.py", line 585, in <module>
+    _CURRENT_HARDWARE_PROFILE = get_hardware_profile(get_device_config()._device_type)
+                                                     ^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/device/device_config.py", line 48, in get_device_config
+    return DeviceConfig(_device_type=_device_type_from_build_info())
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/device/device_config.py", line 30, in _device_type_from_build_info
+    from vllm_ascend import _build_info  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name '_build_info' from partially initialized module 'vllm_ascend' (most likely due to a circular import) (/home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py)
+[ERROR] 2026-12-22-17:18:41 (PID:106300, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+
+== 5. fork 构建条件（CMakeLists 目标 / catlass / 工具链） ==
+-- git submodule --
+-- CMakeLists 目标 --
+2:project(vllm_ascend_C)
+38:  set(CMAKE_INSTALL_PREFIX "${CMAKE_CURRENT_LIST_DIR}/out" CACHE STRINGS "path to install()")
+49:    message(FATAL_ERROR "ascendc_kernel_cmake does not exist, please check whether the cann package is installed.")
+103:pybind11_add_module(vllm_ascend_C ${VLLM_ASCEND_SRC})
+105:  target_compile_definitions(vllm_ascend_C PRIVATE VLLM_ASCEND_ENABLE_SPARSE_KV_OFFLOAD)
+106:  target_link_libraries(vllm_ascend_C PRIVATE OpenMP::OpenMP_CXX)
+121:# explicitly if the installed CANN lacks the user-to-physical conversion.
+130:  target_compile_definitions(vllm_ascend_C PRIVATE CANN_DEVICE_ID_MAPPING)
+136:    target_compile_definitions(vllm_ascend_C PRIVATE CANN_MEMCPY_BATCH_ASYNC)
+158:    target_compile_definitions(vllm_ascend_C PRIVATE CANN_MEMCPY_BATCH_ASYNC)
+180:  target_compile_definitions(vllm_ascend_C PRIVATE CANN_HOST_REGISTER_V2_PINNED)
+186:    target_compile_definitions(vllm_ascend_C PRIVATE -DASCEND_PLATFORM_310P)
+190:    target_compile_definitions(vllm_ascend_C PRIVATE -DVLLM_ENABLE_ATB_AND_DIRECT_KERNELS)
+194:  vllm_ascend_C
+215:    vllm_ascend_C
+221:    vllm_ascend_C
+228:target_link_options(vllm_ascend_C PRIVATE "-Wl,-rpath,$ORIGIN:$ORIGIN/lib:$ORIGIN/_cann_ops_custom/vendors/custom_transformer/op_api/lib")
+247:    add_library(engram_host_vmm SHARED csrc/engram_vmm/native.cpp)
+250:    add_dependencies(vllm_ascend_C engram_host_vmm)
+251:    install(TARGETS engram_host_vmm DESTINATION ${VLLM_ASCEND_INSTALL_PATH})
+259:    add_library(engram_hixl SHARED csrc/engram_hixl/native.cpp)
+263:    add_dependencies(vllm_ascend_C engram_hixl)
+264:    install(TARGETS engram_hixl DESTINATION ${VLLM_ASCEND_INSTALL_PATH})
+269:  install(TARGETS vllm_ascend_C DESTINATION ${VLLM_ASCEND_INSTALL_PATH})
+271:  install(TARGETS vllm_ascend_C vllm_ascend_kernels DESTINATION ${VLLM_ASCEND_INSTALL_PATH})
+-- cmake/g++ --
+cmake version 4.4.4
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+-- disk /home/qch --
+/dev/mapper/ao-home  859G  826G   34G  97% /home
+
+== 6. fork 里 csrc 目录结构（构建需要） ==
+aclnn_torch_adapter
+attention
+build_aclnn.sh
+build_batch_invariant_ops.sh
+build.sh
+camem_allocator.cpp
+cmake
+CMakeLists.txt
+common
+engram_hixl
+engram_vmm
+gmm
+kernels
+mc2
+mla_preprocess
+moe
+ops.h
+scripts
+third_party
+torch_binding.cpp
+torch_binding_meta.cpp
+utils
+utils.h
+version.info
+_310p
+ascend_config.py
+ascend_forward_context.py
+attention
+batch_invariant.py
+_cann_ops_custom
+compilation
+config_utils.py
+core
+cpu_binding.py
+device
+device_allocator
+distributed
+ec_manager
+envs.py
+hisparse
+__init__.py
+kv_offload
+kv_trace
+logger.py
+lora
+meta_registration.py
+model_executor
+model_loader
+models
+observability
+ops
+patch
+platform.py
+profiler
+
+== 7. fork vllm-ascend 中与 V4.1 相关的 gate/activation/router 属性 ==
+99:    def supports_fused_activation(self, activation) -> bool:
+160:        activation = getattr(layer, "activation", "silu")
+162:            activation = "swigluoai_uninterleave"
+177:                activation=activation,
+281:        # Apply router weights between activation and down-proj, then keep the
+282:        # activation unquantized.
+304:        # LoRA w2 delta: applied to the down-proj output, with the activation
+591:                # Subclasses can override expert selection and read activation values.
+665:                shared_activation_overlap_start=fused_experts_results.shared_activation_overlap_start_evt,
+vllm_ascend/models/deepseek_v41/model.py:177:        swiglu_limit: float | None = None,
+vllm_ascend/models/deepseek_v41/model.py:206:        if swiglu_limit is not None:
+vllm_ascend/models/deepseek_v41/model.py:207:            self.act_fn = SiluAndMulWithClamp(swiglu_limit)
+vllm_ascend/models/deepseek_v41/model.py:233:        self.swiglu_limit = getattr(config, "swiglu_limit", None)
+vllm_ascend/models/deepseek_v41/model.py:275:                swiglu_limit=self.swiglu_limit,
+vllm_ascend/models/deepseek_v41/model.py:323:            swiglu_limit=self.swiglu_limit,
+211:    def forward(self, x):
+334:    def forward(
+973:    def forward(self, positions, hidden_states, llama_4_scaling=None):
+1099:    def forward(
+1906:    def forward(
+2174:    def forward(
+
+### 完成：V4.1 适配前置探测
