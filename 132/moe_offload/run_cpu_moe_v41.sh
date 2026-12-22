@@ -135,8 +135,8 @@ print(f"[env] expert_transfer.cpu_moe: {cpu_moe.__file__}")
 
 from vllm_ascend.ascend_config import CpuMoeConfig
 from cpu_moe_compute.placement.affinity import plan_cpu_moe_affinity
-settings = CpuMoeConfig(dict(enabled=True, cpuinfer_threads=int(__import__("os").environ["CPU_THREADS"]),
-                             threadpool_count=1, numa_nodes=[1], host_weight_numa_node=1))
+settings = CpuMoeConfig(enabled=True, cpuinfer_threads=int(__import__("os").environ["CPU_THREADS"]),
+                        threadpool_count=1, numa_nodes=(1,), host_weight_numa_node=1)
 affinity = plan_cpu_moe_affinity(settings)
 print("[env] shared NZ affinity: " + repr(affinity))
 
