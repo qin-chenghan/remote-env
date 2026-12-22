@@ -1,0 +1,44 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T11:24:44Z
+### script: 132 更新 run_cpu_moe_v41.sh 并重跑 CHECK_ONLY
+
+== 1. 更新脚本 ==
+138:settings = CpuMoeConfig(enabled=True, cpuinfer_threads=int(__import__("os").environ["CPU_THREADS"]),
+
+== 2. CHECK_ONLY 自检 ==
+[cpu-moe-affinity] {"compute_numa": 1, "workers": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "physical_cores": 64}
+[env] vllm_ascend source: /home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py
+[env] CPU MoE backend: /home/qch/moe-offload/work/backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 19:24:50 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:24:50 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:24:50 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 19:24:50 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 19:24:50 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+[env] is_deepseek_v41 helper: True
+[env] expert_transfer.cpu_moe: /home/qch/moe-offload/vllm-ascend/vllm_ascend/distributed/expert_transfer/cpu_moe.py
+[KT_MOE_AFFINITY] core_offset=0
+[env] shared NZ affinity: CpuMoeAffinity(numa_nodes=(1,), compute_cpus=((64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95),), host_weight_numa_node=1, poll_cpu=255, completion_cpu=254, dma_cpu=253)
+[env] Ascend/CANN/mapped-combine artifacts: loadable
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 19:24:53 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:24:53 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:24:53 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 19:24:53 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 19:24:53 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+[env] config validated; CPU and DMA share finalized NZ owners
+[env] CHECK ONLY passed; model not loaded. Config: /home/qch/moe-offload/prof_traces/shared_nz/20261222-192448-112974/additional_config.json
+check_rc=0
+
+### 完成：CHECK_ONLY 重跑
