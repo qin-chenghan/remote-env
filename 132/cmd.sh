@@ -111,10 +111,52 @@ mkdir -p "$DIR/tmp"
   echo "-- /data/l00955465/cpu_moe 目录 --"
   ls -la /data/l00955465/cpu_moe 2>/dev/null | head -40 || echo "(目录不存在或不可读)"
   if [[ -f /data/l00955465/cpu_moe/run_cpu_moe.sh ]]; then
-    echo "-- run_cpu_moe.sh 内容（脱敏） --"
-    grep -Ev 'PASS|passwd|password|TOKEN|token|SECRET|secret' /data/l00955465/cpu_moe/run_cpu_moe.sh 2>/dev/null | head -200 || true
+    echo "-- run_cpu_moe.sh 全文（1-500 行，脱敏） --"
+    grep -Ev 'PASS|passwd|password|TOKEN|token|SECRET|secret' /data/l00955465/cpu_moe/run_cpu_moe.sh 2>/dev/null | head -500 || true
   else
     echo "(run_cpu_moe.sh 不存在)"
+  fi
+
+  echo
+  echo "== 10. 源码版本 / 构建产物 / 模型目录（只读） =="
+  for d in /data/l00955465/cpu_moe/vllm-ascend /data/l00955465/cpu_moe/cpu_moe_compute; do
+    echo "-- $d --"
+    if [[ -d "$d" ]]; then
+      git -C "$d" log --oneline -3 2>&1 | head -5
+      git -C "$d" branch --show-current 2>&1 | head -2
+      git -C "$d" status --porcelain 2>&1 | head -10
+    else
+      echo "(不存在)"
+    fi
+  done
+  echo "-- work 目录 --"
+  ls -la /data/l00955465/cpu_moe/work 2>/dev/null | head -20 || echo "(不存在)"
+  ls -la /data/l00955465/cpu_moe/work/native-current-v2 2>/dev/null | head -20 || true
+  ls -la /data/l00955465/cpu_moe/work/native-current-v2/backend/package 2>/dev/null | head -20 || true
+  ls -la /data/l00955465/cpu_moe/work/native-current-v2/lrc 2>/dev/null | head -20 || true
+  echo "-- 模型目录 --"
+  ls -ld /data/codex-models/DeepSeek-V4-Flash-0731 2>/dev/null || echo "(模型目录不存在)"
+  ls -la /data/codex-models/DeepSeek-V4-Flash-0731 2>/dev/null | head -15 || true
+
+  echo
+  echo "== 11. 容器 cpu_moe 内软件版本（只读，docker exec） =="
+  if command -v docker >/dev/null 2>&1 && timeout 5 docker inspect cpu_moe >/dev/null 2>&1; then
+    timeout 20 docker exec cpu_moe bash -lc '
+      echo "python=$(command -v python3) $(python3 -V 2>&1)"
+      python3 - <<"PY"
+import importlib.util
+for m in ("torch", "torch_npu", "vllm", "vllm_ascend", "cpu_moe_compute", "acl"):
+    s = importlib.util.find_spec(m)
+    print(f"{m}: {s.origin if s else None}")
+PY
+      for t in gcc g++ cmake numactl hwloc-info python3 pip; do
+        printf "%-12s %s\n" "$t" "$(command -v "$t" 2>/dev/null || echo "-")"
+      done
+      echo "-- cpu_moe_compute 安装位置 --"
+      python3 -c "import cpu_moe_compute,sys; print(cpu_moe_compute.__file__)" 2>&1 | head -3 || true
+    ' 2>&1 | head -40 || echo "(docker exec 失败)"
+  else
+    echo "(容器 cpu_moe 不存在)"
   fi
 
   echo
