@@ -1,0 +1,167 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-22T02:04:06Z
+### 写入：停旧提取进程 + 流式提取 torch 2段×3case
+
+===== 1. 停掉卡住的旧提取进程（只停自己起的 extract_case.py / docker exec 包装） =====
+--- before ---
+836516 bash -lc set -u PY=/opt/corex311-cpython-vllm/bin/python3 A=/home/qch/scripts/litehost_perf/analysis R=/home/qch/scripts/litehost_perf/vllmBench-tp2-final for seg in tp2-ixsys-base_20261221_193509 tp2-ixsys-opt_20261221_201535 tp2-torch-base_20261221_174100 tp2-torch-opt_20261221_184747; do   echo   echo "########## $seg ##########"   for c in bs8_in1_out2048 bs8_in2048_out1 bs8_in1024_out1024; do     cd_="$R/$seg/$c"     [ -d "$cd_" ] || { echo "MISS $cd_"; continue; }     if [ -f "$cd_/$c.ixsys.ptrace" ]; then       echo "--- $seg/$c ixsys ---"       "$PY" "$A/extract_case.py" --ixsys "$cd_/$c.ixsys.ptrace" 2>&1 | head -c 60000       echo     elif [ -d "$cd_/trace" ]; then       echo "--- $seg/$c torch ---"       "$PY" "$A/extract_case.py" --torch "$cd_/trace" 2>&1 | head -c 60000       echo     else       echo "MISS trace/ixsys in $cd_"; ls "$cd_"     fi   done done
+836559 /opt/corex311-cpython-vllm/bin/python3 /home/qch/scripts/litehost_perf/analysis/extract_case.py --torch /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace
+--- after ---
+(已清空)
+               total        used        free      shared  buff/cache   available
+Mem:             251           3         224           0          24         247
+
+===== 2. 部署流式提取脚本 =====
+extract_torch_stream.py 202 lines
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+===== 3. 流式提取 torch 2段×3case（每 case 约 2–6 分钟） =====
+
+########## tp2-torch-base_20261221_174100 ##########
+--- tp2-torch-base_20261221_174100/bs8_in1_out2048 torch ---
+Traceback (most recent call last):
+  File "/home/qch/scripts/litehost_perf/analysis/extract_torch_stream.py", line 12, in <module>
+    import ijson
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 44, in <module>
+    backend = _default_backend()
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 40, in _default_backend
+    return get_backend(backend)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 32, in get_backend
+    return importlib.import_module('ijson.backends.' + backend)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cpython-vllm/V1/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/backends/yajl2_cffi.py", line 11, in <module>
+    ffi = FFI()
+          ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/cffi/api.py", line 47, in __init__
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+(elapsed 0s)
+--- tp2-torch-base_20261221_174100/bs8_in2048_out1 torch ---
+Traceback (most recent call last):
+  File "/home/qch/scripts/litehost_perf/analysis/extract_torch_stream.py", line 12, in <module>
+    import ijson
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 44, in <module>
+    backend = _default_backend()
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 40, in _default_backend
+    return get_backend(backend)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 32, in get_backend
+    return importlib.import_module('ijson.backends.' + backend)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cpython-vllm/V1/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/backends/yajl2_cffi.py", line 11, in <module>
+    ffi = FFI()
+          ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/cffi/api.py", line 47, in __init__
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+(elapsed 0s)
+--- tp2-torch-base_20261221_174100/bs8_in1024_out1024 torch ---
+Traceback (most recent call last):
+  File "/home/qch/scripts/litehost_perf/analysis/extract_torch_stream.py", line 12, in <module>
+    import ijson
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 44, in <module>
+    backend = _default_backend()
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 40, in _default_backend
+    return get_backend(backend)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 32, in get_backend
+    return importlib.import_module('ijson.backends.' + backend)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cpython-vllm/V1/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/backends/yajl2_cffi.py", line 11, in <module>
+    ffi = FFI()
+          ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/cffi/api.py", line 47, in __init__
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+(elapsed 0s)
+
+########## tp2-torch-opt_20261221_184747 ##########
+--- tp2-torch-opt_20261221_184747/bs8_in1_out2048 torch ---
+Traceback (most recent call last):
+  File "/home/qch/scripts/litehost_perf/analysis/extract_torch_stream.py", line 12, in <module>
+    import ijson
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 44, in <module>
+    backend = _default_backend()
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 40, in _default_backend
+    return get_backend(backend)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 32, in get_backend
+    return importlib.import_module('ijson.backends.' + backend)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cpython-vllm/V1/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/backends/yajl2_cffi.py", line 11, in <module>
+    ffi = FFI()
+          ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/cffi/api.py", line 47, in __init__
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+(elapsed 0s)
+--- tp2-torch-opt_20261221_184747/bs8_in2048_out1 torch ---
+Traceback (most recent call last):
+  File "/home/qch/scripts/litehost_perf/analysis/extract_torch_stream.py", line 12, in <module>
+    import ijson
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 44, in <module>
+    backend = _default_backend()
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 40, in _default_backend
+    return get_backend(backend)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 32, in get_backend
+    return importlib.import_module('ijson.backends.' + backend)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cpython-vllm/V1/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/backends/yajl2_cffi.py", line 11, in <module>
+    ffi = FFI()
+          ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/cffi/api.py", line 47, in __init__
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+(elapsed 0s)
+--- tp2-torch-opt_20261221_184747/bs8_in1024_out1024 torch ---
+Traceback (most recent call last):
+  File "/home/qch/scripts/litehost_perf/analysis/extract_torch_stream.py", line 12, in <module>
+    import ijson
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 44, in <module>
+    backend = _default_backend()
+              ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 40, in _default_backend
+    return get_backend(backend)
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/__init__.py", line 32, in get_backend
+    return importlib.import_module('ijson.backends.' + backend)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cpython-vllm/V1/lib/python3.11/importlib/__init__.py", line 126, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/ijson/backends/yajl2_cffi.py", line 11, in <module>
+    ffi = FFI()
+          ^^^^^
+  File "/usr/local/lib/python3.12/site-packages/cffi/api.py", line 47, in __init__
+    raise Exception("Version mismatch: this is the 'cffi' package version %s, located in %r.  When we import the top-level '_cffi_backend' extension module, we get version %s, located in %r.  The two versions should be equal; check your installation." % (
+Exception: Version mismatch: this is the 'cffi' package version 2.1.1, located in '/usr/local/lib/python3.12/site-packages/cffi/api.py'.  When we import the top-level '_cffi_backend' extension module, we get version 2.0.0, located in '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/_cffi_backend.cpython-311-x86_64-linux-gnu.so'.  The two versions should be equal; check your installation.
+
+(elapsed 0s)
