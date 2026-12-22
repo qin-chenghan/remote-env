@@ -1,0 +1,134 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T12:15:16Z
+### script: 132 V4.1 适配收尾只读确认
+
+== 1. 1017 engram tensor dtype/shape/大小 ==
+engram files: ['model-00047-of-00048.safetensors', 'model-00048-of-00048.safetensors']
+layers.1.engram.embed.scale dtype= F8_E8M0 shape= [384006168, 8] offsets= [98305579008, 101377628352]
+layers.1.engram.embed.weight dtype= F8_E4M3 shape= [384006168, 256] offsets= [0, 98305579008]
+layers.1.engram.k_weight dtype= BF16 shape= [4, 5120] offsets= [101377669312, 101377710272]
+layers.1.engram.q_weight dtype= BF16 shape= [4, 5120] offsets= [101377628352, 101377669312]
+layers.1.engram.wkv.scale dtype= F8_E8M0 shape= [800, 192] offsets= [101534996672, 101535150272]
+layers.1.engram.wkv.weight dtype= F8_E4M3 shape= [25600, 6144] offsets= [101377710272, 101534996672]
+layers.14.engram.embed.scale dtype= F8_E8M0 shape= [384016682, 8] offsets= [98308270592, 101380404048]
+layers.14.engram.embed.weight dtype= F8_E4M3 shape= [384016682, 256] offsets= [0, 98308270592]
+layers.14.engram.k_weight dtype= BF16 shape= [4, 5120] offsets= [101380445008, 101380485968]
+layers.14.engram.q_weight dtype= BF16 shape= [4, 5120] offsets= [101380404048, 101380445008]
+layers.14.engram.wkv.scale dtype= F8_E8M0 shape= [800, 192] offsets= [101537772368, 101537925968]
+layers.14.engram.wkv.weight dtype= F8_E4M3 shape= [25600, 6144] offsets= [101380485968, 101537772368]
+-- 1017 total model size --
+476G	/data/weights/DeepSeek-V4.1-Flash-1017
+
+== 2. 旧分支 load_engram_rotation_block（153 源码） ==
+
+== 3. 153 产物补充 ==
+-- cpu_backend 目录 --
+总用量 64
+drwxr-xr-x 3 root root   223 12月  3 20:53 .
+drwxr-xr-x 3 root root  4096 12月  3 20:53 ..
+-rw-r--r-- 1 root root  1212 12月  2 14:46 clock_anchor_helper.py
+-rw-r--r-- 1 root root 20155 12月  3 20:53 expert_backend.py
+-rw-r--r-- 1 root root   157 12月  3 20:53 __init__.py
+drwxr-xr-x 2 root root    99 12月  1 16:27 lib
+-rw-r--r-- 1 root root  5035 12月  2 14:46 mapped_combine.py
+-rw-r--r-- 1 root root 11771 12月  3 20:53 native_submission.py
+-rw-r--r-- 1 root root  1714 12月  3 20:53 poll_submission.py
+-rw-r--r-- 1 root root  5064 12月  3 20:53 wiring.py
+-- cpu_backend/lib --
+总用量 400
+drwxr-xr-x 2 root root     99 12月  1 16:27 .
+drwxr-xr-x 3 root root    223 12月  3 20:53 ..
+-rwxr-xr-x 1 root root  28512 12月  1 16:27 libcpu_moe_mapped_combine_dispatch.so
+-rwxr-xr-x 1 root root 377248 12月  1 16:27 libcpu_moe_mapped_combine.so
+-- backend/package/cpu_moe_compute 全部文件 --
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/diagnostics/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/diagnostics/trace.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/dispatch/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/dispatch/native_submission.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/dispatch/poll_submission.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/execution/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/execution/buffers.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/execution/expert_backend.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/execution/layer.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/execution/nz_experts.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/placement/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/placement/affinity.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/placement/host_memory.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/placement/npu_topology.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/policy/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/policy/calibration.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/policy/cost_model.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/policy/prefetch.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/runtime.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/transfer/__init__.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/transfer/mapped_combine.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/transfer/prefetch_channel.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/transfer/ready_event.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/transfer/weights.py
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/include/cpu_moe_dispatch_api.h
+/data/l00955465/cpu_moe/work/native-current-v2/backend/package/cpu_moe_compute/__pycache__/__init__.cpython-311.pyc
+-- 153 是否有 _dispatch/_stream_wait --
+
+== 4. 153 源码 routed_experts.py 模型校验原文 ==
+
+    def _get_quant_method(self, prefix, quant_config, moe_config):
+        if quant_config is None:
+            method = super()._get_quant_method(prefix, quant_config, moe_config)
+        else:
+            method = quant_config.get_quant_method(self, prefix, tid2eid=self.tid2eid)
+
+        if "mtp" not in prefix.split(".") and get_ascend_config().expert_offload_config.cpu_moe.enabled:
+            scheme = getattr(method, "quant_method", None)
+            quant_type = getattr(scheme, "quant_type", QuantType.NONE)
+            model_type = get_current_vllm_config().model_config.hf_text_config.model_type
+            if model_type != "deepseek_v4" or quant_type != QuantType.W4A8MXFP:
+                quant_name = getattr(quant_type, "name", quant_type)
+                raise ValueError(
+                    "CPU MoE requires DeepSeek V4 with W4A8 MXFP4 routed experts, "
+                    f"but layer {prefix!r} uses model_type={model_type!r}, quant_type={quant_name}"
+                )
+        return method
+
+    def get_eplb_parameter(self, name: str):
+        """Return an expert parameter from the refactored weight owner."""
+        return getattr(self, name)
+
+    @property
+    def ascend_expert_map(self) -> torch.Tensor | None:
+        """Return the global-to-local map used by Ascend MoE execution."""
+        if getattr(self, "_use_v2_model_runner", False):
+            return self.expert_map
+        return getattr(self, "_ascend_expert_map", None)
+
+    @ascend_expert_map.setter
+
+== 5. 153 源码关键文件 vs 旧分支 HEAD 的 md5（只比几个文件） ==
+vllm_ascend/ops/fused_moe/routed_experts.py: a598ab6d95859ca370865db86f8d08b4
+vllm_ascend/models/deepseek_v41/model.py: c54236e9dfdae7341438db8ac3b7c93e
+vllm_ascend/expert_offload/routed_experts.py: c88b4a08f01459e84787540cfb6526cd
+vllm_ascend/expert_offload/expert_offload_manager.py: a6c8f5278d2c9480436297a8903444a4
+vllm_ascend/worker/model_runner_v1.py: 25188daeadc02835487b90b0697fe7ca
+-- 153 git log --
+3572a83c1 2026-12-01 19:15:56 +0800 Use the canonical CPU MoE package and dispatch API on 0928
+-- 153 run_cpu_moe.sh 关键 env（V1/V2 runner、port、NPU、num_device_experts） --
+25:CARDS=${NPU:-3}
+26:PORT=${PORT:-8144}
+40:export CPU_THREADS="${CPU_THREADS:-4}"
+80:NUMA_NODE=1 CPU_THREADS="$CPU_THREADS" POLL_CPU="$KT_MOE_POLL_CPU" COMPLETION_CPU="$KT_MOE_COMPLETION_CPU" python - <<'CPU_TOPOLOGY' || exit $?
+101:count = int(os.environ['CPU_THREADS'])
+118:echo "[cpu-moe] NUMA=1 workers_expected=$CPU_THREADS poll=$KT_MOE_POLL_CPU completion=$KT_MOE_COMPLETION_CPU dma=$DMA_CPU completion_rt=$KT_MOE_COMPLETION_RT_PRIORITY spin_us=$KT_MOE_COMPLETION_SPIN_US"
+209:settings = CpuMoeConfig(dict(enabled=True, cpuinfer_threads=int(os.environ["CPU_THREADS"]), threadpool_count=1,
+212:                             max_num_tokens=48, balance_npu_fixed_us=200.0))
+243:export VLLM_USE_V1=1
+244:export VLLM_USE_V2_MODEL_RUNNER=0
+249:export VLLM_ASCEND_OFFLOAD_THRESHOLD=32
+251:NDE_ARRAY="84"
+252:NDE_JSON="[$NDE_ARRAY]"
+296:        "num_device_experts": $NDE_JSON,
+312:            "max_num_tokens": 48,
+313:            "cpuinfer_threads": $CPU_THREADS,
+
+### 完成：V4.1 适配收尾确认
