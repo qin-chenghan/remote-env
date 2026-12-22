@@ -1,0 +1,63 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:07:25Z
+### script: 132 只读确认 /data/codex-models 可见性
+
+== 1. 宿主 /data/codex-models ==
+ls: 无法访问'/data/codex-models': 没有那个文件或目录
+/data/codex-models
+ls: 无法访问'/data/codex-models': 没有那个文件或目录
+ls: 无法访问'/data/codex-models/DeepSeek-V4-Flash-0731': 没有那个文件或目录
+-- config.json --
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/data/codex-models/DeepSeek-V4-Flash-0731/config.json'
+
+== 2. 容器 cpu_moe 内 /data/codex-models ==
+ls: cannot access '/data/codex-models': No such file or directory
+ls: cannot access '/data/codex-models': No such file or directory
+ls: cannot access '/data/codex-models/DeepSeek-V4-Flash-0731': No such file or directory
+
+== 3. 宿主 /data 顶层（含隐藏/符号链接） ==
+总用量 58716
+drwxr-xr-x. 69 root                           root                               4096 12月 21 17:42 .
+dr-xr-xr-x. 34 root                           root                               4096 12月 18 11:09 ..
+drwx------.  2 l00876806                      l00876806                            97 5月  22 2026 ali
+drwxr-xr-x  31 root                           root                               4096 4月  14 2026 anaconda3
+drwx------   3 root                           root                               4096 12月  4 11:10 ascend-cmc-harbor.QRwzCo
+drwxr-xr-x   3 root                           root                                 21 5月  25 2026 autotest
+drwxr-xr-x   5 root                           root                               4096 6月   2 2026 axy
+drwxr-xr-x   9 root                           root                                190 5月  21 2026 c30047037
+drwxr-xr-x   3 root                           root                                 25 5月  26 2026 c60122657
+drwxr-xr-x   8 root                           root                               4096 5月  15 2026 cj
+drwxr-xr-x   3 root                           root                                 45 6月   4 2026 clabdeploy
+drwxr-xr-x   2 root                           root                               4096 10月 28 15:42 codeagent_work
+drwx------   3 HwHiAiUser                     HwHiAiUser                          112 6月  24 10:41 computinglab_collector_monitor
+drwx------   3 zWX1123122                     zWX1123122                          112 7月   8 09:04 computinglab_monitor_beta
+drwxr-xr-x   2 root                           root                                  6 6月   4 2026 data
+drwxr-xr-x   4 root                           root                                 45 12月  4 11:42 dataset
+drwxr-xr-x   5 root                           root                                 50 4月  25 2026 david_dfx
+drwx--x---  12 root                           root                               4096 8月  29 15:03 docker
+drwxr-xr-x   2 root                           root                                  6 12月 18 11:37 dsv41_ep32_profiling_npu3_20261218
+drwxr-xr-x  13 root                           root                                231 12月 18 11:37 dsv41_ep32_prof_npu3_20261218
+drwxr-xr-x   4 root                           root                                 54 4月  23 2026 fh
+drwxr-xr-x   3 root                           root                                101 12月  4 12:02 g00872988
+drwxr-xr-x   4 root                           root                                 50 5月  26 2026 g60114067
+drwxr-xr-x   8 root                           root                                164 6月  11 2026 gwx1248856
+drwxr-xr-x   7 root                           root                               4096 6月  17 2026 h30082551
+drwx------   3 computinglab_collector_monitor computinglab_collector_monitor     4096 6月  20 2026 HwHiAiUser
+drwxr-xr-x   4 root                           root                                 83 10月 16 09:20 hx
+drwxr-xr-x  19 root                           root                               4096 5月  19 2026 j30083008
+drwxr-xr-x   4 root                           root                                 81 6月   4 2026 l00562083
+drwxr-xr-x   3 root                           root                                 47 6月  12 2026 l00846453
+drwxr-xr-x   2 root                           root                                102 7月   7 14:13 l00875421
+drwx------   6 computinglab_monitor_beta      computinglab_monitor_beta          4096 6月   8 2026 l00876806
+drwxr-xr-x   2 root                           root                               4096 5月  13 2026 l00923851
+drwxr-xr-x  23 root                           root                               4096 12月 18 09:33 l00955465
+drwx------   4 zhangce                        zhangce                             140 6月   2 2026 lcc
+drwxr-xr-x   2 root                           root                                  6 4月  14 2026 log
+drwxr-xr-x   2 root                           root                                  6 4月  14 2026 logpath
+drwxr-xr-x   2 root                           root                                  6 9月  17 23:46 lptest_wan_fa_kernel
+drwxr-xr-x   9 root                           root                               4096 6月  17 2026 m30047304
+
+### 完成：codex-models 可见性确认
