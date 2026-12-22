@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读确认 /data/codex-models 在宿主与容器 cpu_moe 内是否可见、内容是什么。
+# 本次：只读确认 dsv4_1 那套（V4.1 offload）脚本与源码是否支持 CPU MoE / V4.1。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,35 +14,35 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 132 只读确认 /data/codex-models 可见性"
+  echo "### script: 132 只读确认 dsv4_1 (V4.1) 脚本/源码与 CPU MoE 支持"
   echo
 
-  echo "== 1. 宿主 /data/codex-models =="
-  ls -ld /data/codex-models 2>&1 || true
-  readlink -f /data/codex-models 2>&1 || true
-  ls -la /data/codex-models 2>&1 | head -20 || true
-  ls -la /data/codex-models/DeepSeek-V4-Flash-0731 2>&1 | head -20 || true
-  echo "-- config.json --"
-  python3 - /data/codex-models/DeepSeek-V4-Flash-0731/config.json <<'PY' 2>&1 | head -20 || true
-import json, sys
-c = json.load(open(sys.argv[1]))
-print({k: c.get(k) for k in ("model_type", "architectures", "quantization_config", "num_hidden_layers", "num_experts_per_tok", "hidden_size")})
-PY
+  echo "== 1. dsv4_1 目录结构 =="
+  ls -la /data/l00955465/dsv4_1 2>&1 | head -30
 
   echo
-  echo "== 2. 容器 cpu_moe 内 /data/codex-models =="
-  timeout 10 docker exec cpu_moe bash -lc '
-    ls -ld /data/codex-models 2>&1 || true
-    ls -la /data/codex-models 2>&1 | head -20 || true
-    ls -la /data/codex-models/DeepSeek-V4-Flash-0731 2>&1 | head -20 || true
-  ' 2>&1 | head -40 || true
+  echo "== 2. dsv4_1/vllm-ascend 版本 =="
+  git -C /data/l00955465/dsv4_1/vllm-ascend log --oneline -3 2>&1 | head -5
+  git -C /data/l00955465/dsv4_1/vllm-ascend branch --show-current 2>&1 | head -2
 
   echo
-  echo "== 3. 宿主 /data 顶层（含隐藏/符号链接） =="
-  ls -la /data 2>&1 | head -40 || true
+  echo "== 3. dsv4_1/vllm-ascend 中 deepseek_v41 / cpu_moe / expert_offload 支持 =="
+  grep -rln "deepseek_v41\|DeepseekV41" /data/l00955465/dsv4_1/vllm-ascend/vllm_ascend 2>/dev/null | head -20
+  echo "-- cpu_moe 相关 --"
+  grep -rln "cpu_moe\|CpuMoe" /data/l00955465/dsv4_1/vllm-ascend/vllm_ascend 2>/dev/null | head -20
+  echo "-- expert_offload 相关 --"
+  grep -rln "expert_offload" /data/l00955465/dsv4_1/vllm-ascend/vllm_ascend 2>/dev/null | head -20
 
   echo
-  echo "### 完成：codex-models 可见性确认"
+  echo "== 4. run_dsv41_offload.sh 全文（脱敏，1-250 行） =="
+  grep -Ev 'PASS|passwd|password|TOKEN|token|SECRET|secret' /data/l00955465/dsv4_1/run_dsv41_offload.sh 2>/dev/null | head -250
+
+  echo
+  echo "== 5. dsv4_1/runtime、substitution 等子目录 =="
+  ls -la /data/l00955465/dsv4_1/runtime /data/l00955465/dsv4_1/substitution 2>&1 | head -30
+
+  echo
+  echo "### 完成：dsv4_1 检查"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
