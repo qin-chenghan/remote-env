@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**写入（只落提取 JSON，不删 trace）**。在容器 corex5-py311 内对 192 TP2 timeline 4段×3case 做 ixsys/torch 指标提取，JSON 打印到日志。
+# 本次：**写入（只产提取 JSON，不删 trace）**。在容器 corex5-py311 内对 192 TP2 timeline 4 段×3 case 跑 extract_case.py，12 份 JSON 打印到日志供 pull 归档。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
