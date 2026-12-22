@@ -218,7 +218,7 @@ from pathlib import Path
 import sys
 from vllm_ascend.ascend_config import ExpertOffloadConfig
 config = json.loads(sys.argv[1])
-ExpertOffloadConfig(config["expert_offload_config"])
+ExpertOffloadConfig(**config["expert_offload_config"])
 model = Path(sys.argv[3])
 if not (model / "config.json").is_file() or not any(model.glob("*.safetensors")):
     raise SystemExit(f"[env] ERROR: incomplete checkpoint: {model}")
