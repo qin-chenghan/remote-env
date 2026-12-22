@@ -1,0 +1,13 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:41:15Z
+### script: 132 重新 clone 两个 fork 仓到 /home/qch/moe-offload（超时 900s）
+
+== 1. 清理上轮中断的半成品 ==
+总用量 0
+drwxr-xr-x 3 root root 25 12月 22 16:39 .
+drwxr-xr-x 5 root root 49 12月 22 16:39 ..
+drwxr-xr-x 3 root root 18 12月 22 16:39 vllm-ascend
+删除半成品 /home/qch/moe-offload/vllm-ascend
+
+== 2. clone（容器 cpu_moe 内执行，写入 /home/qch） ==
