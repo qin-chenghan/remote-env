@@ -1,0 +1,107 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T11:41:41Z
+### script: 132 只读排查 vllm 版本与 8144 端口占用
+
+== 1. 8144 端口占用（宿主 & 容器） ==
+LISTEN 0      2048         0.0.0.0:8144       0.0.0.0:*    users:(("vllm",pid=3705374,fd=20))                        
+(container ss 无 8144)
+
+{"object":"list","data":[{"id":"dsv41","object":"model","created":1797939705,"owned_by":"vllm","root":"/data/weights/DeepSeek-V4.1-Flash-1017","parent":null,"max_model_len":267000,"permission":[{"id":"modelperm-b24d2677ad89c3dc","object":"model_permission","created":1797939705,"allow_create_engine":
+== 2. 容器内所有 python 环境的 vllm 版本 ==
+-- /usr/local/python3.11.10/bin/python3 --
+INFO 12-22 19:41:50 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:41:50 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:41:50 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+-- /usr/local/python3.11.10/bin/python3 --
+INFO 12-22 19:41:53 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:41:53 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:41:53 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+-- /usr/bin/python3 --
+ERR ModuleNotFoundError No module named 'vllm'
+-- find other vllm installs --
+/usr/local/python3.11.10/lib/python3.11/site-packages/vllm
+
+== 3. 其它容器的镜像/是否含 vllm 0.34 ==
+dsv41_ep32_prof_npu4_40L_20261222	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+x00896935-dsv41-s1-20261222-ssd	ae7b4d548562
+x00896935-dsv41-s1-20261222	ae7b4d548562
+x00896935-dsv41-s1-20261222-build	ae7b4d548562
+k84237272-vllm-a5-dev	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+dsv41_ep32_prof_npu3_20261218	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+s00820735-vllm-a5-r220	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+glm53-serving-1211	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+glm53-serving-1210	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+glm53-serving-1204	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261113161300-20261123-r148
+ls-fft-verify-132	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+embodied_ai_lj	vllm-ascend:dev-26.2.0.day20261015-A5-py311-Ubuntu24.04-lts-x86_64
+moe_offload_mrv2	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+s00820735-vllm-a5-dev	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261113161300-20261123-r148
+qwen4_day0	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+qwen4-r220-pd132	2ccfb8aa7779
+qwen4-r220-pd132-build	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220
+gyc_vllm	vllm-ascend:dev-26.2.0.day20261015-A5-py311-Ubuntu24.04-lts-x86_64
+mpc-quant-v0.2	vllm-ascend:dev-26.2.0.day20261015-A5-py311-Ubuntu24.04-lts-x86_64
+ag_mm92_132	vllm-ascend:dev-26.1.0.day20260720-A5-biaoka-py311-Ubuntu24.04-lts-x86_64
+cpu_moe	vllm-ascend-dsv4-vllm030rc2:latest
+codex-q35-mxfp8-repro-th1k4njq-r2	b5258438ecc7
+codex-q35-122b-mxfp8-132-20261128	b5258438ecc7
+codex-q35-122b-hf-132-20261128	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261113161300-20261123-r148
+codex-vq2a8-dspark-tp1-1127	b5258438ecc7
+
+== 4. vllm 0.30 的 sched.output 有哪些符号 ==
+36:@dataclass
+37:class NewRequestData:
+130:@dataclass
+131:class CachedRequestData:
+199:@dataclass
+200:class ScheduledEncoderInputStats:
+207:@dataclass
+208:class KVConnectorBlockState:
+224:@dataclass
+225:class SchedulerOutput:
+322:@dataclass
+323:class GrammarOutput:
+-- vllm_version_is in fork utils --
+@functools.cache
+@torch._dynamo.disable
+def vllm_version_is(target_vllm_version: str):
+    if envs_ascend.VLLM_VERSION is not None:
+        vllm_version = envs_ascend.VLLM_VERSION
+    else:
+        import vllm
+
+        vllm_version = vllm.__version__
+    try:
+        # Strip any PEP 440 local version segment (e.g. "0.30.0+empty" built
+        # with VLLM_TARGET_DEVICE=empty): it is a build artifact and must not
+        # change the version identity for `vllm_version_is` comparisons.
+        parsed = Version(vllm_version)
+        return Version(parsed.public) == Version(target_vllm_version)
+    except InvalidVersion:
+        raise ValueError(
+            f"Invalid vllm version {vllm_version} found. A dev version of vllm "
+            "is installed probably. Set the environment variable VLLM_VERSION "
+            "to control it by hand. And please make sure the value follows the "
+            "format of x.y.z."
+
+== 5. fork 在 0.30 上会碰到的版本分叉（0.34.0 相关代码） ==
+26
+vllm_ascend/core/dyntra_lb_scheduler.py:37:    from vllm.v1.core.sched.output import IterationDetails
+vllm_ascend/core/dyntra_lb_scheduler.py:428:            iteration_details = IterationDetails()
+vllm_ascend/core/recompute_scheduler.py:54:    from vllm.v1.core.sched.output import IterationDetails
+vllm_ascend/core/recompute_scheduler.py:231:            iteration_details = IterationDetails()
+vllm_ascend/core/scheduler_output.py:13:    from vllm.v1.core.sched.output import IterationDetails
+vllm_ascend/core/scheduler_output.py:22:    iteration_details: IterationDetails | None = None,
+vllm_ascend/patch/platform/patch_balance_schedule.py:86:    from vllm.v1.core.sched.output import IterationDetails
+vllm_ascend/patch/platform/patch_balance_schedule.py:194:            iteration_details = IterationDetails()
+
+== 6. dsv4_1 栈用的 vllm 版本提示 ==
+87:export VLLM_VERSION=${VLLM_VERSION:-0.34.0}
+88:export VLLM_USE_V2_MODEL_RUNNER=1
+
+### 完成：版本/端口排查
