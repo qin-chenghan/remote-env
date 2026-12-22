@@ -1,0 +1,71 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-22T01:12:23Z
+### 写入：提取 192 TP2 timeline 4段×3case 指标 JSON
+
+===== 1. 现状（确认四段已完成、无进程） =====
+bs8_in2048_out1: bench_duration=15.0s artifact=84M
+bs8_in1024_out1024: bench_duration=164.4s artifact=494M
+2026-12-21 20:37:28 结束 vllmBench_lite_final_ixsys_opt_tp2.sh rc=0
+2026-12-21 20:38:28 === 全部结束 ===
+_final_ixsys_opt_tp2.sh rc=0
+2026-12-21 20:38:28 === 全部结束 ===
+/dev/mapper/openeuler-home  365G  314G   33G  91% /home
+tp2-ixsys-base_20261221_193509
+tp2-ixsys-opt_20261221_201535
+tp2-torch-base_20261221_174100
+tp2-torch-opt_20261221_184747
+
+===== 2. 部署 extract_case.py =====
+extract_case.py 436 lines
+
+===== 3. 提取 12 份 JSON（ixsys 只读 sqlite 打开；torch 解压读 trace） =====
+
+########## tp2-ixsys-base_20261221_193509 ##########
+--- tp2-ixsys-base_20261221_193509/bs8_in1_out2048 ixsys ---
+./cmd.sh: line 42: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-ixsys-base_20261221_193509/bs8_in2048_out1 ixsys ---
+./cmd.sh: line 42: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-ixsys-base_20261221_193509/bs8_in1024_out1024 ixsys ---
+./cmd.sh: line 42: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+
+########## tp2-ixsys-opt_20261221_201535 ##########
+--- tp2-ixsys-opt_20261221_201535/bs8_in1_out2048 ixsys ---
+./cmd.sh: line 42: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-ixsys-opt_20261221_201535/bs8_in2048_out1 ixsys ---
+./cmd.sh: line 42: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-ixsys-opt_20261221_201535/bs8_in1024_out1024 ixsys ---
+./cmd.sh: line 42: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+
+########## tp2-torch-base_20261221_174100 ##########
+--- tp2-torch-base_20261221_174100/bs8_in1_out2048 torch ---
+(extracting; may take ~2-4 min per case)
+./cmd.sh: line 47: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-torch-base_20261221_174100/bs8_in2048_out1 torch ---
+(extracting; may take ~2-4 min per case)
+./cmd.sh: line 47: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-torch-base_20261221_174100/bs8_in1024_out1024 torch ---
+(extracting; may take ~2-4 min per case)
+./cmd.sh: line 47: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+
+########## tp2-torch-opt_20261221_184747 ##########
+--- tp2-torch-opt_20261221_184747/bs8_in1_out2048 torch ---
+(extracting; may take ~2-4 min per case)
+./cmd.sh: line 47: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-torch-opt_20261221_184747/bs8_in2048_out1 torch ---
+(extracting; may take ~2-4 min per case)
+./cmd.sh: line 47: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
+--- tp2-torch-opt_20261221_184747/bs8_in1024_out1024 torch ---
+(extracting; may take ~2-4 min per case)
+./cmd.sh: line 47: /opt/corex311-cpython-vllm/bin/python3: No such file or directory
+
