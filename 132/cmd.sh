@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读。132 首次探测：基本硬件信息（CPU/内存/磁盘/OS/GPU/NUMA/容器）。
+# 本次：只读。132 探测：硬件 + 个人目录/代理 + 参考容器 cpu_moe 与 run_cpu_moe.sh。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -71,6 +71,51 @@ mkdir -p "$DIR/tmp"
   for t in gcc g++ cmake python3 pip docker numactl hwloc-info nvidia-smi npu-smi ixsmi git; do
     printf '%-14s %s\n' "$t" "$(command -v "$t" 2>/dev/null || echo '-')"
   done
+
+  echo
+  echo "== 8. 个人根目录 /home/qch 与代理（只读） =="
+  ls -la /home/qch 2>/dev/null | head -30 || echo "(/home/qch 不存在或不可读)"
+  echo "-- /home/qch/env --"
+  ls -la /home/qch/env 2>/dev/null | head -20 || echo "(/home/qch/env 不存在)"
+  if [[ -f /home/qch/env/set_proxy.sh ]]; then
+    echo "-- set_proxy.sh 内容（脱敏：仅打印变量名与地址行，不打印口令） --"
+    grep -Ev 'PASS|passwd|password|TOKEN|token|SECRET|secret' /home/qch/env/set_proxy.sh 2>/dev/null | head -40 || true
+  else
+    echo "(/home/qch/env/set_proxy.sh 不存在)"
+  fi
+  echo "-- 挂载点空间 --"
+  for p in / /home /home/qch /data; do
+    timeout 5 df -h "$p" 2>/dev/null | tail -1 || echo "$p: (df 超时)"
+  done
+
+  echo
+  echo "== 9. 参考容器 cpu_moe 与启动脚本（只读） =="
+  if command -v docker >/dev/null 2>&1 && timeout 5 docker inspect cpu_moe >/dev/null 2>&1; then
+    echo "-- image / status / privileged / ipc / shm --"
+    docker inspect cpu_moe --format 'image={{.Config.Image}} status={{.State.Status}} privileged={{.HostConfig.Privileged}} ipc={{.HostConfig.IpcMode}} shm={{.HostConfig.ShmSize}} runtime={{.HostConfig.Runtime}}' 2>&1
+    echo "-- devices --"
+    docker inspect cpu_moe --format '{{range .HostConfig.Devices}}{{.PathOnHost}}:{{.PathInContainer}} {{end}}' 2>&1 | tr ' ' '\n' | sed '/^$/d' | head -20
+    echo "-- binds --"
+    docker inspect cpu_moe --format '{{range .HostConfig.Binds}}{{.}} {{end}}' 2>&1 | tr ' ' '\n' | sed '/^$/d' | head -30
+    echo "-- mounts (source -> destination) --"
+    docker inspect cpu_moe --format '{{range .Mounts}}{{.Source}} -> {{.Destination}} ({{.Type}}) {{end}}' 2>&1 | tr ' ' '\n' | sed '/^$/d' | head -30
+    echo "-- env --"
+    docker inspect cpu_moe --format '{{range .Config.Env}}{{.}} {{end}}' 2>&1 | tr ' ' '\n' | sed '/^$/d' | grep -Ev 'PASS|passwd|password|TOKEN|token|SECRET|secret' | head -40
+    echo "-- cmd --"
+    docker inspect cpu_moe --format '{{json .Config.Cmd}} {{json .Config.Entrypoint}}' 2>&1 | head -5
+    echo "-- running processes (top 15) --"
+    timeout 5 docker top cpu_moe 2>&1 | head -15 || true
+  else
+    echo "(容器 cpu_moe 不存在或 docker 不可用)"
+  fi
+  echo "-- /data/l00955465/cpu_moe 目录 --"
+  ls -la /data/l00955465/cpu_moe 2>/dev/null | head -40 || echo "(目录不存在或不可读)"
+  if [[ -f /data/l00955465/cpu_moe/run_cpu_moe.sh ]]; then
+    echo "-- run_cpu_moe.sh 内容（脱敏） --"
+    grep -Ev 'PASS|passwd|password|TOKEN|token|SECRET|secret' /data/l00955465/cpu_moe/run_cpu_moe.sh 2>/dev/null | head -200 || true
+  else
+    echo "(run_cpu_moe.sh 不存在)"
+  fi
 
   echo
   echo "### 完成：132 硬件探测（只读）"
