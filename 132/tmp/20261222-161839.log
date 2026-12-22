@@ -1,0 +1,318 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:18:39Z
+### script: 132 只读盘点 V4.1 栈组件与配置
+
+== 1. dsv4_1/vllm-ascend git 状态 ==
+* feat/multi-card-staging
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/feat/expert-offload-lrc
+  remotes/origin/feat/multi-card
+  remotes/origin/feat/multi-card-staging
+  remotes/origin/main
+7f9a91852 feat: support resident expert substitution for single-device MoE offload
+4ee083181 Add SSD offloading for DeepSeek V4.1 Engram embedding tables with bounded shared host caching, topology-aware loading, and asynchronous I/O. Integrate the new loader with model execution and add native/Triton support, configuration, documentation, and tests.
+630c74c5a perf: optimize MoE expert offload with four NUMA-aware H2H threads, dedicated physical core binding, shared memory prefaulting, and configurable per-transfer profiling
+b41bd0887 add batch dual fill
+5572c17fb feat: add optional transfer-aware expert load balancing and cross-rank wait time logging for multi-card MoE offload in eager and graph modes
+ M docs/source/user_guide/configuration/additional_config.md
+ M tests/e2e/pull_request/one_card/test_expert_offload_a5.py
+ M tests/ut/distributed/expert_transfer/conftest.py
+ M tests/ut/distributed/expert_transfer/test_eager.py
+ M tests/ut/distributed/expert_transfer/test_expert_offload_config.py
+ M tests/ut/distributed/expert_transfer/test_graph.py
+ M tests/ut/distributed/expert_transfer/test_v2_hooks.py
+ M vllm_ascend/ascend_config.py
+ M vllm_ascend/distributed/expert_transfer/expert_offload_manager.py
+ M vllm_ascend/distributed/expert_transfer/expert_offload_method.py
+?? release_notes/fragments/26162.yaml
+?? tests/ut/distributed/expert_transfer/test_decode_split.py
+?? vllm_ascend/distributed/expert_transfer/decode_groups.py
+
+== 2. dsv4_1/vllm-ascend 全仓找 cpu_moe / CpuMoe / NZMOE ==
+/data/l00955465/dsv4_1/vllm-ascend/tests/ut/ops/test_routing_input_ids_compile.py
+
+== 3. dsv4_1/vllm-ascend expert_offload 配置校验（model_type / 量化） ==
+# SPDX-License-Identifier: Apache-2.0
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from vllm_ascend.device.hardware_profile import DeviceAdaptorFamily, get_current_hardware_profile
+
+if TYPE_CHECKING:
+    from vllm.config import ParallelConfig, VllmConfig
+
+    from vllm_ascend.ascend_config import AscendConfig, ExpertOffloadConfig
+
+
+@dataclass(frozen=True)
+class ExpertOffloadTopology:
+    """Resolved worker topology; physical TP does not shard expert weights."""
+
+    tensor_parallel_size: int
+    data_parallel_size: int
+
+    @property
+    def expert_parallel_size(self) -> int:
+        return self.tensor_parallel_size * self.data_parallel_size
+
+    def global_num_device_experts(self, num_device_experts: int) -> int:
+        """Convert per-worker slots into a global resident capacity."""
+        return self.expert_parallel_size * num_device_experts
+
+
+def resolve_expert_offload_topology(
+    expert_offload_config: ExpertOffloadConfig, parallel_config: ParallelConfig
+) -> ExpertOffloadTopology:
+    """Validate topology semantics without initializing distributed groups.
+
+    Static EP spans physical TP x global DP. Runtime support is checked
+    separately: accepting a topology here does not enable distributed offload.
+    """
+    for name in (
+        "tensor_parallel_size",
+        "data_parallel_size",
+        "pipeline_parallel_size",
+        "prefill_context_parallel_size",
+        "decode_context_parallel_size",
+    ):
+        value = getattr(parallel_config, name)
+        if type(value) is not int or value < 1:
+            raise ValueError(f"expert offload requires a positive integer {name}; got {value!r}")
+    for name in ("pipeline_parallel_size", "prefill_context_parallel_size", "decode_context_parallel_size"):
+        if getattr(parallel_config, name) != 1:
+            raise ValueError(f"expert offload requires {name}=1")
+
+    tp_size = parallel_config.tensor_parallel_size
+    dp_size = parallel_config.data_parallel_size
+    if tp_size > 1 and dp_size > 1:
+        raise ValueError("expert offload does not support TP>1 together with DP>1; use TP=1 or DP=1")
+    for name in ("enable_eplb", "enable_elastic_ep"):
+        if getattr(parallel_config, name, False):
+            raise ValueError(f"expert offload requires static EP without {name}; disable {name}")
+
+    enable_ep = getattr(parallel_config, "enable_expert_parallel", False)
+    if expert_offload_config.host_storage.mode == "global_sharded":
+        if not enable_ep:
+            raise ValueError("global_sharded expert offload requires enable_expert_parallel=True")
+        if getattr(parallel_config, "expert_placement_strategy", "linear") != "linear":
+            raise ValueError("global_sharded canonical Host ownership requires expert_placement_strategy=linear")
+    elif tp_size != 1 or dp_size != 1 or enable_ep:
+        raise ValueError(
+            "local expert offload requires TP=DP=1 and enable_expert_parallel=False; "
+            "distributed ownership requires host_storage.mode=global_sharded"
+        )
+    return ExpertOffloadTopology(tp_size, dp_size)
+
+
+def validate_expert_offload_layer(
+    expert_offload_config: ExpertOffloadConfig,
+    num_experts: int,
+    top_k: int,
+    *,
+    topology: ExpertOffloadTopology | None = None,
+    num_local_experts: int | None = None,
+) -> None:
+    """Validate global logical experts, fixed owner shards, and resident slots.
+
+    num_experts is global. num_local_experts, when supplied, describes
+    canonical ownership, not cache residency. Omitting topology preserves
+    the existing single-worker contract.
+    """
+    if not expert_offload_config.enabled:
+        return
+    if expert_offload_config.host_storage.mode == "global_sharded" and topology is None:
+        raise ValueError("global_sharded layer validation requires a resolved expert offload topology")
+    ep_size = topology.expert_parallel_size if topology is not None else 1
+    if num_experts <= 0 or not 1 <= top_k <= num_experts:
+        raise ValueError(f"expert offload requires 1 <= top_k <= num_experts; got {top_k=}, {num_experts=}")
+    if num_experts % ep_size:
+        raise ValueError(
+            "expert offload requires uniform owner shards: num_experts must be divisible by expert_parallel_size; "
+            f"got experts={num_experts}, EP={ep_size}"
+        )
+    owner_experts = num_experts // ep_size
+    if num_local_experts is not None and num_local_experts != owner_experts:
+        raise ValueError(
+            "expert offload num_local_experts must describe the canonical owner shard, not resident slots; "
+            f"expected {owner_experts}, got {num_local_experts}"
+        )
+    num_device_experts = expert_offload_config.num_device_experts
+    if num_device_experts is None:
+        raise ValueError("expert_offload_config.num_device_experts is required when enabled")
+    global_slots = (
+        topology.global_num_device_experts(num_device_experts) if topology is not None else num_device_experts
+    )
+    if not top_k <= global_slots < num_experts:
+        raise ValueError(
+            "expert offload requires top_k <= global resident slots < num_experts; "
+            "num_device_experts is per EP worker, and global resident slots = num_device_experts * EP; "
+            f"got top_k={top_k}, slots_per_worker={num_device_experts}, EP={ep_size}, "
+            f"global_slots={global_slots}, experts={num_experts}"
+        )
+
+
+== 4. dsv4_1/vllm-ascend expert_transfer 目录 ==
+总用量 236
+drwxr-xr-x 4 root root  4096 12月 22 11:40 .
+drwxr-xr-x 9 root root   301 12月 18 11:25 ..
+-rw-r--r-- 1 root root  8978 12月 18 09:37 batch_copy.cpp
+-rw-r--r-- 1 root root  3016 12月 22 11:40 decode_groups.py
+-rw-r--r-- 1 root root  7297 12月 21 17:56 dspark_expert_pool.py
+-rw-r--r-- 1 root root 22062 12月 18 09:37 eager_coordinator.py
+-rw-r--r-- 1 root root 13730 12月 18 11:26 expert_offload_config.py
+-rw-r--r-- 1 root root 63976 12月 22 11:43 expert_offload_manager.py
+-rw-r--r-- 1 root root  4669 12月 22 11:40 expert_offload_method.py
+-rw-r--r-- 1 root root  9717 12月 18 09:37 expert_offload_utils.py
+-rw-r--r-- 1 root root  8843 12月 18 09:37 expert_weight_transfer.py
+-rw-r--r-- 1 root root  6869 12月 18 09:37 global_routing.py
+drwxr-xr-x 3 root root   164 12月 18 10:52 global_store
+-rw-r--r-- 1 root root    97 12月 18 09:37 __init__.py
+-rw-r--r-- 1 root root  7425 12月 18 09:37 lrc_policy.py
+-rw-r--r-- 1 root root  8920 12月 18 09:37 multi_card_planner.py
+drwxr-xr-x 2 root root  4096 12月 22 11:43 __pycache__
+-rw-r--r-- 1 root root 22222 12月 21 17:58 resident_substitution.py
+-rw-r--r-- 1 root root 11605 12月 18 09:37 staged_transfer.py
+
+== 5. dsv4_1/vllm-ascend 量化类型 / deepseek_v4_fp8 ==
+31:    W4A8 = 2  # W is INT4, A is INT8
+32:    W8A8MXFP = 3  # W and A are MXFP8
+34:    W4A4MXFP = 5  # W and A are MXFP4
+35:    W4A8MXFP = 6  # W is MXFP4, A is MXFP8
+37:    W4A16MXFP = 8  # W is MXFP4, A is BF16 or FP16
+44:        QuantType.W4A4MXFP,
+45:        QuantType.W4A8MXFP,
+46:        QuantType.W8A8MXFP,
+-- 量化方法文件 --
+base.py
+__init__.py
+kv_cache
+__pycache__
+registry.py
+w4a4
+w4a8
+w8a8
+wna16
+
+== 6. V4.1 模型结构文件 ==
+cache_config.py
+compressor.py
+decoder_replay_layers.py
+decoder_replay_state.py
+dspark.py
+engram
+engram_lifecycle.py
+indexer.py
+__init__.py
+mega_mhc.py
+mixed_quant_attention.py
+model.py
+__pycache__
+vision.py
+vl_model.py
+39:from vllm.model_executor.layers.activation import SiluAndMul, SiluAndMulWithClamp
+41:    FusedMoEFactory,
+133:    create_engram_hash_state,
+153:from .engram.parallel import gather_engram_hashes, resolve_dp_shared_memory
+202:        swiglu_limit: float | None = None,
+231:        if swiglu_limit is not None:
+232:            self.act_fn = SiluAndMulWithClamp(swiglu_limit)
+234:            self.act_fn = SiluAndMul()
+243:class DeepseekV41MoE(nn.Module):
+258:        self.swiglu_limit = getattr(config, "swiglu_limit", None)
+300:                swiglu_limit=self.swiglu_limit,
+307:        self.hash = layer_idx < config.num_hash_layers and not is_draft_layer
+317:        if self.hash:
+332:        self.experts = FusedMoEFactory(
+347:            swiglu_limit=self.swiglu_limit,
+355:            hash_indices_table=self.gate.tid2eid,
+418:class DeepseekV41MixtureOfExperts(MixtureOfExperts):
+1518:            self.engram_hash = None
+1543:                # Ascend SWA slot metadata (see engram/hash_state.py).
+1545:                self.engram_hash = create_engram_hash_state(vllm_config, config, swa_cache_layer)
+1649:            raise ValueError(f"Engram SSD hash columns {columns} do not divide the active TP group of {tp_size}")
+1668:            num_layers=len(layers), total_hash_cols=columns, col_start=tp_rank * part_cols,
+1679:                head_start=tp_rank * part_cols, part_n_hash_cols=part_cols,
+1704:        hashes. History is the current chunk, then the runner's prompt
+1705:        lookback window, then the slot cache the hash state fills itself.
+1711:        hash_state = self.engram_hash
+1712:        hashing = (
+1714:            and hash_state is not None
+1715:            and hash_state.ensure_cache()
+1720:            # metadata makes the request search clamp to -1, and the hash
+
+== 7. V4.1 模型 config.json 关键字段 ==
+{'model_type': 'deepseek_v41_text', 'n_routed_experts': 384, 'n_shared_experts': 1, 'num_experts_per_tok': 6, 'hidden_size': 5120, 'moe_intermediate_size': 2304, 'swiglu_limit': 10.0, 'scoring_func': 'sqrtsoftplus', 'norm_topk_prob': True, 'routed_scaling_factor': 1.5, 'num_hidden_layers': 40, 'num_nextn_predict_layers': 3, 'vocab_size': 129280}
+quantization_config: {'quant_method': 'fp8', 'activation_scheme': 'dynamic', 'weight_block_size': [32, 32], 'scale_fmt': 'ue8m0', 'expert_dtype': 'fp4'}
+top-level keys: ['architectures', 'bos_token_id', 'dtype', 'eos_token_id', 'image_token_id', 'model_type', 'pad_token_id', 'quantization_config', 'text_config', 'transformers_version', 'vision_config']
+
+== 8. dsv4_1 其他组件 ==
+总用量 4
+drwxr-xr-x 2 root root  77 12月 22 15:53 .
+drwxr-xr-x 5 root root  78 12月 18 14:56 ..
+-rw-r--r-- 1 root root 969 12月 22 15:53 runtime_config.json
+-rw-r--r-- 1 root root   0 12月 22 15:53 runtime_config.json.lock
+-- /data/l00955465/dsv4_1/runtime/config/runtime_config.json --
+{
+  "dump": {
+    "auto_max_times": 0,
+    "auto_cooldown_seconds": 300,
+    "manual_dump": false,
+    "dump_dir": null
+  },
+  "ascend_log": {
+    "level": "INFO",
+    "debug": [],
+    "modules": {}
+  },
+  "metrics": {
+    "level": "basic"
+  },
+  "report": {
+    "save_sensitive_info": false,
+    "max_prompt_token_ids": 100000,
+    "max_output_token_ids": 100000,
+    "max_per_req": 1
+  },
+  "actions": {
+    "defaults": {
+      "on_trigger": [
+        "report"
+      ]
+    }
+  },
+  "detector": {
+    "spec_acceptance": {
+      "enabled": false,
+      "window": 10,
+      "low_threshold": 0.3,
+      "len_low_threshold": 1.4,
+      "high_threshold": 0.96,
+      "len_high_threshold": 2.8
+    },
+    "token_repeat": {
+      "enabled": false,
+      "window": 32,
+-- /data/l00955465/dsv4_1/runtime/config/runtime_config.json.lock --
+-- substitution/vllm-ascend --
+096261fcc fix: account for the misses a resident stand-in serves without a copy
+f1f92f540 refactor: make resident expert substitution a boolean switch
+a24811daa test: pin the substitution band's inclusive cutoffs
+pr/resident-substitution
+
+== 9. 两个 vllm-ascend 仓的关系 ==
+cpu_moe/vllm-ascend:
+3572a83c1 Use the canonical CPU MoE package and dispatch API on 0928
+moe_cpu_compute_v1-on-0928
+dsv4_1/vllm-ascend:
+7f9a91852 feat: support resident expert substitution for single-device MoE offload
+feat/multi-card-staging
+-- 是否同一 origin --
+origin	https://github.com/yxk-fdu/vllm-ascend.git (fetch)
+origin	https://github.com/yxk-fdu/vllm-ascend.git (push)
+origin	https://github.com/lcf0428/vllm-ascend.git (fetch)
+origin	https://github.com/lcf0428/vllm-ascend.git (push)
+
+### 完成：V4.1 栈盘点
