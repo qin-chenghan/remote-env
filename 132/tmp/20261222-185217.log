@@ -1,0 +1,97 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T10:52:17Z
+### script: 132 部署 V4.1 适配 + 补丁 + 构建 + CHECK_ONLY
+
+== 1. 部署适配文件到 /home/qch/moe-offload ==
+总用量 32
+drwxr-xr-x  4 root root  122 12月 22 18:52 .
+drwxr-xr-x  5 root root   49 12月 22 16:39 ..
+-rw-r--r--  1 root root 5116 12月 22 18:52 apply_v41_patch.py
+drwxr-xr-x  7 root root  145 12月 22 16:42 cpu_moe_compute
+-rwxr-xr-x  1 root root 9616 12月 22 18:52 run_cpu_moe_v41.sh
+-rwxr-xr-x  1 root root 4897 12月 22 18:52 setup_build.sh
+drwxr-xr-x 18 root root 4096 12月 22 16:50 vllm-ascend
+
+== 2. 应用 V4.1 补丁（幂等） ==
+patched:
+   /home/qch/moe-offload/vllm-ascend/vllm_ascend/distributed/expert_transfer/expert_offload_config.py
+   /home/qch/moe-offload/vllm-ascend/vllm_ascend/distributed/expert_transfer/cpu_moe.py
+ vllm_ascend/distributed/expert_transfer/cpu_moe.py   |  9 ++++++++-
+ .../expert_transfer/expert_offload_config.py         | 20 ++++++++++++++------
+ 2 files changed, 22 insertions(+), 7 deletions(-)
+
+== 3. 容器 cpu_moe 内构建（setup_build.sh） ==
+[build] ASCEND_HOME_PATH=/usr/local/Ascend/ascend-toolkit/latest
+[build] 1. _build_info.py
+[build] 2. reuse installed _cann_ops_custom (custom_transformer op_api/kernels)
+[build] copied vendors -> /home/qch/moe-offload/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors
+[build] 3. build vllm_ascend_C (cmake, skip build_aclnn)
+[build] NPU_PATH=/usr/local/python3.11.10/lib/python3.11/site-packages/torch_npu PYBIND_DIR=/usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/share/cmake/pybind11
+-rw-r--r-- 1 root root 1113640 Dec 22 18:52 /home/qch/moe-offload/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-311-x86_64-linux-gnu.so
+[build] 4. build cpu_moe_compute (CPU_MOE_BUILD_ASCEND=ON)
+total 1560
+drwxr-xr-x 9 root root    306 Dec 22 18:52 .
+drwxr-xr-x 3 root root     29 Dec 22 18:52 ..
+-rw-r--r-- 1 root root     87 Dec 22 16:42 __init__.py
+-rw-r--r-- 1 root root 618800 Dec 22 18:52 _dispatch.cpython-311-x86_64-linux-gnu.so
+-rw-r--r-- 1 root root 580024 Dec 22 18:52 _kernels.cpython-311-x86_64-linux-gnu.so
+-rw-r--r-- 1 root root 190256 Dec 22 18:52 _stream_wait.cpython-311-x86_64-linux-gnu.so
+drwxr-xr-x 2 root root     41 Dec 22 18:52 diagnostics
+drwxr-xr-x 2 root root     79 Dec 22 18:52 dispatch
+drwxr-xr-x 2 root root    105 Dec 22 18:52 execution
+drwxr-xr-x 2 root root     36 Dec 22 18:52 include
+drwxr-xr-x 2 root root     89 Dec 22 18:52 placement
+drwxr-xr-x 2 root root     87 Dec 22 18:52 policy
+-rw-r--r-- 1 root root   3738 Dec 22 16:42 runtime.py
+drwxr-xr-x 3 root root    128 Dec 22 18:52 transfer
+[build] 5. verify imports
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 18:52:52 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 18:52:52 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 18:52:52 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 18:52:52 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 18:52:52 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+vllm_ascend: /home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py
+is_deepseek_v41: True
+cpu_moe: /home/qch/moe-offload/vllm-ascend/vllm_ascend/distributed/expert_transfer/cpu_moe.py
+_kernels: /home/qch/moe-offload/work/backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+_dispatch: /home/qch/moe-offload/work/backend/package/cpu_moe_compute/_dispatch.cpython-311-x86_64-linux-gnu.so
+vllm_ascend_C ok
+[build] DONE
+build_rc=0
+
+== 4. CHECK_ONLY 自检（run_cpu_moe_v41.sh） ==
+[cpu-moe-affinity] {"compute_numa": 1, "workers": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "physical_cores": 64}
+[env] vllm_ascend source: /home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py
+[env] CPU MoE backend: /home/qch/moe-offload/work/backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 18:52:59 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 18:52:59 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 18:52:59 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 18:52:59 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 18:52:59 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+[env] is_deepseek_v41 helper: True
+[env] expert_transfer.cpu_moe: /home/qch/moe-offload/vllm-ascend/vllm_ascend/distributed/expert_transfer/cpu_moe.py
+Traceback (most recent call last):
+  File "<stdin>", line 37, in <module>
+  File "/usr/local/python3.11.10/lib/python3.11/site-packages/pydantic/_internal/_dataclasses.py", line 121, in __init__
+    s.__pydantic_validator__.validate_python(ArgsKwargs(args, kwargs), self_instance=s)
+pydantic_core._pydantic_core.ValidationError: 1 validation error for CpuMoeConfig
+0
+  Input should be a valid boolean [type=bool_type, input_value={'enabled': True, 'cpuinf...st_weight_numa_node': 1}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/bool_type
+[ERROR] 2026-12-22-18:52:59 (PID:112630, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+check_rc=1
+
+### 完成：V4.1 适配部署 + 构建 + CHECK_ONLY
