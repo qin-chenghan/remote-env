@@ -20,7 +20,8 @@ mkdir -p "$DIR/tmp"
   echo "cpu64 cur=$(cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_cur_freq 2>/dev/null) max=$(cat /sys/devices/system/cpu/cpu64/cpufreq/scaling_max_freq 2>/dev/null)"
 
   echo
-  echo "===== 2. 微基准（宿主 python3 若有，或容器 venv） ====="
+  echo "===== 2. 部署微基准脚本 + 运行 ====="
+  cp -f "$DIR/micro.py" /home/qch/micro_bench_qch.py && echo "deployed micro_bench_qch.py"
   if docker ps --format '{{.Names}}' 2>/dev/null | grep -q corex5-py311; then
     echo "--- 容器 base venv ---"
     docker exec corex5-py311 bash -lc 'env -u PYTHONPATH /opt/corex311/bin/python3 /home/qch/micro_bench_qch.py 2>&1 || true'
