@@ -1,0 +1,188 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:05:00Z
+### script: 132 只读搜模型目录（宿主 /mnt /root /opt 与容器内）
+
+== 1. 宿主其他挂载点找 config.json ==
+-- 宿主 /mnt 目录 --
+总用量 28
+drwxr-xr-x. 14 root root  209 12月 10 11:09 .
+dr-xr-xr-x. 34 root root 4096 12月 18 11:09 ..
+drwxr-xr-x   7 root root 4096 11月 28 15:07 codex-q35-mxfp8-20261128
+drwxr-xr-x   7 root root   81 12月 10 11:16 disks
+drwxr-xr-x   3 root root   30 7月   1 10:17 HeyanLi
+drwxr-xr-x   2 root root 4096 8月  11 18:39 Hy3-preview-40l-mtp
+drwxr-xr-x  26 root root 4096 8月  14 16:41 l30071344
+drwxr-xr-x   5 root root   67 12月 10 11:07 model-shares
+drwxr-xr-x   2 root root    6 9月  11 15:36 old
+drwxr-xr-x   3 root root   23 11月 27 11:07 sdc
+drwxr-xr-x   6 root root  134 11月 18 22:27 share
+drwxr-xr-x   2 root root    6 12月  5 15:49 share183
+drwxr-xr-x   9 root root 4096 8月  27 10:26 Wan2.2
+drwxr-xr-x   6 root root 4096 7月  14 12:01 yangsq
+
+== 2. 容器 cpu_moe 内找 config.json（排除 /data /home /mnt 等宿主 bind） ==
+/data/dataset/deepseek3/config.json
+/data/dataset/deepseek3_bf16/config.json
+/data/g00872988/DeepSeek-V4-Flash-0731-32x32-noperm-hot5050125-identity-v3-20261113-scale13zero/config.json
+/data/gwx1248856/GR00T-N1.6-3B/config.json
+/data/gwx1248856/pi05/config.json
+/data/weights/DeepSeek-V4.1-Flash-1017/config.json
+/data/weights/Qwen3.5-122B-A10B/config.json
+/data/weights/Qwen3.5-4B/config.json
+/data/weights/Qwen3.8-27B/config.json
+/data/weights/Qwen4-35B-A3B-DFlash2/config.json
+/data/weights/Qwen4-35B-A3B-w4a8-mxfp/config.json
+/data/weights/Qwen4-35B-A3B/config.json
+/home/30062550/Qwen3.6-27B-W8A8-MXFP8/config.json
+/home/30062550/temp/config.json
+/home/codex-downloads/Qwen4-35B-A3B-FP8/config.json
+/home/codex-moe-prof-1207.s5cssg/failed-new-container-off/config.json
+/home/codex-moe-prof-1207.s5cssg/off/config.json
+/home/codex-moe-prof-1207.s5cssg/on/config.json
+/home/l00875421/Qwen3.5-397B-A17B-w4a4-novit-no-o/config.json
+/home/q38-132-1214-c16/draft/config.json
+/home/rsi-ds41-flash-L1-1589ebaa/config.json
+/mnt/Hy3-preview-40l-mtp/config.json
+/mnt/codex-q35-mxfp8-20261128/output/config.json
+
+== 3. 容器 cpu_moe 顶层目录与 /model* ==
+total 12
+drwxr-xr-x     1 root root   62 Nov 30 21:36 .
+drwxr-xr-x     1 root root   62 Nov 30 21:36 ..
+-rwxr-xr-x     1 root root    0 Nov 30 21:36 .dockerenv
+lrwxrwxrwx     1 root root    7 Apr 22  2024 bin -> usr/bin
+drwxr-xr-x     2 root root    6 May 28  2025 bin.usr-is-merged
+drwxr-xr-x     2 root root    6 Apr 22  2024 boot
+drwxr-xr-x.   69 root root 4096 Dec 21 17:42 data
+drwxr-xr-x     2 root root    6 Oct 20 15:07 data1
+drwxr-xr-x    14 root root 3600 Nov 30 21:36 dev
+drwxr-xr-x     1 root root  205 Dec 17 18:43 etc
+drwx------     3 root root   23 Oct 25 12:59 extra-info
+drwxr-xr-x.   91 root root 4096 Dec 22 15:06 home
+lrwxrwxrwx     1 root root    7 Apr 22  2024 lib -> usr/lib
+lrwxrwxrwx     1 root root    9 Oct 15 04:23 lib32 -> usr/lib32
+lrwxrwxrwx     1 root root    9 Apr 22  2024 lib64 -> usr/lib64
+drwxr-xr-x     2 root root    6 Jan 27  2025 media
+drwxr-xr-x.   14 root root  209 Dec 10 11:09 mnt
+drwxr-xr-x     2 root root    6 Jan 27  2025 opt
+dr-xr-xr-x  3387 root root    0 Nov 30 21:36 proc
+drwx------     1 root root  128 Dec 17 21:32 root
+drwxr-xr-x    52 root root 1480 Dec 22 15:26 run
+lrwxrwxrwx     1 root root    8 Apr 22  2024 sbin -> usr/sbin
+drwxr-xr-x     2 root root    6 May 28  2025 sbin.usr-is-merged
+drwxr-xr-x     2 root root    6 Jan 27  2025 srv
+dr-xr-xr-x    13 root root    0 Nov  5 22:37 sys
+drwxrwxrwt     1 root root 4096 Dec 22 16:05 tmp
+drwxr-xr-x     1 root root   81 Oct 15 04:23 usr
+drwxr-xr-x     1 root root   41 Jan 27  2025 var
+-rw-r--r--     1 root root    0 Oct 23 10:34 vllm_ascend:register
+--
+
+== 4. 其它容器的 mounts 里有没有模型路径 ==
+-- x00896935-dsv41-s1-20261222-ssd --
+/home/x00896935/dsv41-s1-20261222:/home/x00896935/dsv41-s1-20261222
+/home/x00896935/dsv41-s1-20261222/container-var-log:/var/log
+/data/weights/DeepSeek-V4.1-Flash-1017:/weights/DeepSeek-V4.1-Flash-1017
+/home/x00896935/dsv41-s1-20261222/tmp:/tmp
+/data/l00955465/dsv4_1/engram_cache/980b2ece6379c7172fd76649ea4191799de385945eee5a33067a34534aba45ed:/weights/engram-packed
+-- x00896935-dsv41-s1-20261222 --
+/home/x00896935/dsv41-s1-20261222/tmp:/tmp
+/home/x00896935/dsv41-s1-20261222/container-var-log:/var/log
+/home/x00896935/dsv41-s1-20261222:/home/x00896935/dsv41-s1-20261222
+/data/weights/DeepSeek-V4.1-Flash-1017:/weights/DeepSeek-V4.1-Flash-1017
+-- x00896935-dsv41-s1-20261222-build --
+/home/x00896935/dsv41-s1-20261222/tmp:/tmp
+/home/x00896935/dsv41-s1-20261222/container-var-log:/var/log
+/home/x00896935/dsv41-s1-20261222:/home/x00896935/dsv41-s1-20261222
+/data/weights/DeepSeek-V4.1-Flash-1017:/weights/DeepSeek-V4.1-Flash-1017
+-- dsv41_ep32_prof_npu3_20261218 --
+/data/dsv41_ep32_prof_npu3_20261218:/workspace/dsv41_ep32_prof
+/data/weights:/data/weights
+/data/dsv41_ep32_profiling_npu3_20261218:/data/dsv41_e1_profiling
+-- s00820735-vllm-a5-r220 --
+/data/codex-models:/data/codex-models
+-- glm53-serving-1211 --
+/mnt/disks/server2/home/l00586152/GLM-5.3-Flash-W4A4:/model
+-- glm53-serving-1210 --
+/mnt/disks/server2/home/l00586152/GLM-5.3-Flash-W4A4:/model
+-- glm53-serving-1204 --
+/home/l00586152/GLM-5.3-Flash-W4A4:/model
+-- s00820735-vllm-a5-dev --
+/data/codex-models:/data/codex-models
+-- qwen4_day0 --
+/data/weights:/models
+/home/codex-downloads/qwen4_day0:/workspace/qwen4_day0
+-- qwen4-r220-pd132 --
+/home/codex-downloads/qwen4-r220-pd132/src:/opt/qwen4-build
+/home/codex-downloads/qwen4-r220-pd132:/workspace/qwen4-132
+/data/weights:/models
+-- qwen4-r220-pd132-build --
+/home/codex-downloads/qwen4-r220-pd132/src:/opt/qwen4-build
+/data/weights:/models
+/home/codex-downloads/qwen4-r220-pd132:/workspace/qwen4-132
+-- codex-q35-mxfp8-repro-th1k4njq-r2 --
+/data/weights/Qwen3.5-122B-A10B:/base
+/data/codex-q35-mxfp8-repro-20261128-th1k4njq/overlay-r2/ir/api/impl/mx_quantization.py:/task/pyenv/msmodelslim/ir/api/impl/mx_quantization.py
+/data/codex-q35-mxfp8-repro-20261128-th1k4njq/overlay-r2/model/qwen3_5_moe/model_adapter.py:/task/pyenv/msmodelslim/model/qwen3_5_moe/model_adapter.py
+/data/codex-q35-mxfp8-repro-20261128-th1k4njq/output:/output
+/mnt/codex-q35-mxfp8-20261128:/task
+-- codex-q35-122b-mxfp8-132-20261128 --
+/data/weights/Qwen3.5-122B-A10B:/base
+/mnt/codex-q35-mxfp8-20261128/output:/output
+/mnt/codex-q35-mxfp8-20261128:/task
+-- codex-q35-122b-hf-132-20261128 --
+/data/weights/Qwen3.5-122B-A10B:/model
+/mnt/codex-q35-mxfp8-20261128:/task
+-- codex-vq2a8-dspark-tp1-1127 --
+/data/codex-moe-perf-r148-20261124/vq2a8-dspark-basis-20261127:/run-test
+/data/weights/DeepSeek-V4-Flash-0731-32x32-noperm-hot5050125-identity-v3-20261113-scale13zero:/model
+/data/codex-models/DeepSeek-V4-Flash-0731:/draft
+-- codex-vq2a8-dspark-basis-1127 --
+/data/codex-moe-perf-r148-20261124/vq2a8-dspark-basis-20261127:/run-test
+/data/weights/DeepSeek-V4-Flash-0731-32x32-noperm-hot5050125-identity-v3-20261113-scale13zero:/model
+/data/codex-models/DeepSeek-V4-Flash-0731:/draft
+-- codex-r148-vq2a8-smoke-1125 --
+/data/codex-models/DeepSeek-V4-Flash-0731:/draft
+/data/codex-moe-perf-r148-20261124/vq2a8-r148-smoke-20261125:/run-vq2
+/data/weights/DeepSeek-V4-Flash-0731-32x32-noperm-hot5050125-identity-v3-20261113-scale13zero:/model
+-- codex-r148-moe-offload84 --
+/data/codex-models/DeepSeek-V4-Flash-0731:/model
+/data/codex-moe-offload84-r148:/experiment
+-- codex-r148-moe-offload84-initial-device-index --
+/data/codex-models/DeepSeek-V4-Flash-0731:/model
+/data/codex-moe-offload84-r148:/experiment
+
+== 5. 宿主按名字找 model/weight/codex 相关目录 ==
+/data/y30047098/DrivingSDK-branch_v26.0.0/model_examples
+/data/anaconda3/pkgs/statsmodels-0.14.2-py312ha883a20_0
+/data/gwx1248856/pretrained_model
+/data/w00926416/mindie-h3/model_metadata
+/data/weights
+/data/s00988094/model
+/data/s00988094/blue_file/model
+/data/x00959426/msmodelslim-master
+/data/x00959426/msmodelslim-master/modelslim
+/data/x00959426/msmodelslim-master/msmodelslim
+/data/x00959426/msmodelslim-master/msmodelslim.egg-info
+/data/o00611763/EmbeddingModel
+/data/o00611763/ReRankingModel
+/data/l00955465/single_weight
+/data/l00955465/codex-review-mrv2-e0c_34tr
+/data/l00955465/codex-review-mrv2-e0c_34tr/e2e-model-tmp
+/data/l00955465/.codex-npu-tools.vJr2hr
+/data/l00955465/.codex-npu-refill.d7cqd4um
+/data/l00955465/.codex-dual-stream.ac3q4d53
+/data/l00955465/.codex-work
+/data/shared-model-weights
+/data/dsv41_ep32_prof_npu3_20261218/models
+/home/LargeModelInference
+/home/LargeModelInference/weight
+/home/LargeModelInference/weight/sd_weight
+/home/ljh/msmodelslim_old
+/home/ljh/msmodelslim_old/modelslim
+/home/ljh/msmodelslim_old/msmodelslim
+/home/ljh/msmodelslim
+/home/ljh/msmodelslim/modelslim
+
+### 完成：模型目录搜索
