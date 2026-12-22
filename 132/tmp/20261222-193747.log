@@ -1,0 +1,129 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T11:37:47Z
+### script: 132 启动 V4.1 CPU MoE 服务（NPU=4 PORT=8144 等待 600s）
+
+== 1. NPU 占用 ==
++------------------------------------------------------------------------------------------------------------------+
+| npu-smi 25.7.rc1.b999                            Version: 25.7.rc1.b999                                          |
++--------+------------------+---------------+----------------------------------------------------------------------+
+| NPU ID | Name             | Health        | Power(W)              Temp(C)                  Hugepages-Usage(page) |
+|        |                  | Bus-Id        | NPU Util(%)           Memory-Usage(MB)         HBM-Usage(MB)         |
++========+==================+===============+======================================================================+
+| 0      | Ascend950PR      | OK            | 194.2                 52                       0     / 0             |
+|        |                  | 0000:71:00.0  | 0                     0     / 0                55764 / 131072        |
++===========================+===============+======================================================================+
+| 1      | Ascend950PR      | OK            | 195.7                 52                       0     / 0             |
+|        |                  | 0000:61:00.0  | 0                     0     / 0                55592 / 131072        |
++===========================+===============+======================================================================+
+| 2      | Ascend950PR      | OK            | 207.1                 59                       0     / 0             |
+|        |                  | 0000:01:00.0  | 0                     0     / 0                81098 / 131072        |
++===========================+===============+======================================================================+
+| 3      | Ascend950PR      | OK            | 197.4                 52                       0     / 0             |
+|        |                  | 0000:11:00.0  | 0                     0     / 0                84001 / 131072        |
++===========================+===============+======================================================================+
+| 4      | Ascend950PR      | OK            | 197.7                 60                       0     / 0             |
+|        |                  | 0000:F1:00.0  | 0                     0     / 0                5181  / 131072        |
++===========================+===============+======================================================================+
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU ID                    | Process id    | Process name       | Process memory(MB)    | Process id in container |
++===========================+===============+======================================================================+
+| 0                         | 3874359       | VLLMWorker_TP      | 50451                 | NA                      |
++===========================+===============+======================================================================+
+| 1                         | 3874360       | VLLMWorker_TP      | 50451                 | NA                      |
++===========================+===============+======================================================================+
+| 2                         | 3705963       | VLLMEngineCor      | 75947                 | NA                      |
++===========================+===============+======================================================================+
+| 3                         | 3356024       | VLLMEngineCor      | 78851                 | NA                      |
++===========================+===============+======================================================================+
+| No running processes found in NPU 4                                                                              |
++===========================+===============+======================================================================+
+
+== 2. 后台启动（docker exec -d，容器 cpu_moe 内） ==
+launched; runlog=/home/qch/moe-offload/run_v41_20261222-193747.log
+
+== 3. 轮询（最多 600s，每 20s） ==
+[19:38:16] state=READY | [ERROR] 2026-12-22-19:38:03 (PID:113572, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+ready=1
+
+== 4. 服务日志（/home/qch/moe-offload/run_v41_20261222-193747.log，尾部 200 行） ==
+[cpu-moe-affinity] {"compute_numa": 1, "workers": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "physical_cores": 64}
+[env] vllm_ascend source: /home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py
+[env] CPU MoE backend: /home/qch/moe-offload/work/backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 19:37:53 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:37:53 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:37:53 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 19:37:53 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 19:37:54 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+[env] is_deepseek_v41 helper: True
+[env] expert_transfer.cpu_moe: /home/qch/moe-offload/vllm-ascend/vllm_ascend/distributed/expert_transfer/cpu_moe.py
+[KT_MOE_AFFINITY] core_offset=0
+[env] shared NZ affinity: CpuMoeAffinity(numa_nodes=(1,), compute_cpus=((64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95),), host_weight_numa_node=1, poll_cpu=255, completion_cpu=254, dma_cpu=253)
+[env] Ascend/CANN/mapped-combine artifacts: loadable
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 19:37:56 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:37:56 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:37:56 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 19:37:56 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 19:37:57 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+[env] config validated; CPU and DMA share finalized NZ owners
+INFO 12-22 19:37:59 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 19:37:59 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 19:37:59 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 19:37:59 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 19:38:00 [platform.py:91] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+Traceback (most recent call last):
+  File "/usr/local/python3.11.10/bin/vllm", line 8, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/entrypoints/cli/main.py", line 99, in main
+    cmd.subparser_init(subparsers).set_defaults(dispatch_function=cmd.cmd)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/entrypoints/cli/serve.py", line 170, in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/entrypoints/launchers/cli_args.py", line 432, in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/engine/arg_utils.py", line 3009, in add_cli_args
+    load_general_plugins()
+  File "/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/plugins/__init__.py", line 90, in load_general_plugins
+    func()
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py", line 79, in register_connector
+    _ensure_global_patch()
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/__init__.py", line 68, in _ensure_global_patch
+    adapt_patch(is_global_patch=True)
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/utils.py", line 761, in adapt_patch
+    from vllm_ascend.patch import platform  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/patch/platform/__init__.py", line 36, in <module>
+    import vllm_ascend.patch.platform.patch_balance_schedule  # noqa
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/patch/platform/patch_balance_schedule.py", line 82, in <module>
+    from vllm_ascend.core.scheduler_output import make_cached_request_data
+  File "/home/qch/moe-offload/vllm-ascend/vllm_ascend/core/scheduler_output.py", line 13, in <module>
+    from vllm.v1.core.sched.output import IterationDetails
+ImportError: cannot import name 'IterationDetails' from 'vllm.v1.core.sched.output' (/usr/local/python3.11.10/lib/python3.11/site-packages/vllm/v1/core/sched/output.py)
+[ERROR] 2026-12-22-19:38:03 (PID:113572, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+
+== 5. 进程状态 ==
+114471 bash -lc pgrep -af 'vllm|run_cpu_moe_v41' | head -15
+
+### 完成：V4.1 启动尝试（ready=1）
