@@ -1,0 +1,47 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-22T01:22:58Z
+### 只读：诊断 torch 提取是否卡住
+
+===== 1. 进程（extract_case / python / docker exec） =====
+836516 bash -lc set -u PY=/opt/corex311-cpython-vllm/bin/python3 A=/home/qch/scripts/litehost_perf/analysis R=/home/qch/scripts/litehost_perf/vllmBench-tp2-final for seg in tp2-ixsys-base_20261221_193509 tp2-ixsys-opt_20261221_201535 tp2-torch-base_20261221_174100 tp2-torch-opt_20261221_184747; do   echo   echo "########## $seg ##########"   for c in bs8_in1_out2048 bs8_in2048_out1 bs8_in1024_out1024; do     cd_="$R/$seg/$c"     [ -d "$cd_" ] || { echo "MISS $cd_"; continue; }     if [ -f "$cd_/$c.ixsys.ptrace" ]; then       echo "--- $seg/$c ixsys ---"       "$PY" "$A/extract_case.py" --ixsys "$cd_/$c.ixsys.ptrace" 2>&1 | head -c 60000       echo     elif [ -d "$cd_/trace" ]; then       echo "--- $seg/$c torch ---"       "$PY" "$A/extract_case.py" --torch "$cd_/trace" 2>&1 | head -c 60000       echo     else       echo "MISS trace/ixsys in $cd_"; ls "$cd_"     fi   done done
+836559 /opt/corex311-cpython-vllm/bin/python3 /home/qch/scripts/litehost_perf/analysis/extract_case.py --torch /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace
+24840 bash -lc set -u PY=/opt/corex311-cpython-vllm/bin/python3 A=/home/qch/scripts/litehost_perf/analysis R=/home/qch/scripts/litehost_perf/vllmBench-tp2-final for seg in tp2-ixsys-base_20261221_193509 tp2-ixsys-opt_20261221_201535 tp2-torch-base_20261221_174100 tp2-torch-opt_20261221_184747; do   echo   echo "########## $seg ##########"   for c in bs8_in1_out2048 bs8_in2048_out1 bs8_in1024_out1024; do     cd_="$R/$seg/$c"     [ -d "$cd_" ] || { echo "MISS $cd_"; continue; }     if [ -f "$cd_/$c.ixsys.ptrace" ]; then       echo "--- $seg/$c ixsys ---"       "$PY" "$A/extract_case.py" --ixsys "$cd_/$c.ixsys.ptrace" 2>&1 | head -c 60000       echo     elif [ -d "$cd_/trace" ]; then       echo "--- $seg/$c torch ---"       "$PY" "$A/extract_case.py" --torch "$cd_/trace" 2>&1 | head -c 60000       echo     else       echo "MISS trace/ixsys in $cd_"; ls "$cd_"     fi   done done
+24859 /opt/corex311-cpython-vllm/bin/python3 /home/qch/scripts/litehost_perf/analysis/extract_case.py --torch /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace
+24861 bash -lc pgrep -af 'extract_case' | head -5
+--- docker exec 残留 ---
+无 docker exec
+
+===== 2. 内存 / swap / 负载 =====
+               total        used        free      shared  buff/cache   available
+Mem:             251          42         186           0          23         208
+Swap:              3           0           3
+ 09:22:59 up 3 days, 15:55,  4 users,  load average: 1.11, 0.84, 0.45
+--- top RSS（宿主 + 容器共享内核，直接看宿主）---
+    PID   RSS    VSZ %CPU     ELAPSED COMMAND         COMMAND
+ 836559 40760028 41199364 99.5  04:41 python3         /opt/corex311-cpython-vllm/bin/python3 /home/qch/scripts/litehost_perf/analysis/extract_case.py --torch /h
+   3200 176876 245808 0.0  3-15:55:46 systemd-journal /usr/lib/systemd/systemd-journald
+   5544 121316 186668 0.0  3-15:55:39 vector          /opt/clabagent/plugins/vector/bin/vector -c /opt/clabagent/plugins/vector_metric/runtime/vector_metric.yml
+   5803 59444 6763648 0.1  3-15:55:11 dockerd         /usr/bin/dockerd --live-restore
+   5922 51216 5497332 0.3  3-15:55:11 containerd      containerd --config /var/run/docker/containerd/containerd.toml --log-level info
+   5805 49268 326200  0.0  3-15:55:11 rsyslogd        /usr/sbin/rsyslogd -n -i/var/run/rsyslogd.pid
+   5290 39080 1426960 0.3  3-15:55:41 python3         python3 main/agent.py
+
+===== 3. OOM 迹象 =====
+(dmesg 无 OOM 记录)
+--- 进程状态（D 态=IO 等待）---
+   4556 Ssl  32488  0.0  3-15:55:43 /usr/bin/python3 -s /usr/sbin/firewalld --nofork --nopid
+   5290 Ssl  39080  0.3  3-15:55:41 python3 main/agent.py
+   5297 Ssl  14420  0.0  3-15:55:41 /usr/bin/python3 -Es /usr/sbin/tuned -l -P
+   7372 Z        0  0.0  3-15:52:11 [python3] <defunct>
+   8580 Z        0  0.0  3-15:51:31 [python3] <defunct>
+
+===== 4. 目标 trace 文件 =====
+1115066231 18:07:55 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace/rank0.1797846685699120242.pt.trace.json.gz
+983907809 18:06:21 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace/rank1.1797846661172756092.pt.trace.json.gz
+--- 容器内 /tmp 新文件（json.load 可能落临时） ---
+-rw-------. 1 root root         0 20:15:07 /tmp/tmpb4qss6r6.json
+-rw-r--r--. 1 root root 905105604 20:15:12 /tmp/tmpb4qss6r6.json.tmp
+--- 首页行数（trace 是单行还是多行） ---
+f=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace/rank0.1797846685699120242.pt.trace.json.gz
+   {     "schemaVersion": 1,     "deviceProperties": [     {       "id": 0, "name": "Iluvatar BI-V150", "totalGlobalMem": 34359738368,       "computeMajor": 7, "computeMinor": 1,       "maxThreadsPerBlock": 4096, "maxThreadsPerMultiprocessor": 8192,       "regsPerBlock": 262144, "warpSize": 64,     
+
