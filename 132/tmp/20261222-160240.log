@@ -1,0 +1,74 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:02:40Z
+### script: 132 只读确认模型路径与 dsv4_1 启动脚本配置
+
+== 1. /data/l00955465/dsv4_1 下的脚本（MODEL/SPECULATIVE 相关行） ==
+-rwxr-xr-x 1 root root 7850 12月 22 15:52 /data/l00955465/dsv4_1/run_dsv41_offload_graph.sh
+-rwxr-xr-x 1 root root 7845 12月 18 14:45 /data/l00955465/dsv4_1/run_dsv41_offload.sh
+-- /data/l00955465/dsv4_1/run_dsv41_offload_graph.sh --
+7:# --speculative-config replaces the complete default speculative configuration.
+22:MODEL_PATH=${MODEL_PATH:-/data/weights/DeepSeek-V4.1-Flash-1017}
+30:MAX_MODEL_LEN=${MAX_MODEL_LEN:-267000}
+40:    "$MODEL_PATH" \
+48:    "$MODEL_PATH/config.json" \
+78:export PYTORCH_NPU_ALLOC_CONF=${PYTORCH_NPU_ALLOC_CONF:-expandable_segments:True}
+86:export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=${VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS:-30000}
+88:export VLLM_USE_V2_MODEL_RUNNER=1
+100:    "num_device_experts": $NUM_DEVICE_EXPERTS,
+121:python3 -I - "$MODEL_PATH/config.json" "$ENGRAM_CONFIG" "$ADDITIONAL_CONFIG" <<'PY'
+125:model = json.load(open(sys.argv[1], encoding="utf-8"))
+126:if model.get("architectures") != ["DeepseekV41ForCausalLM"]:
+127:    raise SystemExit("MODEL_PATH must point to a DeepseekV41ForCausalLM checkpoint")
+128:text = model.get("text_config", model)
+134:slots = additional["expert_offload_config"]["num_device_experts"]
+136:    raise SystemExit(f"require top_k <= num_device_experts < n_routed_experts; got {top_k=}, {slots=}, {experts=}")
+140:draft_args=(--speculative-config '{"method":"dspark","num_speculative_tokens":1,"enforce_eager":true,"enable_adaptive_verification":false}')
+144:        --speculative-config|--speculative-config=*|--speculative_config|--speculative_config=*|-sc|-sc=*)
+155:    vllm serve "$MODEL_PATH"
+158:    --served-model-name "$SERVED_NAME"
+165:    --max-model-len "$MAX_MODEL_LEN"
+195:printf '[run] model=%s port=%s device=%s\n' "$MODEL_PATH" "$PORT" "$ASCEND_RT_VISIBLE_DEVICES"
+197:printf '[run] MoE expert host storage=DDR, num_device_experts=%s, TP=DP=PP=PCP=DCP=1, execution=FULL_DECODE_ONLY\n' "$NUM_DEVICE_EXPERTS"
+-- /data/l00955465/dsv4_1/run_dsv41_offload.sh --
+11:#   MODEL_PATH=/path/to/checkpoint NUM_DEVICE_EXPERTS=32 bash run_dsv41_offload.sh
+22:MODEL_PATH=${MODEL_PATH:-/data/weights/DeepSeek-V4.1-Flash-1017}
+30:MAX_MODEL_LEN=${MAX_MODEL_LEN:-267000}
+40:    "$MODEL_PATH" \
+48:    "$MODEL_PATH/config.json" \
+78:export PYTORCH_NPU_ALLOC_CONF=${PYTORCH_NPU_ALLOC_CONF:-expandable_segments:True}
+86:export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=${VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS:-30000}
+88:export VLLM_USE_V2_MODEL_RUNNER=1
+100:    "num_device_experts": $NUM_DEVICE_EXPERTS,
+119:python3 -I - "$MODEL_PATH/config.json" "$ENGRAM_CONFIG" "$ADDITIONAL_CONFIG" <<'PY'
+123:model = json.load(open(sys.argv[1], encoding="utf-8"))
+124:if model.get("architectures") != ["DeepseekV41ForCausalLM"]:
+125:    raise SystemExit("MODEL_PATH must point to a DeepseekV41ForCausalLM checkpoint")
+126:text = model.get("text_config", model)
+132:slots = additional["expert_offload_config"]["num_device_experts"]
+134:    raise SystemExit(f"require top_k <= num_device_experts < n_routed_experts; got {top_k=}, {slots=}, {experts=}")
+162:    vllm serve "$MODEL_PATH"
+165:    --served-model-name "$SERVED_NAME"
+172:    --max-model-len "$MAX_MODEL_LEN"
+201:printf '[run] model=%s port=%s device=%s\n' "$MODEL_PATH" "$PORT" "$ASCEND_RT_VISIBLE_DEVICES"
+203:printf '[run] MoE expert host storage=DDR, num_device_experts=%s, TP=DP=PP=PCP=DCP=1, execution=%s\n' "$NUM_DEVICE_EXPERTS" "$execution_mode"
+
+== 2. 磁盘上的 V4 checkpoint 目录 ==
+/data/dataset/deepseek3_bf16 | model_type=deepseek_v3 | arch=['DeepseekV3ForCausalLM'] | quant=None
+/data/dataset/deepseek3 | model_type=deepseek_v3 | arch=['DeepseekV3ForCausalLM'] | quant={'activation_scheme': 'dynamic', 'fmt': 'e4m3', 'quant_method': 'fp8', 'weight_block_size': [128, 128]}
+/data/weights/DeepSeek-V4.1-Flash-1017/DeepSeek-V4.1-Flash-1017 | model_type=deepseek_v41 | arch=['DeepseekV41ForCausalLM'] | quant={'quant_method': 'fp8', 'activation_scheme': 'dynamic', 'weight_block_size': [32, 32], 'scale_fmt': 'ue8m0', 'expert_dtype': 'fp4'}
+/data/weights/DeepSeek-V4.1-Flash-1017 | model_type=deepseek_v41 | arch=['DeepseekV41ForCausalLM'] | quant={'quant_method': 'fp8', 'activation_scheme': 'dynamic', 'weight_block_size': [32, 32], 'scale_fmt': 'ue8m0', 'expert_dtype': 'fp4'}
+/data/s00988094/model/DeepSeek-V4-Flash-0731-w4a4 | model_type=deepseek_v4 | arch=['DeepseekV4ForCausalLM'] | quant=None
+/data/g00872988/DeepSeek-V4-Flash-0731-32x32-noperm-hot5050125-identity-v3-20261113-scale13zero | model_type=deepseek_v4 | arch=['DeepseekV4ForCausalLM'] | quant={'quant_method': 'vq2a8', 'format': 'vq2_mixed_gs32_source', 'format_version': 3}
+
+== 3. run_cpu_moe.sh 中 speculative / MODEL_PATH 相关行 ==
+21:MODEL_PATH=${MODEL_PATH:-/data/codex-models/DeepSeek-V4-Flash-0731}
+170:    raise SystemExit(f"[env] ERROR: CPU LRC missing native DMA methods: {missing}")
+276:SPECULATIVE_CONFIG=$(cat <<JSON
+278:    "method": "dspark",
+279:    "num_speculative_tokens": 7
+323:python3 -B -P - "$ADDITIONAL_CONFIG" "$PROF_RAW_DIR" "$MODEL_PATH" <<'CONFIG_CHECK'
+345:exec numactl --cpunodebind=1 --preferred=1 vllm serve "$MODEL_PATH" \
+369:    --speculative-config "$SPECULATIVE_CONFIG" \
+
+### 完成：模型路径确认
