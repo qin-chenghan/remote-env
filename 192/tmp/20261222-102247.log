@@ -1,0 +1,17 @@
+### server: 192 host=localhost.localdomain arch=x86_64
+### time:   2026-12-22T02:22:47Z
+### 写入：修正PYTHONPATH后流式提取 torch
+
+===== 1. 确认干净 PYTHONPATH 下 ijson 可用（两套解释器都试） =====
+--- /opt/corex311-cpython-vllm/bin/python3
+3.11.6 /opt/corex311-cpython-vllm/lib/python3.11/site-packages/ijson/__init__.py <module 'ijson.backends.yajl2_c' from '/opt/corex311-cpython-vllm/lib/python3.11/site-packages/ijson/backends/yajl2_c.py'>
+--- /opt/corex311/bin/python3
+3.11.6 /opt/corex311/lib/python3.11/site-packages/ijson/__init__.py <module 'ijson.backends.yajl2_c' from '/opt/corex311/lib/python3.11/site-packages/ijson/backends/yajl2_c.py'>
+--- python3
+3.11.6 /opt/corex311/lib/python3.11/site-packages/ijson/__init__.py <module 'ijson.backends.yajl2_c' from '/opt/corex311/lib/python3.11/site-packages/ijson/backends/yajl2_c.py'>
+
+===== 2. 跑提取（env -u PYTHONPATH；解释器自动选能 import ijson 的） =====
+chosen PY=/opt/corex311-cpython-vllm/bin/python3
+
+########## tp2-torch-base_20261221_174100 ##########
+--- tp2-torch-base_20261221_174100/bs8_in1_out2048 torch ---
