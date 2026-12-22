@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读。搜宿主 /mnt 等与容器 cpu_moe 内部文件系统里的模型 config.json。
+# 本次：只读确认 /data/codex-models 在宿主与容器 cpu_moe 内是否可见、内容是什么。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,40 +14,35 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 132 只读搜模型目录（宿主 /mnt /root /opt 与容器内）"
+  echo "### script: 132 只读确认 /data/codex-models 可见性"
   echo
 
-  echo "== 1. 宿主其他挂载点找 config.json =="
-  timeout 20 find /mnt /root /opt /srv /workspace 2>/dev/null -maxdepth 4 -type f -name config.json | head -30 || true
-  echo "-- 宿主 /mnt 目录 --"
-  ls -la /mnt 2>/dev/null | head -20 || true
+  echo "== 1. 宿主 /data/codex-models =="
+  ls -ld /data/codex-models 2>&1 || true
+  readlink -f /data/codex-models 2>&1 || true
+  ls -la /data/codex-models 2>&1 | head -20 || true
+  ls -la /data/codex-models/DeepSeek-V4-Flash-0731 2>&1 | head -20 || true
+  echo "-- config.json --"
+  python3 - /data/codex-models/DeepSeek-V4-Flash-0731/config.json <<'PY' 2>&1 | head -20 || true
+import json, sys
+c = json.load(open(sys.argv[1]))
+print({k: c.get(k) for k in ("model_type", "architectures", "quantization_config", "num_hidden_layers", "num_experts_per_tok", "hidden_size")})
+PY
 
   echo
-  echo "== 2. 容器 cpu_moe 内找 config.json（排除 /data /home /mnt 等宿主 bind） =="
-  timeout 30 docker exec cpu_moe bash -lc '
-    for d in / /model /models /opt /srv /workspace /root /usr/local; do
-      [ -d "$d" ] || continue
-      find "$d" -maxdepth 4 -type f -name config.json 2>/dev/null
-    done | sort -u | head -40
+  echo "== 2. 容器 cpu_moe 内 /data/codex-models =="
+  timeout 10 docker exec cpu_moe bash -lc '
+    ls -ld /data/codex-models 2>&1 || true
+    ls -la /data/codex-models 2>&1 | head -20 || true
+    ls -la /data/codex-models/DeepSeek-V4-Flash-0731 2>&1 | head -20 || true
   ' 2>&1 | head -40 || true
 
   echo
-  echo "== 3. 容器 cpu_moe 顶层目录与 /model* =="
-  timeout 10 docker exec cpu_moe bash -lc 'ls -la / ; echo "--"; ls -la /model /models 2>/dev/null' 2>&1 | head -50 || true
+  echo "== 3. 宿主 /data 顶层（含隐藏/符号链接） =="
+  ls -la /data 2>&1 | head -40 || true
 
   echo
-  echo "== 4. 其它容器的 mounts 里有没有模型路径 =="
-  timeout 10 docker ps -a --format '{{.Names}}' 2>/dev/null | head -30 | while read -r c; do
-    m=$(timeout 3 docker inspect "$c" --format '{{range .Mounts}}{{.Source}}:{{.Destination}} {{end}}' 2>/dev/null | tr ' ' '\n' | grep -Ei 'model|weight|codex|DeepSeek|dsv' | head -5)
-    [[ -n "$m" ]] && { echo "-- $c --"; echo "$m"; }
-  done
-
-  echo
-  echo "== 5. 宿主按名字找 model/weight/codex 相关目录 =="
-  timeout 15 find /data /home /mnt -maxdepth 3 -type d \( -iname "*codex*" -o -iname "*model*" -o -iname "*weight*" \) 2>/dev/null | head -30 || true
-
-  echo
-  echo "### 完成：模型目录搜索"
+  echo "### 完成：codex-models 可见性确认"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
