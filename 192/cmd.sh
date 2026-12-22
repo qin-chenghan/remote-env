@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**只读**。查 192 TP2 timeline 链进度（trace 落盘/后续 case）。
+# 本次：**写入（只落提取 JSON，不删 trace）**。部署 extract_case.py 到 192，对 4 段×3 case 做 ixsys/torch 指标提取，把 12 份 JSON 打印到日志（供 pull 归档）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -8,48 +8,48 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 D=/home/qch/scripts/litehost_perf
+R=$D/vllmBench-tp2-final
+A=$D/analysis
+PY=/opt/corex311-cpython-vllm/bin/python3
 {
-  echo "### server: $SERVER host=$(hostname)"
+  echo "### server: $SERVER host=$(hostname) arch=$(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：TP2 timeline 链进度"
+  echo "### 写入：提取 192 TP2 timeline 4段×3case 指标 JSON"
 
   echo
-  echo "===== 1. chain 日志（尾部 20 行） ====="
-  tail -20 "$D/tp2_timeline_chain.log" 2>/dev/null
+  echo "===== 1. 现状（确认四段已完成、无进程） ====="
+  tail -6 "$D/tp2_timeline_chain.log" 2>/dev/null | cut -c1-140
+  docker exec corex5-py311 bash -lc "pgrep -af 'chain_tp2_timeline|vllmBench_lite_final|api_server|ixsys' | grep -v pgrep | head -3" || echo "无进程"
+  df -h /home | tail -1
+  ls "$R"
 
   echo
-  echo "===== 2. 进程 / 端口 / GPU ====="
-  docker exec corex5-py311 bash -lc "pgrep -af 'chain_tp2_timeline|vllmBench_lite_final_.*_tp2|api_server|ixsys' | grep -v pgrep | head -5" | cut -c1-150
-  ss -ltnp 2>/dev/null | grep 8848 || echo "8848 未监听"
-  export LD_LIBRARY_PATH=/usr/local/corex-5.0.0/lib64:${LD_LIBRARY_PATH:-}
-  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader 2>&1 | head -4
+  echo "===== 2. 部署 extract_case.py ====="
+  mkdir -p "$A"
+  cp -f "$DIR/extract_case.py" "$A/extract_case.py"
+  echo "extract_case.py $(wc -l < "$A/extract_case.py") lines"
 
   echo
-  echo "===== 3. 结果目录 / trace 文件 ====="
-  ls -la "$D/vllmBench-tp2-final/" 2>/dev/null
-  for d in "$D"/vllmBench-tp2-final/tp2-*; do
-    [ -d "$d" ] || continue
-    echo "--- $(basename "$d") ---"
-    for c in "$d"/bs8_*; do
-      [ -d "$c" ] || continue
-      echo "  $(basename "$c"): json=$(ls "$c"/*.json 2>/dev/null | wc -l) size=$(du -sh "$c" 2>/dev/null | cut -f1)"
-      find "$c" -maxdepth 2 \( -name '*.gz' -o -name '*.ptrace' \) -exec ls -la --time-style=+%H:%M:%S {} \; 2>/dev/null | awk '{print "    ", $5, $6, $7}'
+  echo "===== 3. 提取 12 份 JSON（ixsys 只读 sqlite 打开；torch 解压读 trace） ====="
+  for seg in tp2-ixsys-base_20261221_193509 tp2-ixsys-opt_20261221_201535 tp2-torch-base_20261221_174100 tp2-torch-opt_20261221_184747; do
+    echo
+    echo "########## $seg ##########"
+    for c in bs8_in1_out2048 bs8_in2048_out1 bs8_in1024_out1024; do
+      cd_="$R/$seg/$c"
+      [ -d "$cd_" ] || { echo "MISS $cd_"; continue; }
+      if [ -f "$cd_/$c.ixsys.ptrace" ]; then
+        echo "--- $seg/$c ixsys ---"
+        "$PY" "$A/extract_case.py" --ixsys "$cd_/$c.ixsys.ptrace" 2>&1 | head -c 60000
+        echo
+      elif [ -d "$cd_/trace" ]; then
+        echo "--- $seg/$c torch ---"
+        echo "(extracting; may take ~2-4 min per case)"
+        "$PY" "$A/extract_case.py" --torch "$cd_/trace" 2>&1 | head -c 60000
+        echo
+      else
+        echo "MISS trace/ixsys in $cd_"; ls "$cd_"
+      fi
     done
-    [ -f "$d/manifest.txt" ] && { echo "--- manifest ---"; cat "$d/manifest.txt"; }
-    [ -f "$d/config.txt" ] && { echo "--- config ---"; head -8 "$d/config.txt"; }
-  done
-
-  echo
-  echo "===== 4. 当前 bench 尾部 ====="
-  for f in "$D"/vllmBench-tp2-final/tp2-*/bs8_*/bench.log; do
-    [ -f "$f" ] || continue
-    echo "--- $f"
-    tail -c 200 "$f" | tr '\r' '\n' | tail -1
-  done
-  echo "--- server log 错误行 ---"
-  for f in "$D"/vllmBench-tp2-final/tp2-*/logs/server_*.log; do
-    [ -f "$f" ] || continue
-    grep -nE 'ERROR|Traceback|RuntimeError' "$f" 2>/dev/null | head -3
   done
 } 2>&1 | tee "$OUT"
 echo "结果已写入: $OUT"
