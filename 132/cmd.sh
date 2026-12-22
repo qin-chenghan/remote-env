@@ -43,26 +43,26 @@ mkdir -p "$DIR/tmp"
 
   echo
   echo "== 4. 磁盘 =="
-  df -hT 2>/dev/null | head -20 || true
-  lsblk 2>/dev/null | head -20 || true
+  timeout 5 df -hT 2>/dev/null | head -20 || echo "(df 超时或不可用)"
+  timeout 5 lsblk -d -o NAME,SIZE,TYPE,MODEL 2>/dev/null | head -20 || echo "(lsblk 超时或不可用)"
 
   echo
   echo "== 5. PCIe / GPU =="
-  (lspci 2>/dev/null | grep -Ei 'vga|3d|display|accel|nvidia|ascend|npu|iluvatar|metax|hygon|amd' || echo "(lspci 无匹配或不可用)") || true
+  (timeout 5 lspci 2>/dev/null | grep -Ei 'vga|3d|display|accel|nvidia|ascend|npu|iluvatar|metax|hygon|amd' || echo "(lspci 无匹配或不可用)") || true
   echo "-- nvidia-smi --"
-  (nvidia-smi 2>&1 | head -20) || true
+  (timeout 5 nvidia-smi 2>&1 | head -20) || true
   echo "-- npu-smi --"
-  (npu-smi info 2>&1 | head -30) || true
+  (timeout 5 npu-smi info 2>&1 | head -30) || true
   echo "-- ixsmi --"
   IXSMI="$(command -v ixsmi 2>/dev/null || echo /usr/local/corex/bin/ixsmi)"
-  if [[ -x "$IXSMI" ]]; then "$IXSMI" --query-gpu=index,name,memory.total,memory.used --format=csv,noheader,nounits 2>&1 | head -20; else echo "ixsmi 不可用"; fi
+  if [[ -x "$IXSMI" ]]; then timeout 5 "$IXSMI" --query-gpu=index,name,memory.total,memory.used --format=csv,noheader,nounits 2>&1 | head -20; else echo "ixsmi 不可用"; fi
   echo "-- /dev 设备节点 --"
   (ls /dev 2>/dev/null | grep -Ei 'nvidia|davinci|npu|accel|kfd|dri|ix' | head -30) || true
 
   echo
   echo "== 6. 容器 / 运行时 =="
-  (command -v docker >/dev/null 2>&1 && docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>&1 | head -20 || echo "docker 不可用或无权") || true
-  (command -v podman >/dev/null 2>&1 && podman ps -a 2>&1 | head -10 || true)
+  (command -v docker >/dev/null 2>&1 && timeout 5 docker ps -a --format '{{.Names}}\t{{.Image}}\t{{.Status}}' 2>&1 | head -20 || echo "docker 不可用或无权") || true
+  (command -v podman >/dev/null 2>&1 && timeout 5 podman ps -a 2>&1 | head -10 || true)
   (cat /proc/1/cgroup 2>/dev/null | head -5) || true
   (ls /.dockerenv 2>/dev/null && echo "in docker container") || true
 
