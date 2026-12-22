@@ -1,0 +1,38 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:39:13Z
+### script: 132 检查 /home/qch 并把两个 fork 仓 clone 到 /home/qch/moe-offload
+
+== 1. /home/qch 现状（宿主） ==
+总用量 4
+drwxr-xr-x   4 root root   30 12月 22 15:07 .
+drwxr-xr-x. 91 root root 4096 12月 22 15:06 ..
+drwxr-xr-x   2 root root   26 12月 22 15:07 env
+drwxr-xr-x   3 root root   24 12月 22 15:08 tools
+-- /home/qch/moe-offload --
+ls: 无法访问'/home/qch/moe-offload': 没有那个文件或目录
+(不存在)
+
+== 2. git / 网络条件 ==
+git version 2.43.7
+-- container 内 git --
+git version 2.43.0
+no_proxy=127.0.0.1,localhost
+https_proxy=http://p_atlas:proxy%40123@141.61.33.201:8091
+NO_PROXY=127.0.0.1,localhost
+HTTPS_PROXY=http://p_atlas:proxy%40123@141.61.33.201:8091
+HTTP_PROXY=http://p_atlas:proxy%40123@141.61.33.201:8091
+3b322092b6bf2191c1082856e889b52802687eb1	HEAD
+
+== 3. clone 两个 fork 仓到 /home/qch/moe-offload（容器 cpu_moe 内执行，写入 /home/qch） ==
+
+== 4. 确认结果（宿主视角 /home/qch/moe-offload） ==
+总用量 0
+drwxr-xr-x 3 root root 25 12月 22 16:39 .
+drwxr-xr-x 5 root root 49 12月 22 16:39 ..
+drwxr-xr-x 3 root root 18 12月 22 16:39 vllm-ascend
+-- vllm-ascend --
+致命错误：您的当前分支 'master' 尚无任何提交
+master
+
+### 完成：clone 两个 fork 仓
