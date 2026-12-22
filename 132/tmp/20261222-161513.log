@@ -1,0 +1,287 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T08:15:13Z
+### script: 132 只读确认 dsv4_1 (V4.1) 脚本/源码与 CPU MoE 支持
+
+== 1. dsv4_1 目录结构 ==
+总用量 28
+drwxr-xr-x  9 root root  247 12月 22 15:52 .
+drwxr-xr-x 23 root root 4096 12月 18 09:33 ..
+drwxr-xr-x  4 root root  137 12月 18 14:20 engram_cache
+drwxr-xr-x  3 root root   33 12月 18 11:11 engram_ssd
+drwxr-xr-x  2 root root 4096 12月 22 13:26 expert_limit_probe
+-rwxr-xr-x  1 root root 7850 12月 22 15:52 run_dsv41_offload_graph.sh
+-rwxr-xr-x  1 root root 7845 12月 18 14:45 run_dsv41_offload.sh
+drwxr-xr-x  5 root root   78 12月 18 14:56 runtime
+drwxr-xr-x  3 root root   33 12月 22 10:32 split_batches
+drwxr-xr-x  3 root root   33 12月 21 11:23 substitution
+drwxr-xr-x 22 root root 4096 12月 22 11:44 vllm-ascend
+
+== 2. dsv4_1/vllm-ascend 版本 ==
+7f9a91852 feat: support resident expert substitution for single-device MoE offload
+4ee083181 Add SSD offloading for DeepSeek V4.1 Engram embedding tables with bounded shared host caching, topology-aware loading, and asynchronous I/O. Integrate the new loader with model execution and add native/Triton support, configuration, documentation, and tests.
+630c74c5a perf: optimize MoE expert offload with four NUMA-aware H2H threads, dedicated physical core binding, shared memory prefaulting, and configurable per-transfer profiling
+feat/multi-card-staging
+
+== 3. dsv4_1/vllm-ascend 中 deepseek_v41 / cpu_moe / expert_offload 支持 ==
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/attention/context_parallel/dsa_v41_cp.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/attention/context_parallel/__pycache__/dsa_v41_cp.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/attention/dsa_v41.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/attention/__pycache__/dsa_v41.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/core/kv_cache_config_builder.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/core/kv_cache_interface.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/core/__pycache__/kv_cache_interface.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/core/__pycache__/kv_cache_config_builder.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/device/device_op.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/device/__pycache__/device_op.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/expert_offload_config.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/__pycache__/expert_offload_config.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/rfork/local_weights.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/rfork/rfork_loader.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/rfork/__pycache__/rfork_loader.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/rfork/__pycache__/local_weights.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/engram_ssd_prepare.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/engram_ssd_probe.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/__pycache__/engram_ssd_prepare.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/model_loader/__pycache__/engram_ssd_probe.cpython-312.pyc
+-- cpu_moe 相关 --
+-- expert_offload 相关 --
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/ascend_config.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/ascend_forward_context.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/eager_coordinator.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/expert_offload_config.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/expert_offload_manager.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/expert_offload_method.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/expert_offload_utils.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/global_store/directory.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/global_store/provider.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/global_store/shared.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/global_store/__pycache__/provider.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/global_store/__pycache__/directory.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/global_store/__pycache__/shared.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/__pycache__/expert_offload_config.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/__pycache__/expert_offload_utils.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/__pycache__/expert_offload_manager.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/__pycache__/eager_coordinator.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/distributed/expert_transfer/__pycache__/expert_offload_method.cpython-312.pyc
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/ops/fused_moe/router/fused_topk_router.py
+/data/l00955465/dsv4_1/vllm-ascend/vllm_ascend/ops/fused_moe/router/__pycache__/fused_topk_router.cpython-312.pyc
+
+== 4. run_dsv41_offload.sh 全文（脱敏，1-250 行） ==
+#!/usr/bin/env bash
+# Single-Ascend-950 DeepSeek V4.1: Engram tables on SSD + MoE experts in DDR.
+# Run inside the moe_offload_mrv2 container.
+#
+# Usage:
+#   bash /data/l00955465/dsv4_1/run_dsv41_offload.sh
+#   bash /data/l00955465/dsv4_1/run_dsv41_offload.sh --full-decode-graph
+#   DRY_RUN=1 bash run_dsv41_offload.sh --full-decode-graph --cudagraph-metrics
+#   CARDS=0 PORT=8144 bash /data/l00955465/dsv4_1/run_dsv41_offload.sh
+#   DRY_RUN=1 bash /data/l00955465/dsv4_1/run_dsv41_offload.sh
+#   MODEL_PATH=/path/to/checkpoint NUM_DEVICE_EXPERTS=32 bash run_dsv41_offload.sh
+#   bash run_dsv41_offload.sh --some-extra-vllm-option value
+#
+# The first launch packs the Engram tables under ENGRAM_SSD_PATH and performs
+# SSD I/O calibration. Later launches reuse matching artifacts and calibration.
+
+set -euo pipefail
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+VLLM_ROOT=${VLLM_ROOT:-/vllm-workspace/vllm}
+VLLM_ASCEND_ROOT=${VLLM_ASCEND_ROOT:-"$SCRIPT_DIR/vllm-ascend"}
+MODEL_PATH=${MODEL_PATH:-/data/weights/DeepSeek-V4.1-Flash-1017}
+ENGRAM_SSD_PATH=${ENGRAM_SSD_PATH:-"$SCRIPT_DIR/engram_cache"}
+
+# CARDS is an ASCEND_RT_VISIBLE_DEVICES value, not a device count.
+CARDS=${CARDS:-2}
+PORT=${PORT:-8144}
+SERVED_NAME=${SERVED_NAME:-dsv41}
+MAX_SEQS=${MAX_SEQS:-1}
+MAX_MODEL_LEN=${MAX_MODEL_LEN:-267000}
+GPU_MEM=${GPU_MEM:-0.92}
+NUM_DEVICE_EXPERTS=${NUM_DEVICE_EXPERTS:-32}
+ENGRAM_HOST_MEMORY_BYTES=${ENGRAM_HOST_MEMORY_BYTES:-20000000000}
+DRY_RUN=${DRY_RUN:-0}
+
+for required_dir in \
+    "$VLLM_ROOT" \
+    "$VLLM_ASCEND_ROOT" \
+    "$MODEL_PATH" \
+    "$VLLM_ASCEND_ROOT/vllm_ascend/_cann_ops_custom/vendors/custom_transformer"; do
+    if [[ ! -d "$required_dir" ]]; then
+        printf '[error] required directory does not exist: %s\n' "$required_dir" >&2
+        exit 1
+    fi
+done
+for required_file in \
+    "$MODEL_PATH/config.json" \
+    "$VLLM_ASCEND_ROOT/vllm_ascend/libengram_ssd.so"; do
+    if [[ ! -f "$required_file" ]]; then
+        printf '[error] required file does not exist: %s\n' "$required_file" >&2
+        exit 1
+    fi
+done
+command -v vllm >/dev/null 2>&1 || {
+    printf '[error] vllm executable is not available in PATH\n' >&2
+    exit 1
+}
+
+# Both Engram's DDR cache and the canonical MoE expert store consume host RAM.
+# The 20 GB Engram budget does not include the MoE expert store.
+ulimit -l unlimited || printf '[warn] unable to set an unlimited locked-memory limit\n' >&2
+
+export VLLM_LOGGING_LEVEL=${VLLM_LOGGING_LEVEL:-INFO}
+export PYTHONUNBUFFERED=1
+export PYTHONPATH="$VLLM_ASCEND_ROOT:$VLLM_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+export TMPDIR="$VLLM_ASCEND_ROOT/build/tmp"
+export TORCH_EXTENSIONS_DIR="$VLLM_ASCEND_ROOT/build/torch_extensions"
+export EXPERTS_PER_HOST_CHUNK=${EXPERTS_PER_HOST_CHUNK:-1}
+mkdir -p "$ENGRAM_SSD_PATH" "$TMPDIR" "$TORCH_EXTENSIONS_DIR"
+
+if ! python3 -I -c "import acl" >/dev/null 2>&1; then
+    # shellcheck disable=SC1091
+    source /usr/local/Ascend/ascend-toolkit/set_env.sh
+    printf '[env] sourced CANN environment\n'
+fi
+
+export PYTORCH_NPU_ALLOC_CONF=${PYTORCH_NPU_ALLOC_CONF:-expandable_segments:True}
+export OMP_PROC_BIND=${OMP_PROC_BIND:-false}
+export OMP_NUM_THREADS=${OMP_NUM_THREADS:-10}
+export TASK_QUEUE_ENABLE=${TASK_QUEUE_ENABLE:-1}
+export ASCEND_CONNECT_TIMEOUT=${ASCEND_CONNECT_TIMEOUT:-10000}
+export ASCEND_TRANSFER_TIMEOUT=${ASCEND_TRANSFER_TIMEOUT:-10000}
+export VLLM_ENGINE_READY_TIMEOUT_S=${VLLM_ENGINE_READY_TIMEOUT_S:-10000}
+export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS=${VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS:-30000}
+export VLLM_VERSION=${VLLM_VERSION:-0.34.0}
+export VLLM_USE_V2_MODEL_RUNNER=1
+export ASCEND_RT_VISIBLE_DEVICES="$CARDS"
+
+CUSTOM_OPS_ROOT="$VLLM_ASCEND_ROOT/vllm_ascend/_cann_ops_custom/vendors/custom_transformer"
+export ASCEND_CUSTOM_OPP_PATH="$CUSTOM_OPS_ROOT${ASCEND_CUSTOM_OPP_PATH:+:$ASCEND_CUSTOM_OPP_PATH}"
+export LD_LIBRARY_PATH="$CUSTOM_OPS_ROOT/op_api/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+ENGRAM_CONFIG='{"cpu_offload":true,"dp_shared_memory":false}'
+ADDITIONAL_CONFIG=$(cat <<JSON
+{
+  "expert_offload_config": {
+    "enabled": true,
+    "num_device_experts": $NUM_DEVICE_EXPERTS,
+    "host_storage": {
+      "mode": "local"
+    }
+  },
+  "engram_ssd": {
+    "path": "$ENGRAM_SSD_PATH",
+    "host_memory_bytes": $ENGRAM_HOST_MEMORY_BYTES,
+    "layerwise_overlap": true,
+    "prefill_lookahead": false
+  },
+  "multistream_overlap_shared_expert": false,
+  "multistream_engram_overlap": false,
+  "enable_fused_mc2": 0
+}
+JSON
+)
+
+# Catch an invalid checkpoint or malformed generated JSON before engine startup.
+python3 -I - "$MODEL_PATH/config.json" "$ENGRAM_CONFIG" "$ADDITIONAL_CONFIG" <<'PY'
+import json
+import sys
+
+model = json.load(open(sys.argv[1], encoding="utf-8"))
+if model.get("architectures") != ["DeepseekV41ForCausalLM"]:
+    raise SystemExit("MODEL_PATH must point to a DeepseekV41ForCausalLM checkpoint")
+text = model.get("text_config", model)
+experts = text.get("n_routed_experts")
+top_k = text.get("num_experts_per_tok")
+for name, value in zip(("engram", "additional"), sys.argv[2:]):
+    json.loads(value)
+additional = json.loads(sys.argv[3])
+slots = additional["expert_offload_config"]["num_device_experts"]
+if not isinstance(slots, int) or isinstance(slots, bool) or not top_k <= slots < experts:
+    raise SystemExit(f"require top_k <= num_device_experts < n_routed_experts; got {top_k=}, {slots=}, {experts=}")
+PY
+
+# The MoE offload manager supports uncompiled decode-only ACL graphs.
+# Keep prefill eager and let vLLM derive capture sizes from max-num-seqs.
+execution_mode=eager
+execution_args=(--enforce-eager)
+extra_args=()
+for arg in "$@"; do
+    if [[ "$arg" == --full-decode-graph ]]; then
+        execution_mode=FULL_DECODE_ONLY
+    else
+        extra_args+=("$arg")
+    fi
+done
+if [[ "$execution_mode" == FULL_DECODE_ONLY ]]; then
+    for arg in "${extra_args[@]}"; do
+        case "$arg" in
+            --enforce-eager*|--enforce_eager*|--compilation-config*|--compilation_config*|-cc*)
+                printf '[error] --full-decode-graph conflicts with %s\n' "${arg%%=*}" >&2
+                exit 2
+                ;;
+        esac
+    done
+    execution_args=(--compilation-config '{"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY"}')
+fi
+
+VLLM_CMD=(
+    vllm serve "$MODEL_PATH"
+    --host 0.0.0.0
+    --port "$PORT"
+    --served-model-name "$SERVED_NAME"
+    --data-parallel-size 1
+    --tensor-parallel-size 1
+    --pipeline-parallel-size 1
+    --prefill-context-parallel-size 1
+    --decode-context-parallel-size 1
+    --max-num-seqs "$MAX_SEQS"
+    --max-model-len "$MAX_MODEL_LEN"
+    --trust-remote-code
+    --gpu-memory-utilization "$GPU_MEM"
+    --quantization deepseek_v4_fp8
+    --tool-call-parser deepseek_v41
+    --enable-auto-tool-choice
+    --reasoning-parser deepseek_v41
+    --api-server-count 1
+    --aggregate-engine-logging
+    --safetensors-load-strategy lazy
+    --block-size 128
+    --no-swa-bounded-replay
+    "${execution_args[@]}"
+    --engram-config "$ENGRAM_CONFIG"
+    --additional-config "$ADDITIONAL_CONFIG"
+    --shutdown-timeout 60
+)
+VLLM_CMD+=("${extra_args[@]}")
+
+if [[ "$DRY_RUN" == "1" ]]; then
+    printf '[dry-run] ASCEND_RT_VISIBLE_DEVICES=%q TORCH_EXTENSIONS_DIR=%q' \
+        "$ASCEND_RT_VISIBLE_DEVICES" "$TORCH_EXTENSIONS_DIR"
+    printf ' %q' "${VLLM_CMD[@]}"
+    printf '\n'
+    exit 0
+fi
+
+printf '[run] model=%s port=%s device=%s\n' "$MODEL_PATH" "$PORT" "$ASCEND_RT_VISIBLE_DEVICES"
+printf '[run] engram_ssd=%s engram_host_budget=%s bytes\n' "$ENGRAM_SSD_PATH" "$ENGRAM_HOST_MEMORY_BYTES"
+printf '[run] MoE expert host storage=DDR, num_device_experts=%s, TP=DP=PP=PCP=DCP=1, execution=%s\n' "$NUM_DEVICE_EXPERTS" "$execution_mode"
+exec "${VLLM_CMD[@]}"
+
+== 5. dsv4_1/runtime、substitution 等子目录 ==
+/data/l00955465/dsv4_1/runtime:
+总用量 4
+drwxr-xr-x 5 root root   78 12月 18 14:56 .
+drwxr-xr-x 9 root root  247 12月 22 15:52 ..
+drwxr-xr-x 2 root root   77 12月 22 15:53 config
+drwx------ 2 root root 4096 12月 18 14:49 graph-check.DsO6bImd
+drwxr-xr-x 2 root root   10 12月 18 14:20 report
+
+/data/l00955465/dsv4_1/substitution:
+总用量 4
+drwxr-xr-x  3 root root   33 12月 21 11:23 .
+drwxr-xr-x  9 root root  247 12月 22 15:52 ..
+drwxr-xr-x 18 root root 4096 12月 21 11:42 vllm-ascend
+
+### 完成：dsv4_1 检查
