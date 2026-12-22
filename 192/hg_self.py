@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""H-interval self-time attribution for a torch-profiler trace (streaming, stdlib).
+"""H-interval self-time attribution for a torch-profiler trace (streaming, stdlib+numpy optional).
 
-H = execute_context scope on worker main thread minus union of sync calls inside.
-For every X event on the main thread (python_function/cpu_op/cuda_runtime/cuda_driver),
-compute its overlap with H intervals; self = overlap minus sum(children overlap).
-Attribute self time to (a) the event key and (b) nearest enclosing .py frame (owner).
+Trace events are grouped by category in the file (not time-ordered), so after a
+first streaming pass to build H intervals (scope minus sync union), we collect
+main-thread events that overlap any H interval, sort them by (ts, -dur), and run
+a nesting stack to get self time + nearest-.py-frame owner.
 """
 import argparse, bisect, collections, gzip, json, re, sys
 
@@ -18,8 +18,7 @@ SYNC = {b'cudaStreamSynchronize', b'cudaEventSynchronize', b'cudaDeviceSynchroni
 
 
 def merge(iv):
-    if not iv:
-        return []
+    if not iv: return []
     iv = sorted(iv); out = [list(iv[0])]
     for s, e in iv[1:]:
         if s <= out[-1][1]:
@@ -44,22 +43,12 @@ def build_h(scopes, syncs):
     return merge(h)
 
 
-def overlap(ts, end, h_iv, h_starts):
-    i = bisect.bisect_right(h_starts, ts) - 1
-    if i < 0: i = 0
-    ov = 0.0
-    while i < len(h_iv) and h_iv[i][0] < end:
-        a = max(ts, h_iv[i][0]); b = min(end, h_iv[i][1])
-        if b > a: ov += b - a
-        i += 1
-    return ov
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('trace')
-    ap.add_argument('--top', type=int, default=25)
+    ap.add_argument('--top', type=int, default=30)
     args = ap.parse_args()
+
     rt = []; ua = []; tail = b''
     with gzip.open(args.trace, 'rb') as g:
         while True:
@@ -71,21 +60,26 @@ def main():
             for m in RE_UA.finditer(buf):
                 ua.append((int(m.group(2)), float(m.group(3)), float(m.group(4))))
             tail = buf[-4096:]
-    tid = collections.Counter(t for n, t, ts, d in rt if n == b'cudaGraphLaunch').most_common(1)[0][0]
+    # main tid: prefer cudaGraphLaunch, else execute_context annotation tid
+    gl = collections.Counter(t for n, t, ts, d in rt if n == b'cudaGraphLaunch')
+    if gl:
+        tid = gl.most_common(1)[0][0]
+    else:
+        tid = collections.Counter(t for t, ts, d in ua).most_common(1)[0][0]
     syncs = [(ts, ts + d) for n, t, ts, d in rt if t == tid and n in SYNC]
     scopes = [(ts, ts + d) for t, ts, d in ua if t == tid]
     h_iv = build_h(scopes, syncs); h_starts = [s for s, _ in h_iv]
     T = sum(e - s for s, e in merge(scopes)) / 1e6
     S = sum(e - s for s, e in merge(syncs)) / 1e6
     H = sum(e - s for s, e in h_iv) / 1e6
-    self_t = collections.Counter(); owner_t = collections.Counter()
-    calls = collections.Counter()
-    stack = []  # [end, key, ov, child_ov, owner]
-    def finish(p):
-        v = p[2] - p[3]
-        if v > 0:
-            self_t[p[1]] += v
-            owner_t[p[4] or '(no .py frame)'] += v
+    if not h_iv:
+        print(json.dumps({'trace': args.trace, 'error': 'no H intervals (no scopes/syncs)'}))
+        return
+
+    # pass 2: collect main-tid events overlapping H
+    cats = {}; names = []
+    name_id = {}
+    ev = []  # (ts, dur, cat_id, name_id, ov)
     tail = b''
     with gzip.open(args.trace, 'rb') as g:
         while True:
@@ -94,35 +88,63 @@ def main():
             buf = tail + b
             for m in RE_ANY.finditer(buf):
                 if int(m.group(3)) != tid: continue
-                cat = m.group(1).decode(); nm = m.group(2).decode('utf-8', 'replace')
-                ts = float(m.group(4)); dur = float(m.group(5)); end = ts + dur
-                while stack and ts >= stack[-1][0]:
-                    finish(stack.pop())
-                ov = overlap(ts, end, h_iv, h_starts)
-                if ov <= 0:
-                    # still push to keep nesting (children may overlap H)
-                    stack.append([end, (cat, nm), 0.0, 0.0, stack[-1][4] if stack else None])
-                    calls[(cat, nm)] += 1
-                    continue
-                if stack:
-                    stack[-1][3] += ov
-                parent_owner = stack[-1][4] if stack else None
-                owner = parent_owner
-                if cat == 'python_function' and '.py(' in nm:
-                    owner = nm
-                stack.append([end, (cat, nm), ov, 0.0, owner])
-                calls[(cat, nm)] += 1
+                ts = float(m.group(4)); dur = float(m.group(5)); e = ts + dur
+                i = bisect.bisect_right(h_starts, ts) - 1
+                if i < 0: i = 0
+                ov = 0.0
+                j = i
+                while j < len(h_iv) and h_iv[j][0] < e:
+                    a = max(ts, h_iv[j][0]); b2 = min(e, h_iv[j][1])
+                    if b2 > a: ov += b2 - a
+                    j += 1
+                if ov <= 0: continue
+                c = m.group(1).decode()
+                nm = m.group(2).decode('utf-8', 'replace')
+                nid = name_id.get(nm)
+                if nid is None:
+                    nid = len(names); name_id[nm] = nid; names.append(nm)
+                ev.append((ts, dur, c, nid, ov))
             tail = buf[-4096:]
-    while stack: finish(stack.pop())
+
+    # sort by ts asc, dur desc (parent before child)
+    ev.sort(key=lambda x: (x[0], -x[1]))
+    self_t = collections.Counter()   # (cat, name) -> us
+    owner_t = collections.Counter()  # owner name -> us
+    calls = collections.Counter()
+    stack = []  # [end, cat, nid, ov, child_ov, owner]
+    for ts, dur, c, nid, ov in ev:
+        end = ts + dur
+        while stack and ts >= stack[-1][0]:
+            p = stack.pop()
+            v = p[3] - p[4]
+            if v > 0:
+                self_t[(p[1], names[p[2]])] += v
+                owner_t[p[5] or '(no .py frame)'] += v
+        if stack:
+            stack[-1][4] += ov
+        parent_owner = stack[-1][5] if stack else None
+        owner = parent_owner
+        if c == 'python_function' and '.py(' in names[nid]:
+            owner = names[nid]
+        stack.append([end, c, nid, ov, 0.0, owner])
+        calls[(c, names[nid])] += 1
+    while stack:
+        p = stack.pop()
+        v = p[3] - p[4]
+        if v > 0:
+            self_t[(p[1], names[p[2]])] += v
+            owner_t[p[5] or '(no .py frame)'] += v
+
     out = {
         'trace': args.trace, 'main_tid': tid, 'scopes': len(scopes),
         'T_s': T, 'S_s': S, 'H_s': H,
+        'events_in_H': len(ev),
         'self_top': [{'cat': k[0], 'name': k[1][:120], 's': v / 1e6, 'n': calls[k]}
                      for k, v in self_t.most_common(args.top)],
         'owner_top': [{'name': k[:120], 's': v / 1e6} for k, v in owner_t.most_common(args.top)],
+        'owner_all': {k[:120]: v / 1e6 for k, v in owner_t.most_common(80)},
         'self_by_cat': {c: sum(v for k, v in self_t.items() if k[0] == c) / 1e6
                         for c in ('python_function', 'cpu_op', 'cuda_runtime', 'cuda_driver')},
-        'owner_all': {k: v / 1e6 for k, v in owner_t.most_common(60)},
     }
     print(json.dumps(out, indent=1, ensure_ascii=False))
 
