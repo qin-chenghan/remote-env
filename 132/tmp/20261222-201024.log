@@ -1,0 +1,210 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T12:10:24Z
+### script: 132 V4.1 适配待确认项只读检查（A-E）
+
+== A. 1017 config 解析（model_type / hf_text_config） ==
+top model_type: deepseek_v41
+text_config model_type: deepseek_v41_text
+text_config has num_hash_layers: False
+text_config keys sample: ['attention_bias', 'attention_dropout', 'candidate_block_size', 'candidate_source_layer_id', 'candidate_topk_blocks', 'compress_ratios', 'compress_rope_theta', 'dspark_block_size', 'dspark_markov_rank', 'dspark_n_routed_experts', 'dspark_noise_token_id', 'dspark_num_experts_per_tok', 'dspark_target_layer_ids', 'engram_compressed_vocab_size', 'engram_head_dim', 'engram_layer_ids', 'engram_max_ngram_size', 'engram_n_heads', 'engram_num_embeddings', 'engram_pad_token_id', 'engram_vocab_size', 'hc_eps', 'hc_mult', 'hc_sinkhorn_iters', 'head_dim', 'hidden_act', 'hidden_size', 'index_head_dim', 'index_n_heads', 'index_source_layer_ids', 'index_topk', 'initializer_range', 'kv_source_layer_ids', 'max_position_embeddings', 'model_type', 'moe_intermediate_size', 'n_routed_experts', 'n_shared_experts', 'norm_topk_prob', 'num_attention_heads']
+INFO 12-22 20:10:29 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-22 20:10:29 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-22 20:10:29 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.11.10/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-22 20:10:29 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-22 20:10:30 [platform.py:72] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+INFO 12-22 20:10:31 [config.py:849] Detected quantization_config.scale_fmt=ue8m0; enabling UE8M0 for DeepGEMM.
+get_config type: DeepseekV41Config
+get_config model_type: deepseek_v41
+cfg.text_config type: None
+cfg.text_config.model_type: None
+cfg has num_hash_layers: False
+cfg.text_config has num_hash_layers: None
+-- vllm ModelConfig hf_text_config 定义 --
+36:    get_hf_text_config,
+188:    hf_text_config: PretrainedConfig = field(init=False)
+641:        self.hf_text_config = get_hf_text_config(self.hf_config)
+644:            self.hf_text_config, "attention_chunk_size", None
+767:            self.hf_text_config.sliding_window = None
+863:            self.hf_text_config.sliding_window = None
+913:            self.hf_text_config,
+1011:        # If 'hf_config is not hf_text_config' it's a nested config, i.e. multimodal
+1012:        cls += "MultiModal" if self.hf_config is not self.hf_text_config else ""
+1494:        return getattr(self.hf_text_config, "sliding_window", None)
+1508:            self.hf_text_config, names, default_factory=self.get_hidden_size
+1621:                self.hf_text_config, "layers_block_type", None
+1639:            layer_types_value = getattr(self.hf_text_config, "layer_types", None)
+1669:        chunk_size = getattr(self.hf_text_config, "mamba_chunk_size", None)
+1672:            chunk_size = getattr(self.hf_text_config, "chunk_size", None)
+1830:        cfg = self.hf_text_config
+1931:            return getattr(self.hf_text_config, "kv_lora_rank", None) is not None
+1937:        if not getattr(self.hf_text_config, "is_causal", True):
+2021:            hf_config=self.hf_text_config,
+---
+641:        self.hf_text_config = get_hf_text_config(self.hf_config)
+642-        self.model_arch_config = self.get_model_arch_config()
+643-        self.attention_chunk_size = getattr(
+644-            self.hf_text_config, "attention_chunk_size", None
+645-        )
+646-        self.encoder_config = self._get_encoder_config()
+647-        # Image-processor metadata is only consumed by multimodal models.
+648-        # Probing it for text-only models causes avoidable Hub requests.
+649-        self.hf_image_processor_config: dict[str, Any] = {}
+
+== B. 旧分支源码（/data/l00955465/cpu_moe/vllm-ascend）状态与 V4.1 normalize 调用链 ==
+3572a83c1 Use the canonical CPU MoE package and dispatch API on 0928
+f8f5c39a9 fix: keep native MoE prefetch consistent across graph and late layer registration
+moe_cpu_compute_v1-on-0928
+-- model.py normalize 调用点 --
+73:    normalize_deepseek_v41_config,
+93:    def __init__(
+140:    def __init__(
+198:        self.hash = layer_idx < config.num_hash_layers and not is_draft_layer
+481:    def __init__(self, topk_indices, candidates):
+553:    def __init__(self, head_dim, window_size, dtype, prefix, cache_config):
+580:    def __init__(
+668:    def __init__(
+762:    def __init__(
+773:            config = normalize_deepseek_v41_config(vllm_config.model_config.hf_config)
+920:    def __init__(self, *, vllm_config, prefix=""):
+923:        config = normalize_deepseek_v41_config(vllm_config.model_config.hf_config)
+1267:    def __init__(self, *, vllm_config: VllmConfig, prefix: str = ""):
+1269:        config = normalize_deepseek_v41_config(vllm_config.model_config.hf_config)
+-- hf_text_config 与 hf_config 是否同一对象？看 vllm ModelConfig --
+(见 A 段 vllm ModelConfig 定义)
+
+== C. 153 构建产物 /data/l00955465/cpu_moe/work/native-current-v2 完整性 ==
+总用量 28
+drwxr-xr-x  6 root root   194 12月  4 11:35 .
+drwxr-xr-x 10 root root  4096 12月  5 11:16 ..
+-rw-r--r--  1 root root   670 12月  4 11:35 ascend_artifacts_manifest.json
+drwxr-xr-x  4 root root    34 12月  4 11:34 backend
+-rw-r--r--  1 root root 12125 12月  4 11:35 backend_source_manifest.json
+drwxr-xr-x  2 root root   128 12月  4 11:34 lrc
+drwxr-xr-x  2 root root    19 12月  4 11:34 lrc-temp
+-rw-r--r--  1 root root   184 12月  4 11:35 reuse_manifest.json
+-rw-r--r--  1 root root   890 12月  4 11:35 source_manifest.json
+drwxr-xr-x  2 root root    33 12月  4 11:34 wait-temp
+-- lrc --
+总用量 784
+drwxr-xr-x 2 root root    128 12月  4 11:34 .
+drwxr-xr-x 6 root root    194 12月  4 11:35 ..
+-rwxr-xr-x 1 root root 609184 12月  4 11:34 _vllm_ascend_lrc.cpython-311-x86_64-linux-gnu.so
+-rwxr-xr-x 1 root root 192288 12月  4 11:34 _vllm_ascend_prefetch_wait.cpython-311-x86_64-linux-gnu.so
+-- backend/package/cpu_moe_compute --
+总用量 576
+drwxr-xr-x 10 root root    224 12月  4 11:34 .
+drwxr-xr-x  3 root root     29 12月  4 11:34 ..
+drwxr-xr-x  2 root root     41 12月  4 11:34 diagnostics
+drwxr-xr-x  2 root root     79 12月  4 11:34 dispatch
+drwxr-xr-x  2 root root    105 12月  4 11:34 execution
+drwxr-xr-x  2 root root     36 12月  4 11:34 include
+-rw-r--r--  1 root root     87 12月  2 19:23 __init__.py
+-rw-r--r--  1 root root 580024 12月  4 11:34 _kernels.cpython-311-x86_64-linux-gnu.so
+drwxr-xr-x  2 root root     89 12月  4 11:34 placement
+drwxr-xr-x  2 root root     87 12月  4 11:34 policy
+drwxr-xr-x  2 root root     38 12月  4 11:34 __pycache__
+-rw-r--r--  1 root root   3738 12月  2 19:23 runtime.py
+drwxr-xr-x  2 root root    117 12月  4 11:34 transfer
+-- 153 vllm_ascend_C.so --
+-rw-r--r-- 1 root root 1112976 11月 30 22:40 /data/l00955465/cpu_moe/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-311-x86_64-linux-gnu.so
+-- 153 _cann_ops_custom --
+bin
+op_api
+op_impl
+op_proto
+scripts
+version.info
+-- manifests --
+{
+  "MANIFEST.in": "a7d59c0d03f7483c491b4e3843f77d7a961dc18e5cf930d8bf7e0994addd55ca",
+  "NATIVE_DISPATCH.md": "1bc9e5fa53ba0083e0bf84252dde996b87ebb3b0d6ec35267eae0de25f6f184e",
+  "cpu_moe_dispatch_api.h": "231fd2829c4398eaef59dc3238d9241418535acd73fcd23551e31d562219a379",
+  "lrc.cpp": "0cbb821b155cc5a0449ce840ea15e004124f5b41a4efc5aed4826b3a52677d5a",
+  "native_dispatch.h": "60111dfe2df96f99752d
+{
+  "extension": "backend/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so",
+  "extension_sha256": "bbb789ad17b30108d109109a9ca1007d769c8539df3e0c986f4c3e44180c6fbe"
+}
+
+
+== D. 153 旧分支源码是否可直接复用 ==
+-- 153 源码 git HEAD --
+3572a83c1 2026-12-01 19:15:56 +0800 Use the canonical CPU MoE package and dispatch API on 0928
+-- 153 源码是否有 _build_info.py --
+# Auto-generated file
+__device_type__ = 'A5'
+-- 153 源码 vs upstream 旧分支 3572a83c1 的差异（本地无法比，仅看 153 是否有未提交改动） --
+-- 153 源码中的 expert_offload 文件 --
+benchmark_counters.py
+cpu_affinity.py
+cpu_backend
+cpu_moe_calibration.py
+decode_stats.py
+expert_offload_manager.py
+expert_predictor.py
+expert_rank_gsm8k.json
+graph_capacity.py
+h2d_transfer.py
+host_transfer_policy.py
+host_transfer.py
+host_weight_allocator.py
+hybrid_executor.py
+__init__.py
+lrc_policy.py
+multi_card_planner.py
+native_prefetch.py
+npu_topology.py
+prefill_split.py
+prepared_h2d.py
+routed_experts.py
+utils.py
+-- 153 的 run_cpu_moe.sh 是否还在 --
+-rw-r--r-- 1 root root 15178 12月 14 15:04 /data/l00955465/cpu_moe/run_cpu_moe.sh
+
+== E. 1017 engram 权重与 quarot 文件 ==
+engram tensors: 12
+   layers.14.engram.embed.weight
+   layers.14.engram.embed.scale
+   layers.14.engram.q_weight
+   layers.14.engram.k_weight
+   layers.14.engram.wkv.weight
+   layers.14.engram.wkv.scale
+   layers.1.engram.embed.weight
+   layers.1.engram.embed.scale
+   layers.1.engram.q_weight
+   layers.1.engram.k_weight
+   layers.1.engram.wkv.weight
+   layers.1.engram.wkv.scale
+optional/quarot.safetensors exists: False 
+optional exists: False 
+model.safetensors.index.json exists: True 7470294
+-- model dir listing (head) --
+chat_template.jinja
+config.json
+configuration.json
+DeepSeek-V4.1-Flash-1017
+download_113.log
+download_118.log
+download_119.log
+download_124.log
+download.log
+encoding
+inference
+LICENSE
+model-00001-of-00048.safetensors
+model-00002-of-00048.safetensors
+model-00003-of-00048.safetensors
+model-00004-of-00048.safetensors
+model-00005-of-00048.safetensors
+model-00006-of-00048.safetensors
+model-00007-of-00048.safetensors
+model-00008-of-00048.safetensors
+
+### 完成：V4.1 适配待确认项检查
