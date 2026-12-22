@@ -1,0 +1,715 @@
+### server: 132
+### host:   master
+### time:   2026-12-22T07:34:41Z
+### script: 132 首次硬件信息探测（只读）
+
+== 0. 基本系统 ==
+Linux master 5.10.134-18.an8.x86_64 #1 SMP Fri Dec 13 16:32:58 CST 2024 x86_64 x86_64 x86_64 GNU/Linux
+NAME="Anolis OS"
+VERSION="8.10"
+ID="anolis"
+ID_LIKE="rhel fedora centos"
+VERSION_ID="8.10"
+PLATFORM_ID="platform:an8"
+PRETTY_NAME="Anolis OS 8.10"
+ANSI_COLOR="0;31"
+nproc=256
+whoami=root uid=0
+sudo_nopass=yes
+uptime= 15:34:41 up 49 days, 22 min, 40 users,  load average: 28.48, 27.85, 27.01
+
+== 1. CPU ==
+架构：           x86_64
+CPU 运行模式：   32-bit, 64-bit
+字节序：         Little Endian
+CPU:             256
+在线 CPU 列表：  0-255
+每个核的线程数： 2
+每个座的核数：   64
+座：             2
+NUMA 节点：      2
+厂商 ID：        AuthenticAMD
+BIOS Vendor ID:  Advanced Micro Devices, Inc.
+CPU 系列：       26
+型号：           2
+型号名称：       AMD EPYC 9575F 64-Core Processor
+BIOS Model name: AMD EPYC 9575F 64-Core Processor               
+步进：           1
+CPU MHz：        5067.562
+CPU 最大 MHz：   5008.0000
+CPU 最小 MHz：   1200.0000
+BogoMIPS：       6590.02
+虚拟化：         AMD-V
+L1d 缓存：       48K
+L1i 缓存：       32K
+L2 缓存：        1024K
+L3 缓存：        32768K
+NUMA 节点0 CPU： 0-63,128-191
+NUMA 节点1 CPU： 64-127,192-255
+标记：           fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl nonstop_tsc cpuid extd_apicid aperfmperf pni pclmulqdq monitor ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand lahf_lm cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext perfctr_llc mwaitx cpb cat_l3 cdp_l3 invpcid_single hw_pstate ssbd mba perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local avx_vnni avx512_bf16 clzero irperf xsaveerptr rdpru wbnoinvd amd_ppin cppc arat npt lbrv svm_lock nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter pfthreshold avic v_vmsave_vmload vgif x2avic avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid bus_lock_detect movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect flush_l1d csv3 amd_lbr_pmc_freeze
+-- 拓扑 (CPU,NODE,CORE,SOCKET) --
+CPU NODE CORE SOCKET
+0   0    0    0
+1   0    1    0
+2   0    2    0
+3   0    3    0
+4   0    4    0
+5   0    5    0
+6   0    6    0
+7   0    7    0
+8   0    8    0
+9   0    9    0
+10  0    10   0
+11  0    11   0
+12  0    12   0
+13  0    13   0
+14  0    14   0
+15  0    15   0
+16  0    16   0
+17  0    17   0
+18  0    18   0
+
+== 2. 内存 ==
+              total        used        free      shared  buff/cache   available
+Mem:          1.5Ti       457Gi       810Gi       174Gi       244Gi       871Gi
+Swap:            0B          0B          0B
+MemTotal:       1584515400 kB
+MemFree:        849479044 kB
+MemAvailable:   913903580 kB
+Buffers:            1448 kB
+Cached:         252360108 kB
+SwapCached:            0 kB
+
+== 3. NUMA ==
+numactl 不可用
+has_cpu
+has_generic_initiator
+has_memory
+has_normal_memory
+node0
+node1
+online
+possible
+power
+uevent
+
+== 4. 磁盘 ==
+(df 超时或不可用)
+NAME     SIZE TYPE MODEL
+nvme0n1  2.9T disk HWE62P443T2M00GN                        
+nvme1n1  3.5T disk HWE72P453T8L007N                        
+
+== 5. PCIe / GPU ==
+00:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+00:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+00:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+00:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+00:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+00:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+00:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+00:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+00:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+00:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+00:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+00:14.0 SMBus: Advanced Micro Devices, Inc. [AMD] FCH SMBus Controller (rev 71)
+00:14.3 ISA bridge: Advanced Micro Devices, Inc. [AMD] FCH LPC Bridge (rev 51)
+00:18.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c0
+00:18.1 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c1
+00:18.2 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c2
+00:18.3 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c3
+00:18.4 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c4
+00:18.5 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c5
+00:18.6 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c6
+00:18.7 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c7
+00:19.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c0
+00:19.1 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c1
+00:19.2 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c2
+00:19.3 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c3
+00:19.4 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c4
+00:19.5 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c5
+00:19.6 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c6
+00:19.7 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 12c7
+01:00.0 Processing accelerators: Huawei Technologies Co., Ltd. Device d806 (rev 20)
+02:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+10:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+10:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+10:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+10:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+10:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+11:00.0 Processing accelerators: Huawei Technologies Co., Ltd. Device d806 (rev 20)
+20:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+20:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+20:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+20:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+20:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+20:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+20:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+20:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+20:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+21:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+21:00.4 USB controller: Advanced Micro Devices, Inc. [AMD] Device 1557 (rev da)
+30:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+30:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+30:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+30:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+40:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+40:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+40:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+50:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+50:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:03.4 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1554
+50:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+50:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+52:00.0 VGA compatible controller: ASPEED Technology, Inc. ASPEED Graphics Family (rev 52)
+53:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+53:00.5 Encryption controller: Advanced Micro Devices, Inc. [AMD] Device 156e
+60:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+60:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+60:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+60:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+60:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+61:00.0 Processing accelerators: Huawei Technologies Co., Ltd. Device d806 (rev 20)
+70:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+70:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+70:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+70:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+70:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+70:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+70:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+70:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+70:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+70:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+70:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+70:07.2 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+71:00.0 Processing accelerators: Huawei Technologies Co., Ltd. Device d806 (rev 20)
+72:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+72:00.4 USB controller: Advanced Micro Devices, Inc. [AMD] Device 1557 (rev da)
+73:00.0 SATA controller: Advanced Micro Devices, Inc. [AMD] FCH SATA Controller [AHCI mode] (rev 93)
+73:00.1 SATA controller: Advanced Micro Devices, Inc. [AMD] FCH SATA Controller [AHCI mode] (rev 93)
+80:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+80:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+80:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+80:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+80:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+80:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+80:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+80:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+80:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+80:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+81:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+90:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+90:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+90:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+90:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+a0:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+a0:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+a0:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+a1:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+b0:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+b0:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+b0:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+c0:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+c0:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+c0:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+c0:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+d0:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+d0:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+d0:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+d1:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+d1:00.5 Encryption controller: Advanced Micro Devices, Inc. [AMD] Device 156e
+e0:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+e0:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+e0:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+e0:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:00.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153a
+f0:00.2 IOMMU: Advanced Micro Devices, Inc. [AMD] Device 153b (rev 01)
+f0:00.3 Generic system peripheral [0807]: Advanced Micro Devices, Inc. [AMD] Device 153c
+f0:01.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:01.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 153e
+f0:02.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:03.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:04.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:05.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:07.0 Host bridge: Advanced Micro Devices, Inc. [AMD] Device 153d
+f0:07.1 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+f0:07.2 PCI bridge: Advanced Micro Devices, Inc. [AMD] Device 1555
+f1:00.0 Processing accelerators: Huawei Technologies Co., Ltd. Device d806 (rev 20)
+f2:00.0 Non-Essential Instrumentation [1300]: Advanced Micro Devices, Inc. [AMD] Device 1556
+f3:00.0 SATA controller: Advanced Micro Devices, Inc. [AMD] FCH SATA Controller [AHCI mode] (rev 93)
+f3:00.1 SATA controller: Advanced Micro Devices, Inc. [AMD] FCH SATA Controller [AHCI mode] (rev 93)
+-- nvidia-smi --
+timeout: 无法运行命令“nvidia-smi”: 没有那个文件或目录
+-- npu-smi --
++------------------------------------------------------------------------------------------------------------------+
+| npu-smi 25.7.rc1.b999                            Version: 25.7.rc1.b999                                          |
++--------+------------------+---------------+----------------------------------------------------------------------+
+| NPU ID | Name             | Health        | Power(W)              Temp(C)                  Hugepages-Usage(page) |
+|        |                  | Bus-Id        | NPU Util(%)           Memory-Usage(MB)         HBM-Usage(MB)         |
++========+==================+===============+======================================================================+
+| 0      | Ascend950PR      | OK            | 194.3                 52                       0     / 0             |
+|        |                  | 0000:71:00.0  | 0                     0     / 0                55763 / 131072        |
++===========================+===============+======================================================================+
+| 1      | Ascend950PR      | OK            | 195.3                 51                       0     / 0             |
+|        |                  | 0000:61:00.0  | 0                     0     / 0                55591 / 131072        |
++===========================+===============+======================================================================+
+| 2      | Ascend950PR      | OK            | 212.3                 62                       0     / 0             |
+|        |                  | 0000:01:00.0  | 0                     0     / 0                83406 / 131072        |
++===========================+===============+======================================================================+
+| 3      | Ascend950PR      | OK            | 198.1                 53                       0     / 0             |
+|        |                  | 0000:11:00.0  | 0                     0     / 0                5184  / 131072        |
++===========================+===============+======================================================================+
+| 4      | Ascend950PR      | OK            | 194.0                 54                       0     / 0             |
+|        |                  | 0000:F1:00.0  | 0                     0     / 0                5182  / 131072        |
++===========================+===============+======================================================================+
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU ID                    | Process id    | Process name       | Process memory(MB)    | Process id in container |
++===========================+===============+======================================================================+
+| 0                         | 3874359       | VLLMWorker_TP      | 50451                 | NA                      |
++===========================+===============+======================================================================+
+| 1                         | 3874360       | VLLMWorker_TP      | 50451                 | NA                      |
++===========================+===============+======================================================================+
+| 2                         | 3169212       | VLLMEngineCor      | 78255                 | NA                      |
++===========================+===============+======================================================================+
+-- ixsmi --
+ixsmi 不可用
+-- /dev 设备节点 --
+davinci0
+davinci1
+davinci2
+davinci3
+davinci4
+davinci_manager
+dri
+input
+uinput
+
+== 6. 容器 / 运行时 ==
+x00896935-dsv41-s1-20261222-ssd	ae7b4d548562	Up 8 minutes
+x00896935-dsv41-s1-20261222	ae7b4d548562	Exited (137) 8 minutes ago
+x00896935-dsv41-s1-20261222-build	ae7b4d548562	Up 6 hours
+k84237272-vllm-a5-dev	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 3 days
+dsv41_ep32_prof_npu3_20261218	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Exited (137) 5 hours ago
+s00820735-vllm-a5-r220	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 5 days
+glm53-serving-1211	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 11 days
+glm53-serving-1210	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 11 days
+glm53-serving-1204	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261113161300-20261123-r148	Up 11 days
+ls-fft-verify-132	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 10 days
+embodied_ai_lj	vllm-ascend:dev-26.2.0.day20261015-A5-py311-Ubuntu24.04-lts-x86_64	Up 13 days
+moe_offload_mrv2	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 2 weeks
+s00820735-vllm-a5-dev	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261113161300-20261123-r148	Exited (137) 5 days ago
+qwen4_day0	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Up 2 weeks
+qwen4-r220-pd132	2ccfb8aa7779	Up 2 weeks
+qwen4-r220-pd132-build	harbor.computing.lab.rnd.huawei.com/hisecr/vllm-ascend:nightly-ci-main-a5-cann9.3.0_20261203200000-20261203-r220	Exited (137) 2 weeks ago
+gyc_vllm	vllm-ascend:dev-26.2.0.day20261015-A5-py311-Ubuntu24.04-lts-x86_64	Up 2 weeks
+mpc-quant-v0.2	vllm-ascend:dev-26.2.0.day20261015-A5-py311-Ubuntu24.04-lts-x86_64	Up 2 weeks
+ag_mm92_132	vllm-ascend:dev-26.1.0.day20260720-A5-biaoka-py311-Ubuntu24.04-lts-x86_64	Up 2 weeks
+cpu_moe	vllm-ascend-dsv4-vllm030rc2:latest	Up 3 weeks
+CONTAINER ID  IMAGE       COMMAND     CREATED     STATUS      PORTS       NAMES
+13:devices:/
+12:pids:/
+11:perf_event:/
+10:hugetlb:/
+9:cpu,cpuacct:/
+
+== 7. 关键工具是否存在 ==
+gcc            /usr/bin/gcc
+g++            /usr/bin/g++
+cmake          /usr/bin/cmake
+python3        /home/l30071344/Anaconda/bin/python3
+pip            /home/l30071344/Anaconda/bin/pip
+docker         /usr/bin/docker
+numactl        -
+hwloc-info     -
+nvidia-smi     -
+npu-smi        /usr/local/sbin/npu-smi
+ixsmi          -
+git            /usr/bin/git
+
+== 8. 个人根目录 /home/qch 与代理（只读） ==
+总用量 4
+drwxr-xr-x   4 root root   30 12月 22 15:07 .
+drwxr-xr-x. 91 root root 4096 12月 22 15:06 ..
+drwxr-xr-x   2 root root   26 12月 22 15:07 env
+drwxr-xr-x   3 root root   24 12月 22 15:08 tools
+-- /home/qch/env --
+总用量 4
+drwxr-xr-x 2 root root   26 12月 22 15:07 .
+drwxr-xr-x 4 root root   30 12月 22 15:07 ..
+-rwxr-xr-x 1 root root 1075 12月 22 15:07 set_proxy.sh
+-- set_proxy.sh 内容（脱敏：仅打印变量名与地址行，不打印口令） --
+export http_proxy=http://141.1.20.184:3129
+export https_proxy=http://141.1.20.184:3129
+
+# 内网/本机不走代理(与 CNTLM 的 NoProxy 对应, 避免内网流量被送去代理)
+export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+
+
+export no_proxy="$no_proxy,141.61.16.5,141.61.0.0/16"
+export NO_PROXY="$no_proxy"
+
+if command -v npm >/dev/null 2>&1; then
+npm config set proxy "$http_proxy"
+npm config set https-proxy "$https_proxy"
+fi
+if command -v git >/dev/null 2>&1; then
+git config --global http.proxy http://141.1.20.184:3129                                                                                                                                                                 
+git config --global https.proxy http://141.1.20.184:3129                                                                                                                                                            
+git config --global --list | grep -i proxy
+fi
+#git config --global http.sslVerify false
+#git config --global https.sslVerify false
+
+-- 挂载点空间 --
+/dev/mapper/ao-root  2.0T  2.0T   39G   99% /
+/dev/mapper/ao-home  859G  826G   34G   97% /home
+/dev/mapper/ao-home  859G  826G   34G   97% /home
+/dev/mapper/acla-home  3.5T  3.4T   72G   98% /data
+
+== 9. 参考容器 cpu_moe 与启动脚本（只读） ==
+-- image / status / privileged / ipc / shm --
+image=vllm-ascend-dsv4-vllm030rc2:latest status=running privileged=true ipc=private shm=1073741824 runtime=runc
+-- devices --
+/dev/davinci0:/dev/davinci0
+/dev/davinci1:/dev/davinci1
+/dev/davinci2:/dev/davinci2
+/dev/davinci3:/dev/davinci3
+/dev/davinci4:/dev/davinci4
+/dev/davinci5:/dev/davinci5
+/dev/davinci6:/dev/davinci6
+/dev/davinci7:/dev/davinci7
+/dev/davinci_manager:/dev/davinci_manager
+/dev/hisi_hdc:/dev/hisi_hdc
+-- binds --
+/usr/local/Ascend/driver/topo:/usr/local/Ascend/driver/topo
+/home/share:/home/share
+/usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool
+/usr/local/bin/npu-smi:/usr/local/bin/npu-smi
+/usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/
+/etc/ascend_install.info:/etc/ascend_install.info
+/root/.cache:/root/.cache
+/home:/home
+/data:/data
+/run:/run
+/usr/local/dcmi:/usr/local/dcmi
+/usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info
+/mnt:/mnt
+-- mounts (source -> destination) --
+/usr/local/Ascend/driver/topo
+->
+/usr/local/Ascend/driver/topo
+(bind)
+/usr/local/Ascend/driver/tools/hccn_tool
+->
+/usr/local/Ascend/driver/tools/hccn_tool
+(bind)
+/home
+->
+/home
+(bind)
+/usr/local/dcmi
+->
+/usr/local/dcmi
+(bind)
+/home/share
+->
+/home/share
+(bind)
+/usr/local/bin/npu-smi
+->
+/usr/local/bin/npu-smi
+(bind)
+/usr/local/Ascend/driver/lib64
+->
+/usr/local/Ascend/driver/lib64
+(bind)
+/etc/ascend_install.info
+->
+-- env --
+HTTP_PROXY=http://p_atlas:proxy%40123@141.61.33.201:8091
+http_proxy=http://p_atlas:proxy%40123@141.61.33.201:8091
+HTTPS_PROXY=http://p_atlas:proxy%40123@141.61.33.201:8091
+https_proxy=http://p_atlas:proxy%40123@141.61.33.201:8091
+NO_PROXY=127.0.0.1,localhost
+no_proxy=127.0.0.1,localhost
+PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/bin:/usr/local/Ascend/ascend-toolkit/latest/bin:/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin:/usr/local/Ascend/ascend-toolkit/latest/tools/ccec_compiler/bin:/usr/local/python3.11.10/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+LD_LIBRARY_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64/common/:/usr/local/Ascend/driver/lib64/driver/:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/lib::/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/lib:
+DEBIAN_FRONTEND=noninteractive
+TZ=Asia/Shanghai
+TERM=xterm-256color
+PIP_INDEX_URL=https://repo.huaweicloud.com/repository/pypi/simple
+PIP_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu
+https://mirrors.huaweicloud.com/ascend/repos/pypi
+PIP_TRUSTED_HOST=repo.huaweicloud.com
+download.pytorch.org
+download-r2.pytorch.org
+mirrors.huaweicloud.com
+mirrors.aliyun.com
+LANG=C.UTF-8
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/ascend-toolkit/latest
+PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:
+ASCEND_AICPU_PATH=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_OPP_PATH=/usr/local/Ascend/ascend-toolkit/latest/opp
+TOOLCHAIN_HOME=/usr/local/Ascend/ascend-toolkit/latest/toolkit
+ASCEND_HOME_PATH=/usr/local/Ascend/ascend-toolkit/latest
+ATB_HOME_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0
+ATB_STREAM_SYNC_EVERY_KERNEL_ENABLE=0
+ATB_STREAM_SYNC_EVERY_RUNNER_ENABLE=0
+ATB_STREAM_SYNC_EVERY_OPERATION_ENABLE=0
+ATB_OPSRUNNER_SETUP_CACHE_ENABLE=1
+ATB_OPSRUNNER_KERNEL_CACHE_TYPE=3
+ATB_OPSRUNNER_KERNEL_CACHE_LOCAL_COUNT=1
+ATB_OPSRUNNER_KERNEL_CACHE_GLOABL_COUNT=5
+ATB_OPSRUNNER_KERNEL_CACHE_TILING_SIZE=10240
+ATB_WORKSPACE_MEM_ALLOC_ALG_TYPE=1
+ATB_WORKSPACE_MEM_ALLOC_GLOBAL=0
+ATB_COMPARE_TILING_EVERY_KERNEL=0
+ATB_HOST_TILING_BUFFER_BLOCK_NUM=128
+ATB_DEVICE_TILING_BUFFER_BLOCK_NUM=32
+-- cmd --
+null ["/bin/bash"]
+-- running processes (top 15) --
+UID                 PID                 PPID                C                   STIME               TTY                 TIME                CMD
+root                820642              820623              0                   11月30               pts/0               00:00:00            /bin/bash
+root                821329              820623              0                   11月30               pts/1               00:00:00            bash
+root                915270              820623              0                   12月03               pts/11              00:00:00            /bin/bash --noprofile --norc
+root                1286820             820623              0                   12月02               pts/6               00:00:00            /bin/bash --noprofile --norc
+root                1323743             820623              0                   12月02               pts/7               00:00:00            bash --noprofile --norc
+root                1667215             820623              0                   12月02               pts/8               00:00:00            /bin/bash --noprofile --norc
+root                1840524             820623              0                   12月02               pts/9               00:00:00            /bin/bash --noprofile --norc
+root                2276780             820623              0                   12月02               pts/10              00:00:00            /bin/bash --noprofile --norc
+root                2547013             820623              0                   12月01               pts/2               00:00:00            /bin/bash --noprofile --norc
+root                2622935             820623              0                   12月01               pts/4               00:00:00            /bin/bash --noprofile --norc
+root                2745671             820623              0                   12月05               pts/13              00:00:00            bash --noprofile --norc
+root                2848838             820623              0                   12月05               pts/14              00:00:00            /bin/bash --noprofile --norc
+root                2899772             820623              0                   12月05               pts/15              00:00:00            bash --noprofile --norc
+root                3024277             820623              0                   12月04               pts/12              00:00:00            bash --noprofile --norc
+-- /data/l00955465/cpu_moe 目录 --
+总用量 44
+drwxr-xr-x  6 root root   173 12月  4 11:45 .
+drwxr-xr-x 23 root root  4096 12月 18 09:33 ..
+drwxr-xr-x  8 root root   194 12月  7 15:15 cpu_moe_compute
+drwxr-xr-x  3 root root    31 12月  1 16:29 prof_traces
+-rw-r--r--  1 root root 15178 12月 14 15:04 run_cpu_moe.sh
+-rw-r--r--  1 root root 14916 12月  4 11:34 run_cpu_moe.sh.bak-native-current-v1
+drwxr-xr-x 18 root root  4096 12月  7 15:20 vllm-ascend
+drwxr-xr-x 10 root root  4096 12月  5 11:16 work
+-- run_cpu_moe.sh 内容（脱敏） --
+#!/usr/bin/env bash
+# cpu_moe / 153: refer vLLM-Ascend + rebuilt refer CPU backend; shared NZ.
+# CPU compute + approximate expert substitution (threshold 0.02) are enabled.
+# CPU and NPU DMA borrow the same finalized NZ buffers; no GGUF is loaded.
+# Keep BS1, DSpark7, prefetch OFF and the original worker/service CPU placement.
+# Reuse Ascend/CANN/mapped-combine binaries; use isolated refer LRC/CPU MoE builds.
+# Check only (no model/NPU initialization): CPU_MOE_CHECK_ONLY=1 bash run_cpu_newest.sh
+set -eo pipefail
+# 必须在指定容器中运行；不要在宿主机上 source 或执行本脚本。
+if [[ ! -f /.dockerenv ]]; then
+    echo "[env] ERROR: run inside cpu_moe" >&2
+    exit 1
+fi
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+WORKSPACE=/data/l00955465
+ASCEND_REPO="$SCRIPT_DIR/vllm-ascend"
+CPU_REPO="$SCRIPT_DIR/cpu_moe_compute"
+BUILD_ROOT="$SCRIPT_DIR/work/native-current-v2"
+LRC_BUILD="$BUILD_ROOT/lrc"
+CPU_BUILD="$BUILD_ROOT/backend/package"
+MODEL_PATH=${MODEL_PATH:-/data/codex-models/DeepSeek-V4-Flash-0731}
+cd "$SCRIPT_DIR"
+export PYTHONDONTWRITEBYTECODE=1
+
+CARDS=${NPU:-3}
+PORT=${PORT:-8144}
+MAX_SEQS=1
+SERVED_NAME=deepseek_v4
+GPU_MEM=0.90
+MOE_DEBUG=false
+
+export VLLM_LOGGING_LEVEL=INFO
+export PYTHONUNBUFFERED=1
+
+# Keep Torch/OpenMP weight conversion independent of the CPU MoE worker pool.
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+
+# Number of CPU expert-compute workers; auxiliary poll/completion/DMA threads are separate.
+export CPU_THREADS="${CPU_THREADS:-4}"
+
+# PROFILE_ROOT=${LOG_ROOT:-$WORKSPACE/cpu_moe/prof_traces/cpu_basic}
+
+# PROFILE_ROOT=${LOG_ROOT:-$SCRIPT_DIR/prof_traces/shared_nz}
+
+PROFILE_ROOT=/data/l00955465/cpu_moe/prof_traces/shared_nz
+RUN_STAMP="$(date +%Y%m%d-%H%M%S)-$$"
+PROF_RAW_DIR="$PROFILE_ROOT/$RUN_STAMP"
+
+mkdir -p "$PROF_RAW_DIR"
+ln -sfn "$PROF_RAW_DIR" "$PROFILE_ROOT/latest"
+
+LOG_DIR="$PROF_RAW_DIR/logs"
+mkdir -p "$LOG_DIR"
+
+export TMPDIR=${TMPDIR:-/tmp}
+mkdir -p "$TMPDIR"
+
+if ! python3 -c "import acl" >/dev/null 2>&1; then
+    source /usr/local/Ascend/ascend-toolkit/set_env.sh
+    echo "[env] source CANN"
+fi
+
+export KT_MOE_MATCH_NPU_MXFP8=1
+export KT_GROUP_MIN_LEN=10
+
+export KT_MOE_PIN_WEIGHTS=1
+export KT_MOE_CORE_OFFSET=0
+
+export KT_MOE_POLL_SUBMIT=1
+export KT_MOE_POLL_CPU=126
+export KT_MOE_COMPLETION_CPU=127
+export DMA_CPU=${DMA_CPU:-125}
+export KT_MOE_COMPLETION_RT_PRIORITY=0
+export KT_MOE_COMPLETION_SPIN_US=3000
+unset KT_MOE_POLL_LIBRARY  # refer uses the built-in native dispatcher
+unset KT_MOE_POLL_TRACE
+unset KT_MOE_RT_PRIORITY  # Continuous FIFO triggered RT throttling; pending refinement.
+NUMA_NODE=1 CPU_THREADS="$CPU_THREADS" POLL_CPU="$KT_MOE_POLL_CPU" COMPLETION_CPU="$KT_MOE_COMPLETION_CPU" python - <<'CPU_TOPOLOGY' || exit $?
+from pathlib import Path
+import json, os
+
+def cpus(text):
+    result = set()
+    for part in text.strip().split(','):
+        first, sep, last = part.partition('-')
+        result.update(range(int(first), int(last) + 1) if sep else [int(first)])
+    return result
+
+def physical(cpu):
+    topology = Path(f'/sys/devices/system/cpu/cpu{cpu}/topology')
+    return (int((topology/'physical_package_id').read_text()),
+            int((topology/'core_id').read_text()))
+
+node = int(os.environ['NUMA_NODE'])
+node_cpus = cpus(Path(f'/sys/devices/system/node/node{node}/cpulist').read_text())
+cores = {}
+for cpu in sorted(node_cpus):
+    cores.setdefault(physical(cpu), cpu)
+count = int(os.environ['CPU_THREADS'])
+offset = int(os.environ.get('KT_MOE_CORE_OFFSET', '0'))
+if count < 1 or offset < 0 or offset + count > len(cores):
+    raise SystemExit('CPU expert thread count/core offset exceeds NUMA physical cores')
+workers = list(cores.values())[offset:offset + count]
+occupied = {physical(cpu): 'CPU expert workers' for cpu in workers}
+roles = {name: int(os.environ[name]) for name in ('POLL_CPU','COMPLETION_CPU','DMA_CPU')}
+for name, cpu in roles.items():
+    if name != 'DMA_CPU' and cpu not in node_cpus:
+        raise SystemExit(f'{name}={cpu} is outside the inherited compute NUMA affinity')
+    key = physical(cpu)
+    if key in occupied:
+        raise SystemExit(f'Physical-core conflict: {name}={cpu} shares a core with {occupied[key]}')
+    occupied[key] = f'{name}={cpu}'
+print('[cpu-moe-affinity] ' + json.dumps({'compute_numa': node, 'workers': workers, 'roles': roles, 'physical_cores_disjoint': True}))
+CPU_TOPOLOGY
+
+echo "[cpu-moe] NUMA=1 workers_expected=$CPU_THREADS poll=$KT_MOE_POLL_CPU completion=$KT_MOE_COMPLETION_CPU dma=$DMA_CPU completion_rt=$KT_MOE_COMPLETION_RT_PRIORITY spin_us=$KT_MOE_COMPLETION_SPIN_US"
+
+if [ "${CPU_MOE_PHASE_TRACE:-1}" = "1" ]; then
+    export KT_MOE_CPU_TRACE="$PROF_RAW_DIR/cpu_compute_%p.jsonl"
+else
+    unset KT_MOE_CPU_TRACE
+fi
+unset KT_MOE_LIFECYCLE_TRACE
+unset KT_MOE_LIFECYCLE_WORKERS
+unset KT_MOE_PHASE_TIMING
+unset CPU_MOE_CLOCK_CALIBRATION
+export CPU_MOE_CLOCK_ANCHORS=1
+unset CPU_MOE_ASYNC_RESULT CPU_MOE_ASYNC_VALIDATE_OUTPUTS
+
+unset KT_MOE_TASK_TRACE KT_MOE_PAGE_TRACE
+unset VLLM_ASCEND_CPU_MOE_TRACE VLLM_ASCEND_PROFILE_DIAG_LOG
+
+# 仅影响当前服务进程；新源码优先于继承路径中可能存在的 single_weight 旧源码。
+# These paths belong to this process and are inherited by vLLM workers.
+export PYTHONPATH="$ASCEND_REPO:$LRC_BUILD:$CPU_BUILD:${PYTHONPATH:-}"
+export ASCEND_CUSTOM_OPP_PATH="$ASCEND_REPO/vllm_ascend/_cann_ops_custom/vendors/custom_transformer:${ASCEND_CUSTOM_OPP_PATH:-}"
+export LD_LIBRARY_PATH="$ASCEND_REPO/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib:${LD_LIBRARY_PATH:-}"
+# 仅检查导入路径、原生接口和构建来源；不初始化 NPU，不加载模型。
+numactl --cpunodebind=1 --preferred=1 python3 -B -P - "$ASCEND_REPO" "$LRC_BUILD" "$CPU_BUILD" <<'PY' || exit $?
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import os
+import ctypes
+
+repo, lrc_build, cpu_build = (Path(arg).resolve() for arg in sys.argv[1:])
+expected = repo / "vllm_ascend" / "__init__.py"
+spec = importlib.util.find_spec("vllm_ascend")
+actual = Path(spec.origin).resolve() if spec is not None and spec.origin else None
+if actual != expected:
+    raise SystemExit(f"[env] ERROR: expected vllm_ascend from {expected}, got {actual}")
+print(f"[env] vllm_ascend source: {actual}")
+
+manifest = json.loads((lrc_build.parent / "source_manifest.json").read_text())
+for name, expected_hash in manifest.items():
+    source = repo / "csrc/lrc_policy" / name
+    if hashlib.sha256(source.read_bytes()).hexdigest() != expected_hash:
+        raise SystemExit(f"[env] ERROR: rebuild isolated CPU LRC after source change: {source}")
+import _vllm_ascend_lrc as lrc
+if Path(lrc.__file__).resolve().parent != lrc_build:
+    raise SystemExit(f"[env] ERROR: stale CPU LRC loaded from {lrc.__file__}")
+required = ("configure_dma", "add_dma_layer", "bind_dma_channel",
+            "set_dma_capture", "dma_timings", "add_prefetch_after")
+missing = [name for name in required if not hasattr(lrc.NativeCpuDispatcher, name)]
+if missing:
+    raise SystemExit(f"[env] ERROR: CPU LRC missing native DMA methods: {missing}")
+print(f"[env] CPU LRC/native DMA: {lrc.__file__}")
+
+# Torch must load its shared libraries before CPU MoE backend is imported.
+import torch
+import torch_npu
+import _vllm_ascend_prefetch_wait as prefetch_wait
+if Path(prefetch_wait.__file__).resolve().parent != lrc_build:
+    raise SystemExit(f"[env] ERROR: unexpected native prefetch wait: {prefetch_wait.__file__}")
+for name in ("write_value", "wait_value"):
+    if not hasattr(prefetch_wait, name):
+        raise SystemExit(f"[env] ERROR: native prefetch wait missing {name}")
+print(f"[env] native prefetch wait: {prefetch_wait.__file__}")
+from cpu_moe_compute import _kernels as cpu_kernels
+if not Path(cpu_kernels.__file__).resolve().is_relative_to(cpu_build):
+    raise SystemExit(f"[env] ERROR: unexpected CPU MoE backend: {cpu_kernels.__file__}")
+for name in ("native_dispatch_api", "native_cpu_handle"):
+    if not hasattr(cpu_kernels, name):
+        raise SystemExit(f"[env] ERROR: CPU MoE backend missing {name}")
+for name in ("available_worker_pool_cpus", "set_lifecycle_enabled", "lifecycle_enabled"):
+    if not hasattr(cpu_kernels, name):
+        raise SystemExit(f"[env] ERROR: CPU MoE backend missing {name}")
+if not hasattr(cpu_kernels.moe, "NZMOE"):
+    raise SystemExit("[env] ERROR: CPU MoE backend missing shared NZ kernel")
+if not hasattr(cpu_kernels.WorkerPoolConfig(), "subpool_cpus"):
+    raise SystemExit("[env] ERROR: CPU MoE backend missing explicit worker placement")
+from cpu_moe_compute.execution.nz_experts import NZMoEWrapper
+backend_manifest = json.loads((lrc_build.parent / "backend_source_manifest.json").read_text())
+cpu_repo = repo.parent / "cpu_moe_compute"
+for name, expected_hash in backend_manifest.items():
+    source = cpu_repo / name
+    if hashlib.sha256(source.read_bytes()).hexdigest() != expected_hash:
+
+### 完成：132 硬件探测（只读）
