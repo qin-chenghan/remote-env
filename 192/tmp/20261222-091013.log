@@ -1,0 +1,158 @@
+### server: 192 host=localhost.localdomain
+### time:   2026-12-22T01:10:13Z
+### 只读：TP2 timeline 链进度
+
+===== 1. chain 日志（尾部 20 行） =====
+[2026-12-21 20:29:54] 等待 60s
+[2026-12-21 20:30:54] ---- [3/3] bs8_in1024_out1024 ----
+[2026-12-21 20:30:54] ixsys PID=23531 | trace=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in1024_out1024/bs8_in1024_out1024.ixsys.ptrace
+[2026-12-21 20:31:29] 服务就绪 (35s)
+[2026-12-21 20:31:29] hugetext reports=6
+[2026-12-21 20:31:29] ==== bs8_in1024_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-21 20:34:51] 完成 bs8_in1024_out1024
+[2026-12-21 20:34:51] bs8_in1024_out1024 结束，停服务落盘...
+[2026-12-21 20:34:51] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-21 20:34:53] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[2026-12-21 20:37:28] trace 校验: cuda_kernel=282120 cuda_graph=61380 cuda_api=10029776 nvtx=0 bounds_ok=1 (494M)
+[2026-12-21 20:37:28] 全部结束：mode=ixsys elapsed=21min
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=301.9s artifact=823M
+bs8_in2048_out1: bench_duration=15.0s artifact=84M
+bs8_in1024_out1024: bench_duration=164.4s artifact=494M
+2026-12-21 20:37:28 结束 vllmBench_lite_final_ixsys_opt_tp2.sh rc=0
+2026-12-21 20:38:28 === 全部结束 ===
+_final_ixsys_opt_tp2.sh rc=0
+2026-12-21 20:38:28 === 全部结束 ===
+
+===== 2. 进程 / 端口 / GPU =====
+8848 未监听
+0, 66 MiB, 0 %
+1, 66 MiB, 0 %
+2, 66 MiB, 0 %
+3, 66 MiB, 0 %
+
+===== 3. 结果目录 / trace 文件 =====
+total 24
+drwxr-xr-x.  6 root root 4096 Dec 21 20:15 .
+drwxr-xr-x. 11 root root 4096 Dec 21 17:41 ..
+drwxr-xr-x.  6 root root 4096 Dec 21 20:14 tp2-ixsys-base_20261221_193509
+drwxr-xr-x.  6 root root 4096 Dec 21 20:37 tp2-ixsys-opt_20261221_201535
+drwxr-xr-x.  6 root root 4096 Dec 21 18:46 tp2-torch-base_20261221_174100
+drwxr-xr-x.  6 root root 4096 Dec 21 19:34 tp2-torch-opt_20261221_184747
+--- tp2-ixsys-base_20261221_193509 ---
+  bs8_in1024_out1024: json=1 size=1.1G
+     1087959040 20:14:30 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_193509/bs8_in1024_out1024/bs8_in1024_out1024.ixsys.ptrace
+  bs8_in1_out2048: json=1 size=1.9G
+     1981546496 19:59:30 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_193509/bs8_in1_out2048/bs8_in1_out2048.ixsys.ptrace
+  bs8_in2048_out1: json=1 size=108M
+     112914432 20:02:12 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_193509/bs8_in2048_out1/bs8_in2048_out1.ixsys.ptrace
+--- manifest ---
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=327.9s artifact=1.9G
+bs8_in2048_out1: bench_duration=16.3s artifact=108M
+bs8_in1024_out1024: bench_duration=178.5s artifact=1.1G
+--- config ---
+mode=ixsys
+started=2026-12-21T19:35:09+08:00
+prefix=/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=64-127
+model_path=/home/models/qwen3-8b-w8a8
+gpus=0,1 tp=2 port=8848
+prompts=100 concurrency=8 warmups=16 interval=60
+--- tp2-ixsys-opt_20261221_201535 ---
+  bs8_in1024_out1024: json=1 size=494M
+     517582848 20:37:23 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in1024_out1024/bs8_in1024_out1024.ixsys.ptrace
+  bs8_in1_out2048: json=1 size=823M
+     862314496 20:27:21 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in1_out2048/bs8_in1_out2048.ixsys.ptrace
+  bs8_in2048_out1: json=1 size=84M
+     87031808 20:29:50 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in2048_out1/bs8_in2048_out1.ixsys.ptrace
+--- manifest ---
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=301.9s artifact=823M
+bs8_in2048_out1: bench_duration=15.0s artifact=84M
+bs8_in1024_out1024: bench_duration=164.4s artifact=494M
+--- config ---
+mode=ixsys
+started=2026-12-21T20:15:35+08:00
+prefix=/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=64-127
+model_path=/home/models/qwen3-8b-w8a8
+gpus=0,1 tp=2 port=8848
+prompts=100 concurrency=8 warmups=16 interval=60
+--- tp2-torch-base_20261221_174100 ---
+  bs8_in1024_out1024: json=1 size=1.1G
+     539908284 18:40:19 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1024_out1024/trace/rank1.1797849140164276176.pt.trace.json.gz
+     607123940 18:41:35 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1024_out1024/trace/rank0.1797849151291656640.pt.trace.json.gz
+  bs8_in1_out2048: json=1 size=2.0G
+     983907809 18:06:21 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace/rank1.1797846661172756092.pt.trace.json.gz
+     1115066231 18:07:55 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/trace/rank0.1797846685699120242.pt.trace.json.gz
+  bs8_in2048_out1: json=1 size=135M
+     68059963 18:24:55 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in2048_out1/trace/rank1.1797848630594518802.pt.trace.json.gz
+     72543578 18:25:03 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in2048_out1/trace/rank0.1797848631655157148.pt.trace.json.gz
+--- manifest ---
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=329.7s artifact=2.0G
+bs8_in2048_out1: bench_duration=16.3s artifact=135M
+bs8_in1024_out1024: bench_duration=179.7s artifact=1.1G
+--- config ---
+mode=torch
+started=2026-12-21T17:41:00+08:00
+prefix=/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=64-127
+model_path=/home/models/qwen3-8b-w8a8
+gpus=0,1 tp=2 port=8848
+prompts=100 concurrency=8 warmups=16 interval=60
+--- tp2-torch-opt_20261221_184747 ---
+  bs8_in1024_out1024: json=1 size=888M
+     499341906 19:31:43 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in1024_out1024/trace/rank0.1797852262697081255.pt.trace.json.gz
+     431208024 19:30:37 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in1024_out1024/trace/rank1.1797852251969742617.pt.trace.json.gz
+  bs8_in1_out2048: json=1 size=1.7G
+     927395363 19:10:09 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in1_out2048/trace/rank0.1797850585491671591.pt.trace.json.gz
+     791656778 19:08:01 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in1_out2048/trace/rank1.1797850568001699417.pt.trace.json.gz
+  bs8_in2048_out1: json=1 size=93M
+     48098002 19:17:59 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in2048_out1/trace/rank1.1797851832855151410.pt.trace.json.gz
+     48392919 19:17:59 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in2048_out1/trace/rank0.1797851832862682496.pt.trace.json.gz
+--- manifest ---
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=303.4s artifact=1.7G
+bs8_in2048_out1: bench_duration=15.0s artifact=93M
+bs8_in1024_out1024: bench_duration=165.2s artifact=888M
+--- config ---
+mode=torch
+started=2026-12-21T18:47:47+08:00
+prefix=/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=64-127
+model_path=/home/models/qwen3-8b-w8a8
+gpus=0,1 tp=2 port=8848
+prompts=100 concurrency=8 warmups=16 interval=60
+
+===== 4. 当前 bench 尾部 =====
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_193509/bs8_in1024_out1024/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_193509/bs8_in1_out2048/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-base_20261221_193509/bs8_in2048_out1/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in1024_out1024/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in1_out2048/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261221_201535/bs8_in2048_out1/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1024_out1024/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in1_out2048/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261221_174100/bs8_in2048_out1/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in1024_out1024/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in1_out2048/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261221_184747/bs8_in2048_out1/bench.log
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+--- server log 错误行 ---
