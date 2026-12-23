@@ -1,0 +1,72 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:51:44Z
+### 写入：opt 组件编译/安装 + 冒烟
+
+===== 1. mimalloc 编译 =====
+lrwxrwxrwx. 1 root root     16 Dec 23 17:51 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so -> libmimalloc.so.3
+lrwxrwxrwx. 1 root root     18 Dec 23 17:51 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3 -> libmimalloc.so.3.6
+-rw-r--r--. 1 root root 304976 Dec 23 17:51 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+-- mimalloc 冒烟 --
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+mimalloc_in_maps: True torch 2.10.0 numpy 1.26.4
+
+===== 2. hugetext 编译 + runtime 部署 =====
+-rwxr-xr-x. 1 root root 90504 Dec 23 17:51 /home/qch/plugins/hugetext/hugetext_20261112/pkg/src/_hugetext.cpython-311-aarch64-linux-gnu.so
+total 112
+drwxr-xr-x. 2 root root  4096 Dec 23 17:51 .
+drwxr-xr-x. 6 root root  4096 Dec 23 17:51 ..
+-rwxr-xr-x. 1 root root 90504 Dec 23 17:51 _hugetext.cpython-311-aarch64-linux-gnu.so
+-rw-r--r--. 1 root root  4492 Dec 23 17:51 hugetext.py
+-rw-r--r--. 1 root root    80 Dec 23 17:51 sitecustomize.py
+-- hugetext 冒烟 --
+torch 2.10.0 numpy 1.26.4
+total 52
+drwxr-xr-x. 2 root root  4096 Dec 23 17:51 .
+drwxrwxrwt. 1 root root 36864 Dec 23 17:51 ..
+-rw-r--r--. 1 root root  1006 Dec 23 17:51 100957.json
+[{"path": "/home/qch/opt/cpython-vllm/V1/lib/libpython3.11.so.1.0", "start": 281473069285376, "end": 281473073434624, "lo": 281473070399488, "hi": 281473072496640, "status": "ok", "errno": 0, "anon_huge_kb": 2048}, {"path": "/home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/numpy/core/_multiarray_umath.cpython-311-aarch64-linux-gnu.so", "start": 281470144675840, "end": 2814701486120
+
+===== 3. torch_module_attr_fastpath 装进 PGO venv =====
+Installing collected packages: torch-module-attr-fastpath
+Successfully installed torch-module-attr-fastpath-0.1.0.dev2
+torch_module_attr_fastpath
+torch_module_attr_fastpath-0.1.0.dev2.dist-info
+torch_module_attr_fastpath_bootstrap.py
+torch_module_attr_fastpath.pth
+-- torch_fastpath 冒烟（默认 off / slot_native） --
+default {'enabled': False, 'mode': None, 'patched_types': 0, 'tracks_new_types': False, 'scope': 'process', 'version': '0.1.0.dev2'}
+slot_native {'enabled': True, 'mode': 'slot_native', 'patched_types': 355, 'tracks_new_types': True, 'scope': 'process', 'version': '0.1.0.dev2'}
+
+===== 4. 融合算子三特性开关确认 =====
+29:PLUGIN_PATH="${PLUGIN_PATH:-/home/qch/plugins/prefill_fuse:/home/qch/plugins/qkkv}"
+53:VLLM_PREFILL_FUSE="${VLLM_PREFILL_FUSE:-1}"
+54:VLLM_FUSE_QK_ROPE="${VLLM_FUSE_QK_ROPE:-1}"
+55:VLLM_FUSE_QK_KVSTORE="${VLLM_FUSE_QK_KVSTORE:-1}"
+56:VLLM_FUSE_LINEAR_AR="${VLLM_FUSE_LINEAR_AR:-0}"
+57:VLLM_FUSE_GREEDY_MAX="${VLLM_FUSE_GREEDY_MAX:-0}"
+129:    VLLM_PREFILL_FUSE="$VLLM_PREFILL_FUSE"
+130:    VLLM_FUSE_QK_ROPE="$VLLM_FUSE_QK_ROPE"
+131:    VLLM_FUSE_QK_KVSTORE="$VLLM_FUSE_QK_KVSTORE"
+132:    VLLM_FUSE_LINEAR_AR="$VLLM_FUSE_LINEAR_AR"
+133:    VLLM_FUSE_GREEDY_MAX="$VLLM_FUSE_GREEDY_MAX"
+218:        env_args+=(PYTHONPATH="${HOST_TOOLKIT}:${PLUGIN_PATH}:${HUGE_ROOT}"
+-- 插件文件 --
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py
+/home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
+-- 冒烟：插件在 PGO venv 下可导入（PYTHONPATH） --
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+NameError: name 'vllm_prefill_fuse' is not defined
+
+===== 5. 更新 opt 脚本 PREFIX 为 PGO venv + dry-run =====
+9:PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"
+[2026-12-23 17:52:58] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-23 17:52:58] multi_engine=1 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:52:58] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-23 17:52:58] TEST_ID=opt_20261223_175258 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:52:58] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175258
+SERVER: taskset -c 0-95\,192-287 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\,\"compact_greedy\":true\,\"sample_logits_cudagraph\":true\,\"sample_logits_cudagraph_scope\":\"all_admitted\"\,\"sample_logits_cudagraph_capture_sizes\":\[1\,2\,3\,4\,5\,6\,7\,8\]\,\"sample_logits_cudagraph_max_bytes\":67108864\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+### 完成：opt 组件编译/安装/冒烟
