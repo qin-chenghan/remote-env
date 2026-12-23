@@ -1,0 +1,31 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:46:25Z
+### 轻量：解包 mimalloc v3.6.1 源码（不编译）
+
+===== 1. base 进度 =====
+[2026-12-23 15:45:04] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in128_out2048
+[2026-12-23 15:46:04] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. mimalloc 源码包 =====
+-rw-r--r--. 1 root root 1573678 Dec 23 15:46 /home/qch/tools/remote-env/235/opt_payload/mimalloc-3.6.1.tar.gz
+2672e6a99d4579fb4bb32d9de0d63aa424ce600d31fbfaf06eb74d940d2e07a6  /home/qch/tools/remote-env/235/opt_payload/mimalloc-3.6.1.tar.gz
+mimalloc-3.6.1/
+mimalloc-3.6.1/.gitattributes
+mimalloc-3.6.1/.github/
+extracted
+azure-pipelines.yml
+bin
+cmake
+CMakeLists.txt
+contrib
+doc
+docs
+ide
+include
+LICENSE
+CMakeLists.txt OK
+src/static.c OK
+
+### 完成：mimalloc 源码就位（待 base 结束后编译）
