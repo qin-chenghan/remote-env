@@ -1,0 +1,26 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T02:58:01Z
+### script: 132 CPU-only cpu_moe_compute bench（plain build + smoke + perf）
+
+== 1. 部署脚本 ==
+-rw-r--r-- 1 root root 6018 12月 23 10:58 /home/qch/moe-offload/cpu_only_bench.py
+-rwxr-xr-x 1 root root 1515 12月 23 10:58 /home/qch/moe-offload/cpu_only_bench.sh
+
+== 2. 容器内构建 + 运行 ==
+[build] 1. plain cmake build (CPU_MOE_BUILD_ASCEND=OFF)
+-rw-r--r-- 1 root root 580024 Dec 23 10:58 /home/qch/moe-offload/work_cpu_only/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[run] 2. smoke
+smoke PASS active= 0x3f40 skip= 0x0
+[run] 3. perf: 4 threads vs 32 threads
+{"event": "weights", "gb": 7.22, "alloc_s": 0.03, "cpus": [64, 65, 66, 67]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2336.5, "p10_us": 2331.9, "p90_us": 2345.8, "min_us": 2328.2, "max_us": 2395.4}
+{"event": "perf", "threads": 4, "tokens": 8, "iters": 200, "median_us": 17336.1, "p10_us": 17319.0, "p90_us": 17357.4, "min_us": 17299.6, "max_us": 18967.5}
+{"event": "perf", "threads": 4, "tokens": 48, "iters": 200, "median_us": 85994.9, "p10_us": 85840.7, "p90_us": 86308.4, "min_us": 85781.1, "max_us": 86571.2}
+{"event": "weights", "gb": 7.22, "alloc_s": 0.03, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 382.2, "p10_us": 377.4, "p90_us": 386.6, "min_us": 375.4, "max_us": 411.4}
+{"event": "perf", "threads": 32, "tokens": 8, "iters": 200, "median_us": 2597.5, "p10_us": 2584.1, "p90_us": 2614.8, "min_us": 2569.4, "max_us": 2670.9}
+{"event": "perf", "threads": 32, "tokens": 48, "iters": 200, "median_us": 13326.2, "p10_us": 13269.7, "p90_us": 13407.1, "min_us": 13216.9, "max_us": 13498.9}
+bench_rc=0
+
+### 完成：CPU-only bench
