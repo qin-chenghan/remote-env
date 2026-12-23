@@ -92,6 +92,88 @@ def make_weights(num_experts, hidden, intermediate):
     return ptrs, (w13, w2, s13, s2)
 
 
+def load_real_weights(model_dir, layer, experts, hidden, intermediate):
+    """Load real MXFP4 weights for `experts` ids of one MoE layer into NZ layout.
+
+    Safetensors layout (DeepSeek-V4.1-Flash-1017):
+      layers.{L}.ffn.experts.{e}.w1.weight I8 [inter, hidden/2]   (fp4 packed, K=hidden)
+      layers.{L}.ffn.experts.{e}.w1.scale  F8_E8M0 [inter, hidden/32]
+      w3 same, w2.weight I8 [hidden, inter/2], w2.scale [hidden, inter/32]
+    NZ layout expected by NZMOE:
+      w13: [hidden/32, 2*inter, 16] uint8  (group g, row r -> 16 bytes = 32 fp4 values)
+      w2 : [inter/32, hidden, 16]  uint8
+      scale13: [2*inter, hidden/32] uint8   (row-major [n, groups])
+      scale2 : [hidden, inter/32]  uint8
+    """
+    import json as _json
+    from pathlib import Path as _Path
+
+    root = _Path(model_dir)
+    idx = _json.loads((root / "model.safetensors.index.json").read_text())["weight_map"]
+    g13 = hidden // 32
+    g2 = intermediate // 32
+    n13 = 2 * intermediate
+    n2 = hidden
+    w13 = np.empty((experts, g13, n13, 16), dtype=np.uint8)
+    w2 = np.empty((experts, g2, n2, 16), dtype=np.uint8)
+    s13 = np.empty((experts, n13, g13), dtype=np.uint8)
+    s2 = np.empty((experts, n2, g2), dtype=np.uint8)
+
+    # gather needed tensors by shard
+    need = {}
+    for e in range(experts):
+        for w, shard, shape in (("w1", 0, (intermediate, hidden // 2)), ("w3", 0, (intermediate, hidden // 2)),
+                                ("w2", 0, (hidden, intermediate // 2)),
+                                ("w1", 1, (intermediate, g13)), ("w3", 1, (intermediate, g13)),
+                                ("w2", 1, (hidden, g2))):
+            name = f"layers.{layer}.ffn.experts.{e}.{w}.{'weight' if shard == 0 else 'scale'}"
+            need.setdefault(idx[name], []).append((name, w, shard, shape))
+
+    def read_tensor(fh, hdr, name):
+        meta = hdr[name]
+        beg, end = meta["data_offsets"]
+        fh.seek(8 + hdr["__header_len__"] + beg)
+        raw = fh.read(end - beg)
+        dt = np.uint8 if meta["dtype"] in ("I8", "F8_E8M0", "U8", "F8_E4M3") else None
+        if dt is None:
+            raise SystemExit(f"unexpected dtype {meta['dtype']} for {name}")
+        return np.frombuffer(raw, dtype=dt).reshape(meta["shape"])
+
+    for shard_name, items in need.items():
+        path = root / shard_name
+        with open(path, "rb") as fh:
+            hlen = int.from_bytes(fh.read(8), "little")
+            hdr = _json.loads(fh.read(hlen))
+            hdr["__header_len__"] = hlen
+            for name, w, kind, shape in items:
+                e = int(name.split(".")[3])
+                t = read_tensor(fh, hdr, name)
+                if kind == 0:  # weight packed fp4: [rows, k/2] -> NZ [k/32, rows, 16]
+                    rows, half_k = t.shape
+                    t = t.reshape(rows, g13 if w != "w2" else g2, 16).transpose(1, 0, 2)
+                    if w == "w1":
+                        w13[e, :, :intermediate, :] = t
+                    elif w == "w3":
+                        w13[e, :, intermediate:, :] = t
+                    else:
+                        w2[e] = t
+                else:  # scale [rows, groups] -> row-major [rows, groups]
+                    rows, groups = t.shape
+                    if w == "w1":
+                        s13[e, :intermediate, :] = t
+                    elif w == "w3":
+                        s13[e, intermediate:, :] = t
+                    else:
+                        s2[e] = t
+    ptrs = [
+        [w13.ctypes.data + e * w13[0].nbytes for e in range(experts)],
+        [w2.ctypes.data + e * w2[0].nbytes for e in range(experts)],
+        [s13.ctypes.data + e * s13[0].nbytes for e in range(experts)],
+        [s2.ctypes.data + e * s2[0].nbytes for e in range(experts)],
+    ]
+    return ptrs, (w13, w2, s13, s2)
+
+
 def pct(vals, p):
     vals = sorted(vals)
     return vals[min(len(vals) - 1, int((len(vals) - 1) * p))]
@@ -101,7 +183,10 @@ def perf(args):
     threads = args.threads
     cpu, bound = make_cpu(threads, args.spread)
     t0 = time.perf_counter()
-    ptrs, keep = make_weights(args.experts, args.hidden, args.intermediate)
+    if args.real:
+        ptrs, keep = load_real_weights(args.real, args.layer, args.experts, args.hidden, args.intermediate)
+    else:
+        ptrs, keep = make_weights(args.experts, args.hidden, args.intermediate)
     rss = 0
     for line in open("/proc/self/status"):
         if line.startswith("VmRSS:"):
@@ -207,6 +292,9 @@ def main():
     p.add_argument("--topk", type=int, default=6)
     p.add_argument("--max-tokens", type=int, default=48)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--real", default=None,
+                   help="model dir: load real MXFP4 weights for --experts experts of --layer")
+    p.add_argument("--layer", type=int, default=0)
     p.add_argument("--unique-experts", action="store_true",
                    help="deterministic distinct expert ids (t*topk+k) instead of random")
     p.add_argument("--zero", action="store_true",
