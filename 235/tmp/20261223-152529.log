@@ -1,0 +1,128 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:25:29Z
+### 写入：部署 litehost_perf 到 /home/qch/scripts/litehost_perf + 冒烟
+
+===== 1. 检查 payload 与目标环境 =====
+total 32
+drwxr-xr-x. 3 root root  4096 Dec 23 15:25 .
+drwxr-xr-x. 4 root root  4096 Dec 23 15:25 ..
+drwxr-xr-x. 2 root root  4096 Dec 23 15:25 litehost_toolkit
+-rwxr-xr-x. 1 root root 16475 Dec 23 15:25 vllmBench_lite_base_235.sh
+-- payload liblitehost.so 架构 --
+/home/qch/tools/remote-env/235/payload/litehost_toolkit/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=956eb042d42b3361b0cdbed40e43238eb9714d7d, not stripped
+-- 目标容器 python/venv --
+/home/z00992651/opt/corex311/bin/python
+/home/z00992651/opt/corex311/bin/python3
+/home/z00992651/opt/corex311/bin/python3.11
+
+1
+-- 容器内 gcc --
+/usr/bin/gcc
+/usr/bin/g++
+/usr/bin/make
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0
+-- GPU 占用预检 --
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| N/A  37C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  37C   P0       103W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       102W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+
+===== 2. 部署 litehost_perf 到 /home/qch/scripts/litehost_perf =====
+-- 文件清单 --
+total 296
+drwxr-xr-x. 2 root root  4096 Dec 23 15:25 .
+drwxr-xr-x. 3 root root  4096 Dec 23 15:25 ..
+-rw-r--r--. 1 root root 10954 Dec 23 15:25 analyze_litehost.py
+-rw-r--r--. 1 root root  6332 Dec 23 15:25 bench_driver.py
+-rw-r--r--. 1 root root  8311 Dec 23 15:25 build_ascend.py
+-rw-r--r--. 1 root root  7460 Dec 23 15:25 build_corex.py
+-rw-r--r--. 1 root root  2467 Dec 23 15:25 lh_common.py
+-rw-r--r--. 1 root root  7600 Dec 23 15:25 lhctl.py
+-rw-r--r--. 1 root root  9741 Dec 23 15:25 lh_runtime.py
+-rw-r--r--. 1 root root   671 Dec 23 15:25 liblitehost.build.json
+-rw-r--r--. 1 root root   854 Dec 23 15:25 liblitehost.exports.txt
+-rwxr-xr-x. 1 root root 72152 Dec 23 15:25 liblitehost.so
+-rw-r--r--. 1 root root  3577 Dec 23 15:25 liblitehost.wrappers.cpp
+-rw-r--r--. 1 root root  2709 Dec 23 15:25 light_host_worker.py
+-rw-r--r--. 1 root root  3667 Dec 23 15:25 litehost.c
+-rw-r--r--. 1 root root   407 Dec 23 15:25 litehost_internal.h
+-rw-r--r--. 1 root root  1182 Dec 23 15:25 litehost.sha256
+-rw-r--r--. 1 root root   344 Dec 23 15:25 Makefile
+-rw-r--r--. 1 root root  1696 Dec 23 15:25 procutil.py
+-rw-r--r--. 1 root root  4376 Dec 23 15:25 README.md
+-rw-r--r--. 1 root root  1559 Dec 23 15:25 SHA256SUMS
+-rw-r--r--. 1 root root  4595 Dec 23 15:25 verify_torch.py
+-rwxr-xr-x. 1 root root 16475 Dec 23 15:25 vllmBench_lite_base_235.sh
+-rwxr-xr-x. 1 root root 23427 Dec 23 15:25 vllmBench_lite_base_mock_py312.sh
+-rwxr-xr-x. 1 root root 23344 Dec 23 15:25 vllmBench_lite_base_mock.sh
+-rwxr-xr-x. 1 root root 16475 Dec 23 15:25 vllmBench_lite_base.sh
+-rwxr-xr-x. 1 root root 19733 Dec 23 15:25 vllmBench_lite_base_timeline_py312.sh
+-rwxr-xr-x. 1 root root 19716 Dec 23 15:25 vllmBench_lite_base_timeline.sh
+-- SHA256SUMS 校验（liblitehost.so / lhctl.py 等）--
+tests/mock_worker.py: FAILED open or read
+sha256sum: tests/test_compat.py: No such file or directory
+tests/test_compat.py: FAILED open or read
+sha256sum: tests/test_shell_end.py: No such file or directory
+tests/test_shell_end.py: FAILED open or read
+verify_torch.py: OK
+sha256sum: vllmBench_lite.sh: No such file or directory
+vllmBench_lite.sh: FAILED open or read
+sha256sum: WARNING: 6 listed files could not be read
+sha256sum: WARNING: 2 computed checksums did NOT match
+-- liblitehost.so 架构 --
+/home/qch/scripts/litehost_perf/liblitehost.so: ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, BuildID[sha1]=956eb042d42b3361b0cdbed40e43238eb9714d7d, not stripped
+-- 与 lhctl.py 期望的 library_sha256 对比 --
+  "library_sha256": "b70d07e38c4e1f2665d6aa407a82e751209fb9af67e0ca70a5a74e0bd1e3048d",
+b70d07e38c4e1f2665d6aa407a82e751209fb9af67e0ca70a5a74e0bd1e3048d  /home/qch/scripts/litehost_perf/liblitehost.so
+
+===== 3. 容器内 dry-run =====
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-23 15:25:30] PREFIX=/home/z00992651/opt/corex311
+[2026-12-23 15:25:30] multi_engine=1 | CPU_RANGE=0-191
+[2026-12-23 15:25:30] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-23 15:25:30] TEST_ID=base_20261223_152530 | MODE=lite | WARMUP=16 | CPU_RANGE=0-191
+[2026-12-23 15:25:30] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/vllmBench/base_20261223_152530
+SERVER: taskset -c 0-191 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+===== 4. 容器内冒烟（128/128，单 case） =====
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-23 15:25:30] PREFIX=/home/z00992651/opt/corex311
+[2026-12-23 15:25:30] multi_engine=1 | CPU_RANGE=0-191
+[2026-12-23 15:25:30] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-23 15:25:30] TEST_ID=smoke-base_20261223_152530 | MODE=lite | WARMUP=16 | CPU_RANGE=0-191
+[2026-12-23 15:25:30] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/vllmBench/smoke-base_20261223_152530
+[2026-12-23 15:25:30] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-23 15:25:30] 服务 PID=45794；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench/vllmBench/smoke-base_20261223_152530/logs/server.log
+[2026-12-23 15:26:10] 服务就绪 (40s)
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/vllmBench/smoke-base_20261223_152530/litehost/bs8_in128_out128
+[2026-12-23 15:26:10] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-23 15:27:29] 完成 bs8_in128_out128 → /home/qch/scripts/litehost_perf/vllmBench/vllmBench/smoke-base_20261223_152530/bs8_in128_out128.json
+[2026-12-23 15:27:29] 停止本次服务 PID=45794（不使用全局 pkill）
+[2026-12-23 15:27:32] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=215.684 TTFT_mean=228.056ms TPOT_mean=34.285ms ITL_mean=34.285ms
+===== LiteHost：四 rank、所有 case 的 H 与 H+G =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in128_out128  run_id=7ff9d3d0a4ec41a79ddd0cee7732fe8b
+  rank0 pid=46080 formal=1692 warmup_excluded=262 T_total=58.345236s S_total=55.938798s H_total=2.406438s G_total=0.992996s H+G=3.399434s
+  rank1 pid=46081 formal=1692 warmup_excluded=262 T_total=58.581668s S_total=56.224316s H_total=2.357351s G_total=0.756554s H+G=3.113906s
+  rank2 pid=46082 formal=1692 warmup_excluded=262 T_total=58.562496s S_total=56.129448s H_total=2.433048s G_total=0.775723s H+G=3.208771s
+  rank3 pid=46083 formal=1692 warmup_excluded=262 T_total=58.562225s S_total=56.151792s H_total=2.410432s G_total=0.776000s H+G=3.186433s
+  all_formal       four_rank_mean_total_H_s=2.401818
+  graph_formal     four_rank_mean_total_H_s=1.751352
+  no_graph_formal  four_rank_mean_total_H_s=0.650466
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 2.401818 s G_total=0.825318s H+G=3.227136s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-23 15:27:32] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/vllmBench/smoke-base_20261223_152530/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/vllmBench/smoke-base_20261223_152530/host_summary/report.txt
+smoke_rc=0
+
+### 完成：235 litehost_perf 部署与冒烟
