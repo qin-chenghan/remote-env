@@ -1,0 +1,32 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:57:38Z
+### 轻量：部署 opt 脚本（只放文件）+ 语法检查 + dry-run
+
+===== 1. base 进度 =====
+[2026-12-23 15:45:04] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in128_out2048
+[2026-12-23 15:46:04] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. 部署 opt 脚本 =====
+-rwxr-xr-x. 1 root root 16575 Dec 23 15:33 /home/qch/scripts/litehost_perf/vllmBench_lite_base_235.sh
+-rwxr-xr-x. 1 root root 23427 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_mock_py312.sh
+-rwxr-xr-x. 1 root root 23344 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_mock.sh
+-rwxr-xr-x. 1 root root 16575 Dec 23 15:33 /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+-rwxr-xr-x. 1 root root 19733 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline_py312.sh
+-rwxr-xr-x. 1 root root 19716 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline.sh
+-rwxr-xr-x. 1 root root 18383 Dec 23 15:57 /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+-- bash -n --
+syntax OK
+
+===== 3. dry-run（只打印 SERVER/CASES，不启动服务） =====
+ERROR: Python 或配套文件缺失
+
+===== 4. 磁盘与 venv 体积 =====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-home  6.9T  224G  6.3T   4% /home
+3.7G	/home/z00992651/opt/corex311
+306M	/home/z00992651/opt/python-3.11.6
+no /home/qch/opt yet
+
+### 完成：opt 脚本就位（未执行）
