@@ -12,10 +12,14 @@ MODEL=/data/weights/DeepSeek-V4.1-Flash-1017
 REF="$WORK/work_cpu_only/package"
 AB="$WORK/work_ab/package"
 
+X86="$SRC/cpu_moe/backend/csrc/compute/x86.cpp"
+restore() { [[ -f "$X86.orig" ]] && mv -f "$X86.orig" "$X86"; }
+trap restore EXIT
+
 echo "[build] 1. optimized kernel (work_ab)"
 if [[ ! -f "$AB/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so" ]]; then
-  cp -f "$SRC/cpu_moe/backend/csrc/compute/x86.cpp" "$SRC/cpu_moe/backend/csrc/compute/x86.cpp.orig"
-  cp -f "$WORK/x86_opt.cpp" "$SRC/cpu_moe/backend/csrc/compute/x86.cpp"
+  cp -f "$X86" "$X86.orig"
+  cp -f "$WORK/x86_opt.cpp" "$X86"
   rm -rf "$WORK/work_ab"
   mkdir -p "$WORK/work_ab"
   cmake -S "$SRC/cpu_moe/backend" -B "$WORK/work_ab/cmake" \
@@ -56,7 +60,5 @@ for t in 4 32; do
 done
 
 echo "[restore] 4. restore original x86.cpp"
-if [[ -f "$SRC/cpu_moe/backend/csrc/compute/x86.cpp.orig" ]]; then
-  mv -f "$SRC/cpu_moe/backend/csrc/compute/x86.cpp.orig" "$SRC/cpu_moe/backend/csrc/compute/x86.cpp"
-fi
+restore
 echo "[done]"
