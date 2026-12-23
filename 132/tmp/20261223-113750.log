@@ -1,0 +1,36 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T03:37:50Z
+### script: 132 只读检查 1017 专家权重 safetensors 布局
+
+total expert tensors: 94464
+  layers.0.ffn.experts.0.w1.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w1.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w2.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w2.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w3.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w3.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w1.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w1.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w2.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w2.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w3.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w3.weight -> model-00003-of-00048.safetensors
+...
+  mtp.2.ffn.experts.98.w3.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.98.w3.weight -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w1.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w1.weight -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w2.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w2.weight -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w3.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w3.weight -> model-00046-of-00048.safetensors
+shard model-00003-of-00048.safetensors size 7389759032 tensors 2333
+   layers.0.ffn.experts.0.w1.scale F8_E8M0 [2304, 160] [8015576, 8384216]
+   layers.0.ffn.experts.0.w1.weight I8 [2304, 2560] [594728408, 600626648]
+   layers.0.ffn.experts.0.w2.scale F8_E8M0 [5120, 72] [8384216, 8752856]
+   layers.0.ffn.experts.0.w2.weight I8 [5120, 1152] [600626648, 606524888]
+   layers.0.ffn.experts.0.w3.scale F8_E8M0 [2304, 160] [8752856, 9121496]
+   layers.0.ffn.experts.0.w3.weight I8 [2304, 2560] [606524888, 612423128]
+
+### 完成：专家权重布局检查
