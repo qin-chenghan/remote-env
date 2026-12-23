@@ -1,0 +1,56 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:49:37Z
+### 写入：建最终 PGO venv + r14 安装
+
+===== 1. 建 PGO venv =====
+venv-created
+/home/qch/opt/corex311-cpython-vllm 3.11.6
+/home/qch/opt/corex311-cpython-vllm/bin/python
+vllm 0.23.0 torch 2.10.0
+CFLAGS_NODIST has profile-use: True
+
+===== 2. r14 安装（指向 PGO venv site-packages） =====
+-- dry-run --
+would apply 0001-host-paths.patch
+would apply 0002-ilu-metadata.patch
+would apply 0003-compact-greedy.patch
+dry run: baseline and patches PASS; nothing changed
+-- install --
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found Python: /home/qch/opt/corex311-cpython-vllm/bin/python3 (found suitable version "3.11.6", minimum required is "3.11") found components: Interpreter Development.Module
+-- vLLM package directory: /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2
++ cmake --build /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2 -j2
+[ 50%] Building C object CMakeFiles/_host_opt_meta_native.dir/native.c.o
+[100%] Linking C shared module _host_opt_meta_native.cpython-311-aarch64-linux-gnu.so
+[100%] Built target _host_opt_meta_native
++ cmake --install /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2
+-- Install configuration: "Release"
+-- Installing: /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_meta_native.cpython-311-aarch64-linux-gnu.so
+installed: defaults remain off; run scripts/verify.py separately
+install_rc=0
+-- check --
+installed source digests and both built modules: PASS
+-- verify --
+  },
+  "default_compact_greedy": false,
+  "default_sample_logits_graph": false,
+  "default_graph_scope": "decode",
+  "unchanged_backbone_compile_hash": true,
+  "pytest_exit_code": 0
+}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+===== 3. 产物确认 =====
+-rw-r--r--. 1 root root 70752 Dec 23 17:49 /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_meta_native.cpython-311-aarch64-linux-gnu.so
+-rw-r--r--. 1 root root 71224 Dec 23 17:49 /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_native.abi3.so
+-rw-r--r--. 1 root root 45133 Dec 23 17:49 /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/worker/host_opt.py
+total 32
+drwxr-xr-x.   3 root root  4096 Dec 23 17:49 .
+drwxr-xr-x. 350 root root 20480 Dec 23 17:50 ..
+
+### 完成：PGO venv + r14
