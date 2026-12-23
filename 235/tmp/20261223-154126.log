@@ -1,0 +1,63 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:41:26Z
+### 写入：opt 组件验证（不动 base venv）
+
+===== 1. base 9 case 进度（只读） =====
+[2026-12-23 15:35:03] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in128_out1024
+[2026-12-23 15:36:03] ==== bs8_in128_out1024 | mode=lite | warmup=16 | 同一服务 ====
+586486 bash ./vllmBench_lite_base.sh
+586526 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+
+===== 2. r14 dry-run（只读检查 baseline + 补丁可应用） =====
+source/pr3/vllm/v1/worker/compact_greedy_graph.py: OK
+source/pr3/vllm/v1/worker/gpu/sample_logits_graph.py: OK
+source/pr3/vllm/v1/worker/gpu_model_runner.py: OK
++ /home/z00992651/opt/corex311/bin/python3 /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/scripts/apply_patch.py --root /home/z00992651/opt/corex311/lib/python3.11/site-packages --check /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/container/patches/0001-host-paths.patch /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/container/patches/0002-ilu-metadata.patch /home/qch/plugins/r14/host-opt-pr-validation-20261106-r14/container/patches/0003-compact-greedy.patch
+would apply 0001-host-paths.patch
+would apply 0002-ilu-metadata.patch
+would apply 0003-compact-greedy.patch
+dry run: baseline and patches PASS; nothing changed
+
+===== 3. torch_module_attr_fastpath 安装到独立 site + 冒烟（不改 base venv） =====
+Processing /home/qch/plugins/torch_module_attr_fastpath-0.1.0.dev2-cp311-cp311-linux_aarch64.whl
+Installing collected packages: torch-module-attr-fastpath
+Successfully installed torch-module-attr-fastpath-0.1.0.dev2
+__pycache__
+torch_module_attr_fastpath
+torch_module_attr_fastpath-0.1.0.dev2.dist-info
+torch_module_attr_fastpath_bootstrap.py
+torch_module_attr_fastpath.pth
+-- 冒烟（默认 off / slot_native）--
+default {'enabled': False, 'mode': None, 'patched_types': 0, 'tracks_new_types': False, 'scope': 'process', 'version': '0.1.0.dev2'}
+slot_native {'enabled': False, 'mode': None, 'patched_types': 0, 'tracks_new_types': False, 'scope': 'process', 'version': '0.1.0.dev2'}
+
+===== 4. mimalloc v3.6.1 下载 + 编译（走代理，容器内） =====
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the web page mentioned above.
+tar: Error is not recoverable: exiting now
+bash: line 8: cd: mimalloc-3.6.1: No such file or directory
+CMake Warning:
+  Ignoring extra path from command line:
+
+   ".."
+
+
+CMake Error: The source directory "/home/qch/plugins/mimalloc" does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.
+-- mimalloc 冒烟（LD_PRELOAD）--
+<string>:3: ResourceWarning: unclosed file <_io.TextIOWrapper name='/proc/self/maps' mode='r' encoding='UTF-8'>
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+mimalloc_in_maps: False torch 2.10.0 numpy 1.26.4
+
+===== 5. hugetext 来源确认 =====
+-- 需要: hugetext_20261112.zip（pkg/setup.py, pkg/src/_hugetext.c, pkg/src/hugetext.py, root/sitecustomize.py）--
+-- 若 235 没有，需从 32 归档 /home/z30059427/hugetext_20261112/ 或其他机拷 --
+
+===== 6. plugins 导入冒烟（prefill_fuse / qkkv，PYTHONPATH 方式，不改 venv） =====
+vllm_prefill_fuse True
+vllm_qkkv_fuse True
+vllm_greedy_fuse True
+
+### 完成：opt 组件验证
