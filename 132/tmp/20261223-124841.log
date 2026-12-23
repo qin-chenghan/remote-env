@@ -1,0 +1,36 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:48:41Z
+### script: 132 A5/A6 内核变体测试
+
+== 1. 部署脚本 ==
+
+== 2. A5 ==
+[build] a5
+-rw-r--r-- 1 root root 580024 Dec 23 12:48 /home/qch/moe-offload/work_a5/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[test] numeric a5 vs reference
+numeric: max_abs 0.0 max_rel 0.0 exact_frac 1.0
+[perf] a5 real weights topk=6 tokens=1
+--- threads=4 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2153.4, "p10_us": 2146.1, "p90_us": 2163.2, "min_us": 2138.8, "max_us": 2601.0}
+--- threads=32 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 390.0, "p10_us": 381.4, "p90_us": 400.6, "min_us": 374.7, "max_us": 436.5}
+a5_rc=1
+
+== 3. A6 ==
+[build] a6
+-rw-r--r-- 1 root root 580024 Dec 23 12:49 /home/qch/moe-offload/work_a6/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[test] numeric a6 vs reference
+numeric: max_abs 0.0 max_rel 0.0 exact_frac 1.0
+[perf] a6 real weights topk=6 tokens=1
+--- threads=4 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2391.3, "p10_us": 2374.8, "p90_us": 2403.4, "min_us": 2366.8, "max_us": 2422.1}
+--- threads=32 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 408.4, "p10_us": 401.2, "p90_us": 417.4, "min_us": 397.4, "max_us": 578.2}
+a6_rc=1
+
+### 完成：A5/A6
