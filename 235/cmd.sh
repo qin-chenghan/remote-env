@@ -85,7 +85,22 @@ print(\"mimalloc_in_maps:\", \"libmimalloc\" in maps, \"torch\", torch.__version
   "
 
   echo
-  echo "===== 4. 更新 opt 脚本 PREFIX 为 PGO venv + dry-run ====="
+  echo "===== 4. 融合算子三特性开关确认 ====="
+  grep -n 'VLLM_PREFILL_FUSE\|VLLM_FUSE_QK_ROPE\|VLLM_FUSE_QK_KVSTORE\|VLLM_FUSE_LINEAR_AR\|VLLM_FUSE_GREEDY_MAX\|PLUGIN_PATH' /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh | head -12
+  echo "-- 插件文件 --"
+  ls /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py 2>/dev/null
+  echo "-- 冒烟：插件在 PGO venv 下可导入（PYTHONPATH） --"
+  docker exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    PYTHONPATH=/home/qch/plugins/prefill_fuse:/home/qch/plugins/qkkv $V/bin/python -c '
+import importlib.util as u
+for m in ("vllm_prefill_fuse","vllm_qkkv_fuse","vllm_greedy_fuse"):
+    print(m, bool(u.find_spec(m)))
+' 2>&1 | tail -4
+  "
+
+  echo
+  echo "===== 5. 更新 opt 脚本 PREFIX 为 PGO venv + dry-run ====="
   sed -i 's|^PREFIX="${PREFIX:-/home/qch/opt/corex311-opt}"|PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"|' /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
   grep -n '^PREFIX=' /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh | head -2
   docker exec $CT bash -lc "
