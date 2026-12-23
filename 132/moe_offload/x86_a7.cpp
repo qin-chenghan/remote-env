@@ -18,11 +18,12 @@ struct Partial { __m512 value; };
 
 // 32 nibbles -> 32 bf16 in one vpermw (AVX-512BW 16-bit table).
 inline Decoded decode_unscaled(const uint8_t* w) {
-    const __m512i table = _mm512_setr_epi16(
+    alignas(64) static const uint16_t t[32] = {
         0x0000,0x3f80,0x4000,0x4040,0x4080,0x40c0,0x4100,0x4140,
         0x0000,0xbf80,0xc000,0xc040,0xc080,0xc0c0,0xc100,0xc140,
         0x0000,0x3f80,0x4000,0x4040,0x4080,0x40c0,0x4100,0x4140,
-        0x0000,0xbf80,0xc000,0xc040,0xc080,0xc0c0,0xc100,0xc140);
+        0x0000,0xbf80,0xc000,0xc040,0xc080,0xc0c0,0xc100,0xc140};
+    const __m512i table = _mm512_load_si512(reinterpret_cast<const void*>(t));
     const __m128i raw=_mm_loadu_si128(reinterpret_cast<const __m128i*>(w));
     const __m256i b=_mm256_cvtepu8_epi16(raw);
     const __m256i mask=_mm256_set1_epi16(0x0f);
@@ -30,9 +31,10 @@ inline Decoded decode_unscaled(const uint8_t* w) {
     const __m256i hi=_mm256_and_si256(_mm256_srli_epi16(b,4),mask);
     // lo lane j = weight 2j, hi lane j = weight 2j+1: interleave to order 0..31
     const __m512i both=_mm512_inserti64x4(_mm512_castsi256_si512(lo),hi,1);
-    const __m512i interleave=_mm512_setr_epi16(
+    alignas(64) static const uint16_t il[32] = {
         0,16,1,17,2,18,3,19,4,20,5,21,6,22,7,23,
-        8,24,9,25,10,26,11,27,12,28,13,29,14,30,15,31);
+        8,24,9,25,10,26,11,27,12,28,13,29,14,30,15,31};
+    const __m512i interleave=_mm512_load_si512(reinterpret_cast<const void*>(il));
     const __m512i idx=_mm512_permutexvar_epi16(interleave,both);
     return (Decoded)_mm512_permutexvar_epi16(idx,table);
 }
