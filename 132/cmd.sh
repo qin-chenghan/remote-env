@@ -35,7 +35,7 @@ for n in names[-8:]:
 # read headers of shards containing first layer expert tensors
 seen = {}
 for n in names:
-    if n.startswith('model.layers.0.'):
+    if n.startswith('layers.0.ffn.experts.0.'):
         seen.setdefault(wmap[n], []).append(n)
 for shard, ns in seen.items():
     p = root/shard
