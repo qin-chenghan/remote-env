@@ -1,0 +1,26 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:42:23Z
+### 写入：启动 V1 反馈编译
+
+===== 1. 采集产物确认 =====
+gcda count: 218
+size: 2.0M
+/home/qch/pgo/prof/gcda/home/qch/pgo/g1/obj/Python/ceval.gcda
+/home/qch/pgo/prof/gcda/home/qch/pgo/g1/obj/Python/pystrtod.gcda
+/home/qch/pgo/prof/gcda/home/qch/pgo/g1/obj/Python/traceback.gcda
+/home/qch/pgo/prof/gcda/home/qch/pgo/g1/obj/Python/pystrhex.gcda
+
+===== 2. 确认无残留采集进程（不误判自身） =====
+
+===== 3. 后台启动 V1 反馈编译 =====
+-- 进程 --
+  72063 bash /home/qch/pgo/pgo_v1_build.sh
+  72067 bash /home/qch/pgo/Python-3.11.6/configure --prefix=/home/qch/opt/cpython-vllm/V1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/home/qch/opt/cpython-vllm/V1/lib
+  79921 bash /home/qch/pgo/Python-3.11.6/configure --prefix=/home/qch/opt/cpython-vllm/V1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/home/qch/opt/cpython-vllm/V1/lib
+  79922 /usr/bin/gcc -o conftest -Wl,-rpath,/home/qch/opt/cpython-vllm/V1/lib conftest.c -ldl
+  79923 /usr/libexec/gcc/aarch64-linux-gnu/13/cc1 -quiet -imultiarch aarch64-linux-gnu conftest.c -quiet -dumpbase conftest.c -dumpbase-ext .c -mlittle-endian -mabi=lp64 -fasynchronous-unwind-tables -fstack-protector-strong -Wformat -Wformat-security -fstack-clash-protection -o /tmp/ccULESQH.s
+-- 日志头 --
+[2026-12-23 17:42:23] configure...
+
+### 完成：V1 反馈编译已启动
