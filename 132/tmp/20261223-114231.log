@@ -1,0 +1,37 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T03:42:31Z
+### script: 132 CPU-only bench 真实权重（layer0 experts 0-5）
+
+== 1. 部署脚本 ==
+-rw-r--r-- 1 root root 13022 12月 23 11:42 /home/qch/moe-offload/cpu_only_bench.py
+-rwxr-xr-x 1 root root  1552 12月 23 11:42 /home/qch/moe-offload/cpu_only_bench.sh
+
+== 2. 容器内运行 ==
+[run] 1. smoke
+smoke PASS active= 0x3f40 skip= 0x0
+[run] 2. real weights (layer 0, experts 0-5), topk=6, tokens=1
+--- 4 threads ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2364.5, "p10_us": 2355.9, "p90_us": 2372.3, "min_us": 2349.8, "max_us": 2384.7}
+--- 32 threads ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 405.1, "p10_us": 397.3, "p90_us": 418.1, "min_us": 391.5, "max_us": 435.5}
+[run] 3. synthetic zeros, same shape (control)
+--- 4 threads ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.01, "rss_gb": 0.15, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2341.8, "p10_us": 2333.1, "p90_us": 2355.3, "min_us": 2326.9, "max_us": 2372.0}
+--- 32 threads ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.01, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 411.7, "p10_us": 400.7, "p90_us": 427.5, "min_us": 394.2, "max_us": 443.4}
+[run] 4. real weights, tokens=8 / 48 (4 threads)
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 8, "iters": 50, "median_us": 6572.7, "p10_us": 6560.7, "p90_us": 6592.1, "min_us": 6549.4, "max_us": 6612.2}
+{"event": "perf", "threads": 4, "tokens": 48, "iters": 50, "median_us": 30592.3, "p10_us": 30550.1, "p90_us": 30738.4, "min_us": 30534.0, "max_us": 30787.2}
+[run] 5. real weights, tokens=8 / 48 (32 threads)
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 8, "iters": 50, "median_us": 1218.9, "p10_us": 1210.3, "p90_us": 1228.6, "min_us": 1206.3, "max_us": 1271.3}
+{"event": "perf", "threads": 32, "tokens": 48, "iters": 50, "median_us": 5765.8, "p10_us": 5747.6, "p90_us": 5788.4, "min_us": 5716.6, "max_us": 5804.0}
+bench_rc=0
+
+### 完成：真实权重 CPU-only bench
