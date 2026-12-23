@@ -1,0 +1,29 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T03:41:42Z
+### script: 132 CPU-only bench 真实权重（layer0 experts 0-5）
+
+== 1. 部署脚本 ==
+-rw-r--r-- 1 root root 13022 12月 23 11:41 /home/qch/moe-offload/cpu_only_bench.py
+-rwxr-xr-x 1 root root  1552 12月 23 11:41 /home/qch/moe-offload/cpu_only_bench.sh
+
+== 2. 容器内运行 ==
+[run] 1. smoke
+smoke PASS active= 0x3f40 skip= 0x0
+[run] 2. real weights (layer 0, experts 0-5), topk=6, tokens=1
+--- 4 threads ---
+Traceback (most recent call last):
+  File "/home/qch/moe-offload/cpu_only_bench.py", line 314, in <module>
+    main()
+  File "/home/qch/moe-offload/cpu_only_bench.py", line 310, in main
+    perf(args)
+  File "/home/qch/moe-offload/cpu_only_bench.py", line 187, in perf
+    ptrs, keep = load_real_weights(args.real, args.layer, args.experts, args.hidden, args.intermediate)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/moe-offload/cpu_only_bench.py", line 149, in load_real_weights
+    e = int(name.split(".")[3])
+        ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: 'experts'
+bench_rc=1
+
+### 完成：真实权重 CPU-only bench
