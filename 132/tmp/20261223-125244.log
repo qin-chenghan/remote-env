@@ -1,0 +1,22 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:52:44Z
+### script: 132 A7 内核变体测试
+
+== 1. 部署脚本 ==
+
+== 2. A7 ==
+[build] a7
+-rw-r--r-- 1 root root 580080 Dec 23 12:52 /home/qch/moe-offload/work_a7/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[test] numeric a7 vs reference
+numeric: max_abs 0.0 max_rel 0.0 exact_frac 1.0
+[perf] a7 real weights topk=6 tokens=1
+--- threads=4 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.07, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 1705.9, "p10_us": 1694.9, "p90_us": 1728.9, "min_us": 1683.7, "max_us": 1783.4}
+--- threads=32 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 451.7, "p10_us": 429.3, "p90_us": 473.5, "min_us": 412.7, "max_us": 494.3}
+a7_rc=1
+
+### 完成：A7
