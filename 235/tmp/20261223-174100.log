@@ -1,0 +1,78 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:41:00Z
+### 只读：G1 采集是否卡住诊断
+
+===== 1. 进程与 CPU =====
+-- 进程数 --
+1
+-- 负载 / GPU --
+ 17:41:00 up 2 days, 44 min,  4 users,  load average: 0.07, 1.27, 2.46
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| N/A  37C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  37C   P0       103W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       101W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+
+===== 2. 采集日志尾 =====
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-23 17:28:39] PREFIX=/home/qch/opt/corex311-pgo-train
+[2026-12-23 17:28:39] multi_engine=1 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:28:39] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-23 17:28:39] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:28:39] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/pgo/prof/run/vllmBench/pgo-train
+[2026-12-23 17:28:39] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-23 17:28:39] 服务 PID=70112；所有 case 复用；日志=/home/qch/pgo/prof/run/vllmBench/pgo-train/logs/server.log
+[2026-12-23 17:30:15] 服务就绪 (95s)
+[2026-12-23 17:30:15] ==== bs8_in128_out128 | mode=off | warmup=16 | 同一服务 ====
+[2026-12-23 17:34:43] 完成 bs8_in128_out128 → /home/qch/pgo/prof/run/vllmBench/pgo-train/bs8_in128_out128.json
+[2026-12-23 17:34:43] 停止本次服务 PID=70112（不使用全局 pkill）
+[2026-12-23 17:34:46] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=219.576 TTFT_mean=229.776ms TPOT_mean=34.898ms ITL_mean=34.903ms
+[2026-12-23 17:34:46] 全部完成 | benchmark=/home/qch/pgo/prof/run/vllmBench/pgo-train/summary.csv | host=OFF/未采集
+-- bench 日志 --
+total 108
+drwxr-xr-x. 2 root root  4096 Dec 23 17:34 .
+drwxr-xr-x. 3 root root  4096 Dec 23 17:34 ..
+-rw-r--r--. 1 root root 10696 Dec 23 17:34 bench_bs8_in128_out128.log
+-rw-r--r--. 1 root root 78111 Dec 23 17:34 server.log
+-rw-r--r--. 1 root root    61 Dec 23 17:34 summary_build.log
+Mean ITL (ms):                           34.90     
+Median ITL (ms):                         34.37     
+P99 ITL (ms):                            38.09     
+==================================================
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+===== 3. server.log 错误与进度 =====
+-- server.log 尾 8 行 --
+(APIServer pid=70112) /home/qch/opt/cpython-vllm/G1/lib/python3.11/asyncio/runners.py:118: ResourceWarning: Unclosed context <zmq.Context() at 0xfffd05241790>
+(APIServer pid=70112)   return self._loop.run_until_complete(task)
+(APIServer pid=70112) ResourceWarning: Enable tracemalloc to get the object allocation traceback
+(APIServer pid=70112) sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+/home/qch/opt/cpython-vllm/G1/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/home/qch/opt/cpython-vllm/G1/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 6 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+-- 文件大小 / 时间 --
+-rw-r--r--. 1 root root 78111 Dec 23 17:34 /home/qch/pgo/prof/run/vllmBench/pgo-train/logs/server.log
+
+===== 4. 结果目录 =====
+total 32
+drwxr-xr-x. 3 root root 4096 Dec 23 17:34 .
+drwxr-xr-x. 3 root root 4096 Dec 23 17:28 ..
+-rw-------. 1 root root   79 Dec 23 17:30 bench.process.json
+-rw-r--r--. 1 root root 1033 Dec 23 17:34 bs8_in128_out128.json
+-rw-r--r--. 1 root root  425 Dec 23 17:28 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 23 17:34 logs
+-rw-------. 1 root root   79 Dec 23 17:28 server.process.json
+-rw-r--r--. 1 root root  526 Dec 23 17:34 summary.csv
+
+===== 5. gcda 数（是否还在增长） =====
+gcda count: 218
+size: 2.0M
+gcda count after 10s: 218
+
+### 完成：G1 采集诊断
