@@ -1,0 +1,33 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:59:48Z
+### 写入：启动 opt 9 case 正式采集
+
+===== 1. 清理冒烟目录 =====
+total 12
+drwxr-xr-x. 3 root root 4096 Dec 23 17:59 .
+drwxr-xr-x. 4 root root 4096 Dec 23 17:54 ..
+drwxr-xr-x. 6 root root 4096 Dec 23 17:10 base_20261223_153304
+
+===== 2. 预检 =====
+| N/A  41C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  41C   P0       103W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  37C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  37C   P0       102W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+8848 free
+
+===== 3. 后台启动 opt 9 case =====
+TEST_ID=opt_20261223_175948
+-- 进程 --
+ 102739 bash ./vllmBench_lite_opt.sh
+ 102761 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+-- opt_run.log 头 --
+[2026-12-23 17:59:48] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-23 17:59:48] multi_engine=1 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:59:48] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-23 17:59:48] TEST_ID=opt_20261223_175948 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:59:48] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948
+[2026-12-23 17:59:48] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-23 17:59:48] 服务 PID=102761；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/logs/server.log
+
+### 完成：opt 9 case 已后台启动
