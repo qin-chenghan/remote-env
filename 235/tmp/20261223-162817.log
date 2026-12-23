@@ -1,0 +1,36 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T08:28:17Z
+### 只读：base 9 case 进度
+
+===== 1. base_run.log 尾部 =====
+[2026-12-23 16:03:58] 完成 bs8_in128_out2048 → /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in128_out2048.json
+[2026-12-23 16:03:58] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in1024_out128
+[2026-12-23 16:04:58] ==== bs8_in1024_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-23 16:06:37] 完成 bs8_in1024_out128 → /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in1024_out128.json
+[2026-12-23 16:06:37] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in1024_out1024
+[2026-12-23 16:07:37] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-23 16:17:03] 完成 bs8_in1024_out1024 → /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in1024_out1024.json
+[2026-12-23 16:17:03] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in1024_out2048
+[2026-12-23 16:18:03] ==== bs8_in1024_out2048 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. 进程 =====
+586486 bash ./vllmBench_lite_base.sh
+586526 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+
+===== 3. 结果文件 =====
+-rw-r--r--. 1 root root 1038 Dec 23 16:16 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in1024_out1024.json
+-rw-r--r--. 1 root root 1035 Dec 23 16:06 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in1024_out128.json
+-rw-r--r--. 1 root root 1035 Dec 23 16:03 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in128_out2048.json
+-rw-r--r--. 1 root root 1035 Dec 23 15:45 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in128_out1024.json
+-rw-r--r--. 1 root root 1030 Dec 23 15:35 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in128_out128.json
+-- 完成 case 数 --
+5
+
+===== 4. summary.csv（若已生成） =====
+尚未生成
+
+### 完成：进度检查
