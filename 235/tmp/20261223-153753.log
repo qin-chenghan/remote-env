@@ -1,0 +1,99 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:37:53Z
+### 写入：部署 opt payload 到 /home/qch/plugins + 只读前置检查（不编译）
+
+===== 1. payload 校验 =====
+total 744
+drwxr-xr-x. 2 root root   4096 Dec 23 15:37 .
+drwxr-xr-x. 5 root root   4096 Dec 23 15:37 ..
+-rw-r--r--. 1 root root 200756 Dec 23 15:37 plugins_payload.tgz
+-rw-r--r--. 1 root root 514065 Dec 23 15:37 r14.zip
+-rw-r--r--. 1 root root  30734 Dec 23 15:37 torch_module_attr_fastpath-0.1.0.dev2-cp311-cp311-linux_aarch64.whl
+17f001c89f3aced82b1265f0c5844c64f373254d755bf961fdcbbf1672d96411  /home/qch/tools/remote-env/235/opt_payload/plugins_payload.tgz
+f4431e763d5140b1d58532a1d0e943e625916a85e923515a5a77b943fe470337  /home/qch/tools/remote-env/235/opt_payload/r14.zip
+9eb6ca36702600d85b754f21e4b812394ead6c09c17dcba1cd007776a84f573b  /home/qch/tools/remote-env/235/opt_payload/torch_module_attr_fastpath-0.1.0.dev2-cp311-cp311-linux_aarch64.whl
+
+===== 2. 解包到 /home/qch/plugins =====
+-- plugins_payload.tgz --
+unpacked plugins_payload
+-- r14.zip --
+unpacked r14
+-- torch_fastpath whl（仅备份，不安装）--
+-- 目录树（2 层）--
+/home/qch/plugins
+/home/qch/plugins/host_opt
+/home/qch/plugins/host_opt/native
+/home/qch/plugins/host_opt/patched
+/home/qch/plugins/prefill_fuse
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse-0.0.1.dist-info
+/home/qch/plugins/qkkv
+/home/qch/plugins/qkkv/vllm_greedy_fuse
+/home/qch/plugins/qkkv/vllm_greedy_fuse-0.0.1.dist-info
+/home/qch/plugins/qkkv/vllm_qkkv_fuse
+/home/qch/plugins/qkkv/vllm_qkkv_fuse-0.0.1.dist-info
+/home/qch/plugins/r14
+/home/qch/plugins/r14/host-opt-pr-validation-20261106-r14
+/home/qch/plugins/torch_attr_fastpath
+/home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath
+/home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath-0.1.0.dev2.dist-info
+-- r14 内容 --
+container
+evidence
+MANIFEST.json
+PACKAGE_AUDIT.json
+PR_LINKS.json
+prs
+README.md
+scripts
+SHA256SUMS
+source
+
+===== 3. r14 baseline 哈希（5 个文件） =====
+24e2e0aff019ca4a1f05517dfdba3764139fb775896e22904114715b258323bb  vllm/envs.py
+ff9f2df42976347b85fbd6e12623b217e1beda6d5248a5662b3cf397eacaef59  vllm/v1/worker/gpu_model_runner.py
+469e7198cfeb81135a7e043fa7ad885d8433571c7a629f30bd3057eff16e36cd  vllm/v1/attention/backends/ilu_flash_attn.py
+608629bb70d6f66f7250c31e3af4333e9a10c86f7c3ef5b84527d4166b44b4d3  vllm/config/compilation.py
+d6dfec7287020d587f4a4d475ce113c383b2eb55afe5ae9b0e037df2e2d13310  vllm/model_executor/layers/logits_processor.py
+-- 期望（r14 MANIFEST baseline）--
+24e2e0aff019ca4a1f05517dfdba3764139fb775896e22904114715b258323bb  vllm/envs.py
+ff9f2df42976347b85fbd6e12623b217e1beda6d5248a5662b3cf397eacaef59  vllm/v1/worker/gpu_model_runner.py
+469e7198cfeb81135a7e043fa7ad885d8433571c7a629f30bd3057eff16e36cd  vllm/v1/attention/backends/ilu_flash_attn.py
+608629bb70d6f66f7250c31e3af4333e9a10c86f7c3ef5b84527d4166b44b4d3  vllm/config/compilation.py
+d6dfec7287020d587f4a4d475ce113c383b2eb55afe5ae9b0e037df2e2d13310  vllm/model_executor/layers/logits_processor.py
+
+===== 4. THP / 工具 / 代理 =====
+enabled=[always] madvise never
+hpage_pmd_size=2097152
+HugePages_Total=HugePages_Total:       0
+-- 容器内编译工具 --
+gcc      /usr/bin/gcc
+g++      /usr/bin/g++
+cmake    /usr/local/bin/cmake
+make     /usr/bin/make
+ninja    /usr/local/bin/ninja
+unzip    /usr/bin/unzip
+/home/z00992651/opt/python-3.11.6/include/python3.11/Python.h
+ls: cannot access '/home/z00992651/opt/corex311/include/python3.11/Python.h': No such file or directory
+-- 代理 --
+total 12
+drwxr-xr-x. 2 root root 4096 Dec 23 14:41 .
+drwxr-xr-x. 6 root root 4096 Dec 23 15:37 ..
+-rwxr-xr-x. 1 root root 1102 Dec 23 14:41 set_proxy.sh
+export http_proxy=http://70.252.90.240:3129
+export https_proxy=http://70.252.90.240:3129
+
+# ÄÚÍø/±¾»ú²»×ß´úÀí(Óë CNTLM µÄ NoProxy ¶ÔÓ¦, ±ÜÃâÄÚÍøÁ÷Á¿±»ËÍÈ¥´úÀí)
+export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+
+
+export no_proxy="$no_proxy,71.11.41.235,71.11.0.0/16"
+export NO_PROXY="$no_proxy"
+
+-- hugetext / mimalloc 源码（全盘搜）--
+
+===== 5. 已装组件检查 =====
+无 .host-opt-pr-backup
+
+### 完成：opt payload 部署 + 前置检查
