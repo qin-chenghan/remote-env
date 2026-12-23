@@ -1,0 +1,52 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:43:03Z
+### 只读：base 运行期间轻量检查（不编译、不导入 torch）
+
+===== 1. base 9 case 进度 =====
+[2026-12-23 15:33:44] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-23 15:35:03] 完成 bs8_in128_out128 → /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/bs8_in128_out128.json
+[2026-12-23 15:35:03] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in128_out1024
+[2026-12-23 15:36:03] ==== bs8_in128_out1024 | mode=lite | warmup=16 | 同一服务 ====
+-- 进程 --
+586486 bash ./vllmBench_lite_base.sh
+586526 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+-- 结果目录 --
+total 4
+drwxr-xr-x. 5 root root 4096 Dec 23 15:36 base_20261223_153304
+/home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304: 1 json
+
+===== 2. r14 dry-run（只读：哈希 + 补丁 --check，不写文件、不编译） =====
+sha256 check done
+would apply 0002-ilu-metadata.patch
+would apply 0003-compact-greedy.patch
+dry run: baseline and patches PASS; nothing changed
+
+===== 3. hugetext 来源确认（只读） =====
+-- 需要: hugetext_20261112.zip（pkg/setup.py, pkg/src/_hugetext.c, pkg/src/hugetext.py, root/sitecustomize.py）--
+
+===== 4. payload 目录现状（只读） =====
+total 68
+drwxr-xr-x. 9  501 wheel  4096 Dec 23 15:42 .
+drwxr-xr-x. 6 root root   4096 Dec 23 15:37 ..
+drwxr-xr-x. 4  501 wheel  4096 Dec 23 15:37 host_opt
+drwxr-xr-x. 3 root root   4096 Dec 23 15:42 mimalloc
+drwxr-xr-x. 4  501 wheel  4096 Dec 16 18:03 prefill_fuse
+drwxr-xr-x. 6  501 wheel  4096 Dec 23 15:37 qkkv
+drwxr-xr-x. 3 root root   4096 Dec 23 15:37 r14
+drwxr-xr-x. 5 root root   4096 Dec 23 15:41 tf_site
+drwxr-xr-x. 4  501 wheel  4096 Dec 23 15:37 torch_attr_fastpath
+-rw-r--r--. 1 root root  30734 Dec 23 15:37 torch_module_attr_fastpath-0.1.0.dev2-cp311-cp311-linux_aarch64.whl
+total 64
+drwxr-xr-x. 7 root root  4096 Dec 23 15:37 .
+drwxr-xr-x. 3 root root  4096 Dec 23 15:37 ..
+drwxr-xr-x. 3 root root  4096 Dec 23 15:37 container
+drwxr-xr-x. 2 root root  4096 Dec 23 15:37 evidence
+-rw-r--r--. 1 root root 12204 Nov 12 00:00 MANIFEST.json
+-rw-r--r--. 1 root root   682 Nov 12 00:00 PACKAGE_AUDIT.json
+-rw-r--r--. 1 root root  2622 Nov 12 00:00 PR_LINKS.json
+drwxr-xr-x. 2 root root  4096 Dec 23 15:37 prs
+-rw-r--r--. 1 root root  5630 Nov 12 00:00 README.md
+
+### 完成：base 运行期间轻量检查
