@@ -1,0 +1,41 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:55:41Z
+### 只读：诊断 opt 冒烟 Python/配套缺失
+
+===== 1. venv bin 与 toolkit =====
+total 44
+drwxr-xr-x. 2 root root 4096 Dec 23 17:49 .
+drwxr-xr-x. 5 root root 4096 Dec 23 17:49 ..
+-rw-r--r--. 1 root root 2036 Dec 23 17:49 activate
+-rw-r--r--. 1 root root  962 Dec 23 17:49 activate.csh
+-rw-r--r--. 1 root root 2242 Dec 23 17:49 activate.fish
+-rw-r--r--. 1 root root 9033 Dec 23 17:49 Activate.ps1
+-rwxr-xr-x. 1 root root  255 Dec 23 17:49 pip
+-rwxr-xr-x. 1 root root  255 Dec 23 17:49 pip3
+-rwxr-xr-x. 1 root root  255 Dec 23 17:49 pip3.11
+lrwxrwxrwx. 1 root root   10 Dec 23 17:49 python -> python3.11
+lrwxrwxrwx. 1 root root   10 Dec 23 17:49 python3 -> python3.11
+-rw-r--r--. 1 root root 7600 Dec 23 15:25 /home/qch/scripts/litehost_perf/lhctl.py
+-- venv python 可用性 --
+Python 3.11.6
+Python 3.11.6
+
+===== 2. activate 后相关环境变量 =====
+PREFIX=<unset>
+PYTHON_BIN=<unset>
+HOST_TOOLKIT=<unset>
+VIRTUAL_ENV=/home/z00992651/opt/corex311
+/home/z00992651/opt/corex311/bin/python3
+
+===== 3. activate 脚本里是否设置了这些 =====
+30:    unset VIRTUAL_ENV
+31:    unset VIRTUAL_ENV_PROMPT
+41:VIRTUAL_ENV="/home/z00992651/opt/corex311"
+42:export VIRTUAL_ENV
+45:PATH="$VIRTUAL_ENV/bin:$PATH"
+56:if [ -z "${VIRTUAL_ENV_DISABLE_PROMPT:-}" ] ; then
+60:    VIRTUAL_ENV_PROMPT="(corex311) "
+61:    export VIRTUAL_ENV_PROMPT
+
+### 完成：诊断
