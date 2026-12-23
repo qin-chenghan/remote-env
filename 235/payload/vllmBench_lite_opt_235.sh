@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # 235 全优化 opt：base venv(corex311) + host opt(全子项) + mimalloc + fastpath + compact/slc + hugetext + v1/v2/qkkv
-# 说明：opt 用独立 venv 副本 /home/qch/opt/corex311-opt（从 base venv 复制，不动 base 环境）；
-#       若后续做 PGO venv，改 PREFIX 即可。
+# 说明：opt 用 PGO venv /home/qch/opt/corex311-cpython-vllm（V1 反馈编译解释器 + corex311 site-packages），不动 base 环境。
 set -uo pipefail
 
 MODEL_PATH="/home/models/Qwen3-32B-W8A8"
 TEST_ID="${TEST_ID:-opt_$(date +%Y%m%d_%H%M%S)}"
-PREFIX="${PREFIX:-/home/qch/opt/corex311-opt}"
+PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"
 PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
 GPU_LIST="${GPU_LIST:-0,1,2,3}"
 GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-4}"
