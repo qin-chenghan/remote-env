@@ -1,0 +1,25 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:49:00Z
+### 只读：等 V1 altinstall 完成
+
+===== 1. 等待 V1 DONE（最多 300s） =====
+V1 DONE (i=1)
+
+===== 2. 续跑日志 =====
+[2026-12-23 17:45:30] make build_all -j384
+[2026-12-23 17:48:18] make altinstall
+[2026-12-23 17:48:31] verify
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -I/home/qch/pgo/Python-3.11.6/Include/internal
+no _PyPGO_ (good)
+[2026-12-23 17:48:31] V1 DONE
+
+===== 3. 产物与符号 =====
+-rwxr-xr-x. 1 root root    73568 Dec 23 17:48 /home/qch/opt/cpython-vllm/V1/bin/python3.11
+-rwxr-xr-x. 1 root root 24143808 Dec 23 17:48 /home/qch/opt/cpython-vllm/V1/lib/libpython3.11.so.1.0
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -I/home/qch/pgo/Python-3.11.6/Include/internal
+no _PyPGO_ (good)
+
+### 完成：V1 完成确认
