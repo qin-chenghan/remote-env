@@ -1,0 +1,22 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:44:17Z
+### script: 132 A4 内核变体测试
+
+== 1. 部署脚本 ==
+
+== 2. A4 ==
+[build] a4
+-rw-r--r-- 1 root root 580024 Dec 23 12:44 /home/qch/moe-offload/work_a4/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[test] numeric a4 vs reference
+numeric: max_abs 17.3125 max_rel 56653.40625 exact_frac 0.0
+[perf] a4 real weights topk=6 tokens=1
+--- threads=4 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2181.9, "p10_us": 2169.5, "p90_us": 2203.3, "min_us": 2159.6, "max_us": 2226.4}
+--- threads=32 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.07, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 865.9, "p10_us": 830.7, "p90_us": 907.2, "min_us": 774.0, "max_us": 960.7}
+a4_rc=1
+
+### 完成：A4
