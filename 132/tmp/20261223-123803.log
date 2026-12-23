@@ -1,0 +1,22 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:38:03Z
+### script: 132 A3 内核变体测试
+
+== 1. 部署脚本 ==
+
+== 2. A3 ==
+[build] a3
+-rw-r--r-- 1 root root 584120 Dec 23 12:38 /home/qch/moe-offload/work_a3/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[test] numeric a3 vs reference
+numeric: max_abs 17.3125 max_rel 56653.40625 exact_frac 0.0
+[perf] a3 real weights topk=6 tokens=1
+--- threads=4 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.16, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2416.5, "p10_us": 2401.9, "p90_us": 2430.5, "min_us": 2382.9, "max_us": 2461.7}
+--- threads=32 ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.06, "rss_gb": 0.17, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 414.6, "p10_us": 407.8, "p90_us": 422.9, "min_us": 401.5, "max_us": 433.2}
+a3_rc=1
+
+### 完成：A3
