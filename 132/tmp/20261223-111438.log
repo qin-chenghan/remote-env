@@ -1,0 +1,64 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T03:14:38Z
+### script: 132 CPU-only cpu_moe_compute bench（plain build + smoke + perf）
+
+== 1. 部署脚本 ==
+-rw-r--r-- 1 root root 8469 12月 23 11:14 /home/qch/moe-offload/cpu_only_bench.py
+-rwxr-xr-x 1 root root 2459 12月 23 11:14 /home/qch/moe-offload/cpu_only_bench.sh
+
+== 2. 容器内构建 + 运行 ==
+[build] 1. plain cmake build (CPU_MOE_BUILD_ASCEND=OFF)
+-rw-r--r-- 1 root root 580024 Dec 23 10:58 /home/qch/moe-offload/work_cpu_only/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+[run] 2. smoke
+smoke PASS active= 0x3f40 skip= 0x0
+[run] 3. perf: tokens=1, topk=6, unique experts
+--- 4 threads, consecutive cpus ---
+{"event": "weights", "gb": 7.22, "alloc_s": 0.03, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2346.7, "p10_us": 2334.1, "p90_us": 2354.7, "min_us": 2328.4, "max_us": 2365.8}
+--- 4 threads, spread=4 (64,68,72,76) ---
+{"event": "weights", "gb": 7.22, "alloc_s": 0.03, "cpus": [64, 68, 72, 76], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2493.8, "p10_us": 2490.0, "p90_us": 2500.4, "min_us": 2375.8, "max_us": 2517.1}
+--- 32 threads ---
+{"event": "weights", "gb": 7.22, "alloc_s": 0.07, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 395.9, "p10_us": 392.1, "p90_us": 403.3, "min_us": 387.3, "max_us": 603.0}
+--- 4 threads, 6 experts only (tiny working set) ---
+{"event": "weights", "gb": 0.11, "alloc_s": 0.0, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 2345.3, "p10_us": 2333.1, "p90_us": 2362.0, "min_us": 2328.7, "max_us": 2372.3}
+--- 4 threads, topk=1 ---
+{"event": "weights", "gb": 7.22, "alloc_s": 0.03, "cpus": [64, 65, 66, 67], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 4, "tokens": 1, "iters": 200, "median_us": 425.6, "p10_us": 423.8, "p90_us": 428.4, "min_us": 422.5, "max_us": 433.0}
+--- 32 threads, topk=1 ---
+{"event": "weights", "gb": 7.22, "alloc_s": 0.03, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "main_affinity": [0, 1, 2, 3, 4, 5, 6, 7]}
+{"event": "perf", "threads": 32, "tokens": 1, "iters": 200, "median_us": 91.9, "p10_us": 90.0, "p90_us": 94.2, "min_us": 88.3, "max_us": 100.4}
+[run] 4. single-core memory copy bandwidth (17.7MB per expert)
+{"event": "bw", "procs": 1, "mb": 17.7, "iters": 200, "cpus": [64], "aggregate_gbs": 106.9, "per_proc_gbs": [106.9]}
+{"event": "bw", "procs": 4, "mb": 17.7, "iters": 200, "cpus": [64, 65, 66, 67], "aggregate_gbs": 120.3, "per_proc_gbs": [31.4, 30.5, 29.5, 28.9]}
+{"event": "bw", "procs": 32, "mb": 17.7, "iters": 200, "cpus": [64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], "aggregate_gbs": 282.1, "per_proc_gbs": [13.9, 12.2, 10.0, 9.6, 9.6, 8.7, 8.6, 8.6, 8.6, 8.6, 8.6, 8.6, 8.5, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.4, 8.3, 8.2, 8.2, 8.2, 8.2, 8.2, 8.2, 8.2]}
+[run] 5. hardware info
+CPU(s):                             256
+On-line CPU(s) list:                0-255
+Model name:                         AMD EPYC 9575F 64-Core Processor
+BIOS Model name:                    AMD EPYC 9575F 64-Core Processor                Unknown CPU @ 3.3GHz
+Thread(s) per core:                 2
+Core(s) per socket:                 64
+Socket(s):                          2
+CPU(s) scaling MHz:                 100%
+L3 cache:                           512 MiB (16 instances)
+NUMA node(s):                       2
+NUMA node0 CPU(s):                  0-63,128-191
+NUMA node1 CPU(s):                  64-127,192-255
+available: 2 nodes (0-1)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191
+node 0 size: 773372 MB
+node 0 free: 165573 MB
+node 1 cpus: 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255
+node 1 size: 774005 MB
+node 1 free: 261176 MB
+node distances:
+node   0   1 
+  0:  10  32 
+  1:  32  10 
+bench_rc=0
+
+### 完成：CPU-only bench
