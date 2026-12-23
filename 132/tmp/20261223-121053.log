@@ -1,0 +1,317 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:10:53Z
+### script: 132 只读反汇编 project<1>
+
+== 1. project<1> 完整反汇编 ==
+
+/home/qch/moe-offload/work_cpu_only/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so：     文件格式 elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000000567b0 <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]>:
+   567b0:	push   %rbp
+   567b1:	mov    %rsp,%rbp
+   567b4:	push   %r15
+   567b6:	push   %r14
+   567b8:	push   %r13
+   567ba:	push   %r12
+   567bc:	push   %rbx
+   567bd:	and    $0xffffffffffffffc0,%rsp
+   567c1:	sub    $0x1000,%rsp
+   567c8:	orq    $0x0,(%rsp)
+   567cd:	sub    $0x1000,%rsp
+   567d4:	orq    $0x0,(%rsp)
+   567d9:	sub    $0x8c0,%rsp
+   567e0:	mov    %rsi,0x40(%rsp)
+   567e5:	mov    %ecx,%ebx
+   567e7:	mov    0x10(%rbp),%rsi
+   567eb:	movslq %r9d,%rax
+   567ee:	mov    %ecx,0x60(%rsp)
+   567f2:	mov    0x18(%rbp),%rcx
+   567f6:	movslq %edx,%r12
+   567f9:	mov    %rsi,0x50(%rsp)
+   567fe:	mov    %rcx,0x38(%rsp)
+   56803:	mov    %fs:0x28,%rdx
+   5680c:	mov    %rdx,0x28b8(%rsp)
+   56814:	xor    %edx,%edx
+   56816:	test   %eax,%eax
+   56818:	jle    56bd5 <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x425>
+   5681e:	mov    %rax,0x30(%rsp)
+   56823:	shl    $0x6,%rax
+   56827:	movslq %r8d,%r14
+   5682a:	mov    %rdi,%r13
+   5682d:	mov    %rax,%r8
+   56830:	lea    0x80(%rsp),%rax
+   56838:	xor    %esi,%esi
+   5683a:	mov    %r8,%rdx
+   5683d:	mov    %rax,%rdi
+   56840:	mov    %r8,0x68(%rsp)
+   56845:	mov    %rax,0x58(%rsp)
+   5684a:	callq  d740 <_init+0x1740>
+   5684f:	mov    %ebx,%eax
+   56851:	test   %ebx,%ebx
+   56853:	jle    56b7b <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x3cb>
+   56859:	movslq %ebx,%r15
+   5685c:	mov    %r14,%rcx
+   5685f:	mov    0x50(%rsp),%rdx
+   56864:	shl    $0x4,%r14
+   56868:	imul   %r15,%rcx
+   5686c:	lea    0x0(%r13,%r14,1),%rsi
+   56871:	mov    0x58(%rsp),%rbx
+   56876:	mov    %eax,%edi
+   56878:	mov    0x68(%rsp),%r8
+   5687d:	mov    %rdx,0x78(%rsp)
+   56882:	mov    %r12,%r9
+   56885:	mov    %r12,%r10
+   56888:	mov    %rsi,0x68(%rsp)
+   5688d:	lea    (%r12,%r12,2),%r11
+   56891:	shl    $0x4,%r9
+   56895:	mov    %r15,%r13
+   56898:	mov    %rcx,0x70(%rsp)
+   5689d:	mov    %r12,%rcx
+   568a0:	add    %rbx,%r8
+   568a3:	shl    $0x5,%r10
+   568a7:	shl    $0x6,%rcx
+   568ab:	vxorps %xmm4,%xmm4,%xmm4
+   568af:	movabs $0xf0f0f0f0f0f0f0f,%rax
+   568b9:	vmovdqa 0x7c5f(%rip),%xmm2        # 5e520 <pybind11::detail::function_record_PyTypeObject_methods::tp_plainname_impl+0x240>
+   568c1:	mov    %rcx,0x48(%rsp)
+   568c6:	shl    $0x4,%r11
+   568ca:	mov    $0x40,%ebx
+   568cf:	vmovss 0x849d(%rip),%xmm3        # 5ed74 <std::piecewise_construct+0xac>
+   568d7:	mov    $0x20,%r12d
+   568dd:	vpbroadcastq %rax,%xmm1
+   568e3:	mov    0x40(%rsp),%rax
+   568e8:	mov    0x70(%rsp),%rsi
+   568ed:	mov    %r12d,0x64(%rsp)
+   568f2:	mov    0x50(%rsp),%rcx
+   568f7:	lea    (%rax,%rsi,1),%rdx
+   568fb:	mov    0x78(%rsp),%rax
+   56900:	vmovdqu16 (%rax),%zmm5
+   56906:	mov    %r12d,%eax
+   56909:	lea    (%rcx,%rax,2),%rsi
+   5690d:	mov    %ebx,%eax
+   5690f:	lea    (%rcx,%rax,2),%r15
+   56913:	lea    0x40(%r12),%eax
+   56918:	mov    %ebx,%r12d
+   5691b:	mov    %r11,%rbx
+   5691e:	lea    (%rcx,%rax,2),%r14
+   56922:	mov    0x68(%rsp),%rax
+   56927:	mov    0x58(%rsp),%rcx
+   5692c:	mov    %r10,%r11
+   5692f:	mov    %r9,%r10
+   56932:	mov    %r8,%r9
+   56935:	mov    %edi,%r8d
+   56938:	nopl   0x0(%rax,%rax,1)
+   56940:	movzbl (%rdx),%edi
+   56943:	vpsrlw $0x4,(%rax),%xmm10
+   5694a:	vpand  (%rax),%xmm1,%xmm0
+   5694e:	add    $0xffffff80,%edi
+   56951:	vpand  %xmm1,%xmm10,%xmm10
+   56955:	vcvtsi2ss %edi,%xmm4,%xmm11
+   56959:	vpshufb %xmm10,%xmm2,%xmm10
+   5695e:	vpshufb %xmm0,%xmm2,%xmm0
+   56963:	vpunpcklbw %xmm10,%xmm0,%xmm12
+   56968:	vpunpckhbw %xmm10,%xmm0,%xmm0
+   5696d:	vpmovsxbd %xmm12,%zmm12
+   56973:	vpmovsxbd %xmm0,%zmm0
+   56979:	vcvtdq2ps %zmm12,%zmm12
+   5697f:	vcvtdq2ps %zmm0,%zmm0
+   56985:	vscalefss %xmm11,%xmm3,%xmm11
+   5698b:	vbroadcastss %xmm11,%zmm11
+   56991:	vmulps %zmm11,%zmm12,%zmm10
+   56997:	vmulps %zmm11,%zmm0,%zmm0
+   5699d:	(bad)  
+   569a2:	retq   $0x7162
+   569a5:	jl     569ef <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x23f>
+   569a7:	sub    %dl,(%rcx)
+   569a9:	(bad)  
+   569ae:	(bad)  
+   569af:	cmp    $0x1,%r8d
+   569b3:	jle    56b0f <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x35f>
+   569b9:	movzbl 0x1(%rdx),%edi
+   569bd:	vpsrlw $0x4,(%rax,%r10,1),%xmm11
+   569c5:	vpand  (%rax,%r10,1),%xmm1,%xmm0
+   569cb:	add    $0xffffff80,%edi
+   569ce:	vpand  %xmm1,%xmm11,%xmm11
+   569d2:	vcvtsi2ss %edi,%xmm4,%xmm12
+   569d6:	vpshufb %xmm11,%xmm2,%xmm11
+   569db:	vpshufb %xmm0,%xmm2,%xmm0
+   569e0:	vpunpcklbw %xmm11,%xmm0,%xmm13
+   569e5:	vpunpckhbw %xmm11,%xmm0,%xmm0
+   569ea:	vpmovsxbd %xmm13,%zmm13
+   569f0:	vpmovsxbd %xmm0,%zmm0
+   569f6:	vcvtdq2ps %zmm13,%zmm13
+   569fc:	vcvtdq2ps %zmm0,%zmm0
+   56a02:	vscalefss %xmm12,%xmm3,%xmm12
+   56a08:	vbroadcastss %xmm12,%zmm12
+   56a0e:	vmulps %zmm12,%zmm0,%zmm0
+   56a14:	vmulps %zmm12,%zmm13,%zmm11
+   56a1a:	(bad)  
+   56a1f:	retq   
+   56a20:	(bad)  
+   56a25:	(bad)  
+   56a26:	cmp    $0x2,%r8d
+   56a2a:	jle    56b0f <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x35f>
+   56a30:	movzbl 0x2(%rdx),%edi
+   56a34:	vpsrlw $0x4,(%rax,%r11,1),%xmm12
+   56a3c:	vpand  (%rax,%r11,1),%xmm1,%xmm0
+   56a42:	add    $0xffffff80,%edi
+   56a45:	vpand  %xmm1,%xmm12,%xmm12
+   56a49:	vcvtsi2ss %edi,%xmm4,%xmm11
+   56a4d:	vpshufb %xmm0,%xmm2,%xmm0
+   56a52:	vpshufb %xmm12,%xmm2,%xmm12
+   56a57:	vpunpcklbw %xmm12,%xmm0,%xmm13
+   56a5c:	vpunpckhbw %xmm12,%xmm0,%xmm0
+   56a61:	vpmovsxbd %xmm13,%zmm13
+   56a67:	vpmovsxbd %xmm0,%zmm0
+   56a6d:	vcvtdq2ps %zmm13,%zmm13
+   56a73:	vcvtdq2ps %zmm0,%zmm0
+   56a79:	vscalefss %xmm11,%xmm3,%xmm11
+   56a7f:	vbroadcastss %xmm11,%zmm11
+   56a85:	vmulps %zmm0,%zmm11,%zmm0
+   56a8b:	vmulps %zmm13,%zmm11,%zmm11
+   56a91:	(bad)  
+   56a96:	retq   
+   56a97:	(bad)  
+   56a9c:	(bad)  
+   56a9d:	cmp    $0x3,%r8d
+   56aa1:	jle    56b0f <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x35f>
+   56aa3:	movzbl 0x3(%rdx),%edi
+   56aa7:	vpsrlw $0x4,(%rax,%rbx,1),%xmm12
+   56aaf:	vpand  (%rax,%rbx,1),%xmm1,%xmm0
+   56ab4:	add    $0xffffff80,%edi
+   56ab7:	vpand  %xmm1,%xmm12,%xmm12
+   56abb:	vcvtsi2ss %edi,%xmm4,%xmm11
+   56abf:	vpshufb %xmm0,%xmm2,%xmm0
+   56ac4:	vpshufb %xmm12,%xmm2,%xmm12
+   56ac9:	vpunpcklbw %xmm12,%xmm0,%xmm13
+   56ace:	vpunpckhbw %xmm12,%xmm0,%xmm0
+   56ad3:	vpmovsxbd %xmm13,%zmm13
+   56ad9:	vpmovsxbd %xmm0,%zmm0
+   56adf:	vcvtdq2ps %zmm13,%zmm13
+   56ae5:	vcvtdq2ps %zmm0,%zmm0
+   56aeb:	vscalefss %xmm11,%xmm3,%xmm11
+   56af1:	vbroadcastss %xmm11,%zmm11
+   56af7:	vmulps %zmm0,%zmm11,%zmm0
+   56afd:	vmulps %zmm13,%zmm11,%zmm11
+   56b03:	(bad)  
+   56b08:	retq   
+   56b09:	(bad)  
+   56b0e:	(bad)  
+   56b0f:	vmovaps %zmm10,(%rcx)
+   56b15:	add    $0x40,%rcx
+   56b19:	add    %r13,%rdx
+   56b1c:	add    $0x10,%rax
+   56b20:	cmp    %rcx,%r9
+   56b23:	jne    56940 <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x190>
+   56b29:	mov    %r8d,%edi
+   56b2c:	mov    0x48(%rsp),%rsi
+   56b31:	mov    %r9,%r8
+   56b34:	add    %rsi,0x68(%rsp)
+   56b39:	mov    $0x4,%eax
+   56b3e:	mov    0x60(%rsp),%esi
+   56b42:	mov    %r10,%r9
+   56b45:	mov    %r11,%r10
+   56b48:	sub    %edi,%eax
+   56b4a:	mov    %rbx,%r11
+   56b4d:	mov    %r12d,%ebx
+   56b50:	mov    0x64(%rsp),%r12d
+   56b55:	add    %esi,%eax
+   56b57:	addq   $0x4,0x70(%rsp)
+   56b5d:	lea    -0x4(%rdi),%edx
+   56b60:	sub    $0xffffff80,%ebx
+   56b63:	addq   $0x100,0x78(%rsp)
+   56b6c:	sub    $0xffffff80,%r12d
+   56b70:	cmp    %eax,%esi
+   56b72:	jle    56b7b <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x3cb>
+   56b74:	mov    %edx,%edi
+   56b76:	jmpq   568e3 <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x133>
+   56b7b:	mov    0x38(%rsp),%rax
+   56b80:	mov    0x30(%rsp),%rbx
+   56b85:	mov    0x58(%rsp),%rdx
+   56b8a:	lea    (%rax,%rbx,4),%rcx
+   56b8e:	vmovapd (%rdx),%zmm6
+   56b94:	add    $0x4,%rax
+   56b98:	add    $0x40,%rdx
+   56b9c:	vextractf64x4 $0x1,%zmm6,%ymm0
+   56ba3:	vaddps %ymm6,%ymm0,%ymm0
+   56ba7:	vextractf128 $0x1,%ymm0,%xmm1
+   56bad:	vaddps %xmm0,%xmm1,%xmm1
+   56bb1:	vpermilps $0x4e,%xmm1,%xmm0
+   56bb7:	vaddps %xmm1,%xmm0,%xmm0
+   56bbb:	vmovaps %xmm0,%xmm1
+   56bbf:	vshufps $0x55,%xmm0,%xmm0,%xmm0
+   56bc4:	vaddss %xmm0,%xmm1,%xmm0
+   56bc8:	vmovss %xmm0,-0x4(%rax)
+   56bcd:	cmp    %rax,%rcx
+   56bd0:	jne    56b8e <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x3de>
+   56bd2:	vzeroupper 
+   56bd5:	mov    0x28b8(%rsp),%rax
+   56bdd:	sub    %fs:0x28,%rax
+   56be6:	jne    56bf7 <void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]+0x447>
+   56be8:	lea    -0x28(%rbp),%rsp
+   56bec:	pop    %rbx
+   56bed:	pop    %r12
+   56bef:	pop    %r13
+   56bf1:	pop    %r14
+   56bf3:	pop    %r15
+   56bf5:	pop    %rbp
+   56bf6:	retq   
+   56bf7:	callq  dcb0 <_init+0x1cb0>
+   56bfc:	nopl   0x0(%rax)
+
+0000000000056c00 <kt_nz::simd::prepare(float*, unsigned short*, int)>:
+
+== 2. 指令计数（project<1> 区间内） ==
+    106 mov
+     27 lea
+     26 vmovss
+     26 add
+     24 cmp
+     20 pop
+     15 sub
+     14 push
+     14 jle
+     13 (bad)
+     10 vmaxps
+     10 jmpq
+      9 vandps
+      8 vpshufb
+      8 vpmovsxbd
+      8 vpand
+      8 vmulps
+      8 vcvtdq2ps
+      8 shl
+      8 nopl
+      8 jne
+      7 vxorps
+      7 vmaxss
+      7 retq
+      6 xor
+      6 vscalefss
+      6 vcvtsi2ss
+      6 vbroadcastss
+      6 movslq
+      5 callq
+      5 and
+      4 vpunpcklbw
+      4 vpunpckhbw
+      4 vpsrlw
+      4 test
+      4 nopw
+      4 movzbl
+      3 vzeroupper
+      3 vshufps
+      3 vmulss
+
+== 3. call 目标 ==
+   5684a:	callq  d740 <_init+0x1740>
+   56bf7:	callq  dcb0 <_init+0x1cb0>
+   56e97:	callq  d3c0 <_init+0x13c0>
+   56f1d:	callq  d3c0 <_init+0x13c0>
+   56fd4:	callq  dcb0 <_init+0x1cb0>
+
+### 完成：反汇编
