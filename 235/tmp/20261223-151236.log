@@ -1,0 +1,332 @@
+### server: 235
+### host:   localhost.localdomain
+### arch:   aarch64
+### time:   2026-12-23T07:12:36Z
+### 只读：235 PCIe 拓扑 / ACS / NUMA
+
+===== 1. CPU/NUMA 拓扑摘要 =====
+CPU(s):                               384
+On-line CPU(s) list:                  0-383
+Model name:                           -
+BIOS Model name:                      Kunpeng 950 7592C To Be Filled By O.E.M. CPU @ 2.3GHz
+Thread(s) per core:                   2
+Core(s) per socket:                   96
+Socket(s):                            2
+L3 cache:                             546 MiB (24 instances)
+NUMA node(s):                         4
+NUMA node0 CPU(s):                    0-95
+NUMA node1 CPU(s):                    96-191
+NUMA node2 CPU(s):                    192-287
+NUMA node3 CPU(s):                    288-383
+-- NUMA 节点 CPU 列表 --
+node0: 0-95
+node1: 96-191
+node2: 192-287
+node3: 288-383
+-- node 距离 --
+node distances:
+node   0   1   2   3 
+  0:  10  15  20  20 
+  1:  15  10  20  20 
+  2:  20  20  10  15 
+  3:  20  20  15  10 
+
+===== 2. 内核 cmdline / IOMMU =====
+BOOT_IMAGE=/vmlinuz-6.6.0-132.0.0.111.oe2403sp3.aarch64 root=/dev/mapper/openeuler-root ro rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=1024M,high smmu.bypassdev=0x1000:0x17 smmu.bypassdev=0x1000:0x15 arm64.nopauth nospectre_bhb rhgb quiet console=tty0
+-- iommu --
+[    0.000000] Kernel command line: BOOT_IMAGE=/vmlinuz-6.6.0-132.0.0.111.oe2403sp3.aarch64 root=/dev/mapper/openeuler-root ro rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=1024M,high smmu.bypassdev=0x1000:0x17 smmu.bypassdev=0x1000:0x15 arm64.nopauth nospectre_bhb rhgb quiet console=tty0
+[    5.617348] iommu: Default domain type: Translated
+[    5.617350] iommu: DMA domain TLB invalidation policy: lazy mode
+[   16.095866] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.0.auto: option mask 0x0
+[   16.144960] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.0.auto: Registered PMU @ 0x0000002c08020000 using 8 counters with Individual filter settings
+[   16.145087] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.1.auto: option mask 0x0
+[   16.270943] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.1.auto: Registered PMU @ 0x0000002d08020000 using 8 counters with Individual filter settings
+[   16.271140] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.2.auto: option mask 0x0
+[   16.385748] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.2.auto: Registered PMU @ 0x0000002000020000 using 8 counters with Individual filter settings
+[   16.388629] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.3.auto: option mask 0x0
+iommu_groups=0
+
+===== 3. 4 张卡（Iluvatar）及父链 =====
+-- GPU PCI 地址 --
+09:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+21:00.7 Signal processing controller [1180]: Huawei Technologies Co., Ltd. Device [19e5:1712]
+2b:00.0 Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+2e:00.0 Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+89:00.0 Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a250] (rev 30)
+a5:00.0 Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+a8:00.0 Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+-- lspci -tv（完整树）--
+-+-[0000:00]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-02.0  Huawei Technologies Co., Ltd. Device a12c
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0a.0  Huawei Technologies Co., Ltd. Device a12c
+ +-[0000:01]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-02.0  Huawei Technologies Co., Ltd. Device a12c
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0a.0  Huawei Technologies Co., Ltd. Device a12c
+ +-[0000:08]-+-00.0-[09]----00.0  Huawei Technologies Co., Ltd. HiSilicon ZIP Engine
+ |           \-01.0-[0a]----00.0  Huawei Technologies Co., Ltd. HiSilicon HPRE Engine
+ +-[0000:0c]-+-00.0-[0d]----00.0  Huawei Technologies Co., Ltd. HiSilicon SEC Engine
+ |           \-03.0  Huawei Technologies Co., Ltd. Device a12f
+ +-[0000:20]-+-04.0-[21]--+-00.0  Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support]
+ |           |            +-00.1  Huawei Technologies Co., Ltd. Device 3770
+ |           |            +-00.2  Huawei Technologies Co., Ltd. Device 3770
+ |           |            +-00.3  Huawei Technologies Co., Ltd. Device 3770
+ |           |            +-00.4  Huawei Technologies Co., Ltd. Device 3770
+ |           |            +-00.5  Huawei Technologies Co., Ltd. Device 37b0
+ |           |            +-00.6  Huawei Technologies Co., Ltd. Device 37f0
+ |           |            \-00.7  Huawei Technologies Co., Ltd. Device 1712
+ |           +-05.0-[22]--
+ |           +-06.0-[23]--
+ |           +-07.0-[24]--
+ |           +-0c.0-[25]--
+ |           +-0e.0-[26]----00.0  Huawei Technologies Co., Ltd. Device 3755
+ |           \-10.0-[27-2f]----00.0-[28-2f]--+-00.0-[29-2b]----00.0-[2a-2b]----00.0-[2b]----00.0  Device 1e3e:0003
+ |                                           +-04.0-[2c-2e]----00.0-[2d-2e]----00.0-[2e]----00.0  Device 1e3e:0003
+ |                                           \-1c.0-[2f]----00.0  Broadcom / LSI PEX880xx PCIe Gen 4 Switch
+ +-[0000:80]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-02.0  Huawei Technologies Co., Ltd. Device a12c
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0a.0  Huawei Technologies Co., Ltd. Device a12c
+ +-[0000:81]-+-00.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-01.0  Huawei Technologies Co., Ltd. Device a12e
+ |           +-02.0  Huawei Technologies Co., Ltd. Device a12c
+ |           +-08.0  Huawei Technologies Co., Ltd. Device a12d
+ |           +-09.0  Huawei Technologies Co., Ltd. Device a12e
+ |           \-0a.0  Huawei Technologies Co., Ltd. Device a12c
+ +-[0000:88]-+-00.0-[89]----00.0  Huawei Technologies Co., Ltd. HiSilicon ZIP Engine
+ |           \-01.0-[8a]----00.0  Huawei Technologies Co., Ltd. HiSilicon HPRE Engine
+ +-[0000:8c]---00.0-[8d]----00.0  Huawei Technologies Co., Ltd. HiSilicon SEC Engine
+ \-[0000:a0]---08.0-[a1-a9]----00.0-[a2-a9]--+-00.0-[a3-a5]----00.0-[a4-a5]----00.0-[a5]----00.0  Device 1e3e:0003
+                                             +-04.0-[a6-a8]----00.0-[a7-a8]----00.0-[a8]----00.0  Device 1e3e:0003
+                                             \-1c.0-[a9]----00.0  Broadcom / LSI PEX880xx PCIe Gen 4 Switch
+
+===== 4. 每张卡父链 + 桥类型 + ACS =====
+== GPU 0000:09:00.0 ==
+  numa_node=0
+  local_cpulist=0-95
+  0000:09:00.0 : Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a
+      	Capabilities: [100 v1] Access Control Services
+      		ACSCap:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+      numa_node=0  link=Speed 2.5GT/s, Width x1
+  0000:08:00.0 : PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev
+      	Capabilities: [100 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans+
+      numa_node=0  link=Speed 2.5GT/s, Width x1
+== GPU 0000:2b:00.0 ==
+  numa_node=0
+  local_cpulist=0-95
+  0000:2b:00.0 : Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:2a:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:29:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:28:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:27:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:20:10.0 : PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:
+      	Capabilities: [630 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+      numa_node=0  link=Speed 16GT/s, Width x16
+== GPU 0000:2e:00.0 ==
+  numa_node=0
+  local_cpulist=0-95
+  0000:2e:00.0 : Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:2d:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:2c:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:28:04.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:27:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=0  link=Speed 16GT/s, Width x16
+  0000:20:10.0 : PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:
+      	Capabilities: [630 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+      numa_node=0  link=Speed 16GT/s, Width x16
+== GPU 0000:89:00.0 ==
+  numa_node=2
+  local_cpulist=192-287
+  0000:89:00.0 : Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine [19e5:a
+      	Capabilities: [100 v1] Access Control Services
+      		ACSCap:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+      numa_node=2  link=Speed 2.5GT/s, Width x1
+  0000:88:00.0 : PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev
+      	Capabilities: [100 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir- UpstreamFwd+ EgressCtrl- DirectTrans+
+      numa_node=2  link=Speed 2.5GT/s, Width x1
+== GPU 0000:a5:00.0 ==
+  numa_node=2
+  local_cpulist=192-287
+  0000:a5:00.0 : Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a4:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a3:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a2:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a1:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a0:08.0 : PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:
+      	Capabilities: [630 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+      numa_node=2  link=Speed 16GT/s, Width x16
+== GPU 0000:a8:00.0 ==
+  numa_node=2
+  local_cpulist=192-287
+  0000:a8:00.0 : Processing accelerators [1200]: Device [1e3e:0003] (rev 01)
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a7:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a6:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a2:04.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      	Capabilities: [f24 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl+ DirectTrans+
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a1:00.0 : PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+      numa_node=2  link=Speed 16GT/s, Width x16
+  0000:a0:08.0 : PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:
+      	Capabilities: [630 v1] Access Control Services
+      		ACSCap:	SrcValid+ TransBlk+ ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans+
+      numa_node=2  link=Speed 16GT/s, Width x16
+
+===== 5. 所有带 ACS 的端口（全机） =====
+0000:08:00.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bri  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:08:01.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bri  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:09:00.0  Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilico  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:0a:00.0  Network and computing encryption device [1000]: Huawei Technologies Co  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:0c:00.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bri  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:0d:00.0  Network and computing encryption device [1000]: Huawei Technologies Co  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:04.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:05.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:06.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:07.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:0c.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:0e.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:20:10.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.0  VGA compatible controller [0300]: Huawei Technologies Co., Ltd. Hi171x  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.1  USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:3770  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.2  USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:3770  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.3  USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:3770  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.4  USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:3770  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.5  USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:37b0  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.6  USB controller [0c03]: Huawei Technologies Co., Ltd. Device [19e5:37f0  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:21:00.7  Signal processing controller [1180]: Huawei Technologies Co., Ltd. Dev  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:28:00.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:28:04.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:2a:00.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:2d:00.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:88:00.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bri  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:88:01.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bri  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:89:00.0  Processing accelerators [1200]: Huawei Technologies Co., Ltd. HiSilico  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:8a:00.0  Network and computing encryption device [1000]: Huawei Technologies Co  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:8c:00.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bri  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:8d:00.0  Network and computing encryption device [1000]: Huawei Technologies Co  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:a0:08.0  PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root P  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:a2:00.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:a2:04.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:a4:00.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+0000:a7:00.0  PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c01  |  SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+===== 6. 所有 PCI bridge 列表 =====
+08:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+08:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+0c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+20:04.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+20:05.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+20:06.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+20:07.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+20:0c.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+20:0e.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+20:10.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+27:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+28:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+28:04.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+28:1c.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+29:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+2a:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+2c:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+2d:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+2f:00.0 Mass storage controller [0180]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+88:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+88:01.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+8c:00.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge [19e5:a121] (rev 30)
+a0:08.0 PCI bridge [0604]: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 [19e5:a120] (rev 50)
+a1:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a2:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a2:04.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a2:1c.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a3:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a4:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a6:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a7:00.0 PCI bridge [0604]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+a9:00.0 Mass storage controller [0180]: Broadcom / LSI PEX880xx PCIe Gen 4 Switch [1000:c010] (rev b0)
+
+===== 7. ixsmi topo / numa 信息 =====
+Displays device/system topology. "ixsmi topo -h" for more information.
+Usage: ixsmi topo [OPTIONS]
+
+Options:
+  -h,--help                   Print this help message and exit.
+                              
+  -m,--matrix                 Display the GPUDirect communication matrix for the system.
+                              
+  --mp,--matrix_pci           Display the GPUDirect communication matrix for the system (PCI Only).
+                              
+  -t,--tree                   Display bus tree for all devices.
+                              
+  -B,--infiniBand             Display infiniBand/RoCE in the topo structure, Must be used in conjuction with -t.
+                              
+  -i,--id TEXT                Enumeration index, PCI bus ID or UUID. Provide comma 
+                              separated values for more than one device 
+                              Must be used in conjuction with -n or -p.
+                              
+  -c,--cpu TEXT               CPU number for which to display all GPUs with an affinity.
+                              
+  -n,--nearest_gpus TEXT      Display the nearest GPUs for a given traversal path.
+                                 0 = a single PCIe switch on a dual GPU board
+                                 1 = a single PCIe switch
+                                 2 = multiple PCIe switches
+                                 3 = a PCIe host bridge
+                                 4 = an on-CPU interconnect link between PCIe host bridges
+                                 5 = an SMP interconnect link between NUMA nodes
+                              Used in conjunction with -i which must be a single device ID.
+                              
+  -p,--gpu_path               Display the most direct path traversal for a pair of GPUs.
+TOPOLOGY:
+  topo                        Displays device/system topology. "ixsmi topo -h" for more information.
+
+===== 8. 每张卡与 NUMA 的本地核 / PCIe 速率 =====
+0000:09:00.0 numa=0 		LnkCap:	Port #0, Speed 2.5GT/s, Width x1, ASPM not supported 		LnkSta:	Speed 2.5GT/s, Width x1 
+0000:2b:00.0 numa=0 		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us 		LnkSta:	Speed 16GT/s, Width x16 
+0000:2e:00.0 numa=0 		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us 		LnkSta:	Speed 16GT/s, Width x16 
+0000:89:00.0 numa=2 		LnkCap:	Port #0, Speed 2.5GT/s, Width x1, ASPM not supported 		LnkSta:	Speed 2.5GT/s, Width x1 
+0000:a5:00.0 numa=2 		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us 		LnkSta:	Speed 16GT/s, Width x16 
+0000:a8:00.0 numa=2 		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us 		LnkSta:	Speed 16GT/s, Width x16 
+
+### 完成：235 PCIe 拓扑 / ACS / NUMA
