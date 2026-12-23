@@ -272,10 +272,50 @@ def bw(args):
                       "per_proc_gbs": [round(x[0], 1) for x in per]}), flush=True)
 
 
+def once(args):
+    cpu, bound = make_cpu(args.threads, args.spread)
+    if args.real:
+        ptrs, keep = load_real_weights(args.real, args.layer, args.experts, args.hidden, args.intermediate)
+    else:
+        ptrs, keep = make_weights(args.experts, args.hidden, args.intermediate)
+    moe = ext.moe.NZMOE(cpu.backend_, 0, args.hidden, args.intermediate,
+                        args.topk, args.max_tokens, ptrs)
+    tokens = args.tokens[0]
+    rng = np.random.default_rng(12345)
+    ids_np = np.array([[(t * args.topk + k) % args.experts for k in range(args.topk)]
+                       for t in range(tokens)], dtype=np.int64)
+    routes_np = rng.random((tokens, args.topk)).astype(np.float32)
+    routes_np /= routes_np.sum(axis=1, keepdims=True)
+    inp = (rng.standard_normal((tokens, args.hidden)) * 0.5).astype(np.float32)
+    inp_bf = inp.view(np.uint32).astype(np.uint64)
+    inp_bf = ((inp_bf >> 16) & 0xffff).astype(np.uint16)  # truncate to bf16 bits
+    out = np.zeros((tokens, args.hidden), dtype=np.uint16)
+    count = C.c_int(tokens)
+    task = moe.forward_task(C.addressof(count), args.topk, ids_np.ctypes.data,
+                            routes_np.ctypes.data, inp_bf.ctypes.data, out.ctypes.data, False)
+    cpu.submit(task)
+    cpu.sync()
+    np.save(args.out, out)
+    print(json.dumps({"event": "once", "out": args.out, "shape": list(out.shape),
+                      "nonzero": int(np.count_nonzero(out)), "sum": float(out.astype(np.float64).sum())}))
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("smoke")
+    o = sub.add_parser("once")
+    o.add_argument("--threads", type=int, default=1)
+    o.add_argument("--spread", type=int, default=1)
+    o.add_argument("--tokens", type=lambda s: [int(x) for x in s.split(",")], default=[1])
+    o.add_argument("--experts", type=int, default=6)
+    o.add_argument("--hidden", type=int, default=5120)
+    o.add_argument("--intermediate", type=int, default=2304)
+    o.add_argument("--topk", type=int, default=6)
+    o.add_argument("--max-tokens", type=int, default=48)
+    o.add_argument("--real", default=None)
+    o.add_argument("--layer", type=int, default=0)
+    o.add_argument("--out", required=True)
     b = sub.add_parser("bw")
     b.add_argument("--procs", type=int, default=4)
     b.add_argument("--mb", type=float, default=17.7)
@@ -306,6 +346,8 @@ def main():
         sys.exit(smoke())
     if args.cmd == "bw":
         bw(args)
+    elif args.cmd == "once":
+        once(args)
     else:
         perf(args)
 
