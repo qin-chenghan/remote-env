@@ -1,0 +1,36 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:47:18Z
+### 只读：等 V1 构建结束
+
+===== 1. 等待（最多 900s，每 15s） =====
+build process gone and python exists (i=5)
+
+===== 2. 续跑日志 =====
+[2026-12-23 17:45:30] make build_all -j384
+[2026-12-23 17:48:18] make altinstall
+
+===== 3. make/install 日志尾 =====
+renaming build/scripts-3.11/pydoc3 to build/scripts-3.11/pydoc3.11
+renaming build/scripts-3.11/idle3 to build/scripts-3.11/idle3.11
+renaming build/scripts-3.11/2to3 to build/scripts-3.11/2to3-3.11
+---
+/usr/bin/install -c -m 644 /home/qch/pgo/Python-3.11.6/Lib/multiprocessing/queues.py /home/qch/opt/cpython-vllm/V1/lib/python3.11/multiprocessing
+/usr/bin/install -c -m 644 /home/qch/pgo/Python-3.11.6/Lib/multiprocessing/reduction.py /home/qch/opt/cpython-vllm/V1/lib/python3.11/multiprocessing
+/usr/bin/install -c -m 644 /home/qch/pgo/Python-3.11.6/Lib/multiprocessing/resource_sharer.py /home/qch/opt/cpython-vllm/V1/lib/python3.11/multiprocessing
+/usr/bin/install -c -m 644 /home/qch/pgo/Python-3.11.6/Lib/multiprocessing/resource_tracker.py /home/qch/opt/cpython-vllm/V1/lib/python3.11/multiprocessing
+/usr/bin/install -c -m 644 /home/qch/pgo/Python-3.11.6/Lib/multiprocessing/shared_memory.py /home/qch/opt/cpython-vllm/V1/lib/python3.11/multiprocessing
+
+===== 4. 产物与符号 =====
+  File "/home/qch/opt/cpython-vllm/V1/lib/python3.11/sysconfig.py", line 715, in get_config_var
+    return get_config_vars().get(name)
+           ^^^^^^^^^^^^^^^^^
+  File "/home/qch/opt/cpython-vllm/V1/lib/python3.11/sysconfig.py", line 670, in get_config_vars
+    _init_posix(_CONFIG_VARS)
+  File "/home/qch/opt/cpython-vllm/V1/lib/python3.11/sysconfig.py", line 531, in _init_posix
+    _temp = __import__(name, globals(), locals(), ['build_time_vars'], 0)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '_sysconfigdata__linux_aarch64-linux-gnu'
+no _PyPGO_ (good)
+
+### 完成：V1 构建等待结束
