@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**只读**。235 PCIe 拓扑 / 桥厂商 / ACS / 4 卡 NUMA 归属 / 内核 cmdline / IOMMU。
+# 本次：**只读**。定位基线数据是哪个脚本/哪次命令跑出来的（结果目录日志、config、脚本 diff、历史命令）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,85 +8,77 @@ SERVER="$(basename "$DIR")"
 TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
+Z=/home/z00992651
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
-  echo "### arch:   $(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：235 PCIe 拓扑 / ACS / NUMA"
+  echo "### 只读：定位基线数据的来源脚本"
   echo
 
-  echo "===== 1. CPU/NUMA 拓扑摘要 ====="
-  lscpu | grep -E "Model name|Socket|Core\(s\)|Thread|NUMA|L3|CPU\(s\):|On-line" | head -15
-  echo "-- NUMA 节点 CPU 列表 --"
-  for n in 0 1 2 3; do echo "node$n: $(cat /sys/devices/system/node/node$n/cpulist 2>/dev/null)"; done
-  echo "-- node 距离 --"
-  numactl --hardware 2>/dev/null | sed -n '/node distances/,$p'
+  echo "===== 1. 结果目录文件清单（取 2 份完整 9case + 最新 1 份） ====="
+  for d in litehost_case_20261221_142047 litehost_case_20261222_165052 litehost_case_20261223_113645; do
+    echo "== $d =="
+    find "$Z/vllmBench/$d" -maxdepth 2 -type f -printf '%TY-%Tm-%Td %TH:%TM  %8s  %p\n' 2>/dev/null | sort | head -30
+  done
 
   echo
-  echo "===== 2. 内核 cmdline / IOMMU ====="
-  cat /proc/cmdline
-  echo "-- iommu --"
-  dmesg 2>/dev/null | grep -iE "iommu|DMAR|SMMU|acs" | head -10
-  ls /sys/class/iommu 2>/dev/null | head
-  echo "iommu_groups=$(ls /sys/kernel/iommu_groups 2>/dev/null | wc -l)"
-
-  echo
-  echo "===== 3. 4 张卡（Iluvatar）及父链 ====="
-  echo "-- GPU PCI 地址 --"
-  lspci -nn | grep -iE "iluvatar|1e3e|accelerator|Processing" | head -10
-  echo "-- lspci -tv（完整树）--"
-  lspci -tv 2>/dev/null | head -80
-
-  echo
-  echo "===== 4. 每张卡父链 + 桥类型 + ACS ====="
-  for bdf in $(lspci -Dnn | grep -iE "1e3e|iluvatar|Processing accelerator" | awk '{print $1}'); do
-    echo "== GPU $bdf =="
-    echo "  numa_node=$(cat /sys/bus/pci/devices/$bdf/numa_node 2>/dev/null)"
-    echo "  local_cpulist=$(cat /sys/bus/pci/devices/$bdf/local_cpulist 2>/dev/null | head -c 120)"
-    p=$(lspci -D -s "$bdf" 2>/dev/null | awk '{print $1}')
-    d="$bdf"
-    for i in 1 2 3 4 5 6; do
-      parent=$(basename "$(readlink -f /sys/bus/pci/devices/$d 2>/dev/null)" 2>/dev/null)
-      par=$(cat /sys/bus/pci/devices/$d/../.. 2>/dev/null)
-      pd=$(lspci -D -s "$d" 2>/dev/null | head -1)
-      echo "  $d : $(lspci -nn -s "$d" 2>/dev/null | cut -d' ' -f2- | cut -c1-90)"
-      acs=$(lspci -vvv -s "$d" 2>/dev/null | grep -A1 -iE "Access Control Services|ACSCtl" | head -2)
-      [ -n "$acs" ] && echo "$acs" | sed 's/^/      /'
-      echo "      numa_node=$(cat /sys/bus/pci/devices/$d/numa_node 2>/dev/null)  link=$(lspci -vv -s "$d" 2>/dev/null | grep -E 'LnkSta:' | head -1 | sed 's/.*LnkSta:\t*//' | cut -c1-40)"
-      d=$(basename "$(dirname "$(readlink -f /sys/bus/pci/devices/$d)" 2>/dev/null)" 2>/dev/null)
-      [ -z "$d" ] && break
-      [ "$d" = "pci0000:00" ] && break
-      case "$d" in pci*) break;; esac
+  echo "===== 2. 结果目录里的 config / session / server 命令行 ====="
+  for d in litehost_case_20261221_142047 litehost_case_20261222_165052 litehost_case_20261223_113645; do
+    echo "== $d =="
+    for f in config.txt session.json server.pid; do
+      [ -f "$Z/vllmBench/$d/$f" ] && { echo "-- $f --"; head -40 "$Z/vllmBench/$d/$f"; }
     done
+    echo "-- logs/ 清单 --"
+    ls -la "$Z/vllmBench/$d/logs" 2>/dev/null | head -15
+    echo "-- logs/server.log 头部 40 行 --"
+    head -40 "$Z/vllmBench/$d/logs/server.log" 2>/dev/null
+    echo "-- logs/server.log 中的 taskset / vllm / python 命令行 --"
+    grep -nE "taskset|python|vllm|CPU_RANGE|PREFIX|HOST_MEASURE|LD_PRELOAD" "$Z/vllmBench/$d/logs/server.log" 2>/dev/null | head -20
+    echo "-- 任一 bench_*.log 头部 15 行 --"
+    bf=$(ls "$Z/vllmBench/$d/logs"/bench_*.log 2>/dev/null | head -1)
+    [ -n "$bf" ] && { echo "file=$bf"; head -15 "$bf"; }
   done
 
   echo
-  echo "===== 5. 所有带 ACS 的端口（全机） ====="
-  for d in /sys/bus/pci/devices/*; do
-    b=$(basename "$d")
-    acs=$(lspci -vvv -s "$b" 2>/dev/null | grep -E "ACSCtl:" | head -1 | sed 's/.*ACSCtl:\t*//')
-    [ -n "$acs" ] && echo "$b  $(lspci -nn -s "$b" 2>/dev/null | cut -d' ' -f2- | cut -c1-70)  |  $acs"
-  done 2>/dev/null | head -40
+  echo "===== 3. 脚本候选与哈希/权限/mtime ====="
+  ls -la $Z/litehost_perf/vllmBench_lite.sh $Z/litehost_perf/vllmBench_lite.sh.bak $Z/litehost_perf/vllmBench_lite.sh.instrumented $Z/Huawei_ts_program/test/test_metrics/vllmBench.sh $Z/start_corex.sh $Z/litehost_perf/run_next.sh $Z/litehost_perf/run_ladder.sh $Z/litehost_perf/run_diagnostic.sh 2>/dev/null
+  sha256sum $Z/litehost_perf/vllmBench_lite.sh $Z/litehost_perf/vllmBench_lite.sh.bak $Z/litehost_perf/vllmBench_lite.sh.instrumented $Z/Huawei_ts_program/test/test_metrics/vllmBench.sh 2>/dev/null
 
   echo
-  echo "===== 6. 所有 PCI bridge 列表 ====="
-  lspci -nn | grep -E "PCI bridge|PCIe" | head -50
+  echo "===== 4. 脚本差异摘要（vllmBench_lite.sh vs .bak vs .instrumented） ====="
+  echo "-- diff .bak vs current（前 60 行）--"
+  diff $Z/litehost_perf/vllmBench_lite.sh.bak $Z/litehost_perf/vllmBench_lite.sh 2>/dev/null | head -60
+  echo "-- diff current vs .instrumented（前 60 行）--"
+  diff $Z/litehost_perf/vllmBench_lite.sh $Z/litehost_perf/vllmBench_lite.sh.instrumented 2>/dev/null | head -60
+  echo "-- Huawei_ts_program/test/test_metrics/vllmBench.sh 头部 40 行 --"
+  head -40 $Z/Huawei_ts_program/test/test_metrics/vllmBench.sh 2>/dev/null
 
   echo
-  echo "===== 7. ixsmi topo / numa 信息 ====="
-  ixsmi topo 2>&1 | head -30
-  ixsmi --help 2>&1 | grep -iE "topo|numa|p2p" | head -5
+  echo "===== 5. 结果目录里的 host_summary / litehost 内容 ====="
+  d=litehost_case_20261222_165052
+  ls -la "$Z/vllmBench/$d/host_summary" "$Z/vllmBench/$d/litehost" 2>/dev/null | head -20
+  head -20 "$Z/vllmBench/$d/host_summary/report.txt" 2>/dev/null
+  find "$Z/vllmBench/$d/litehost" -maxdepth 2 -type f 2>/dev/null | head -10
 
   echo
-  echo "===== 8. 每张卡与 NUMA 的本地核 / PCIe 速率 ====="
-  for bdf in $(lspci -Dnn | grep -iE "1e3e|Processing accelerator" | awk '{print $1}'); do
-    echo "$bdf numa=$(cat /sys/bus/pci/devices/$bdf/numa_node 2>/dev/null) $(lspci -vv -s "$bdf" 2>/dev/null | grep -E 'LnkCap:|LnkSta:' | tr '\n' ' ' | cut -c1-160)"
+  echo "===== 6. 历史命令（root / z00992651）中与 vllmBench/start_corex 相关 ====="
+  for f in /root/.bash_history $Z/.bash_history; do
+    [ -r "$f" ] && { echo "-- $f --"; grep -nE "vllmBench|start_corex|CPU_RANGE|CASES_FILE|litehost_perf|corex311|HOST_MEASURE|TEST_ID" "$f" 2>/dev/null | tail -40; }
   done
+  echo "-- 所有用户 .bash_history --"
+  ls -la /home/*/.bash_history 2>/dev/null
+  echo "-- /root/.bash_history 末尾 40 行 --"
+  tail -40 /root/.bash_history 2>/dev/null
 
   echo
-  echo "### 完成：235 PCIe 拓扑 / ACS / NUMA"
+  echo "===== 7. 文件时间线（脚本 mtime vs 结果目录 mtime） ====="
+  stat -c '%y  %n' $Z/litehost_perf/vllmBench_lite.sh $Z/litehost_perf/vllmBench_lite.sh.bak $Z/litehost_perf/vllmBench_lite.sh.instrumented $Z/start_corex.sh $Z/lite_cases.txt $Z/litehost_perf/lhctl.py 2>/dev/null
+  stat -c '%y  %n' $Z/vllmBench/litehost_case_* 2>/dev/null | sort
+
+  echo
+  echo "### 完成：定位基线数据来源"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
