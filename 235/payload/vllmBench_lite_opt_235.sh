@@ -203,6 +203,8 @@ verify_opt_hooks() {
     (( n > 0 )) || { log 'ERROR: hugetext 未生效（HUGETEXT_REPORT 为空）'; return 1; }
     grep -q 'PREFILL_FUSE plugin enabled' "$SERVER_LOG" || { log 'ERROR: v1/v2 插件未加载'; return 1; }
     grep -q 'QKKV_FUSE plugin enabled' "$SERVER_LOG" || { log 'ERROR: qkkv 插件未加载'; return 1; }
+    grep -q 'Compact token graph status=ready' "$SERVER_LOG" || { log 'ERROR: compact_greedy 未生效'; return 1; }
+    grep -q "Host opt modes=" "$SERVER_LOG" || { log 'ERROR: host_opt 未生效'; return 1; }
     return 0
 }
 start_server() {
