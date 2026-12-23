@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**写入**。建最终 PGO venv /home/qch/opt/corex311-cpython-vllm（V1 python + corex311 site-packages）
-#       → 验证 vllm/torch → r14 安装（dry-run → install → check → verify）。
+# 本次：**写入**。opt 组件编译/安装（在 PGO venv / 独立目录，不动 base venv）：
+#       mimalloc 编译、hugetext 编译+部署 runtime、torch_fastpath 装进 PGO venv、各冒烟；
+#       并把 opt 脚本 PREFIX 改为 PGO venv + dry-run。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,58 +13,90 @@ mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
 V=/home/qch/opt/corex311-cpython-vllm
-BASE=/home/z00992651/opt/corex311
-R14=/home/qch/plugins/r14/host-opt-pr-validation-20261106-r14
+SP=$V/lib/python3.11/site-packages
+PLUG=/home/qch/plugins
+MK=$PLUG/mimalloc
+HG=$PLUG/hugetext/hugetext_20261112
+SRC="$DIR/payload"
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：建最终 PGO venv + r14 安装"
+  echo "### 写入：opt 组件编译/安装 + 冒烟"
   echo
 
-  echo "===== 1. 建 PGO venv ====="
+  echo "===== 1. mimalloc 编译 ====="
   docker exec $CT bash -lc "
     set -e
-    unset PYTHONPATH PYTHONHOME
-    if [ ! -d $V ]; then
-      /home/qch/opt/cpython-vllm/V1/bin/python3.11 -m venv $V
-      cp -a $BASE/lib/python3.11/site-packages/. $V/lib/python3.11/site-packages/
-      echo venv-created
-    else
-      echo venv-exists
-    fi
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python -c 'import sys; print(sys.prefix, sys.version.split()[0]); print(sys.executable)'
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python -c 'import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)' 2>&1 | tail -1
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python -c 'import sysconfig; print(\"CFLAGS_NODIST has profile-use:\", \"-fprofile-use\" in (sysconfig.get_config_var(\"PY_CFLAGS_NODIST\") or \"\"))'
+    cd $MK/mimalloc-3.6.1
+    rm -rf build && mkdir build && cd build
+    cmake .. -DCMAKE_BUILD_TYPE=Release -DMI_BUILD_SHARED=ON -DMI_BUILD_STATIC=ON \
+      -DMI_BUILD_OBJECT=OFF -DMI_BUILD_TESTS=OFF -DMI_OPT_ARCH=OFF -DMI_PROFILE=OFF -DMI_STATS=OFF \
+      -DCMAKE_INSTALL_PREFIX=$MK/install > $MK/cmake.log 2>&1
+    make -j8 > $MK/build.log 2>&1
+    make install > $MK/install.log 2>&1
+    ls -la $MK/install/lib/libmimalloc.so*
   " 2>&1 | tail -8
+  echo "-- mimalloc 冒烟 --"
+  docker exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    LD_PRELOAD=$MK/install/lib/libmimalloc.so.3.6 $V/bin/python -c '
+import torch, numpy
+maps=open(\"/proc/self/maps\").read()
+print(\"mimalloc_in_maps:\", \"libmimalloc\" in maps, \"torch\", torch.__version__, \"numpy\", numpy.__version__)
+' 2>&1 | tail -2
+  "
 
   echo
-  echo "===== 2. r14 安装（指向 PGO venv site-packages） ====="
-  SP=$V/lib/python3.11/site-packages
+  echo "===== 2. hugetext 编译 + runtime 部署 ====="
+  docker exec $CT bash -lc "
+    set -e
+    cd $HG/pkg
+    env -u PYTHONPATH -u PYTHONHOME $V/bin/python setup.py build_ext --inplace > $HG/build.log 2>&1 || { tail -20 $HG/build.log; exit 1; }
+    ls -la $HG/pkg/src/_hugetext*.so
+    rm -rf $HG/runtime && mkdir -p $HG/runtime
+    cp -f $HG/pkg/src/_hugetext*.so $HG/pkg/src/hugetext.py $HG/root/sitecustomize.py $HG/runtime/
+    ls -la $HG/runtime/
+  " 2>&1 | tail -10
+  echo "-- hugetext 冒烟 --"
+  docker exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    mkdir -p /tmp/hg_smoke && rm -f /tmp/hg_smoke/*.json
+    PYTHONPATH=$HG/runtime HUGETEXT_LIBS='libpython3.11,libtorch_cpu,libtorch_python,_multiarray_umath' HUGETEXT_REPORT=/tmp/hg_smoke \
+      $V/bin/python -c 'import torch, numpy; print(\"torch\", torch.__version__, \"numpy\", numpy.__version__)' 2>&1 | tail -2
+    ls -la /tmp/hg_smoke/ 2>/dev/null | head -5
+    for f in /tmp/hg_smoke/*.json; do [ -f \"\$f\" ] && head -c 400 \"\$f\" && echo; done 2>/dev/null | head -6
+  "
+
+  echo
+  echo "===== 3. torch_module_attr_fastpath 装进 PGO venv ====="
   docker exec $CT bash -lc "
     unset PYTHONPATH PYTHONHOME
     export PYTHONNOUSERSITE=1
-    source $V/bin/activate
-    cd $R14
-    echo '-- dry-run --'
-    python3 scripts/install.py --root $SP --dry-run 2>&1 | tail -4
-    echo '-- install --'
-    python3 scripts/install.py --root $SP 2>&1 | tail -15
-    echo \"install_rc=\$?\"
-    echo '-- check --'
-    python3 scripts/install.py --root $SP --check 2>&1 | tail -3
-    echo '-- verify --'
-    python3 scripts/verify.py --root $SP 2>&1 | tail -8
-  " 2>&1 | tail -40
+    $V/bin/python -m pip install --no-deps --force-reinstall $PLUG/torch_module_attr_fastpath-0.1.0.dev2-cp311-cp311-linux_aarch64.whl 2>&1 | tail -2
+    ls $SP | grep -i torch_module_attr
+  " 2>&1 | tail -6
+  echo "-- torch_fastpath 冒烟（默认 off / slot_native） --"
+  docker exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    $V/bin/python -c 'import torch, torch_module_attr_fastpath as m; print(\"default\", m.status())' 2>&1 | tail -1
+    TORCH_MODULE_ATTR_FASTPATH=slot_native $V/bin/python -c 'import torch, torch_module_attr_fastpath as m; print(\"slot_native\", m.status())' 2>&1 | tail -1
+  "
 
   echo
-  echo "===== 3. 产物确认 ====="
-  ls -la "$SP"/vllm/v1/worker/host_opt.py "$SP"/vllm/_host_opt_native*.so "$SP"/vllm/_host_opt_meta_native*.so 2>/dev/null | head -5
-  ls -la "$SP"/.host-opt-pr-backup 2>/dev/null | head -3
+  echo "===== 4. 更新 opt 脚本 PREFIX 为 PGO venv + dry-run ====="
+  sed -i 's|^PREFIX="${PREFIX:-/home/qch/opt/corex311-opt}"|PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"|' /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+  grep -n '^PREFIX=' /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh | head -2
+  docker exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    cd /home/qch/scripts/litehost_perf
+    export HOST_DRY_RUN=1
+    bash ./vllmBench_lite_opt.sh
+  " 2>&1 | tail -12
 
   echo
-  echo "### 完成：PGO venv + r14"
+  echo "### 完成：opt 组件编译/安装/冒烟"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
