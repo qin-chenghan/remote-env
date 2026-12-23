@@ -42,6 +42,7 @@ find . -name '*.gcda' -print0 | while IFS= read -r -d '' f; do
   cp -f "$SRCP/$rel" "$OBJ/$rel"
 done
 echo "placed: $(find $OBJ -name '*.gcda' | wc -l)"
+cd "$OBJ"
 echo "[$(date '+%F %T')] make build_all -j$JOBS ..."
 make -j"$JOBS" build_all > /home/qch/pgo/v1_make.log 2>&1
 echo "[$(date '+%F %T')] make altinstall..."
