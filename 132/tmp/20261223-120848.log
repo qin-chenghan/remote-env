@@ -1,0 +1,24 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:08:48Z
+### script: 132 只读反汇编 project<1>
+
+== 1. symbols ==
+0000000000056fe0 t kt_nz::simd::project(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&, int)
+00000000000567b0 t void kt_nz::simd::project<1>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&) [clone .isra.0]
+0000000000057090 t void kt_nz::simd::project<2>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&)
+00000000000575c0 t void kt_nz::simd::project<3>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&)
+0000000000057bf0 t void kt_nz::simd::project<4>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&)
+00000000000582e0 t void kt_nz::simd::project<5>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&)
+0000000000058aa0 t void kt_nz::simd::project<6>(unsigned char const*, unsigned char const*, int, int, int, int, std::array<unsigned short const*, 6ul> const&, std::array<float*, 6ul> const&)
+000000000001ada0 t std::_Function_handler<void (int), kt_nz::MoE::run_projection(InNumaPool&, int, bool)::{lambda(int)#1}>::_M_manager(std::_Any_data&, std::_Function_handler<void (int), kt_nz::MoE::run_projection(InNumaPool&, int, bool)::{lambda(int)#1}> const&, std::_Manager_operation)
+000000000001f5b0 t std::_Function_handler<void (int), kt_nz::MoE::run_projection(InNumaPool&, int, bool)::{lambda(int)#1}>::_M_invoke(std::_Any_data const&, int&&)
+000000000006b630 d typeinfo for kt_nz::MoE::run_projection(InNumaPool&, int, bool)::{lambda(int)#1}
+000000000005d000 r typeinfo name for kt_nz::MoE::run_projection(InNumaPool&, int, bool)::{lambda(int)#1}
+000000000001f0b0 t kt_nz::MoE::run_projection(InNumaPool&, int, bool)::{lambda(int)#1}::operator()(int) const
+
+== 2. disasm project<1> (first 200 lines) ==
+
+== 3. calls inside project<1> ==
+
+### 完成：反汇编
