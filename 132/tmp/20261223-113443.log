@@ -1,0 +1,29 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T03:34:43Z
+### script: 132 只读检查 1017 专家权重 safetensors 布局
+
+total expert tensors: 94464
+  layers.0.ffn.experts.0.w1.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w1.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w2.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w2.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w3.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.0.w3.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w1.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w1.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w2.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w2.weight -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w3.scale -> model-00003-of-00048.safetensors
+  layers.0.ffn.experts.1.w3.weight -> model-00003-of-00048.safetensors
+...
+  mtp.2.ffn.experts.98.w3.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.98.w3.weight -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w1.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w1.weight -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w2.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w2.weight -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w3.scale -> model-00046-of-00048.safetensors
+  mtp.2.ffn.experts.99.w3.weight -> model-00046-of-00048.safetensors
+
+### 完成：专家权重布局检查
