@@ -82,7 +82,7 @@ inline __m512 decode_row(const uint8_t* w, __m512i hi_tab, __m512i lo_tab) {
     const __m128i b3 = _mm_unpackhi_epi8(l1, h1);
     const __m256i low = _mm256_inserti128_si256(_mm256_castsi128_si256(b0), b1, 1);
     const __m256i high = _mm256_inserti128_si256(_mm256_castsi128_si256(b2), b3, 1);
-    return _mm512_inserti64x4(_mm512_castsi256_si512(low), high, 1);
+    return (__m512)_mm512_inserti64x4(_mm512_castsi256_si512(low), high, 1);
 }
 
 }  // namespace
@@ -101,7 +101,9 @@ void project(const uint8_t* weights, const uint8_t* scales, int n, int groups,
              int first, int rows, const InputTile& x, const OutputTile& y) {
     const int quads = rows / 4;
     const int tail = rows - quads * 4;
-    std::vector<__m512> acc(size_t(quads) * Tokens, _mm512_setzero_ps());
+    struct alignas(64) Acc { __m512 v; };
+    std::vector<Acc> acc(size_t(quads) * Tokens);
+    for (auto& a : acc) a.v = _mm512_setzero_ps();
     __m512 tail_acc[3][Tokens];
     for (int r = 0; r < tail; ++r)
         for (int t = 0; t < Tokens; ++t) tail_acc[r][t] = _mm512_setzero_ps();
@@ -149,7 +151,7 @@ void project(const uint8_t* weights, const uint8_t* scales, int n, int groups,
                 p = _mm512_dpbf16_ps(p, (__m512bh)a1, (__m512bh)act[t][1]);
                 p = _mm512_dpbf16_ps(p, (__m512bh)a2, (__m512bh)act[t][2]);
                 p = _mm512_dpbf16_ps(p, (__m512bh)a3, (__m512bh)act[t][3]);
-                __m512& dst = acc[size_t(q) * Tokens + t];
+                __m512& dst = acc[size_t(q) * Tokens + t].v;
                 dst = _mm512_fmadd_ps(p, sc, dst);
             }
         }
@@ -169,7 +171,7 @@ void project(const uint8_t* weights, const uint8_t* scales, int n, int groups,
     for (int q = 0; q < quads; ++q) {
         for (int t = 0; t < Tokens; ++t) {
             float s[4];
-            store_lane_sums(acc[size_t(q) * Tokens + t], s);
+            store_lane_sums(acc[size_t(q) * Tokens + t].v, s);
             for (int r = 0; r < 4; ++r) y[t][q * 4 + r] = s[r];
         }
     }
