@@ -79,8 +79,8 @@ def make_weights(num_experts, hidden, intermediate):
     g2 = intermediate // 32
     n13 = 2 * intermediate
     n2 = hidden
-    w13 = np.zeros((num_experts, g13, n13, 16), dtype=np.uint8)
-    w2 = np.zeros((num_experts, g2, n2, 16), dtype=np.uint8)
+    w13 = np.full((num_experts, g13, n13, 16), 0x11, dtype=np.uint8)
+    w2 = np.full((num_experts, g2, n2, 16), 0x11, dtype=np.uint8)
     s13 = np.full((num_experts, n13, g13), 127, dtype=np.uint8)
     s2 = np.full((num_experts, n2, g2), 127, dtype=np.uint8)
     ptrs = [
@@ -102,15 +102,22 @@ def perf(args):
     cpu, bound = make_cpu(threads, args.spread)
     t0 = time.perf_counter()
     ptrs, keep = make_weights(args.experts, args.hidden, args.intermediate)
+    rss = 0
+    for line in open("/proc/self/status"):
+        if line.startswith("VmRSS:"):
+            rss = int(line.split()[1])
     print(json.dumps({"event": "weights", "gb": round(sum(a.nbytes for a in keep) / 1e9, 2),
                       "alloc_s": round(time.perf_counter() - t0, 2),
+                      "rss_gb": round(rss / 1e6, 2),
                       "cpus": bound,
                       "main_affinity": sorted(os.sched_getaffinity(0))[:8]}), flush=True)
     moe = ext.moe.NZMOE(cpu.backend_, 0, args.hidden, args.intermediate,
                         args.topk, args.max_tokens, ptrs)
     rng = np.random.default_rng(args.seed)
     for tokens in args.tokens:
-        if args.unique_experts:
+        if args.zero:
+            ids_np = np.full((tokens, args.topk), -1, dtype=np.int64)
+        elif args.unique_experts:
             ids_np = np.array([[(t * args.topk + k) % args.experts for k in range(args.topk)]
                                for t in range(tokens)], dtype=np.int64)
         else:
@@ -202,6 +209,8 @@ def main():
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--unique-experts", action="store_true",
                    help="deterministic distinct expert ids (t*topk+k) instead of random")
+    p.add_argument("--zero", action="store_true",
+                   help="all routes invalid (active=0): measures submit/sync overhead only")
     p.add_argument("--spread", type=int, default=1,
                    help="pick worker CPUs spaced by this stride across the NUMA inventory (1 = consecutive)")
     args = parser.parse_args()
