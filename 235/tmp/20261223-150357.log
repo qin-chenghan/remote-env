@@ -1,0 +1,346 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:03:57Z
+### 只读：/home/z00992651 残留检查
+
+===== 1. 顶层结构 =====
+total 38728
+drwxr-xr-x.  7 root root     4096 Dec 23 11:46 .
+drwxr-xr-x. 10 root root     4096 Dec 23 14:39 ..
+-rw-r--r--.  1 root root     2577 Dec 17 14:59 build_python311.sh
+drwxr-xr-x.  5 root root     4096 Dec 17 11:43 Huawei_ts_program
+-rwxr-xr-x.  1 root root  9659312 Dec 17 16:29 kperf_arm
+-rwxr-xr-x.  1 root root     3069 Dec 23 11:36 kperf_watcher.sh
+-rw-r--r--.  1 root root        9 Dec 23 11:19 lite_cases.txt
+drwxr-xr-x.  5 root root     4096 Dec 19 17:33 litehost_perf
+-rw-r--r--.  1 root root  2767544 Dec 17 16:11 litehost_perf.zip
+-rw-r--r--.  1 root root       45 Dec 19 20:27 micro_file.tar.gz
+drwxr-xr-x.  6 root root     4096 Dec 17 15:05 opt
+-rw-------.  1 root root  3750268 Dec 21 11:57 perf.data
+-rw-------.  1 root root  3337860 Dec 21 11:53 perf.data.old
+-rw-r--r--.  1 root root 20067204 Dec 17 14:55 Python-3.11.6.tar.xz
+-rwxr-xr-x.  1 root root     1627 Dec 19 15:32 start_corex.sh
+drwxr-xr-x.  2 root root     4096 Dec 17 14:55 vendor
+drwxr-xr-x. 18 root root     4096 Dec 23 11:36 vllmBench
+-rw-r--r--.  1 root root     6851 Dec 21 21:05 watcher_litehost_case_20261221_210300.log
+-rw-r--r--.  1 root root       98 Dec 21 21:05 watcher_litehost_case_20261221_210503.log
+-rw-r--r--.  1 root root      197 Dec 21 21:09 watcher_litehost_case_20261221_210901.log
+-- 目录树（2 层）--
+/home/z00992651
+/home/z00992651/opt
+/home/z00992651/opt/build-python311.XXXXXX
+/home/z00992651/opt/python-3.11.6
+/home/z00992651/opt/corex311
+/home/z00992651/opt/build-python311
+/home/z00992651/vllmBench
+/home/z00992651/vllmBench/litehost_case_20261222_165052
+/home/z00992651/vllmBench/litehost_case_20261222_214220
+/home/z00992651/vllmBench/litehost_case_20261221_210503
+/home/z00992651/vllmBench/litehost_case_20261221_210300
+/home/z00992651/vllmBench/litehost_case_20261222_204122
+/home/z00992651/vllmBench/litehost_case_20261222_200627_1
+/home/z00992651/vllmBench/litehost_case_20261223_113645
+/home/z00992651/vllmBench/litehost_case_20261222_105001
+/home/z00992651/vllmBench/litehost_case_20261221_142047
+/home/z00992651/vllmBench/litehost_case_20261221_211347
+/home/z00992651/vllmBench/litehost_case_20261222_205209
+/home/z00992651/vllmBench/litehost_case_20261221_190846
+/home/z00992651/vllmBench/litehost_case_20261221_195335
+/home/z00992651/vllmBench/litehost_case_20261223_111911
+/home/z00992651/vllmBench/litehost_case_20261222_211352
+/home/z00992651/vllmBench/litehost_case_20261221_210901
+/home/z00992651/Huawei_ts_program
+/home/z00992651/Huawei_ts_program/test
+/home/z00992651/Huawei_ts_program/docker_image
+/home/z00992651/Huawei_ts_program/.git
+/home/z00992651/vendor
+/home/z00992651/litehost_perf
+/home/z00992651/litehost_perf/docs
+/home/z00992651/litehost_perf/__pycache__
+/home/z00992651/litehost_perf/tests
+
+===== 2. vllmBench 脚本 =====
+/home/z00992651/build_python311.sh
+/home/z00992651/kperf_watcher.sh
+/home/z00992651/start_corex.sh
+/home/z00992651/litehost_perf/run_next.sh
+/home/z00992651/litehost_perf/vllmBench_lite.sh
+/home/z00992651/litehost_perf/scalar-item-env.sh
+/home/z00992651/litehost_perf/run_diagnostic.sh
+/home/z00992651/litehost_perf/performance-env.sh
+/home/z00992651/litehost_perf/run_ladder.sh
+-- vllmBench 目录 --
+total 7616
+drwxr-xr-x. 18 root root    4096 Dec 23 11:36 .
+drwxr-xr-x.  7 root root    4096 Dec 23 11:46 ..
+drwxr-xr-x.  5 root root    4096 Dec 21 15:57 litehost_case_20261221_142047
+drwxr-xr-x.  5 root root    4096 Dec 21 19:22 litehost_case_20261221_190846
+drwxr-xr-x.  5 root root    4096 Dec 21 19:56 litehost_case_20261221_195335
+drwxr-xr-x.  5 root root    4096 Dec 21 21:05 litehost_case_20261221_210300
+drwxr-xr-x.  3 root root    4096 Dec 21 21:05 litehost_case_20261221_210503
+drwxr-xr-x.  4 root root    4096 Dec 21 21:09 litehost_case_20261221_210901
+drwxr-xr-x.  5 root root    4096 Dec 21 22:50 litehost_case_20261221_211347
+drwxr-xr-x.  5 root root    4096 Dec 22 12:27 litehost_case_20261222_105001
+drwxr-xr-x.  5 root root    4096 Dec 22 18:27 litehost_case_20261222_165052
+drwxr-xr-x.  5 root root    4096 Dec 22 20:55 litehost_case_20261222_200627_1
+-rw-r--r--.  1 root root  727741 Dec 22 21:14 litehost_case_20261222_200627_1.tar.gz
+drwxr-xr-x.  5 root root    4096 Dec 22 20:51 litehost_case_20261222_204122
+-rw-r--r--.  1 root root 2236875 Dec 22 21:14 litehost_case_20261222_204122.tar.gz
+drwxr-xr-x.  5 root root    4096 Dec 22 21:10 litehost_case_20261222_205209
+-rw-r--r--.  1 root root 4391431 Dec 22 21:15 litehost_case_20261222_205209.tar.gz
+drwxr-xr-x.  5 root root    4096 Dec 22 21:16 litehost_case_20261222_211352
+drwxr-xr-x.  5 root root    4096 Dec 22 21:45 litehost_case_20261222_214220
+-rw-r--r--.  1 root root  358621 Dec 22 21:46 litehost_case_20261222_214220.tar.gz
+drwxr-xr-x.  5 root root    4096 Dec 23 11:29 litehost_case_20261223_111911
+drwxr-xr-x.  5 root root    4096 Dec 23 11:46 litehost_case_20261223_113645
+-- litehost_perf 目录 --
+total 368
+drwxr-xr-x. 5 root root  4096 Dec 19 17:33 .
+drwxr-xr-x. 7 root root  4096 Dec 23 11:46 ..
+-rw-r--r--. 1 root root 12719 Oct 15 19:23 analyze_litehost.py
+-rw-r--r--. 1 root root  6332 Oct 15 18:07 bench_driver.py
+-rw-r--r--. 1 root root  9147 Oct 15 19:23 build_corex.py
+-rw-r--r--. 1 root root  1682 Oct 15 18:07 collect_results.py
+-rw-r--r--. 1 root root  3664 Oct 15 19:42 DIAGNOSTIC_PACKAGE.json
+drwxr-xr-x. 2 root root  4096 Oct 16 09:54 docs
+-rw-r--r--. 1 root root  2764 Oct 15 19:22 lh_common.py
+-rw-r--r--. 1 root root  7600 Oct 15 18:07 lhctl.py
+-rw-r--r--. 1 root root  7525 Oct 15 18:07 lh_diagnostics.py
+-rw-r--r--. 1 root root 10404 Oct 15 18:07 lh_runtime.py
+-rw-------. 1 root root   743 Dec 17 16:17 liblitehost.build.json
+-rw-r--r--. 1 root root 77645 Dec 17 16:17 liblitehost.build.log
+-rw-r--r--. 1 root root   978 Dec 17 16:17 liblitehost.exports.txt
+-rwxr-xr-x. 1 root root 72712 Dec 17 16:17 liblitehost.so
+-rw-r--r--. 1 root root  4598 Dec 17 16:17 liblitehost.wrappers.cpp
+-rw-r--r--. 1 root root  3047 Oct 15 19:22 light_host_worker.py
+-rw-r--r--. 1 root root  4724 Oct 15 19:22 litehost.c
+-rw-r--r--. 1 root root   539 Oct 15 19:22 litehost_internal.h
+-rw-r--r--. 1 root root   344 Oct 15 18:07 Makefile
+-rw-r--r--. 1 root root  4686 Oct 15 19:26 performance-env.sh
+-rw-r--r--. 1 root root  1696 Oct 15 18:07 procutil.py
+drwxr-xr-x. 2 root root  4096 Oct 16 09:54 __pycache__
+-rw-r--r--. 1 root root  9625 Oct 15 18:07 README.md
+-rw-r--r--. 1 root root   517 Oct 15 18:07 run_diagnostic.sh
+-rw-r--r--. 1 root root  4171 Oct 16 09:07 RUN_DIAGNOSTICS.txt
+-rw-r--r--. 1 root root  4828 Oct 15 19:27 run_ladder.sh
+-rw-r--r--. 1 root root  4280 Oct 16 09:07 RUN_LADDER.txt
+-rw-r--r--. 1 root root  1196 Oct 15 18:07 run_next.sh
+-rw-r--r--. 1 root root   653 Oct 15 18:07 scalar-item-env.sh
+-rw-r--r--. 1 root root  3105 Dec 17 16:47 server_metrics.py
+-rw-r--r--. 1 root root  2762 Oct 16 09:07 SHA256SUMS
+-rw-r--r--. 1 root root  4589 Oct 15 18:07 summarize_deopts.py
+drwxr-xr-x. 3 root root  4096 Oct 16 09:54 tests
+-rw-r--r--. 1 root root  4595 Oct 15 18:07 verify_torch.py
+-rw-r--r--. 1 root root 15523 Dec 19 17:33 vllmBench_lite.sh
+-rw-r--r--. 1 root root 14339 Dec 18 09:51 vllmBench_lite.sh.bak
+-rw-r--r--. 1 root root 14059 Dec 18 11:08 vllmBench_lite.sh.instrumented
+
+===== 3. 已有结果 =====
+-- 结果目录（时间/大小）--
+total 7608
+drwxr-xr-x. 5 root root    4096 Dec 23 11:46 litehost_case_20261223_113645
+drwxr-xr-x. 5 root root    4096 Dec 23 11:29 litehost_case_20261223_111911
+-rw-r--r--. 1 root root  358621 Dec 22 21:46 litehost_case_20261222_214220.tar.gz
+drwxr-xr-x. 5 root root    4096 Dec 22 21:45 litehost_case_20261222_214220
+drwxr-xr-x. 5 root root    4096 Dec 22 21:16 litehost_case_20261222_211352
+-rw-r--r--. 1 root root 4391431 Dec 22 21:15 litehost_case_20261222_205209.tar.gz
+-rw-r--r--. 1 root root 2236875 Dec 22 21:14 litehost_case_20261222_204122.tar.gz
+-rw-r--r--. 1 root root  727741 Dec 22 21:14 litehost_case_20261222_200627_1.tar.gz
+drwxr-xr-x. 5 root root    4096 Dec 22 21:10 litehost_case_20261222_205209
+drwxr-xr-x. 5 root root    4096 Dec 22 20:55 litehost_case_20261222_200627_1
+drwxr-xr-x. 5 root root    4096 Dec 22 20:51 litehost_case_20261222_204122
+drwxr-xr-x. 5 root root    4096 Dec 22 18:27 litehost_case_20261222_165052
+drwxr-xr-x. 5 root root    4096 Dec 22 12:27 litehost_case_20261222_105001
+drwxr-xr-x. 5 root root    4096 Dec 21 22:50 litehost_case_20261221_211347
+drwxr-xr-x. 4 root root    4096 Dec 21 21:09 litehost_case_20261221_210901
+drwxr-xr-x. 5 root root    4096 Dec 21 21:05 litehost_case_20261221_210300
+drwxr-xr-x. 3 root root    4096 Dec 21 21:05 litehost_case_20261221_210503
+drwxr-xr-x. 5 root root    4096 Dec 21 19:56 litehost_case_20261221_195335
+drwxr-xr-x. 5 root root    4096 Dec 21 19:22 litehost_case_20261221_190846
+drwxr-xr-x. 5 root root    4096 Dec 21 15:57 litehost_case_20261221_142047
+-- 每个 summary.csv 行数 --
+litehost_case_20261221_142047: 10 lines
+litehost_case_20261221_190846: 3 lines
+litehost_case_20261221_195335: 2 lines
+litehost_case_20261221_210300: 2 lines
+litehost_case_20261221_210901: 0 lines
+litehost_case_20261221_211347: 10 lines
+litehost_case_20261222_105001: 10 lines
+litehost_case_20261222_165052: 10 lines
+litehost_case_20261222_200627_1: 4 lines
+litehost_case_20261222_204122: 2 lines
+litehost_case_20261222_205209: 2 lines
+litehost_case_20261222_211352: 2 lines
+litehost_case_20261222_214220: 2 lines
+litehost_case_20261223_111911: 2 lines
+litehost_case_20261223_113645: 2 lines
+-- 最近一份 summary.csv 全文 --
+latest=/home/z00992651/vllmBench/litehost_case_20261223_113645/summary.csv
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+litehost_case_20261223_113645,bs8_in1024_out1024,100,475.84657383998274,0.21015177054448628,215.19541303755395,430.3908260751079,679.0888780989917,645.2594450092874,1671.333160797949,35.27462203069589,35.40685122189072,35.79897615671562,35.27462221114561,34.52164999907836,35.69681039516581
+-- 最近一份目录内容 --
+total 28
+drwxr-xr-x.  5 root root 4096 Dec 23 11:46 .
+drwxr-xr-x. 18 root root 4096 Dec 23 11:36 ..
+-rw-r--r--.  1 root root    0 Dec 23 11:46 .bench_done
+-rw-r--r--.  1 root root 1034 Dec 23 11:46 bs8_in1024_out1024.json
+drwxr-xr-x.  2 root root 4096 Dec 23 11:46 host_summary
+drwxr-xr-x.  3 root root 4096 Dec 23 11:37 litehost
+drwxr-xr-x.  2 root root 4096 Dec 23 11:46 logs
+-rw-r--r--.  1 root root  548 Dec 23 11:46 summary.csv
+
+===== 4. 插件（opt 需要：mimalloc/hugetext/prefill_fuse/qkkv） =====
+-- venv --
+-- 已有 vllmBench 脚本开头（看配置）--
+script=/home/z00992651/litehost_perf/vllmBench_lite.sh
+# Adapted from the uploaded vllmBench_lite.sh. Keep one server for all cases.
+#!/usr/bin/env bash
+# Defaults retained: warmups=16, cache OFF, backend=vllm.
+# Modified: server metrics sampling + kperf watcher markers per case.
+set -uo pipefail
+
+: "${MODEL_PATH:?ERROR: 必须设置 MODEL_PATH}"
+TEST_ID="${TEST_ID:-"litehost_gap_$(date +%Y%m%d_%H%M%S)"}"
+PREFIX="${PREFIX:-/opt/corex311}"
+PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
+GPU_LIST="${GPU_LIST:-0,1,2,3}"
+GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-4}"
+PORT="${PORT:-8848}"
+NUM_PROMPTS="${NUM_PROMPTS:-100}"
+NUM_WARMUPS="${NUM_WARMUPS:-16}"
+MAX_CONCURRENCY="${MAX_CONCURRENCY:-8}"
+CASE_INTERVAL="${CASE_INTERVAL:-60}"
+CPU_RANGE="${CPU_RANGE-0-191}"
+HOST_MEASURE="${HOST_MEASURE:-lite}"         # lite | off (never enable Torch Profiler here)
+HOST_LINK_PERCENT="${HOST_LINK_PERCENT:-0}" # 5 means 5%, computed offline
+HOST_TIMEOUT="${HOST_TIMEOUT:-120}"
+HOST_MAX_SCOPES="${HOST_MAX_SCOPES:-200000}"
+HOST_DRY_RUN="${HOST_DRY_RUN:-0}"
+SERVER_METRICS="${SERVER_METRICS:-1}"        # 1=采集服务端指标(KV cache/preemption/prefix cache)
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# Do not use an inherited OLD LIGHTHOST_HOME silently.
+if [[ -f "$SCRIPT_DIR/lhctl.py" ]]; then
+    HOST_TOOLKIT="${HOST_TOOLKIT:-$SCRIPT_DIR}"
+else
+    HOST_TOOLKIT="${HOST_TOOLKIT:-$SCRIPT_DIR/litehost_compat_slim}"
+fi
+HOST_TOOLKIT="$(cd -- "$HOST_TOOLKIT" 2>/dev/null && pwd)" || { echo 'ERROR: 解压完整 litehost_compat_slim_v041.zip 或设置 HOST_TOOLKIT' >&2; exit 2; }
+[[ -x "$PYTHON_BIN" && -f "$HOST_TOOLKIT/lhctl.py" ]] || { echo 'ERROR: Python 或配套文件缺失' >&2; exit 2; }
+[[ "$HOST_MEASURE" == lite || "$HOST_MEASURE" == off ]] || { echo 'ERROR: HOST_MEASURE=lite|off' >&2; exit 2; }
+[[ "$GPUS_PER_INSTANCE" == 4 ]] || { echo 'ERROR: 此版要求四卡 TP=4, PP=1, DP=1' >&2; exit 2; }
+[[ "$TEST_ID" =~ ^[A-Za-z0-9_.-]+$ && "$TEST_ID" != . && "$TEST_ID" != .. ]] || { echo 'ERROR: TEST_ID 不能包含路径分隔符' >&2; exit 2; }
+
+BASE_DIR="$(pwd)"
+RUN_DIR="${BASE_DIR}/vllmBench/${TEST_ID}"
+LOG_DIR="${RUN_DIR}/logs"
+SERVER_LOG="${LOG_DIR}/server.log"
+SUMMARY_CSV="${RUN_DIR}/summary.csv"
+SESSION_FILE="${RUN_DIR}/session.json"
+PID_FILE="${RUN_DIR}/server.pid"
+SERVER_PID=""; BENCH_PID=""; CLEANED=0; INIT_DONE=0
+
+# Original case matrix: 9 cases.
+CASES=(
+  "128 128"
+  "128 1024"
+  "128 2048"
+  "1024 128"
+  "1024 1024"
+  "1024 2048"
+  "2048 128"
+  "2048 1024"
+  "2048 2048"
+)
+# Optional text file, one 'input output' case per nonblank/non-comment line.
+if [[ -n "${CASES_FILE:-}" ]]; then
+    [[ -f "$CASES_FILE" ]] || { echo "ERROR: 找不到 CASES_FILE=$CASES_FILE" >&2; exit 2; }
+    mapfile -t CASES < <(grep -Ev '^[[:space:]]*(#|$)' "$CASES_FILE")
+fi
+log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
+# Child processes only: drop old measurement/audit injection; keep CoreX library paths.
+CLEAN_ENV=(env -u LD_PRELOAD -u LD_AUDIT -u LD_DEBUG -u LD_DEBUG_OUTPUT -u LD_BIND_NOT
+    -u LD_PROFILE -u VLLM_TORCH_PROFILER_DIR -u PROFILER_CONFIG -u TORCH_PROFILER_DIR)
+SERVER_PREFIX=()
+[[ -n "$CPU_RANGE" ]] && SERVER_PREFIX=(taskset -c "$CPU_RANGE")
+SERVER_ARGS=(
+    -m vllm.entrypoints.openai.api_server
+    --host 127.0.0.1 --port "$PORT" --model "$MODEL_PATH" --trust_remote_code --dtype auto
+    --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1
+    --tensor_parallel_size "$GPUS_PER_INSTANCE" --data_parallel_size 1
+    --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto
+    --enable_chunked_prefill --no-enable-prefix-caching
+    --compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0}'
+    --enforce-eager --async-scheduling
+)
+[[ "$HOST_MEASURE" == lite ]] && SERVER_ARGS+=(--worker-cls light_host_worker.LightHostWorker)
+
+===== 5. start_corex.sh / watcher =====
+-rwxr-xr-x. 1 root root 1627 Dec 19 15:32 /home/z00992651/start_corex.sh
+-rw-r--r--. 1 root root 6851 Dec 21 21:05 /home/z00992651/watcher_litehost_case_20261221_210300.log
+-rw-r--r--. 1 root root   98 Dec 21 21:05 /home/z00992651/watcher_litehost_case_20261221_210503.log
+-rw-r--r--. 1 root root  197 Dec 21 21:09 /home/z00992651/watcher_litehost_case_20261221_210901.log
+#!/bin/bash
+CONTAINER="corex5-v0.23.0"
+TEST_ID="litehost_case_$(date +%Y%m%d_%H%M%S)"
+RUN_DIR="/home/z00992651/vllmBench/${TEST_ID}"
+WATCHER_LOG="/home/z00992651/watcher_${TEST_ID}.log"
+
+if docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null | grep -q true; then
+    echo "[1/3] 容器已在运行 ✓"
+else
+    echo "[1/3] 启动容器 $CONTAINER ..."
+    docker start "$CONTAINER"
+    sleep 10
+fi
+
+echo "[预检] GPU 显存："
+ixsmi 2>/dev/null | grep -E "MiB /" || echo "  (ixsmi 不可用，跳过)"
+
+# 宿主机侧 kperf watcher（必须在 bench 之前启动，否则第一个 case 的标记没人监视）
+pkill -f kperf_watcher 2>/dev/null
+nohup bash /home/z00992651/kperf_watcher.sh "$RUN_DIR" > "$WATCHER_LOG" 2>&1 &
+WATCHER_PID=$!
+echo "[2/3] kperf watcher 已启动 (PID=$WATCHER_PID)，日志: $WATCHER_LOG"
+
+echo "[3/3] 容器内开始压测（case 列表来自 lite_cases.txt）..."
+docker exec "$CONTAINER" bash -c "
+unset PYTHONPATH PYTHONHOME
+export PYTHONNOUSERSITE=1
+source /home/z00992651/opt/corex311/bin/activate
+cd /home/z00992651
+export MODEL_PATH=/home/models/Qwen3-32B-W8A8
+export TEST_ID=$TEST_ID
+export PYTHON_BIN=/home/z00992651/opt/corex311/bin/python
+export CPU_RANGE=0-191
+export CASES_FILE=/home/z00992651/lite_cases.txt
+bash ./litehost_perf/vllmBench_lite.sh
+"
+rc=$?
+
+# bench 结束，停 watcher
+kill "$WATCHER_PID" 2>/dev/null
+pkill -f kperf_watcher 2>/dev/null
+# 成功时删除 watcher 日志（失败时保留供排查）
+if [ "$rc" == 0 ]; then
+    rm -f "$WATCHER_LOG" 
+fi
+echo "===== 完成 rc=$rc ====="
+echo "结果目录: $RUN_DIR"
+echo "watcher 日志: $WATCHER_LOG"
+
+===== 6. 其他可能相关目录 =====
+total 40
+drwxr-xr-x. 5 root root  4096 Dec 17 11:43 .
+drwxr-xr-x. 7 root root  4096 Dec 23 11:46 ..
+drwxr-xr-x. 3 root root  4096 Dec 17 11:43 docker_image
+drwxr-xr-x. 9 root root  4096 Dec 17 12:20 .git
+-rw-r--r--. 1 root root   297 Dec 17 11:43 .gitattributes
+-rw-r--r--. 1 root root 13743 Dec 17 11:43 README.md
+drwxr-xr-x. 4 root root  4096 Dec 17 11:43 test
+total 24
+drwxr-xr-x. 3 root root  4096 Dec 17 11:43 .
+drwxr-xr-x. 4 root root  4096 Dec 17 11:43 ..
+drwxr-xr-x. 5 root root  4096 Dec 17 11:43 litehost_perf
+-rw-r--r--. 1 root root 11373 Dec 17 11:43 vllmBench.sh
+
+### 完成：/home/z00992651 残留检查
