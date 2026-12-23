@@ -1,0 +1,653 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:05:40Z
+### 只读：opt 条件检查（venv/插件/脚本）
+
+===== 1. venv 与 python =====
+total 24
+drwxr-xr-x. 6 root root 4096 Dec 17 15:05 .
+drwxr-xr-x. 7 root root 4096 Dec 23 11:46 ..
+drwxr-xr-x. 3 root root 4096 Dec 17 15:02 build-python311
+drwxr-xr-x. 2 root root 4096 Dec 17 14:59 build-python311.XXXXXX
+drwxr-xr-x. 6 root root 4096 Dec 17 15:33 corex311
+drwxr-xr-x. 6 root root 4096 Dec 17 15:05 python-3.11.6
+-- corex311 --
+total 28
+drwxr-xr-x. 6 root root 4096 Dec 17 15:33 .
+drwxr-xr-x. 6 root root 4096 Dec 17 15:05 ..
+drwxr-xr-x. 3 root root 4096 Dec 17 15:33 bin
+drwxr-xr-x. 3 root root 4096 Dec 17 15:05 include
+drwxr-xr-x. 3 root root 4096 Dec 17 15:05 lib
+lrwxrwxrwx. 1 root root    3 Dec 17 15:05 lib64 -> lib
+-rw-r--r--. 1 root root  257 Dec 17 15:05 pyvenv.cfg
+drwxr-xr-x. 3 root root 4096 Dec 17 15:33 share
+-- corex311 pip list vllm/torch --
+    _preload_cuda_lib(lib_folder, lib_name)
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/__init__.py", line 322, in _preload_cuda_lib
+    raise ValueError(f"{lib_name} not found in the system path {sys.path}")
+ValueError: libcublas.so.*[0-9] not found in the system path ['', '/home/z00992651/opt/python-3.11.6/lib/python311.zip', '/home/z00992651/opt/python-3.11.6/lib/python3.11', '/home/z00992651/opt/python-3.11.6/lib/python3.11/lib-dynload', '/home/z00992651/opt/corex311/lib/python3.11/site-packages']
+ixformer                                 0.7.0+corex.5.0.0
+numpy                                    1.26.4
+torch                                    2.10.0+corex.5.0.0
+triton                                   3.2.0+corex.5.0.0
+vllm                                     0.23.0+corex.5.0.0
+-- 其他 python / PGO venv --
+/home/z00992651/opt/corex311
+/opt/cpulimit-stress.sh
+/opt/fio.sh
+/opt/freq_result.log
+/opt/get_all_cores_frequency.sh
+/opt/getfre
+/opt/java
+/opt/KunpengTools
+/opt/mem.sh
+/opt/net.sh
+/opt/patch_workspace
+
+===== 2. lite_cases.txt 与基线脚本余下部分 =====
+-- lite_cases.txt --
+1024 1024-- vllmBench_lite.sh 80-400 行 --
+[[ "$HOST_MEASURE" == lite ]] && SERVER_ARGS+=(--worker-cls light_host_worker.LightHostWorker)
+
+cleanup() {
+    if [[ "$CLEANED" == 1 ]]; then return; fi
+    CLEANED=1
+    if [[ -n "$BENCH_PID" ]]; then
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/procutil.py" stop "$RUN_DIR/bench.process.json" || true
+        wait "$BENCH_PID" 2>/dev/null || true
+        BENCH_PID=""
+    fi
+    if [[ -n "$SERVER_PID" ]]; then
+        log "停止本次服务 PID=$SERVER_PID（不使用全局 pkill）"
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/procutil.py" stop "$RUN_DIR/server.process.json" || true
+        wait "$SERVER_PID" 2>/dev/null || true
+        SERVER_PID=""; rm -f -- "$PID_FILE"
+    fi
+    if [[ "$INIT_DONE" == 1 ]]; then
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/lhctl.py" cleanup-control --session "$SESSION_FILE" || true
+    fi
+    touch "$RUN_DIR/.bench_done" 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+check_gpu_memory() {
+    local gpu free_mib
+    local -a gpus=()
+    IFS=',' read -r -a gpus <<< "$GPU_LIST"
+    if ! command -v ixsmi >/dev/null; then log 'INFO: 容器内无 ixsmi，显存预检由宿主机侧执行'; return; fi
+    for gpu in "${gpus[@]}"; do
+        free_mib=$(ixsmi --query-gpu=memory.free --format=csv,noheader,nounits -i "$gpu" 2>/dev/null | tr -d ' ')
+        if [[ "$free_mib" =~ ^[0-9]+$ ]]; then
+            log "GPU $gpu: free=${free_mib} MiB（原预检阈值 20480 MiB）"
+            (( free_mib >= 20480 )) || log "WARNING: GPU $gpu 显存偏低，请确认测试卡已预留"
+        else log "WARNING: 无法读取 GPU $gpu 显存"; fi
+    done
+    return 0
+}
+wait_for_server() {
+    local elapsed=0 code
+    while (( elapsed < 600 )); do
+        kill -0 "$SERVER_PID" 2>/dev/null || { log "ERROR: 服务已退出，查看 $SERVER_LOG"; return 1; }
+        code=$(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' --max-time 2 "http://127.0.0.1:${PORT}/health" 2>/dev/null || true)
+        [[ "$code" == 200 ]] && { log "服务就绪 (${elapsed}s)"; return 0; }
+        sleep 5; elapsed=$((elapsed+5))
+    done
+    log 'ERROR: 服务启动超时'; return 1
+}
+start_server() {
+    # Refuse an occupied port. Never kill an unrelated service by name/port.
+    "${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$PORT" <<'PY' || return 1
+import socket,sys
+with socket.socket() as s:s.bind(('127.0.0.1',int(sys.argv[1])))
+PY
+    check_gpu_memory "$GPU_LIST"
+    local -a env_args=(CUDA_VISIBLE_DEVICES="$GPU_LIST" VLLM_ENFORCE_CUDA_GRAPH=1 VLLM_USE_V1=1)
+    if [[ "$HOST_MEASURE" == lite ]]; then
+        env_args+=(PYTHONPATH="${HOST_TOOLKIT}${PYTHONPATH:+:$PYTHONPATH}" LD_PRELOAD="$HOST_TOOLKIT/liblitehost.so"
+            LIGHTHOST_LIB="$HOST_TOOLKIT/liblitehost.so" LIGHTHOST_SESSION="$SESSION_FILE")
+    fi
+    "${CLEAN_ENV[@]}" "${env_args[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/procutil.py" exec "$RUN_DIR/server.process.json" -- \
+        "${SERVER_PREFIX[@]}" "$PYTHON_BIN" "${SERVER_ARGS[@]}" >> "$SERVER_LOG" 2>&1 &
+    SERVER_PID=$!; echo "$SERVER_PID" > "$PID_FILE"
+    log "服务 PID=$SERVER_PID；所有 case 复用；日志=$SERVER_LOG"
+    wait_for_server
+}
+run_case() {
+    local input_len="$1" output_len="$2"
+    local case_id="bs${MAX_CONCURRENCY}_in${input_len}_out${output_len}"
+    local case_log="${LOG_DIR}/bench_${case_id}.log" case_dir="${RUN_DIR}/litehost/${case_id}"
+    local -a client env_args
+    env_args=()
+    if [[ "$HOST_MEASURE" == lite ]]; then
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/lhctl.py" prepare --session "$SESSION_FILE" \
+            --case-id "$case_id" --num-prompts "$NUM_PROMPTS" --input-len "$input_len" --output-len "$output_len" || return 1
+        client=("$HOST_TOOLKIT/bench_driver.py")
+        env_args=(LIGHTHOST_SESSION="$SESSION_FILE" LIGHTHOST_CASE_DIR="$case_dir")
+    else
+        client=(-m vllm.entrypoints.cli.main bench serve)
+    fi
+    # --- kperf 起采标记(宿主机 watcher 监视) ---
+    mkdir -p "$case_dir"
+    touch "$case_dir/.kperf_start"
+    # --- 服务端指标采样器 ---
+    local METRICS_PID=""
+    if [[ "$SERVER_METRICS" == 1 ]]; then
+        rm -f "$case_dir/server_metrics.jsonl"
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/server_metrics.py" sample \
+            --port "$PORT" --interval 1 --out "$case_dir/server_metrics.jsonl" &
+        METRICS_PID=$!
+    fi
+    log "==== $case_id | mode=$HOST_MEASURE | warmup=$NUM_WARMUPS | 同一服务 ===="
+    "${CLEAN_ENV[@]}" "${env_args[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/procutil.py" exec "$RUN_DIR/bench.process.json" -- \
+        "$PYTHON_BIN" "${client[@]}" \
+        --backend vllm \
+        --num_prompts "$NUM_PROMPTS" --num-warmups "$NUM_WARMUPS" --max-concurrency "$MAX_CONCURRENCY" \
+        --dataset_name random --random_input_len "$input_len" --random_output_len "$output_len" \
+        --host 127.0.0.1 --port "$PORT" --model "$MODEL_PATH" --trust_remote_code \
+        --ignore_eos --top_p 1 --top_k -1 --temperature 0 --seed 42 \
+        --save-result --result-dir "$RUN_DIR" --result_filename "${case_id}.json" > "$case_log" 2>&1 &
+    BENCH_PID=$!
+    local rc=0
+    wait "$BENCH_PID" || rc=$?
+    BENCH_PID=""
+    # --- 停采样器 + 汇总 + kperf 停采标记 ---
+    if [[ -n "$METRICS_PID" ]]; then
+        kill "$METRICS_PID" 2>/dev/null; wait "$METRICS_PID" 2>/dev/null
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/server_metrics.py" summarize \
+            --infile "$case_dir/server_metrics.jsonl" \
+            --out "$case_dir/server_metrics_summary.json" || true
+        # --- 瘦身：三指标一行输出 ---
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$case_dir/server_metrics_summary.json" > "$case_dir/server_metrics_slim.txt" <<'PYEOF'
+import json, sys
+d = json.load(open(sys.argv[1]))
+g = d.get("gauges", {})
+cd = d.get("counter_deltas", {})
+kv = g.get("vllm:kv_cache_usage_perc", {})
+q = cd.get("vllm:prefix_cache_queries_total", 0.0)
+h = cd.get("vllm:prefix_cache_hits_total", 0.0)
+rate = "{:.2f}%".format(h / q * 100) if q else "N/A"
+print("kv_cache_usage: mean={:.4f} max={:.4f} | preemptions={:.0f} | prefix_cache: queries={:.0f} hits={:.0f} hit_rate={}".format(kv.get("mean", 0) or 0, kv.get("max", 0) or 0, cd.get("vllm:num_preemptions_total", 0) or 0, q, h, rate))
+PYEOF
+    fi
+    touch "$case_dir/.kperf_stop"
+    if (( rc != 0 )); then log "ERROR: case 失败 rc=$rc；查看 $case_log"; return "$rc"; fi
+    if [[ "$HOST_MEASURE" == lite ]]; then
+        "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/lhctl.py" finish "$case_dir" \
+            --link-percent "$HOST_LINK_PERCENT" || return 1
+    fi
+    log "完成 $case_id → ${RUN_DIR}/${case_id}.json"
+}
+
+# Validate cheap inputs before model initialization.
+"${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$GPU_LIST" "$NUM_PROMPTS" "$NUM_WARMUPS" "$MAX_CONCURRENCY" "$HOST_LINK_PERCENT" "$CASE_INTERVAL" "${CASES[@]}" <<'PY' || exit 2
+import math,sys
+ids,n,w,c,p,interval,*cases=sys.argv[1:]
+if len(ids.split(','))!=4 or len(set(ids.split(',')))!=4:raise ValueError('需要四张不同 GPU')
+if int(n)<=0 or int(w)<0 or int(c)<=0:raise ValueError('请求/预热/并发参数无效')
+if not math.isfinite(float(p)) or not 0<=float(p)<=100 or float(interval)<0:raise ValueError('系数或间隔无效')
+if not cases or len(cases)!=len(set(cases)):raise ValueError('case 列表为空或重复')
+for x in cases:
+    parts=x.split()
+    if len(parts)!=2 or min(map(int,parts))<=0 or sum(map(int,parts))>4096:raise ValueError('case 需要两个正整数且总长 <= 4096')
+PY
+log "TEST_ID=$TEST_ID | MODE=$HOST_MEASURE | WARMUP=$NUM_WARMUPS | CPU_RANGE=$CPU_RANGE"
+log "prefix cache=OFF | backend=vllm | 同一服务运行 ${#CASES[@]} 个 case | RUN_DIR=$RUN_DIR"
+if [[ "$HOST_DRY_RUN" == 1 ]]; then
+    printf 'SERVER: '; printf '%q ' "${SERVER_PREFIX[@]}" "$PYTHON_BIN" "${SERVER_ARGS[@]}"; printf '\n'
+    printf 'CASES: '; printf '%s; ' "${CASES[@]}"; printf '\n'
+    exit 0
+fi
+[[ -d "$MODEL_PATH" ]] || { log 'ERROR: MODEL_PATH 不是本地目录'; exit 2; }
+if [[ -e "$RUN_DIR" ]]; then log 'ERROR: RUN_DIR 已存在，请换一个 TEST_ID，避免混入旧文件'; exit 2; fi
+mkdir -p "$LOG_DIR"
+if [[ "$HOST_MEASURE" == lite ]]; then
+    "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/lhctl.py" init --run-dir "$RUN_DIR" \
+        --timeout "$HOST_TIMEOUT" --max-scopes "$HOST_MAX_SCOPES" > "$LOG_DIR/preflight.log" 2>&1 || { cat "$LOG_DIR/preflight.log"; exit 2; }
+    INIT_DONE=1
+fi
+if ! start_server; then log 'FATAL: 启动失败'; exit 1; fi
+FAILED=0
+for idx in "${!CASES[@]}"; do
+    read -r input_len output_len <<< "${CASES[$idx]}"
+    if ! run_case "$input_len" "$output_len"; then
+        FAILED=1; log '停止后续 case，避免未完成请求或测量状态污染下一轮'; break
+    fi
+    if (( idx < ${#CASES[@]}-1 )); then log "等待 ${CASE_INTERVAL}s"; sleep "$CASE_INTERVAL"; fi
+done
+# Intermediate case results have already been validated and saved by
+# lhctl.py finish (quietly). Build all-case CSV + Host report SILENTLY;
+# print both result summaries only ONCE, after all cases and server cleanup.
+if ! "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/lhctl.py" summary "$RUN_DIR" \
+        > "$LOG_DIR/summary_build.log"; then
+    FAILED=1
+fi
+if [[ "$HOST_MEASURE" == lite && "$FAILED" == 0 ]]; then
+    "${CLEAN_ENV[@]}" "$PYTHON_BIN" "$HOST_TOOLKIT/analyze_litehost.py" "$RUN_DIR/litehost" \
+        --link-percent "$HOST_LINK_PERCENT" --out "$RUN_DIR/host_summary" --quiet || FAILED=1
+fi
+cleanup
+(( FAILED == 0 )) || { log "部分失败，保留诊断：$RUN_DIR"; exit 2; }
+
+log "========== 所有 case 最终结果（仅此处打印一次） =========="
+"${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$SUMMARY_CSV" "$MAX_CONCURRENCY" "${CASES[@]}" <<'PY' || exit 2
+import csv,sys
+from pathlib import Path
+path=Path(sys.argv[1]);bs=sys.argv[2]
+with path.open(newline='') as f:
+    rows={r['case']:r for r in csv.DictReader(f)}
+print('===== Benchmark：吞吐与延迟（全部 case）=====')
+for spec in sys.argv[3:]:
+    in_len,out_len=spec.split()
+    case=f'bs{bs}_in{in_len}_out{out_len}'
+    if case not in rows:raise SystemExit(f'ERROR: summary.csv 缺少 {case}')
+    r=rows[case]
+    def fmt(key):
+        val=r.get(key,'')
+        try:return f'{float(val):.3f}'
+        except (TypeError,ValueError):return 'N/A'
+    print(f'{case}: output_tok/s={fmt("output_token_throughput_tok_s")} '
+          f'TTFT_mean={fmt("mean_ttft_ms")}ms '
+          f'TPOT_mean={fmt("mean_tpot_ms")}ms ITL_mean={fmt("mean_itl_ms")}ms')
+PY
+if [[ "$HOST_MEASURE" == lite ]]; then
+    echo '===== LiteHost：四 rank、所有 case 的 H 与 H+G ====='
+    sed -n '/^CASE:/,$p' "$RUN_DIR/host_summary/report.txt"
+fi
+if [[ "$SERVER_METRICS" == 1 ]]; then
+    echo '===== 服务端指标（每 case）====='
+    for d in "$RUN_DIR"/litehost/*/; do
+        f="$d/server_metrics_slim.txt"
+        [ -f "$f" ] && { echo "--- $(basename "$d")"; cat "$f"; }
+    done
+fi
+# --- 结果瘦身：删除调试副本/临时控制文件（PRUNE_RAW=1 时连原始数据一起删）---
+rm -f  "$RUN_DIR"/bench.process.json "$RUN_DIR"/server.process.json "$RUN_DIR"/session.json
+rm -rf "$RUN_DIR/control"
+for d in "$RUN_DIR"/litehost/*/; do
+    rm -f  "$d/benchmark_hooked.py.txt" "$d/case.json" "$d/window.json"
+    rm -rf "$d/host_report"
+    # rm -f  "$d"/kperf_rank[0-9].txt  # 临时保留排障
+    rm -f  "$d"/kperf_rank[0-9]/kperf.hotfunc.out.*
+    if [[ "${PRUNE_RAW:-0}" == 1 ]]; then
+        rm -f "$d"/rank*_pid*.csv "$d"/rank*_pid*.meta.json
+        rm -f "$d/server_metrics.jsonl" "$d/server_metrics_summary.json"
+    fi
+done
+log "结果已瘦身（PRUNE_RAW=${PRUNE_RAW:-0}）"
+log "全部完成 | benchmark=$SUMMARY_CSV | host=$([[ "$HOST_MEASURE" == lite ]] && echo "$RUN_DIR/host_summary/report.txt" || echo 'OFF/未采集')"
+
+===== 3. litehost_perf 其他脚本 =====
+---- performance-env.sh ----
+#!/bin/bash
+# Source before starting Python and every worker. Default: OPT-7 enabled.
+CX_SPIKE_ARM=${CX_SPIKE_ARM:-jit_opt7_on}
+case "$CX_SPIKE_ARM" in
+  stock|evaluator|jit_opt7_off|jit_opt7_on) ;;
+  *) printf "Invalid CX_SPIKE_ARM: %s\n" "$CX_SPIKE_ARM" >&2; return 2 2>/dev/null || exit 2 ;;
+esac
+export CX_SPIKE_ARM
+while IFS= read -r cx_spike_name; do
+  case "$cx_spike_name" in CINDERX_*|PYTHONJIT*|SPIKE_*|JIT_*) unset "$cx_spike_name" ;; esac
+done < <(compgen -e)
+unset cx_spike_name AUTO_JIT PYTHONMALLOC
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+if [[ "$CX_SPIKE_ARM" == stock ]]; then
+  export CINDERX_PLUGIN_ENABLE=0 CINDERX_EVAL_MODE=stock CINDERX_JIT_MODE=off
+  export PYTHONHASHSEED=0 PYTHONNOUSERSITE=1
+elif [[ "$CX_SPIKE_ARM" == evaluator ]]; then
+  # Plugin loaded and frame evaluator installed, but nothing is compiled.
+  # Isolates the fixed cost of taking over the eval loop from the cost of
+  # running JIT code. No SPIKE_* flags: they only steer the compiler.
+  export CINDERX_PLUGIN_ENABLE=1 CINDERX_EVAL_MODE=cinder CINDERX_JIT_MODE=off
+  export CINDERX_OSR_ENABLED=0
+  export PYTHONHASHSEED=0 PYTHONNOUSERSITE=1
+else
+  export CINDERX_EVAL_MODE=cinder
+  export CINDERX_JIT_MODE=execute
+  export CINDERX_OSR_ENABLED=0
+  export CINDERX_PLUGIN_ENABLE=1
+  export MKL_NUM_THREADS=1
+  export NUMEXPR_NUM_THREADS=1
+  export OMP_NUM_THREADS=1
+  export OPENBLAS_NUM_THREADS=1
+  export PYTHONHASHSEED=0
+  export PYTHONJITAUTO=2
+  export PYTHONJITGENERATOR=1
+  export PYTHONNOUSERSITE=1
+  export SPIKE_ARRIDX=1
+  export SPIKE_ARRTC=1
+  export SPIKE_ATTRDICT=1
+  export SPIKE_ATTRINLINE=1
+  export SPIKE_BINTYPED=1
+  export SPIKE_BIPIN=1
+  export SPIKE_BOXDIRECT=1
+  export SPIKE_CALLBYCODE=1
+  export SPIKE_CALLDIRECT=1
+  export SPIKE_CALLFAST=1
+  export SPIKE_CALLSLIM=1
+  export SPIKE_CLSATTR=1
+  export SPIKE_CMPJUMP=1
+  export SPIKE_CMPTYPED=1
+  export SPIKE_COLDSINK=1
+  export SPIKE_CTOR=1
+  export SPIKE_CTORDIRECT=1
+  export SPIKE_DEFPIN=1
+  export SPIKE_DELATTR=1
+  export SPIKE_DEOPTSINK=1
+  export SPIKE_DESPEC=1
+  export SPIKE_DICTGET311=1
+  export SPIKE_DICTHINT=1
+  export SPIKE_DICTSUB=1
+  export SPIKE_DIRECTENTRY=1
+  export SPIKE_EARLYQUICKEN=8
+  export SPIKE_ENTRYCACHE=1
+  export SPIKE_EXCHANDLER=1
+  export SPIKE_FCMP=1
+  export SPIKE_FLOATFL=1
+  export SPIKE_FLOATFLASM=1
+  export SPIKE_FLOATSPEC=1
+  export SPIKE_FORKGRACE=1
+  export SPIKE_FRAMENOREF=1
+  export SPIKE_FRAMEPHI=1
+  export SPIKE_GENAUTO=1
+  export SPIKE_GENCLOSE=1
+  export SPIKE_GENCREATE=1
+  export SPIKE_GENDIRECT=1
+  export SPIKE_GENFAST=1
+  export SPIKE_GENLIFE=1
+  export SPIKE_GENPOOL=1
+  export SPIKE_GENPROTO=1
+  export SPIKE_GENRESUME=1
+  export SPIKE_GENYF=1
+  export SPIKE_GENYFASM=1
+  export SPIKE_GENYFWALK=1
+  export SPIKE_GETATTRDFL=1
+  export SPIKE_GLOBALINLINE=1
+  export SPIKE_GLOBALMOD=1
+  export SPIKE_GRACEMS=100
+  export SPIKE_HINTSTORE=1
+  export SPIKE_HIRCSE=1
+  export SPIKE_ICINLINE=1
+  export SPIKE_IMPORTCOUNT=1
+  export SPIKE_IMPORTFROM=1
+  export SPIKE_IMPORTNAME=1
+  export SPIKE_INLINEFRAME=1
+  export SPIKE_INLINEFRAMECELL=1
+  export SPIKE_INT64ARITH=1
+  export SPIKE_INTACC=1
+  export SPIKE_INTBITSPEC=1
+  export SPIKE_IPTYPED=1
+  export SPIKE_ISINSTCACHE=1
+  export SPIKE_ISINSTFAST=1
+  export SPIKE_ISINSTGEN=1
+  export SPIKE_ISINSTINLINE=1
+  export SPIKE_ITERINLINE=1
+  export SPIKE_IVINLINE=1
+  export SPIKE_KINDDEMOTE=1
+  export SPIKE_KWONLYFAST=1
+  export SPIKE_KWSTATIC=1
+  export SPIKE_LACVARASM=1
+  export SPIKE_LACVARPEEK=1
+  export SPIKE_LADESCRASM=1
+  export SPIKE_LMMAT=1
+  export SPIKE_LMMEGAWB=1
+  export SPIKE_LMPEEKASM=1
+  export SPIKE_LMPIN=1
+  export SPIKE_LONGSPEC=1
+  export SPIKE_MEGACACHE=1
+  export SPIKE_METHODPEEK=1
+  export SPIKE_MOREOPS=1
+  export SPIKE_MORTAL311=1
+---- scalar-item-env.sh ----
+#!/bin/bash
+# Source this file before launching the service and all its workers.
+CX_NUMPY_ARM=${CX_NUMPY_ARM:-cinder_off}
+case "$CX_NUMPY_ARM" in
+  stock) CX_SPIKE_ARM=stock ;;
+  cinder_off|cinder_on) CX_SPIKE_ARM=jit_opt7_on ;;
+  *) printf 'Invalid CX_NUMPY_ARM: %s\n' "$CX_NUMPY_ARM" >&2; return 2 2>/dev/null || exit 2 ;;
+esac
+source "$(dirname "${BASH_SOURCE[0]}")/performance-env.sh" || return
+export CX_NUMPY_ARM
+if [[ "$CX_NUMPY_ARM" == cinder_on ]]; then
+  export PYTHONJITNUMPYSCALARITEM311=1
+else
+  export PYTHONJITNUMPYSCALARITEM311=0
+fi
+# Counters are for separate diagnostics, never timed business runs.
+unset SPIKE_NUMPYSCALARITEMSTATS311
+---- run_ladder.sh ----
+#!/usr/bin/env bash
+# Attribution ladder for the CinderX H+G regression. One fresh server per run.
+#
+#   stock             CinderX not loaded
+#   evaluator         plugin + frame evaluator, JIT OFF
+#   jit               published configuration
+#   jit_client_stock  published server, benchmark CLIENT on stock
+#
+# Reading: evaluator ~= jit means the cost is in taking over the eval loop;
+# jit_client_stock restoring the stock graph/eager split (1664/28) means the
+# client was perturbing how requests batch.
+#
+# This build also times kernel launches (LITEHOST_LAUNCH_TIMING=1 by default).
+# That changes liblitehost.so, so these runs are comparable to EACH OTHER and
+# NOT to anything measured with 0.4.0-compat. Timing is not a performance run
+# of the product; it is an attribution run.
+set -euo pipefail
+diag_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHON_BIN="${PYTHON_BIN:-/opt/corex311/bin/python3}"
+export MODEL_PATH="${MODEL_PATH:-/home/model/Qwen3-32B-W8A8}"
+export GPU_LIST="${GPU_LIST:-0,1,2,3}"
+export CPU_RANGE="${CPU_RANGE:-80-159,240-319}"
+export NUM_PROMPTS=100 NUM_WARMUPS=16 MAX_CONCURRENCY=8
+export HOST_MEASURE=lite HOST_LINK_PERCENT=0 HOST_DRY_RUN=0
+export LITEHOST_LAUNCH_TIMING="${LITEHOST_LAUNCH_TIMING:-1}"
+export LITEHOST_LAUNCH_SLOW_NS="${LITEHOST_LAUNCH_SLOW_NS:-50000}"
+export LH_SO="${LH_SO:-$diag_dir/liblitehost.so}"
+REPEATS="${REPEATS:-2}"
+unset CASES_FILE LIGHTHOST_DIAGNOSTICS
+
+# label:CX_SPIKE_ARM:HOST_CLIENT_STOCK
+ARMS=(stock:stock:0 evaluator:evaluator:0 jit:jit_opt7_on:0 jit_client_stock:jit_opt7_on:1)
+
+"$PYTHON_BIN" - <<'PY'
+import importlib.metadata,sys
+if sys.version_info[:3]!=(3,11,6):raise SystemExit(f'Expected CPython 3.11.6; got {sys.version}')
+v=importlib.metadata.version('cinderx')
+if v!='2026.10.14.3':raise SystemExit(f'Expected CinderX 2026.10.14.3; got {v}')
+print('Preflight:',sys.executable,sys.version.split()[0],'CinderX',v)
+PY
+
+(cd -- "$diag_dir" && sha256sum -c SHA256SUMS)
+
+# The shipped sources changed, so a stale .so would silently report zeros.
+[[ -f "$LH_SO" ]] || { echo "ERROR: $LH_SO 不存在；先运行 make -C $diag_dir PYTHON=$PYTHON_BIN COREX_ROOT=/usr/local/corex" >&2; exit 2; }
+LH_SO="$LH_SO" "$PYTHON_BIN" - <<'PY'
+import ctypes,json,os,sys
+from pathlib import Path
+so=Path(os.environ['LH_SO']);lib=ctypes.CDLL(str(so))
+lib.litehost_build_version.restype=ctypes.c_char_p
+for name in ('litehost_abi_version','litehost_launch_timing'):getattr(lib,name).restype=ctypes.c_int
+lib.litehost_launch_threshold_ns.restype=ctypes.c_uint64
+sys.path.insert(0,str(so.parent));from lh_common import VERSION
+abi,ver=lib.litehost_abi_version(),lib.litehost_build_version().decode()
+if (abi,ver)!=(2,VERSION):raise SystemExit(f'Stale liblitehost.so: abi={abi} version={ver}; rebuild with make')
+launch=[k for k,v in json.loads(so.with_suffix('.build.json').read_text())['mapping'].items() if v[2]==4]
+timing=lib.litehost_launch_timing()
+if timing and not launch:raise SystemExit('LITEHOST_LAUNCH_TIMING=1 but no launch entry bound; launch columns would be silently zero')
+print(f'Native: {ver} abi={abi} launch_timing={timing} threshold_ns={lib.litehost_launch_threshold_ns()} launch_entries={launch or "none"}')
+PY
+
+stamp="$(date +%Y%m%d_%H%M%S)"
+out_dir="$PWD/ladder_${stamp}_$$";mkdir -p "$out_dir"
+trap 'printf "Ladder stopped; preserve %s\n" "$out_dir" >&2' ERR
+
+for ((rep=1;rep<=REPEATS;rep++)); do
+    order=("${ARMS[@]}")
+    # Mirror even repeats so arm order cannot alias with machine drift.
+    if (( rep % 2 == 0 )); then
+        order=();for ((i=${#ARMS[@]}-1;i>=0;i--));do order+=("${ARMS[i]}");done
+    fi
+    for entry in "${order[@]}"; do
+        IFS=: read -r label arm client_stock <<<"$entry"
+        test_id="ladder_${stamp}_r${rep}_${label}"
+        printf '\n===== repeat %s/%s  arm=%s  (CX_SPIKE_ARM=%s HOST_CLIENT_STOCK=%s) =====\n' \
+               "$rep" "$REPEATS" "$label" "$arm" "$client_stock"
+        (
+            export CX_SPIKE_ARM="$arm"
+            # shellcheck source=performance-env.sh
+            source "$diag_dir/performance-env.sh"
+            # performance-env clears PYTHONJIT*, so pin the NumPy arm after it.
+            export PYTHONJITNUMPYSCALARITEM311=0
+            export HOST_CLIENT_STOCK="$client_stock"
+            export HOST_TOOLKIT="$diag_dir" TEST_ID="$test_id"
+            bash "$diag_dir/vllmBench_lite.sh"
+        )
+        "$PYTHON_BIN" "$diag_dir/collect_results.py" "$PWD/vllmBench/$test_id" "$out_dir/${test_id}.zip"
+    done
+done
+
+printf '%s\n' "ladder stamp=$stamp repeats=$REPEATS arms=${ARMS[*]}" \
+              "launch_timing=$LITEHOST_LAUNCH_TIMING threshold_ns=$LITEHOST_LAUNCH_SLOW_NS" > "$out_dir/LADDER.txt"
+bundle="$PWD/ladder_${stamp}_$$.tar.gz"
+tar -czf "$bundle" -C "$(dirname "$out_dir")" "$(basename "$out_dir")"
+printf '\nRETURN_BUNDLE: %s\n' "$bundle"
+---- run_next.sh ----
+#!/usr/bin/env bash
+set -euo pipefail
+diag_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHON_BIN="${PYTHON_BIN:-/opt/corex311/bin/python3}"
+export MODEL_PATH="${MODEL_PATH:-/home/model/Qwen3-32B-W8A8}"
+export GPU_LIST="${GPU_LIST:-0,1,2,3}"
+export CPU_RANGE="${CPU_RANGE:-80-159,240-319}"
+export NUM_PROMPTS=100 NUM_WARMUPS=16 MAX_CONCURRENCY=8
+export HOST_MEASURE=lite HOST_LINK_PERCENT=0 HOST_DRY_RUN=0
+unset CASES_FILE
+"$PYTHON_BIN" - <<'PY'
+import importlib.metadata,sys
+if sys.version_info[:3] != (3,11,6):
+    raise SystemExit(f'Expected CPython 3.11.6; got {sys.version}')
+version=importlib.metadata.version('cinderx')
+if version != '2026.10.14.3':
+    raise SystemExit(f'Expected CinderX 2026.10.14.3; got {version}')
+print('Preflight:',sys.executable,sys.version.split()[0],'CinderX',version)
+PY
+(cd -- "$diag_dir" && sha256sum -c SHA256SUMS)
+export TEST_ID="litehost_deopt_cinder_off_$(date +%Y%m%d_%H%M%S)_$$"
+run_dir="$PWD/vllmBench/$TEST_ID"
+trap 'printf "Diagnostic stopped; preserve result directory: %s\n" "$run_dir" >&2' ERR
+bash "$diag_dir/run_diagnostic.sh" cinder_off
+"$PYTHON_BIN" "$diag_dir/collect_results.py" "$run_dir" "$PWD/${TEST_ID}_results.zip"
+---- run_diagnostic.sh ----
+#!/usr/bin/env bash
+set -euo pipefail
+diag_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+CX_NUMPY_ARM="${1:?Usage: bash run_diagnostic.sh stock|cinder_off|cinder_on}"
+source "$diag_dir/scalar-item-env.sh"
+# The env helper clears counters; enable them after sourcing it, for this run only.
+export LIGHTHOST_DIAGNOSTICS=1 SPIKE_NUMPYSCALARITEMSTATS311=1
+export TEST_ID="${TEST_ID:-litehost_deopt_${CX_NUMPY_ARM}_$(date +%Y%m%d_%H%M%S)_$$}"
+export HOST_TOOLKIT="$diag_dir"
+bash "$diag_dir/vllmBench_lite.sh"
+
+===== 4. 插件 / opt 依赖搜索 =====
+/home/z00992651/litehost_perf/liblitehost.so
+/home/z00992651/litehost_perf/liblitehost.so
+-- vendor --
+total 626720
+drwxr-xr-x. 2 root root      4096 Dec 17 14:55 .
+drwxr-xr-x. 7 root root      4096 Dec 23 11:46 ..
+-rw-r--r--. 1 root root  31887989 Dec 17 14:55 ixformer-0.7.0+corex.5.0.0-cp311-cp311-linux_aarch64.whl
+-rw-r--r--. 1 root root      3422 Dec 17 14:55 requirements-py311.txt
+-rw-r--r--. 1 root root 315062539 Dec 17 14:55 torch-2.10.0+corex.5.0.0-cp311-cp311-linux_aarch64.whl
+-rw-r--r--. 1 root root 287023613 Dec 17 14:55 triton-3.2.0+corex.5.0.0-cp311-cp311-linux_aarch64.whl
+-rw-r--r--. 1 root root   7765589 Dec 17 14:55 vllm-0.23.0+corex.5.0.0-py3-none-any.whl
+-- litehost_perf/docs --
+total 16
+drwxr-xr-x. 2 root root 4096 Oct 16 09:54 .
+drwxr-xr-x. 5 root root 4096 Dec 19 17:33 ..
+-rw-r--r--. 1 root root 3522 Oct 15 18:07 formula.svg
+-rw-r--r--. 1 root root 2485 Oct 15 18:07 workflow.svg
+
+===== 5. 基线结果: 9-case summary 对照 =====
+== litehost_case_20261221_142047 lines=10 ==
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+bs8_in1024_out1024,214.88817039379987,683.0115258990554,35.32203011202614
+bs8_in1024_out128,167.78481559125177,681.6490779980086,41.361563507083424
+bs8_in1024_out2048,218.5792248877351,682.5706645980245,35.010561577431886
+bs8_in128_out1024,223.89250077592715,230.52843840210699,34.27042519863292
+bs8_in128_out128,215.72210022703715,229.64012499782257,34.26517103464566
+bs8_in128_out2048,223.91694041630288,230.12419960228726,34.363496314312684
+bs8_in2048_out1024,204.5561361153763,1405.272217701422,36.486880440077854
+bs8_in2048_out128,131.03053447533514,1404.7435977007262,49.07959930785275
+bs8_in2048_out2048,211.6307662044694,1407.03089819639,35.85285420708604
+== litehost_case_20261221_190846 lines=3 ==
+== litehost_case_20261221_195335 lines=2 ==
+== litehost_case_20261221_210300 lines=2 ==
+== litehost_case_20261221_210901 lines=0 ==
+== litehost_case_20261221_211347 lines=10 ==
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+bs8_in1024_out1024,215.42847942851762,679.1252311997232,35.23371071163252
+bs8_in1024_out128,168.2842839197889,678.1219042002704,41.24854408424981
+bs8_in1024_out2048,219.32049781855537,679.0556599998308,34.890879085637586
+bs8_in128_out1024,224.3126927327385,228.39334220007004,34.20906528211135
+bs8_in128_out128,215.73529177899076,228.4652034998544,34.27416729763815
+bs8_in128_out2048,224.24992535398286,227.3370194000745,34.313197014850935
+bs8_in2048_out1024,205.33072504755924,1397.7841338000144,36.3492036211142
+bs8_in2048_out128,131.5247049063131,1396.9542089999595,48.90977950472408
+bs8_in2048_out2048,212.57780918431385,1399.941139999828,35.689265336003935
+== litehost_case_20261222_105001 lines=10 ==
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+bs8_in1024_out1024,215.4024925080146,678.5402435994183,35.23877774965799
+bs8_in1024_out128,168.33271633979726,677.7379734010901,41.239985970863444
+bs8_in1024_out2048,219.22463476585477,678.8606305004214,34.90707282061534
+bs8_in128_out1024,224.1990863736582,228.31774250043964,34.226064773508654
+bs8_in128_out128,215.656251935256,228.57224490013323,34.286724824406114
+bs8_in128_out2048,224.25136393232856,227.97240709987818,34.3130613504645
+bs8_in2048_out1024,205.2799159753324,1398.0721046002873,36.35819786647058
+bs8_in2048_out128,131.50435857748553,1396.7346368002472,48.92229063228193
+bs8_in2048_out2048,212.56989382960595,1400.185311799869,35.69039755188047
+== litehost_case_20261222_165052 lines=10 ==
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+bs8_in1024_out1024,215.29822460035018,678.3238697999332,35.25656408250326
+bs8_in1024_out128,168.2959686016139,677.7160819007258,41.2507604496044
+bs8_in1024_out2048,219.16356669838677,678.8309079999453,34.91698855363981
+bs8_in128_out1024,224.11797613546491,228.27142219990492,34.23955680518012
+bs8_in128_out128,215.6245198785167,228.61075940032606,34.2924924810989
+bs8_in128_out2048,224.16372863083518,228.23558269956266,34.32673604196423
+bs8_in2048_out1024,205.23263643966098,1398.3275930015952,36.366173322383794
+bs8_in2048_out128,131.4899687094531,1397.1946173998003,48.92619172047446
+bs8_in2048_out2048,212.53148150692803,1399.7091256991553,35.69790780869598
+== litehost_case_20261222_200627_1 lines=4 ==
+== litehost_case_20261222_204122 lines=2 ==
+== litehost_case_20261222_205209 lines=2 ==
+== litehost_case_20261222_211352 lines=2 ==
+== litehost_case_20261222_214220 lines=2 ==
+== litehost_case_20261223_111911 lines=2 ==
+== litehost_case_20261223_113645 lines=2 ==
+
+===== 6. vllm 0.23.0 是否有 host_opt / plugin 机制 =====
+OSError: libcudart.so.10.2: cannot open shared object file: No such file or directory
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<stdin>", line 1, in <module>
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/vllm/__init__.py", line 24, in <module>
+    import vllm.env_override  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/vllm/env_override.py", line 87, in <module>
+    import torch
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/__init__.py", line 436, in <module>
+    _load_global_deps()
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/__init__.py", line 394, in _load_global_deps
+    _preload_cuda_deps(err)
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/__init__.py", line 354, in _preload_cuda_deps
+    _preload_cuda_lib(lib_folder, lib_name)
+  File "/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/__init__.py", line 322, in _preload_cuda_lib
+    raise ValueError(f"{lib_name} not found in the system path {sys.path}")
+ValueError: libcublas.so.*[0-9] not found in the system path ['', '/home/z00992651/opt/python-3.11.6/lib/python311.zip', '/home/z00992651/opt/python-3.11.6/lib/python3.11', '/home/z00992651/opt/python-3.11.6/lib/python3.11/lib-dynload', '/home/z00992651/opt/corex311/lib/python3.11/site-packages']
+
+### 完成：opt 条件检查
