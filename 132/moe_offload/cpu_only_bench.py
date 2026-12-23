@@ -12,6 +12,7 @@ Usage:
 import argparse
 import ctypes as C
 import json
+import os
 import sys
 import time
 
@@ -22,7 +23,7 @@ from cpu_moe_compute import _kernels as ext
 NUMA = 1
 
 
-def make_cpu(threads):
+def make_cpu(threads, spread=1):
     config = ext.WorkerPoolConfig()
     config.subpool_count = 1
     config.subpool_numa_map = [NUMA]
@@ -32,8 +33,14 @@ def make_cpu(threads):
         raise SystemExit(f"no available worker CPUs on NUMA {NUMA}")
     if len(cpus[0]) < threads:
         raise SystemExit(f"NUMA {NUMA} has only {len(cpus[0])} physical cores, need {threads}")
-    config.subpool_cpus = [cpus[0][:threads]]
-    return ext.CPUInfer(config), cpus[0][:threads]
+    if spread > 1:
+        chosen = [cpus[0][i * spread] for i in range(threads) if i * spread < len(cpus[0])]
+        if len(chosen) < threads:
+            raise SystemExit(f"NUMA {NUMA} too small for spread={spread}")
+    else:
+        chosen = cpus[0][:threads]
+    config.subpool_cpus = [chosen]
+    return ext.CPUInfer(config), chosen
 
 
 def smoke():
@@ -92,18 +99,23 @@ def pct(vals, p):
 
 def perf(args):
     threads = args.threads
-    cpu, bound = make_cpu(threads)
+    cpu, bound = make_cpu(threads, args.spread)
     t0 = time.perf_counter()
     ptrs, keep = make_weights(args.experts, args.hidden, args.intermediate)
     print(json.dumps({"event": "weights", "gb": round(sum(a.nbytes for a in keep) / 1e9, 2),
                       "alloc_s": round(time.perf_counter() - t0, 2),
-                      "cpus": bound}), flush=True)
+                      "cpus": bound,
+                      "main_affinity": sorted(os.sched_getaffinity(0))[:8]}), flush=True)
     moe = ext.moe.NZMOE(cpu.backend_, 0, args.hidden, args.intermediate,
                         args.topk, args.max_tokens, ptrs)
     rng = np.random.default_rng(args.seed)
     for tokens in args.tokens:
-        ids_np = np.array([rng.choice(args.experts, args.topk, replace=False)
-                           for _ in range(tokens)], dtype=np.int64)
+        if args.unique_experts:
+            ids_np = np.array([[(t * args.topk + k) % args.experts for k in range(args.topk)]
+                               for t in range(tokens)], dtype=np.int64)
+        else:
+            ids_np = np.array([rng.choice(args.experts, args.topk, replace=False)
+                               for _ in range(tokens)], dtype=np.int64)
         routes_np = rng.random((tokens, args.topk)).astype(np.float32)
         routes_np /= routes_np.sum(axis=1, keepdims=True)
         inp = np.zeros((tokens, args.hidden), dtype=np.uint16)
@@ -131,10 +143,52 @@ def perf(args):
         }), flush=True)
 
 
+def bw_worker(procs, size_bytes, iters, cpu, barrier, q):
+    if cpu is not None:
+        os.sched_setaffinity(0, {cpu})
+    src = np.ones(size_bytes, dtype=np.uint8)
+    dst = np.empty_like(src)
+    np.copyto(dst, src)
+    barrier.wait()
+    t0 = time.perf_counter()
+    for _ in range(iters):
+        np.copyto(dst, src)
+    dt = time.perf_counter() - t0
+    q.put((size_bytes * 2 * iters / dt / 1e9, sorted(os.sched_getaffinity(0))[:4]))
+
+
+def bw(args):
+    import multiprocessing as mp
+
+    size = int(args.mb * 1e6)
+    cpus = args.cpus
+    if cpus is None:
+        allcpus = ext.available_worker_pool_cpus([NUMA])[0]
+        cpus = allcpus[:args.procs]
+    barrier = mp.Barrier(args.procs)
+    q = mp.Queue()
+    ps = [mp.Process(target=bw_worker, args=(args.procs, size, args.iters, cpus[i], barrier, q))
+          for i in range(args.procs)]
+    for p in ps:
+        p.start()
+    per = [q.get() for _ in ps]
+    for p in ps:
+        p.join()
+    total = sum(x[0] for x in per)
+    print(json.dumps({"event": "bw", "procs": args.procs, "mb": args.mb, "iters": args.iters,
+                      "cpus": cpus, "aggregate_gbs": round(total, 1),
+                      "per_proc_gbs": [round(x[0], 1) for x in per]}), flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("smoke")
+    b = sub.add_parser("bw")
+    b.add_argument("--procs", type=int, default=4)
+    b.add_argument("--mb", type=float, default=17.7)
+    b.add_argument("--iters", type=int, default=200)
+    b.add_argument("--cpus", type=lambda s: [int(x) for x in s.split(",")], default=None)
     p = sub.add_parser("perf")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--tokens", type=lambda s: [int(x) for x in s.split(",")], default=[1, 8, 48])
@@ -146,10 +200,17 @@ def main():
     p.add_argument("--topk", type=int, default=6)
     p.add_argument("--max-tokens", type=int, default=48)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--unique-experts", action="store_true",
+                   help="deterministic distinct expert ids (t*topk+k) instead of random")
+    p.add_argument("--spread", type=int, default=1,
+                   help="pick worker CPUs spaced by this stride across the NUMA inventory (1 = consecutive)")
     args = parser.parse_args()
     if args.cmd == "smoke":
         sys.exit(smoke())
-    perf(args)
+    if args.cmd == "bw":
+        bw(args)
+    else:
+        perf(args)
 
 
 if __name__ == "__main__":

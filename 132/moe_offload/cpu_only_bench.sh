@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # CPU-only cpu_moe_compute benchmark on 132 (container cpu_moe), no NPU / vLLM.
-# Builds plain _kernels (CPU_MOE_BUILD_ASCEND=OFF) and runs smoke + perf.
 set -euo pipefail
 
 if [[ ! -f /.dockerenv ]]; then
@@ -13,10 +12,6 @@ mkdir -p "$WORK/work_cpu_only"
 SRC="$WORK/cpu_moe_compute"
 BUILD="$WORK/work_cpu_only"
 PY=python3
-
-if ! $PY -c "import torch" >/dev/null 2>&1; then
-  :
-fi
 
 echo "[build] 1. plain cmake build (CPU_MOE_BUILD_ASCEND=OFF)"
 if [[ ! -f "$BUILD/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so" ]]; then
@@ -37,7 +32,25 @@ export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 echo "[run] 2. smoke"
 $PY "$WORK/cpu_only_bench.py" smoke
 
-echo "[run] 3. perf: 4 threads vs 32 threads"
-for t in 4 32; do
-  $PY "$WORK/cpu_only_bench.py" perf --threads "$t" --tokens 1,8,48 --iters 200
+echo "[run] 3. perf: tokens=1, topk=6, unique experts"
+echo "--- 4 threads, consecutive cpus ---"
+$PY "$WORK/cpu_only_bench.py" perf --threads 4 --tokens 1 --iters 200 --unique-experts
+echo "--- 4 threads, spread=4 (64,68,72,76) ---"
+$PY "$WORK/cpu_only_bench.py" perf --threads 4 --tokens 1 --iters 200 --unique-experts --spread 4
+echo "--- 32 threads ---"
+$PY "$WORK/cpu_only_bench.py" perf --threads 32 --tokens 1 --iters 200 --unique-experts
+echo "--- 4 threads, 6 experts only (tiny working set) ---"
+$PY "$WORK/cpu_only_bench.py" perf --threads 4 --tokens 1 --iters 200 --unique-experts --experts 6
+echo "--- 4 threads, topk=1 ---"
+$PY "$WORK/cpu_only_bench.py" perf --threads 4 --tokens 1 --iters 200 --unique-experts --topk 1
+echo "--- 32 threads, topk=1 ---"
+$PY "$WORK/cpu_only_bench.py" perf --threads 32 --tokens 1 --iters 200 --unique-experts --topk 1
+
+echo "[run] 4. single-core memory copy bandwidth (17.7MB per expert)"
+for n in 1 4 32; do
+  $PY "$WORK/cpu_only_bench.py" bw --procs $n --mb 17.7 --iters 200
 done
+
+echo "[run] 5. hardware info"
+lscpu | grep -E "Model name|CPU\(s\)|Thread|Core|Socket|L3|NUMA" | head -20
+numactl --hardware 2>/dev/null | head -20 || cat /sys/devices/system/node/node1/cpulist
