@@ -9,6 +9,7 @@ if [[ ! -f /.dockerenv ]]; then
 fi
 
 WORK=/home/qch/moe-offload
+mkdir -p "$WORK/work_cpu_only"
 SRC="$WORK/cpu_moe_compute"
 BUILD="$WORK/work_cpu_only"
 PY=python3
