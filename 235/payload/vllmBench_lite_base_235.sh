@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 235 干净 base：base venv（corex311）、无插件、无 host opt/mimalloc/fastpath/compact、无大页。
-# 绑核 0-191、UMD buffer 256/16384、multi_engine 默认。
+# 绑核按卡所在 NUMA 分组：GPU0/1(NUMA0) -> 0-95，GPU2/3(NUMA2) -> 192-287（不含无卡的 NUMA1 96-191）；UMD buffer 256/16384、multi_engine 默认。
 # 容器内运行：
 #   docker exec corex5-v0.23.0 bash -lc "bash /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh"
 set -uo pipefail
@@ -17,7 +17,7 @@ NUM_WARMUPS="${NUM_WARMUPS:-16}"
 MAX_CONCURRENCY="${MAX_CONCURRENCY:-8}"
 CASE_INTERVAL="${CASE_INTERVAL:-60}"
 # CPU_RANGE="${CPU_RANGE-192-255}"
-CPU_RANGE="${CPU_RANGE-0-191}"
+CPU_RANGE="${CPU_RANGE-0-95,192-287}"
 HOST_MEASURE="${HOST_MEASURE:-lite}"         # lite | off (never enable Torch Profiler here)
 HOST_LINK_PERCENT="${HOST_LINK_PERCENT:-0}" # 5 means 5%, computed offline
 HOST_TIMEOUT="${HOST_TIMEOUT:-120}"

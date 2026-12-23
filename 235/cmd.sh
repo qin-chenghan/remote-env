@@ -40,13 +40,14 @@ SRC="$DIR/payload"
   echo
   echo "===== 4. 后台启动 base 9 case ====="
   TEST_ID="base_$(date +%Y%m%d_%H%M%S)"
-  echo "TEST_ID=$TEST_ID"
+  echo "TEST_ID=$TEST_ID CPU_RANGE=0-95,192-287"
   docker exec -d corex5-v0.23.0 bash -lc "
     unset PYTHONPATH PYTHONHOME
     export PYTHONNOUSERSITE=1
     source /home/z00992651/opt/corex311/bin/activate
     cd /home/qch/scripts/litehost_perf
     export TEST_ID=$TEST_ID
+    export CPU_RANGE=0-95,192-287
     nohup bash ./vllmBench_lite_base.sh > /home/qch/scripts/litehost_perf/base_run.log 2>&1 &
     echo started
   " 2>&1
