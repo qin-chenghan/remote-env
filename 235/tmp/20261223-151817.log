@@ -1,0 +1,660 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:18:17Z
+### 只读：定位基线数据的来源脚本
+
+===== 1. 结果目录文件清单（取 2 份完整 9case + 最新 1 份） =====
+== litehost_case_20261221_142047 ==
+2026-12-21 14:20        42  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/preflight.log
+2026-12-21 14:22      1033  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in128_out128.json
+2026-12-21 14:22      6571  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in128_out128.log
+2026-12-21 14:32      1037  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in128_out1024.json
+2026-12-21 14:32      6575  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in128_out1024.log
+2026-12-21 14:51      1037  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in128_out2048.json
+2026-12-21 14:51      6579  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in128_out2048.log
+2026-12-21 14:54      1033  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in1024_out128.json
+2026-12-21 14:54      9843  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in1024_out128.log
+2026-12-21 15:04     10011  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in1024_out1024.log
+2026-12-21 15:04      1039  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in1024_out1024.json
+2026-12-21 15:23     10013  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in1024_out2048.log
+2026-12-21 15:23      1035  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in1024_out2048.json
+2026-12-21 15:26      1032  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in2048_out128.json
+2026-12-21 15:26     10553  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in2048_out128.log
+2026-12-21 15:37      1034  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in2048_out1024.json
+2026-12-21 15:37     10561  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in2048_out1024.log
+2026-12-21 15:57         0  /home/z00992651/vllmBench/litehost_case_20261221_142047/.bench_done
+2026-12-21 15:57      1034  /home/z00992651/vllmBench/litehost_case_20261221_142047/bs8_in2048_out2048.json
+2026-12-21 15:57     10561  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in2048_out2048.log
+2026-12-21 15:57    108325  /home/z00992651/vllmBench/litehost_case_20261221_142047/host_summary/summary.json
+2026-12-21 15:57     20679  /home/z00992651/vllmBench/litehost_case_20261221_142047/host_summary/per_rank.csv
+2026-12-21 15:57      2896  /home/z00992651/vllmBench/litehost_case_20261221_142047/summary.csv
+2026-12-21 15:57      4804  /home/z00992651/vllmBench/litehost_case_20261221_142047/host_summary/four_rank_totals.csv
+2026-12-21 15:57    691393  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/server.log
+2026-12-21 15:57        74  /home/z00992651/vllmBench/litehost_case_20261221_142047/logs/summary_build.log
+2026-12-21 15:57      8874  /home/z00992651/vllmBench/litehost_case_20261221_142047/host_summary/report.txt
+== litehost_case_20261222_165052 ==
+2026-12-22 16:50        42  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/preflight.log
+2026-12-22 16:52      1031  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in128_out128.json
+2026-12-22 16:52      6571  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in128_out128.log
+2026-12-22 17:02      1035  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in128_out1024.json
+2026-12-22 17:02      6575  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in128_out1024.log
+2026-12-22 17:21      1035  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in128_out2048.json
+2026-12-22 17:21      6579  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in128_out2048.log
+2026-12-22 17:24      1030  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in1024_out128.json
+2026-12-22 17:24      9843  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in1024_out128.log
+2026-12-22 17:34     10011  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in1024_out1024.log
+2026-12-22 17:34      1037  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in1024_out1024.json
+2026-12-22 17:53     10011  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in1024_out2048.log
+2026-12-22 17:53      1033  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in1024_out2048.json
+2026-12-22 17:56      1029  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in2048_out128.json
+2026-12-22 17:56     10553  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in2048_out128.log
+2026-12-22 18:07      1035  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in2048_out1024.json
+2026-12-22 18:07     10561  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in2048_out1024.log
+2026-12-22 18:27         0  /home/z00992651/vllmBench/litehost_case_20261222_165052/.bench_done
+2026-12-22 18:27      1040  /home/z00992651/vllmBench/litehost_case_20261222_165052/bs8_in2048_out2048.json
+2026-12-22 18:27     10561  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in2048_out2048.log
+2026-12-22 18:27    108218  /home/z00992651/vllmBench/litehost_case_20261222_165052/host_summary/summary.json
+2026-12-22 18:27     20576  /home/z00992651/vllmBench/litehost_case_20261222_165052/host_summary/per_rank.csv
+2026-12-22 18:27      2893  /home/z00992651/vllmBench/litehost_case_20261222_165052/summary.csv
+2026-12-22 18:27      4800  /home/z00992651/vllmBench/litehost_case_20261222_165052/host_summary/four_rank_totals.csv
+2026-12-22 18:27    683126  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/server.log
+2026-12-22 18:27        74  /home/z00992651/vllmBench/litehost_case_20261222_165052/logs/summary_build.log
+2026-12-22 18:27      8841  /home/z00992651/vllmBench/litehost_case_20261222_165052/host_summary/report.txt
+== litehost_case_20261223_113645 ==
+2026-12-23 11:36        42  /home/z00992651/vllmBench/litehost_case_20261223_113645/logs/preflight.log
+2026-12-23 11:46         0  /home/z00992651/vllmBench/litehost_case_20261223_113645/.bench_done
+2026-12-23 11:46     10011  /home/z00992651/vllmBench/litehost_case_20261223_113645/logs/bench_bs8_in1024_out1024.log
+2026-12-23 11:46    102873  /home/z00992651/vllmBench/litehost_case_20261223_113645/logs/server.log
+2026-12-23 11:46      1034  /home/z00992651/vllmBench/litehost_case_20261223_113645/bs8_in1024_out1024.json
+2026-12-23 11:46     12109  /home/z00992651/vllmBench/litehost_case_20261223_113645/host_summary/summary.json
+2026-12-23 11:46      1277  /home/z00992651/vllmBench/litehost_case_20261223_113645/host_summary/report.txt
+2026-12-23 11:46      2562  /home/z00992651/vllmBench/litehost_case_20261223_113645/host_summary/per_rank.csv
+2026-12-23 11:46       548  /home/z00992651/vllmBench/litehost_case_20261223_113645/summary.csv
+2026-12-23 11:46        74  /home/z00992651/vllmBench/litehost_case_20261223_113645/logs/summary_build.log
+2026-12-23 11:46       859  /home/z00992651/vllmBench/litehost_case_20261223_113645/host_summary/four_rank_totals.csv
+
+===== 2. 结果目录里的 config / session / server 命令行 =====
+== litehost_case_20261221_142047 ==
+-- logs/ 清单 --
+total 792
+drwxr-xr-x. 2 root root   4096 Dec 21 15:57 .
+drwxr-xr-x. 5 root root   4096 Dec 21 15:57 ..
+-rw-r--r--. 1 root root  10011 Dec 21 15:04 bench_bs8_in1024_out1024.log
+-rw-r--r--. 1 root root   9843 Dec 21 14:54 bench_bs8_in1024_out128.log
+-rw-r--r--. 1 root root  10013 Dec 21 15:23 bench_bs8_in1024_out2048.log
+-rw-r--r--. 1 root root   6575 Dec 21 14:32 bench_bs8_in128_out1024.log
+-rw-r--r--. 1 root root   6571 Dec 21 14:22 bench_bs8_in128_out128.log
+-rw-r--r--. 1 root root   6579 Dec 21 14:51 bench_bs8_in128_out2048.log
+-rw-r--r--. 1 root root  10561 Dec 21 15:37 bench_bs8_in2048_out1024.log
+-rw-r--r--. 1 root root  10553 Dec 21 15:26 bench_bs8_in2048_out128.log
+-rw-r--r--. 1 root root  10561 Dec 21 15:57 bench_bs8_in2048_out2048.log
+-rw-r--r--. 1 root root     42 Dec 21 14:20 preflight.log
+-rw-r--r--. 1 root root 691393 Dec 21 15:57 server.log
+-rw-r--r--. 1 root root     74 Dec 21 15:57 summary_build.log
+-- logs/server.log 头部 40 行 --
+INFO 12-21 14:20:50 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-21 14:20:50 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-21 14:20:50 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-21 14:20:50 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:339] 
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:339]        █     █     █▄   ▄█
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:339]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.23.0
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:339]   █▄█▀ █     █     █     █  model   /home/models/Qwen3-32B-W8A8
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:339]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:339] 
+(APIServer pid=874297) INFO 12-21 14:20:52 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'enforce_eager': True, 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'worker_cls': 'light_host_worker.LightHostWorker', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+(APIServer pid=874297) WARNING 12-21 14:20:52 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_USE_V1
+(APIServer pid=874297) INFO 12-21 14:20:52 [model.py:598] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=874297) INFO 12-21 14:20:52 [model.py:1741] Using max model len 4096
+(APIServer pid=874297) /home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+(APIServer pid=874297)   warnings.warn(
+(APIServer pid=874297) INFO 12-21 14:20:53 [model.py:121] DeepSeek-V4 mhc_pre: using ds4_mhc_pre_v2 (bf16 GEMM + epilogue)
+(APIServer pid=874297) INFO 12-21 14:20:53 [vllm.py:1016] Asynchronous scheduling is enabled.
+(APIServer pid=874297) WARNING 12-21 14:20:53 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=874297) INFO 12-21 14:20:53 [kernel.py:274] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+INFO 12-21 14:20:58 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-21 14:20:58 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-21 14:20:58 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-21 14:20:58 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+(EngineCore pid=874466) INFO 12-21 14:21:01 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=874466) WARNING 12-21 14:21:01 [multiproc_executor.py:1053] Reducing Torch parallelism from 192 threads to 1 to avoid unnecessary CPU contention. Set OMP_NUM_THREADS in the external environment to tune this value as needed.
+(EngineCore pid=874466) INFO 12-21 14:21:01 [multiproc_executor.py:140] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=71.11.41.235 (local), world_size=4, local_world_size=4
+INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-21 14:21:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-21 14:21:03 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-21 14:21:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-21 14:21:03 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- logs/server.log 中的 taskset / vllm / python 命令行 --
+1:INFO 12-21 14:20:50 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2:INFO 12-21 14:20:50 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+17:(APIServer pid=874297) /home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+20:(APIServer pid=874297) INFO 12-21 14:20:53 [vllm.py:1016] Asynchronous scheduling is enabled.
+21:(APIServer pid=874297) WARNING 12-21 14:20:53 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+22:(APIServer pid=874297) INFO 12-21 14:20:53 [kernel.py:274] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+23:INFO 12-21 14:20:58 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+24:INFO 12-21 14:20:58 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+29:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+31:(EngineCore pid=874466) INFO 12-21 14:21:01 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+34:INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+35:INFO 12-21 14:21:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+37:INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+38:INFO 12-21 14:21:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+40:INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+41:INFO 12-21 14:21:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+43:INFO 12-21 14:21:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+44:INFO 12-21 14:21:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+58:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+60:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+-- 任一 bench_*.log 头部 15 行 --
+file=/home/z00992651/vllmBench/litehost_case_20261221_142047/logs/bench_bs8_in1024_out1024.log
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+INFO 12-21 14:55:17 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-21 14:55:17 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-21 14:55:17 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-21 14:55:17 [__init__.py:238] Platform plugin iluvatar is activated
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0xfffd203174c0>, trust_remote_code=True, seed=42, num_prompts=100, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sonnet_input_len=550, sonnet_output_len=150, sonnet_prefix_len=200, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='vllm', base_url=None, host='127.0.0.1', port=8848, endpoint='/v1/completions', header=None, max_concurrency=8, model='/home/models/Qwen3-32B-W8A8', input_len=None, output_len=None, tokenizer=None, tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, disable_tqdm=False, num_warmups=16, profile=False, save_result=True, save_detailed=False, append_result=False, metadata=None, result_dir='/home/z00992651/vllmBench/litehost_case_20261221_142047', result_filename='bs8_in1024_out1024.json', ignore_eos=True, self_timed=None, percentile_metrics=None, metric_percentiles='99', goodput=None, request_id_prefix='bench-c1e0fe05-', top_p=1.0, top_k=-1, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False)
+INFO 12-21 14:55:20 [utils.py:90] Sampling input_len from [1024, 1024] and output_len from [1024, 1024]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Warming up with 16 requests...
+  0%|          | 0/16 [00:00<?, ?it/s]  6%|▋         | 1/16 [00:36<09:13, 36.87s/it] 19%|█▉        | 3/16 [00:37<02:05,  9.67s/it] 44%|████▍     | 7/16 [00:37<00:28,  3.14s/it] 50%|█████     | 8/16 [00:50<00:25,  3.14s/it] 56%|█████▋    | 9/16 [01:13<00:56,  8.07s/it] 69%|██████▉   | 11/16 [01:13<00:27,  5.52s/it]100%|██████████| 16/16 [01:14<00:00,  4.63s/it]
+Warmup run completed.
+== litehost_case_20261222_165052 ==
+-- logs/ 清单 --
+total 784
+drwxr-xr-x. 2 root root   4096 Dec 22 18:27 .
+drwxr-xr-x. 5 root root   4096 Dec 22 18:27 ..
+-rw-r--r--. 1 root root  10011 Dec 22 17:34 bench_bs8_in1024_out1024.log
+-rw-r--r--. 1 root root   9843 Dec 22 17:24 bench_bs8_in1024_out128.log
+-rw-r--r--. 1 root root  10011 Dec 22 17:53 bench_bs8_in1024_out2048.log
+-rw-r--r--. 1 root root   6575 Dec 22 17:02 bench_bs8_in128_out1024.log
+-rw-r--r--. 1 root root   6571 Dec 22 16:52 bench_bs8_in128_out128.log
+-rw-r--r--. 1 root root   6579 Dec 22 17:21 bench_bs8_in128_out2048.log
+-rw-r--r--. 1 root root  10561 Dec 22 18:07 bench_bs8_in2048_out1024.log
+-rw-r--r--. 1 root root  10553 Dec 22 17:56 bench_bs8_in2048_out128.log
+-rw-r--r--. 1 root root  10561 Dec 22 18:27 bench_bs8_in2048_out2048.log
+-rw-r--r--. 1 root root     42 Dec 22 16:50 preflight.log
+-rw-r--r--. 1 root root 683126 Dec 22 18:27 server.log
+-rw-r--r--. 1 root root     74 Dec 22 18:27 summary_build.log
+-- logs/server.log 头部 40 行 --
+INFO 12-22 16:50:55 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 16:50:55 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-22 16:50:55 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 16:50:56 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:339] 
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:339]        █     █     █▄   ▄█
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:339]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.23.0
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:339]   █▄█▀ █     █     █     █  model   /home/models/Qwen3-32B-W8A8
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:339]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:339] 
+(APIServer pid=21489) INFO 12-22 16:50:58 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'enforce_eager': True, 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'worker_cls': 'light_host_worker.LightHostWorker', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+(APIServer pid=21489) WARNING 12-22 16:50:58 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_USE_V1
+(APIServer pid=21489) INFO 12-22 16:50:58 [model.py:598] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=21489) INFO 12-22 16:50:58 [model.py:1741] Using max model len 4096
+(APIServer pid=21489) /home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+(APIServer pid=21489)   warnings.warn(
+(APIServer pid=21489) INFO 12-22 16:50:59 [model.py:121] DeepSeek-V4 mhc_pre: using ds4_mhc_pre_v2 (bf16 GEMM + epilogue)
+(APIServer pid=21489) INFO 12-22 16:50:59 [vllm.py:1016] Asynchronous scheduling is enabled.
+(APIServer pid=21489) WARNING 12-22 16:50:59 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=21489) INFO 12-22 16:50:59 [kernel.py:274] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+INFO 12-22 16:51:04 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 16:51:04 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-22 16:51:04 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 16:51:04 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+(EngineCore pid=21634) INFO 12-22 16:51:08 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=21634) WARNING 12-22 16:51:08 [multiproc_executor.py:1053] Reducing Torch parallelism from 384 threads to 1 to avoid unnecessary CPU contention. Set OMP_NUM_THREADS in the external environment to tune this value as needed.
+(EngineCore pid=21634) INFO 12-22 16:51:08 [multiproc_executor.py:140] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=71.11.41.235 (local), world_size=4, local_world_size=4
+INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 16:51:11 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-22 16:51:11 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 16:51:11 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-22 16:51:11 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+-- logs/server.log 中的 taskset / vllm / python 命令行 --
+1:INFO 12-22 16:50:55 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2:INFO 12-22 16:50:55 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+17:(APIServer pid=21489) /home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+20:(APIServer pid=21489) INFO 12-22 16:50:59 [vllm.py:1016] Asynchronous scheduling is enabled.
+21:(APIServer pid=21489) WARNING 12-22 16:50:59 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+22:(APIServer pid=21489) INFO 12-22 16:50:59 [kernel.py:274] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+23:INFO 12-22 16:51:04 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+24:INFO 12-22 16:51:04 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+29:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+31:(EngineCore pid=21634) INFO 12-22 16:51:08 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+34:INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+35:INFO 12-22 16:51:11 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+37:INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+38:INFO 12-22 16:51:11 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+40:INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+41:INFO 12-22 16:51:11 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+44:INFO 12-22 16:51:11 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+45:INFO 12-22 16:51:11 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+58:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+60:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+-- 任一 bench_*.log 头部 15 行 --
+file=/home/z00992651/vllmBench/litehost_case_20261222_165052/logs/bench_bs8_in1024_out1024.log
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+INFO 12-22 17:25:24 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-22 17:25:24 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-22 17:25:24 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-22 17:25:24 [__init__.py:238] Platform plugin iluvatar is activated
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0xfffd115af4c0>, trust_remote_code=True, seed=42, num_prompts=100, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sonnet_input_len=550, sonnet_output_len=150, sonnet_prefix_len=200, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='vllm', base_url=None, host='127.0.0.1', port=8848, endpoint='/v1/completions', header=None, max_concurrency=8, model='/home/models/Qwen3-32B-W8A8', input_len=None, output_len=None, tokenizer=None, tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, disable_tqdm=False, num_warmups=16, profile=False, save_result=True, save_detailed=False, append_result=False, metadata=None, result_dir='/home/z00992651/vllmBench/litehost_case_20261222_165052', result_filename='bs8_in1024_out1024.json', ignore_eos=True, self_timed=None, percentile_metrics=None, metric_percentiles='99', goodput=None, request_id_prefix='bench-7c09bec2-', top_p=1.0, top_k=-1, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False)
+INFO 12-22 17:25:28 [utils.py:90] Sampling input_len from [1024, 1024] and output_len from [1024, 1024]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Warming up with 16 requests...
+  0%|          | 0/16 [00:00<?, ?it/s]  6%|▋         | 1/16 [00:36<09:12, 36.81s/it] 19%|█▉        | 3/16 [00:37<02:05,  9.65s/it] 44%|████▍     | 7/16 [00:37<00:28,  3.14s/it] 50%|█████     | 8/16 [00:50<00:25,  3.14s/it] 56%|█████▋    | 9/16 [01:13<00:56,  8.05s/it] 69%|██████▉   | 11/16 [01:13<00:27,  5.50s/it]100%|██████████| 16/16 [01:13<00:00,  4.62s/it]
+Warmup run completed.
+== litehost_case_20261223_113645 ==
+-- logs/ 清单 --
+total 136
+drwxr-xr-x. 2 root root   4096 Dec 23 11:46 .
+drwxr-xr-x. 5 root root   4096 Dec 23 11:46 ..
+-rw-r--r--. 1 root root  10011 Dec 23 11:46 bench_bs8_in1024_out1024.log
+-rw-r--r--. 1 root root     42 Dec 23 11:36 preflight.log
+-rw-r--r--. 1 root root 102873 Dec 23 11:46 server.log
+-rw-r--r--. 1 root root     74 Dec 23 11:46 summary_build.log
+-- logs/server.log 头部 40 行 --
+INFO 12-23 11:36:48 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-23 11:36:48 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-23 11:36:48 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 11:36:48 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:339] 
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:339]        █     █     █▄   ▄█
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:339]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.23.0
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:339]   █▄█▀ █     █     █     █  model   /home/models/Qwen3-32B-W8A8
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:339]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:339] 
+(APIServer pid=44173) INFO 12-23 11:36:51 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/models/Qwen3-32B-W8A8', 'trust_remote_code': True, 'max_model_len': 4096, 'quantization': 'compressed-tensors', 'enforce_eager': True, 'distributed_executor_backend': 'mp', 'tensor_parallel_size': 4, 'worker_cls': 'light_host_worker.LightHostWorker', 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+(APIServer pid=44173) WARNING 12-23 11:36:51 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_USE_V1
+(APIServer pid=44173) INFO 12-23 11:36:51 [model.py:598] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=44173) INFO 12-23 11:36:51 [model.py:1741] Using max model len 4096
+(APIServer pid=44173) /home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+(APIServer pid=44173)   warnings.warn(
+(APIServer pid=44173) INFO 12-23 11:36:52 [model.py:121] DeepSeek-V4 mhc_pre: using ds4_mhc_pre_v2 (bf16 GEMM + epilogue)
+(APIServer pid=44173) INFO 12-23 11:36:52 [vllm.py:1016] Asynchronous scheduling is enabled.
+(APIServer pid=44173) WARNING 12-23 11:36:52 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=44173) INFO 12-23 11:36:52 [kernel.py:274] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+INFO 12-23 11:36:57 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-23 11:36:57 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-23 11:36:57 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 11:36:57 [__init__.py:238] Platform plugin iluvatar is activated
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+(EngineCore pid=44318) INFO 12-23 11:37:01 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=44318) WARNING 12-23 11:37:01 [multiproc_executor.py:1053] Reducing Torch parallelism from 384 threads to 1 to avoid unnecessary CPU contention. Set OMP_NUM_THREADS in the external environment to tune this value as needed.
+(EngineCore pid=44318) INFO 12-23 11:37:01 [multiproc_executor.py:140] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=71.11.41.235 (local), world_size=4, local_world_size=4
+INFO 12-23 11:37:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-23 11:37:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-23 11:37:03 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 11:37:03 [__init__.py:238] Platform plugin iluvatar is activated
+INFO 12-23 11:37:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-23 11:37:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-23 11:37:03 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+-- logs/server.log 中的 taskset / vllm / python 命令行 --
+1:INFO 12-23 11:36:48 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+2:INFO 12-23 11:36:48 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+17:(APIServer pid=44173) /home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+20:(APIServer pid=44173) INFO 12-23 11:36:52 [vllm.py:1016] Asynchronous scheduling is enabled.
+21:(APIServer pid=44173) WARNING 12-23 11:36:52 [vllm.py:1120] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+22:(APIServer pid=44173) INFO 12-23 11:36:52 [kernel.py:274] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+23:INFO 12-23 11:36:57 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+24:INFO 12-23 11:36:57 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+29:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+31:(EngineCore pid=44318) INFO 12-23 11:37:01 [core.py:114] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/models/Qwen3-32B-W8A8', speculative_config=None, tokenizer='/home/models/Qwen3-32B-W8A8', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=4, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=compressed-tensors, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_verbose=False), seed=0, served_model_name=/home/models/Qwen3-32B-W8A8, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_rope_kvcache_cat_mla': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+34:INFO 12-23 11:37:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+35:INFO 12-23 11:37:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+38:INFO 12-23 11:37:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+39:INFO 12-23 11:37:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+41:INFO 12-23 11:37:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+42:INFO 12-23 11:37:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+44:INFO 12-23 11:37:03 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+45:INFO 12-23 11:37:03 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+58:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+60:/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+-- 任一 bench_*.log 头部 15 行 --
+file=/home/z00992651/vllmBench/litehost_case_20261223_113645/logs/bench_bs8_in1024_out1024.log
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+INFO 12-23 11:37:29 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 12-23 11:37:29 [__init__.py:46] - iluvatar -> vllm.iluvatar.platforms.ilu_platform:iluvatar_platform_plugin
+INFO 12-23 11:37:29 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 11:37:29 [__init__.py:238] Platform plugin iluvatar is activated
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/jit/_script.py:362: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0xfffcfd91f4c0>, trust_remote_code=True, seed=42, num_prompts=100, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sonnet_input_len=550, sonnet_output_len=150, sonnet_prefix_len=200, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=1024, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, bfcl_categories=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='vllm', base_url=None, host='127.0.0.1', port=8848, endpoint='/v1/completions', header=None, max_concurrency=8, model='/home/models/Qwen3-32B-W8A8', input_len=None, output_len=None, tokenizer=None, tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, disable_tqdm=False, num_warmups=16, profile=False, save_result=True, save_detailed=False, append_result=False, metadata=None, result_dir='/home/z00992651/vllmBench/litehost_case_20261223_113645', result_filename='bs8_in1024_out1024.json', ignore_eos=True, self_timed=None, percentile_metrics=None, metric_percentiles='99', goodput=None, request_id_prefix='bench-ae0d9409-', top_p=1.0, top_k=-1, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False)
+INFO 12-23 11:37:33 [utils.py:90] Sampling input_len from [1024, 1024] and output_len from [1024, 1024]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Warming up with 16 requests...
+  0%|          | 0/16 [00:00<?, ?it/s]  6%|▋         | 1/16 [00:36<09:12, 36.83s/it] 19%|█▉        | 3/16 [00:37<02:05,  9.65s/it] 44%|████▍     | 7/16 [00:37<00:28,  3.14s/it] 50%|█████     | 8/16 [00:50<00:25,  3.14s/it] 56%|█████▋    | 9/16 [01:13<00:56,  8.06s/it] 69%|██████▉   | 11/16 [01:13<00:27,  5.51s/it]100%|██████████| 16/16 [01:13<00:00,  4.62s/it]
+Warmup run completed.
+
+===== 3. 脚本候选与哈希/权限/mtime =====
+-rw-r--r--. 1 root root 11373 Dec 17 11:43 /home/z00992651/Huawei_ts_program/test/test_metrics/vllmBench.sh
+-rw-r--r--. 1 root root   517 Oct 15 18:07 /home/z00992651/litehost_perf/run_diagnostic.sh
+-rw-r--r--. 1 root root  4828 Oct 15 19:27 /home/z00992651/litehost_perf/run_ladder.sh
+-rw-r--r--. 1 root root  1196 Oct 15 18:07 /home/z00992651/litehost_perf/run_next.sh
+-rw-r--r--. 1 root root 15523 Dec 19 17:33 /home/z00992651/litehost_perf/vllmBench_lite.sh
+-rw-r--r--. 1 root root 14339 Dec 18 09:51 /home/z00992651/litehost_perf/vllmBench_lite.sh.bak
+-rw-r--r--. 1 root root 14059 Dec 18 11:08 /home/z00992651/litehost_perf/vllmBench_lite.sh.instrumented
+-rwxr-xr-x. 1 root root  1627 Dec 19 15:32 /home/z00992651/start_corex.sh
+8f96a9882c7724053974920b4070817ea9ad78f9bb9b226b51fe2bb5e41d6226  /home/z00992651/litehost_perf/vllmBench_lite.sh
+cfd9b25fc8b2465f378335a095e5413710dd35a292960edad69ecf8b49e15f6c  /home/z00992651/litehost_perf/vllmBench_lite.sh.bak
+6dd762998f406ae1cc6cb6f066c72aeac425bdbfa3d44334d566663254d0deac  /home/z00992651/litehost_perf/vllmBench_lite.sh.instrumented
+52ef2f1e0d35cebe7de6e15ad56340a967cd41d1788705bfb7e1dc1d4ec1c496  /home/z00992651/Huawei_ts_program/test/test_metrics/vllmBench.sh
+
+===== 4. 脚本差异摘要（vllmBench_lite.sh vs .bak vs .instrumented） =====
+-- diff .bak vs current（前 60 行）--
+1,3d0
+< cp /home/z00992651/litehost_perf/vllmBench_lite.sh /home/z00992651/litehost_perf/vllmBench_lite.sh.bak
+< 
+< cat > /home/z00992651/litehost_perf/vllmBench_lite.sh <<'BEOF'
+81c78
+<     --async-scheduling
+---
+>     --enforce-eager --async-scheduling
+112c109
+<     if ! command -v ixsmi >/dev/null; then log 'WARNING: ixsmi 不可用，跳过显存预检'; return; fi
+---
+>     if ! command -v ixsmi >/dev/null; then log 'INFO: 容器内无 ixsmi，显存预检由宿主机侧执行'; return; fi
+193a191,202
+>         # --- 瘦身：三指标一行输出 ---
+>         "${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$case_dir/server_metrics_summary.json" > "$case_dir/server_metrics_slim.txt" <<'PYEOF'
+> import json, sys
+> d = json.load(open(sys.argv[1]))
+> g = d.get("gauges", {})
+> cd = d.get("counter_deltas", {})
+> kv = g.get("vllm:kv_cache_usage_perc", {})
+> q = cd.get("vllm:prefix_cache_queries_total", 0.0)
+> h = cd.get("vllm:prefix_cache_hits_total", 0.0)
+> rate = "{:.2f}%".format(h / q * 100) if q else "N/A"
+> print("kv_cache_usage: mean={:.4f} max={:.4f} | preemptions={:.0f} | prefix_cache: queries={:.0f} hits={:.0f} hit_rate={}".format(kv.get("mean", 0) or 0, kv.get("max", 0) or 0, cd.get("vllm:num_preemptions_total", 0) or 0, q, h, rate))
+> PYEOF
+277c286
+<     cat "$RUN_DIR/host_summary/report.txt"
+---
+>     sed -n '/^CASE:/,$p' "$RUN_DIR/host_summary/report.txt"
+282c291
+<         f="$d/server_metrics_summary.json"
+---
+>         f="$d/server_metrics_slim.txt"
+285a295,308
+> # --- 结果瘦身：删除调试副本/临时控制文件（PRUNE_RAW=1 时连原始数据一起删）---
+> rm -f  "$RUN_DIR"/bench.process.json "$RUN_DIR"/server.process.json "$RUN_DIR"/session.json
+> rm -rf "$RUN_DIR/control"
+> for d in "$RUN_DIR"/litehost/*/; do
+>     rm -f  "$d/benchmark_hooked.py.txt" "$d/case.json" "$d/window.json"
+>     rm -rf "$d/host_report"
+>     # rm -f  "$d"/kperf_rank[0-9].txt  # 临时保留排障
+>     rm -f  "$d"/kperf_rank[0-9]/kperf.hotfunc.out.*
+>     if [[ "${PRUNE_RAW:-0}" == 1 ]]; then
+>         rm -f "$d"/rank*_pid*.csv "$d"/rank*_pid*.meta.json
+>         rm -f "$d/server_metrics.jsonl" "$d/server_metrics_summary.json"
+>     fi
+> done
+> log "结果已瘦身（PRUNE_RAW=${PRUNE_RAW:-0}）"
+287,289d309
+< BEOF
+< chmod +x /home/z00992651/litehost_perf/vllmBench_lite.sh
+< echo "vllmBench_lite.sh 已替换(备份在 vllmBench_lite.sh.bak)"
+\ No newline at end of file
+-- diff current vs .instrumented（前 60 行）--
+109c109
+<     if ! command -v ixsmi >/dev/null; then log 'INFO: 容器内无 ixsmi，显存预检由宿主机侧执行'; return; fi
+---
+>     if ! command -v ixsmi >/dev/null; then log 'WARNING: ixsmi 不可用，跳过显存预检'; return; fi
+191,202d190
+<         # --- 瘦身：三指标一行输出 ---
+<         "${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$case_dir/server_metrics_summary.json" > "$case_dir/server_metrics_slim.txt" <<'PYEOF'
+< import json, sys
+< d = json.load(open(sys.argv[1]))
+< g = d.get("gauges", {})
+< cd = d.get("counter_deltas", {})
+< kv = g.get("vllm:kv_cache_usage_perc", {})
+< q = cd.get("vllm:prefix_cache_queries_total", 0.0)
+< h = cd.get("vllm:prefix_cache_hits_total", 0.0)
+< rate = "{:.2f}%".format(h / q * 100) if q else "N/A"
+< print("kv_cache_usage: mean={:.4f} max={:.4f} | preemptions={:.0f} | prefix_cache: queries={:.0f} hits={:.0f} hit_rate={}".format(kv.get("mean", 0) or 0, kv.get("max", 0) or 0, cd.get("vllm:num_preemptions_total", 0) or 0, q, h, rate))
+< PYEOF
+286c274
+<     sed -n '/^CASE:/,$p' "$RUN_DIR/host_summary/report.txt"
+---
+>     cat "$RUN_DIR/host_summary/report.txt"
+291c279
+<         f="$d/server_metrics_slim.txt"
+---
+>         f="$d/server_metrics_summary.json"
+295,308d282
+< # --- 结果瘦身：删除调试副本/临时控制文件（PRUNE_RAW=1 时连原始数据一起删）---
+< rm -f  "$RUN_DIR"/bench.process.json "$RUN_DIR"/server.process.json "$RUN_DIR"/session.json
+< rm -rf "$RUN_DIR/control"
+< for d in "$RUN_DIR"/litehost/*/; do
+<     rm -f  "$d/benchmark_hooked.py.txt" "$d/case.json" "$d/window.json"
+<     rm -rf "$d/host_report"
+<     # rm -f  "$d"/kperf_rank[0-9].txt  # 临时保留排障
+<     rm -f  "$d"/kperf_rank[0-9]/kperf.hotfunc.out.*
+<     if [[ "${PRUNE_RAW:-0}" == 1 ]]; then
+<         rm -f "$d"/rank*_pid*.csv "$d"/rank*_pid*.meta.json
+<         rm -f "$d/server_metrics.jsonl" "$d/server_metrics_summary.json"
+<     fi
+< done
+< log "结果已瘦身（PRUNE_RAW=${PRUNE_RAW:-0}）"
+-- Huawei_ts_program/test/test_metrics/vllmBench.sh 头部 40 行 --
+#!/usr/bin/env bash
+# =============================================================================
+# vllmBench.sh - vLLM 性能基准测试脚本
+# 天数容器vllm0.11.2 四卡单实例
+# 适用: Qwen3-32B-W8A8 量化模型, 9-case (input × output) 矩阵
+# 调度: async, 单实例并发 bs=8, 单实例请求数 = 32
+#
+# 用法:
+#   export MODEL_PATH=/path/to/Qwen3-32B-W8A8   # 可选
+#   export TEST_ID=20260901_baseline            # 可选
+#   export GPU_LIST=0,1,2,3
+#   export GPUS_PER_INSTANCE=4
+#   export PORT=8000                            # 可选
+#   export NUM_PROMPTS=32
+#   export MAX_CONCURRENCY=8
+#   ./vllmBench.sh
+# =============================================================================
+
+set -uo pipefail
+
+# ============ 必传环境变量校验 ============
+: "${MODEL_PATH:?ERROR: 必须设置 MODEL_PATH}"
+: "${TEST_ID:?ERROR: 必须设置 TEST_ID}"
+: "${PREFIX:?ERROR: 必须设置 PREFIX}"
+
+# ============ 可选环境变量(带默认值)============
+GPU_LIST="${GPU_LIST:-0,1,2,3}"
+GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-4}"
+PORT="${PORT:-8000}"
+NUM_PROMPTS="${NUM_PROMPTS:-100}"
+MAX_CONCURRENCY="${MAX_CONCURRENCY:-8}"
+# 每个 case 跑完后等待的间隔(秒),给 server / worker 资源释放时间
+CASE_INTERVAL="${CASE_INTERVAL:-60}"
+
+# ============ 目录结构 ============
+BASE_DIR="$(pwd)"
+RUN_DIR="${BASE_DIR}/vllmBench/${TEST_ID}"
+LOG_DIR="${RUN_DIR}/logs"
+mkdir -p "$LOG_DIR" "$RUN_DIR"
+
+
+===== 5. 结果目录里的 host_summary / litehost 内容 =====
+/home/z00992651/vllmBench/litehost_case_20261222_165052/host_summary:
+total 160
+drwxr-xr-x. 2 root root   4096 Dec 22 18:27 .
+drwxr-xr-x. 5 root root   4096 Dec 22 18:27 ..
+-rw-r--r--. 1 root root   4800 Dec 22 18:27 four_rank_totals.csv
+-rw-r--r--. 1 root root  20576 Dec 22 18:27 per_rank.csv
+-rw-r--r--. 1 root root   8841 Dec 22 18:27 report.txt
+-rw-------. 1 root root 108218 Dec 22 18:27 summary.json
+
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost:
+total 44
+drwxr-xr-x. 11 root root 4096 Dec 22 18:08 .
+drwxr-xr-x.  5 root root 4096 Dec 22 18:27 ..
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in1024_out1024
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in1024_out128
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in1024_out2048
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in128_out1024
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in128_out128
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in128_out2048
+drwxr-xr-x.  6 root root 4096 Dec 22 18:27 bs8_in2048_out1024
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in1024_out1024  run_id=aeca536d24574fedba6a475fa4d28636
+  rank0 pid=21775 formal=13342 warmup_excluded=2058 T_total=468.705751s S_total=434.227075s H_total=34.478676s G_total=6.902366s H+G=41.381042s
+  rank1 pid=21776 formal=13342 warmup_excluded=2058 T_total=470.844649s S_total=438.093429s H_total=32.751220s G_total=4.763472s H+G=37.514693s
+  rank2 pid=21777 formal=13342 warmup_excluded=2058 T_total=470.703040s S_total=437.373650s H_total=33.329391s G_total=4.905070s H+G=38.234461s
+  rank3 pid=21778 formal=13342 warmup_excluded=2058 T_total=470.333950s S_total=435.896383s H_total=34.437567s G_total=5.274169s H+G=39.711736s
+  all_formal       four_rank_mean_total_H_s=33.749213
+  graph_formal     four_rank_mean_total_H_s=14.088985
+  no_graph_formal  four_rank_mean_total_H_s=19.660229
+FINAL [bs8_in1024_out1024]: four_rank_mean_total_H_s = 33.749213 s G_total=5.461269s H+G=39.210483s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in1024_out128  run_id=555a5e3e060948989668f84e7354d0d6
+  rank0 pid=21775 formal=1694 warmup_excluded=266 T_total=75.133012s S_total=53.663908s H_total=21.469104s G_total=0.913601s H+G=22.382705s
+  rank1 pid=21776 formal=1694 warmup_excluded=266 T_total=75.418701s S_total=54.164314s H_total=21.254387s G_total=0.627788s H+G=21.882175s
+  rank2 pid=21777 formal=1694 warmup_excluded=266 T_total=75.370131s S_total=54.030527s H_total=21.339604s G_total=0.676471s H+G=22.016075s
+  rank3 pid=21778 formal=1694 warmup_excluded=266 T_total=75.345362s S_total=53.906137s H_total=21.439225s G_total=0.701266s H+G=22.140490s
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/.kperf_start
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/rank2_pid21777.meta.json
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/rank3_pid21778.csv
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/server_metrics.jsonl
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/server_metrics_slim.txt
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/rank2_pid21777.csv
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/.kperf_done
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/rank1_pid21776.meta.json
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/rank1_pid21776.csv
+/home/z00992651/vllmBench/litehost_case_20261222_165052/litehost/bs8_in1024_out2048/rank0_pid21775.csv
+
+===== 6. 历史命令（root / z00992651）中与 vllmBench/start_corex 相关 =====
+-- /root/.bash_history --
+485:unzip -n litehost_perf.zip
+487:ls litehost_perf/
+488:# 期望看到：Makefile（或 build_corex.py）、tests/、verify_torch.py、vllmBench_lite.sh 等
+505:cat > /home/z00992651/litehost_perf/server_metrics.py <<'PYEOF'
+589:echo "server_metrics.py 就位: $(ls -l /home/z00992651/litehost_perf/server_metrics.py)"
+638:cp /home/z00992651/litehost_perf/vllmBench_lite.sh /home/z00992651/litehost_perf/vllmBench_lite.sh.bak
+639:cat > /home/z00992651/start_corex.sh <<'SEOF'
+643:TEST_ID="litehost_9case_$(date +%Y%m%d_%H%M%S)"
+644:RUN_DIR="/home/z00992651/vllmBench/${TEST_ID}"
+645:CPU_RANGE="${CPU_RANGE:-__FILL_ME__}"   # ← 等 lscpu 结果确定后填, 如 "0-79,160-239"
+659:    > "/home/z00992651/watcher_${TEST_ID}.log" 2>&1 &
+660:echo "      watcher 日志: /home/z00992651/watcher_${TEST_ID}.log"
+663:echo "[3/3] 容器内开始 9-case 压测 (TEST_ID=$TEST_ID)..."
+667:source /home/z00992651/opt/corex311/bin/activate
+670:export TEST_ID=$TEST_ID
+671:export PYTHON_BIN=/home/z00992651/opt/corex311/bin/python
+672:export HOST_MEASURE=lite
+674:export CPU_RANGE=$CPU_RANGE
+675:unset CASES_FILE
+676:bash ./litehost_perf/vllmBench_lite.sh
+685:echo "watcher 日志: /home/z00992651/watcher_${TEST_ID}.log"
+688:chmod +x /home/z00992651/start_corex.sh
+689:echo "start_corex.sh 就位"
+690:sed -i 's/__FILL_ME__/0-191/' /home/z00992651/start_corex.sh
+-- 所有用户 .bash_history --
+-rw-------. 1 computinglab_collector_monitor computinglab_collector_monitor 56596 Dec 23 14:52 /home/computinglab_collector_monitor/.bash_history
+-- /root/.bash_history 末尾 40 行 --
+export PYTHON_BIN=/home/z00992651/opt/corex311/bin/python
+export HOST_MEASURE=lite
+export HOST_LINK_PERCENT=0
+export CPU_RANGE=$CPU_RANGE
+unset CASES_FILE
+bash ./litehost_perf/vllmBench_lite.sh
+"
+RC=$?
+
+# 4. 收尾
+touch "$RUN_DIR/.bench_done" 2>/dev/null || true
+echo ""
+echo "===== 完成 rc=$RC ====="
+echo "结果目录: $RUN_DIR"
+echo "watcher 日志: /home/z00992651/watcher_${TEST_ID}.log"
+SEOF
+
+chmod +x /home/z00992651/start_corex.sh
+echo "start_corex.sh 就位"
+sed -i 's/__FILL_ME__/0-191/' /home/z00992651/start_corex.sh
+lsscsi 
+lspci |grep -i iluvatar
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+
+===== 7. 文件时间线（脚本 mtime vs 结果目录 mtime） =====
+2026-12-19 17:33:24.248000000 +0800  /home/z00992651/litehost_perf/vllmBench_lite.sh
+2026-12-18 09:51:45.104000000 +0800  /home/z00992651/litehost_perf/vllmBench_lite.sh.bak
+2026-12-18 11:08:00.488000000 +0800  /home/z00992651/litehost_perf/vllmBench_lite.sh.instrumented
+2026-12-19 15:32:42.264000000 +0800  /home/z00992651/start_corex.sh
+2026-12-23 11:19:11.508000000 +0800  /home/z00992651/lite_cases.txt
+2026-10-15 18:07:50.000000000 +0800  /home/z00992651/litehost_perf/lhctl.py
+2026-12-21 15:57:53.568000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_142047
+2026-12-21 19:22:26.788000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_190846
+2026-12-21 19:56:24.312000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_195335
+2026-12-21 21:05:04.284000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_210503
+2026-12-21 21:05:50.772000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_210300
+2026-12-21 21:09:45.700000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_210901
+2026-12-21 22:50:47.076000000 +0800  /home/z00992651/vllmBench/litehost_case_20261221_211347
+2026-12-22 12:27:01.968000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_105001
+2026-12-22 18:27:53.360000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_165052
+2026-12-22 20:51:05.860000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_204122
+2026-12-22 20:55:16.924000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_200627_1
+2026-12-22 21:10:42.464000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_205209
+2026-12-22 21:14:24.624000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_200627_1.tar.gz
+2026-12-22 21:14:49.340000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_204122.tar.gz
+2026-12-22 21:15:06.924000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_205209.tar.gz
+2026-12-22 21:16:16.976000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_211352
+2026-12-22 21:45:09.820000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_214220
+2026-12-22 21:46:32.372000000 +0800  /home/z00992651/vllmBench/litehost_case_20261222_214220.tar.gz
+2026-12-23 11:29:19.036000000 +0800  /home/z00992651/vllmBench/litehost_case_20261223_111911
+2026-12-23 11:46:52.472000000 +0800  /home/z00992651/vllmBench/litehost_case_20261223_113645
+
+### 完成：定位基线数据来源
