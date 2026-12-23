@@ -1,0 +1,77 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T07:54:33Z
+### 轻量：检查并解包 hugetext 源码（不编译）
+
+===== 1. base 进度 =====
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/litehost/bs8_in128_out2048
+[2026-12-23 15:46:04] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. /home/qch/plugins/hugetext 内容 =====
+total 76
+drwxr-xr-x.  2 root root   4096 Dec 23 15:54 .
+drwxr-xr-x. 10  501 wheel  4096 Dec 23 15:49 ..
+-rw-r--r--.  1 root root  53550 Dec 23 15:52 hugetext_20261112.zip
+-rw-r--r--.  1 root root   9467 Dec 23 15:53 hugetext_跨机器构建与使能指南.md
+
+===== 3. 解包 zip（若有） =====
+zip=/home/qch/plugins/hugetext/hugetext_20261112.zip
+5542fbae27acb7a8432be165902b238673e204ba3b74d08606685f332ef0186a  /home/qch/plugins/hugetext/hugetext_20261112.zip
+Archive:  /home/qch/plugins/hugetext/hugetext_20261112.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  12-17-2026 10:03   hugetext_20261112/
+     6148  12-17-2026 10:03   hugetext_20261112/.DS_Store
+      120  12-17-2026 10:03   __MACOSX/hugetext_20261112/._.DS_Store
+        0  11-12-2026 20:26   hugetext_20261112/root/
+        0  11-12-2026 20:26   hugetext_20261112/tmp/
+        0  11-12-2026 20:26   hugetext_20261112/pkg/
+    90472  11-12-2026 20:26   hugetext_20261112/root/_hugetext.cpython-311-aarch64-linux-gnu.so
+        0  11-24-2026 20:36   hugetext_20261112/root/__pycache__/
+       80  11-12-2026 20:26   hugetext_20261112/root/sitecustomize.py
+       80  11-12-2026 20:25   hugetext_20261112/root/hugetext.pth
+     4492  11-12-2026 20:26   hugetext_20261112/root/hugetext.py
+        0  11-12-2026 20:26   hugetext_20261112/tmp/src/
+        0  11-12-2026 20:26   hugetext_20261112/pkg/tests/
+      813  11-12-2026 20:25   hugetext_20261112/pkg/setup.py
+        0  11-12-2026 20:25   hugetext_20261112/pkg/src/
+      414  11-12-2026 20:26   hugetext_20261112/root/__pycache__/sitecustomize.cpython-311.pyc
+     9504  11-24-2026 20:36   hugetext_20261112/root/__pycache__/hugetext.cpython-311.pyc
+    42104  11-12-2026 20:26   hugetext_20261112/tmp/src/_hugetext.o
+        0  11-12-2026 20:26   hugetext_20261112/pkg/tests/__pycache__/
+     5945  11-12-2026 20:26   hugetext_20261112/pkg/tests/test_hugetext.py
+     6151  11-12-2026 20:25   hugetext_20261112/pkg/src/_hugetext.c
+       80  11-12-2026 20:25   hugetext_20261112/pkg/src/hugetext.pth
+     4492  11-12-2026 20:26   hugetext_20261112/pkg/src/hugetext.py
+     9053  11-12-2026 20:26   hugetext_20261112/pkg/tests/__pycache__/test_hugetext.cpython-311.pyc
+---------                     -------
+   179948                     24 files
+unpacked to /home/qch/plugins/hugetext
+-- 解包后结构（3 层）--
+/home/qch/plugins/hugetext
+/home/qch/plugins/hugetext/hugetext_20261112
+/home/qch/plugins/hugetext/hugetext_20261112/.DS_Store
+/home/qch/plugins/hugetext/hugetext_20261112/pkg
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/setup.py
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/src
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/tests
+/home/qch/plugins/hugetext/hugetext_20261112/root
+/home/qch/plugins/hugetext/hugetext_20261112/root/_hugetext.cpython-311-aarch64-linux-gnu.so
+/home/qch/plugins/hugetext/hugetext_20261112/root/hugetext.pth
+/home/qch/plugins/hugetext/hugetext_20261112/root/hugetext.py
+/home/qch/plugins/hugetext/hugetext_20261112/root/__pycache__
+/home/qch/plugins/hugetext/hugetext_20261112/root/sitecustomize.py
+/home/qch/plugins/hugetext/hugetext_20261112/tmp
+/home/qch/plugins/hugetext/hugetext_20261112/tmp/src
+/home/qch/plugins/hugetext/hugetext_20261112.zip
+/home/qch/plugins/hugetext/hugetext_跨机器构建与使能指南.md
+/home/qch/plugins/hugetext/__MACOSX
+/home/qch/plugins/hugetext/__MACOSX/hugetext_20261112
+/home/qch/plugins/hugetext/__MACOSX/hugetext_20261112/._.DS_Store
+-- 关键文件 --
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/setup.py
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/src/_hugetext.c
+/home/qch/plugins/hugetext/hugetext_20261112/pkg/src/hugetext.py
+/home/qch/plugins/hugetext/hugetext_20261112/root/sitecustomize.py
+
+### 完成：hugetext 源码检查/解包
