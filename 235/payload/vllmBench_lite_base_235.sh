@@ -69,7 +69,7 @@ HOST_TOOLKIT="${HOST_TOOLKIT:-/home/qch/scripts/litehost_perf}"
 [[ "$GPUS_PER_INSTANCE" == 4 ]] || { echo 'ERROR: 此版要求四卡 TP=4, PP=1, DP=1' >&2; exit 2; }
 [[ "$TEST_ID" =~ ^[A-Za-z0-9_.-]+$ && "$TEST_ID" != . && "$TEST_ID" != .. ]] || { echo 'ERROR: TEST_ID 不能包含路径分隔符' >&2; exit 2; }
 
-BASE_DIR="${RESULT_ROOT:-/home/qch/scripts/litehost_perf/vllmBench}"
+BASE_DIR="${RESULT_ROOT:-/home/qch/scripts/litehost_perf}"
 RUN_DIR="${BASE_DIR}/vllmBench/${TEST_ID}"
 LOG_DIR="${RUN_DIR}/logs"
 SERVER_LOG="${LOG_DIR}/server.log"
