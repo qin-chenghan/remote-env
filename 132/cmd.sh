@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：只读。反汇编 project<1>/decode 看当前内层循环指令数与是否有 libm 调用。
+# 本次：只读。反汇编 project<1>（地址 0x567b0-0x57090）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,16 +20,16 @@ SO="$WORK/work_cpu_only/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linu
   echo "### script: 132 只读反汇编 project<1>"
   echo
 
-  echo "== 1. symbols =="
-  nm -C "$SO" 2>/dev/null | grep -i "project" | head -20
+  echo "== 1. project<1> 完整反汇编 =="
+  objdump -d -C --no-show-raw-insn --start-address=0x567b0 --stop-address=0x57090 "$SO" 2>&1 | head -260
 
   echo
-  echo "== 2. disasm project<1> (first 200 lines) =="
-  objdump -d -C --no-show-raw-insn "$SO" 2>/dev/null | awk '/<kt_nz::simd::project<1>/{f=1} f{print} f&&/^$/{exit}' | head -220
+  echo "== 2. 指令计数（project<1> 区间内） =="
+  objdump -d --no-show-raw-insn --start-address=0x567b0 --stop-address=0x57090 "$SO" 2>/dev/null | awk 'NF>=2 && $1 ~ /^[0-9a-f]+:$/ {print $2}' | sort | uniq -c | sort -rn | head -40
 
   echo
-  echo "== 3. calls inside project<1> =="
-  objdump -d -C --no-show-raw-insn "$SO" 2>/dev/null | awk '/<kt_nz::simd::project<1>/{f=1} f{print} f&&/^$/{exit}' | grep -E "call|ldexp|scalbn" | head -20
+  echo "== 3. call 目标 =="
+  objdump -d -C --no-show-raw-insn --start-address=0x567b0 --stop-address=0x57090 "$SO" 2>/dev/null | grep -E "call" | head -20
 
   echo
   echo "### 完成：反汇编"
