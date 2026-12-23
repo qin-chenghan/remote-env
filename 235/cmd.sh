@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**写入**。更新 opt 脚本 verify_opt_hooks（加 compact_greedy / host_opt 检查）→ 单 case 128/128 冒烟。
+# 本次：**只读**。诊断 opt 冒烟 "Python 或配套文件缺失"：activate 后环境变量、venv bin、lhctl.py。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,52 +10,40 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
-P=/home/qch/scripts/litehost_perf
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：opt 脚本 verify 更新 + 单 case 冒烟"
+  echo "### 只读：诊断 opt 冒烟 Python/配套缺失"
   echo
 
-  echo "===== 1. 更新 opt 脚本 ====="
-  cp -f "$DIR/payload/vllmBench_lite_opt_235.sh" "$P/vllmBench_lite_opt.sh"
-  chmod +x "$P/vllmBench_lite_opt.sh"
-  grep -n "Compact token graph\|Host opt modes" "$P/vllmBench_lite_opt.sh"
-  bash -n "$P/vllmBench_lite_opt.sh" && echo "syntax OK"
+  echo "===== 1. venv bin 与 toolkit ====="
+  ls -la /home/qch/opt/corex311-cpython-vllm/bin/ 2>/dev/null | head -12
+  ls -la /home/qch/scripts/litehost_perf/lhctl.py 2>/dev/null
+  echo "-- venv python 可用性 --"
+  /home/qch/opt/corex311-cpython-vllm/bin/python3 -V 2>&1 | head -2
+  /home/qch/opt/corex311-cpython-vllm/bin/python -V 2>&1 | head -2
 
   echo
-  echo "===== 2. 预检（GPU / 端口） ====="
-  ixsmi 2>/dev/null | grep -E "MiB /" | head -6
-  docker exec $CT bash -lc "ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'"
-
-  echo
-  echo "===== 3. 单 case 冒烟（128 128） ====="
+  echo "===== 2. activate 后相关环境变量 ====="
   docker exec $CT bash -lc "
     unset PYTHONPATH PYTHONHOME
     export PYTHONNOUSERSITE=1
     source /home/z00992651/opt/corex311/bin/activate
-    cd /home/qch/scripts/litehost_perf
-    export TEST_ID=opt-smoke_$(date +%Y%m%d_%H%M%S)
-    echo '128 128' > /home/qch/scripts/litehost_perf/cases_smoke_opt.txt
-    export CASES_FILE=/home/qch/scripts/litehost_perf/cases_smoke_opt.txt
-    export CASE_INTERVAL=10
-    bash ./vllmBench_lite_opt.sh
-  " 2>&1 | tail -50
-  echo "smoke_rc=$?"
+    echo PREFIX=\${PREFIX:-<unset>}
+    echo PYTHON_BIN=\${PYTHON_BIN:-<unset>}
+    echo HOST_TOOLKIT=\${HOST_TOOLKIT:-<unset>}
+    echo VIRTUAL_ENV=\${VIRTUAL_ENV:-<unset>}
+    which python3
+  " 2>&1 | tail -10
 
   echo
-  echo "===== 4. 冒烟结果与生效证据 ====="
-  d=$(ls -dt $P/vllmBench/opt-smoke_* 2>/dev/null | head -1)
-  echo "dir=$d"
-  [ -n "$d" ] && cat "$d/summary.csv" 2>/dev/null
-  [ -n "$d" ] && grep -cE 'PREFILL_FUSE plugin enabled|QKKV_FUSE plugin enabled|Compact token graph status=ready|Host opt modes=' "$d/logs/server.log" 2>/dev/null
-  [ -n "$d" ] && grep -E 'PREFILL_FUSE plugin enabled|QKKV_FUSE plugin enabled|Compact token graph status=ready|Host opt modes=' "$d/logs/server.log" 2>/dev/null | head -12
-  [ -n "$d" ] && ls "$d/hugetext" 2>/dev/null | wc -l
+  echo "===== 3. activate 脚本里是否设置了这些 ====="
+  grep -nE "PREFIX|PYTHON_BIN|HOST_TOOLKIT|VIRTUAL_ENV" /home/z00992651/opt/corex311/bin/activate 2>/dev/null | head -20
 
   echo
-  echo "### 完成：opt 单 case 冒烟"
+  echo "### 完成：诊断"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
