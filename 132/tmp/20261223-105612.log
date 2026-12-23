@@ -1,0 +1,16 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T02:56:12Z
+### script: 132 CPU-only cpu_moe_compute bench（plain build + smoke + perf）
+
+== 1. 部署脚本 ==
+-rw-r--r-- 1 root root 6018 12月 23 10:56 /home/qch/moe-offload/cpu_only_bench.py
+-rwxr-xr-x 1 root root 1484 12月 23 10:56 /home/qch/moe-offload/cpu_only_bench.sh
+
+== 2. 容器内构建 + 运行 ==
+[build] 1. plain cmake build (CPU_MOE_BUILD_ASCEND=OFF)
+cpu_only_bench.sh: line 23: /home/qch/moe-offload/work_cpu_only/cmake.log: No such file or directory
+tail: cannot open '/home/qch/moe-offload/work_cpu_only/cmake.log' for reading: No such file or directory
+bench_rc=1
+
+### 完成：CPU-only bench
