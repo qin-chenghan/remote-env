@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**写入**。opt 单 case 冒烟已通过；后台启动 opt 9 case 正式采集。
+# 本次：**只读**。确认 base 数据完好 + opt 9 case 进度。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,40 +16,32 @@ P=/home/qch/scripts/litehost_perf
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：启动 opt 9 case 正式采集"
+  echo "### 只读：base 数据确认 + opt 进度"
   echo
 
-  echo "===== 1. 清理冒烟目录 ====="
-  rm -rf $P/vllmBench/opt-smoke_*
+  echo "===== 1. vllmBench 目录 ====="
   ls -la $P/vllmBench/ 2>/dev/null
 
   echo
-  echo "===== 2. 预检 ====="
-  ixsmi 2>/dev/null | grep -E "MiB /" | head -6
-  docker exec $CT bash -lc "ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'"
+  echo "===== 2. base 数据完整性 ====="
+  B=$P/vllmBench/base_20261223_153304
+  ls -la $B/ 2>/dev/null | head -20
+  echo "-- base json 数 / summary 行数 --"
+  ls $B/bs8_*.json 2>/dev/null | wc -l
+  wc -l $B/summary.csv 2>/dev/null
+  wc -l $B/host_summary/report.txt 2>/dev/null
+  ls $B/litehost/ 2>/dev/null | wc -l
 
   echo
-  echo "===== 3. 后台启动 opt 9 case ====="
-  TEST_ID="opt_$(date +%Y%m%d_%H%M%S)"
-  echo "TEST_ID=$TEST_ID"
-  docker exec -d $CT bash -lc "
-    unset PYTHONPATH PYTHONHOME
-    export PYTHONNOUSERSITE=1
-    source /home/z00992651/opt/corex311/bin/activate
-    cd /home/qch/scripts/litehost_perf
-    export TEST_ID=$TEST_ID
-    unset CASES_FILE
-    nohup bash ./vllmBench_lite_opt.sh > /home/qch/scripts/litehost_perf/opt_run.log 2>&1 &
-    echo started
-  " 2>&1
-  sleep 15
-  echo "-- 进程 --"
-  docker exec $CT bash -lc "ps -eo pid,cmd | grep -E 'vllmBench_lite_opt|api_server' | grep -v grep | head -4"
-  echo "-- opt_run.log 头 --"
-  docker exec $CT bash -lc "head -12 /home/qch/scripts/litehost_perf/opt_run.log 2>/dev/null"
+  echo "===== 3. opt 进度 ====="
+  tail -6 $P/opt_run.log 2>/dev/null
+  docker exec $CT bash -lc "ps -eo pid,cmd | grep -E 'vllmBench_lite_opt|api_server' | grep -v grep | head -3"
+  O=$(ls -dt $P/vllmBench/opt_* 2>/dev/null | head -1)
+  echo "opt dir=$O"
+  ls $O/bs8_*.json 2>/dev/null | wc -l
 
   echo
-  echo "### 完成：opt 9 case 已后台启动"
+  echo "### 完成：base 确认 + opt 进度"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
