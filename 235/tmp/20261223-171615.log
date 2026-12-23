@@ -1,0 +1,36 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:16:15Z
+### 写入：PGO 第 1 步 G1（插桩 + LTO）构建
+
+===== 1. 环境检查 =====
+13.3.0
+aarch64-linux-gnu
+/usr/lib/gcc/aarch64-linux-gnu/13/include/gcov.h
+/usr/bin/gcc-ar
+/usr/bin/gcc-ranlib
+/usr/bin/gcov-tool
+384
+-- CPython 源 tarball --
+-rw-r--r--. 1 root root 20067204 Dec 17 14:55 /home/z00992651/Python-3.11.6.tar.xz
+
+===== 2. 部署 PGO 构建脚本 =====
+-rwxr-xr-x. 1 root root 2725 Dec 23 17:16 /home/qch/pgo/pgo_g1_build.sh
+-rwxr-xr-x. 1 root root 2324 Dec 23 17:16 /home/qch/pgo/pgo_v1_build.sh
+g1 syntax OK
+v1 syntax OK
+
+===== 3. 解 CPython 源到 /home/qch/pgo =====
+Python-3.11.6
+
+===== 4. 后台启动 G1 构建（make -j 用容器 nproc/2 避免抢占） =====
+-- 进程 --
+53271 bash /home/qch/pgo/pgo_g1_build.sh
+53274 bash /home/qch/pgo/Python-3.11.6/configure --prefix=/home/qch/opt/cpython-vllm/G1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/home/qch/opt/cpython-vllm/G1/lib
+61109 bash -lc pgrep -af 'configure|make|gcc|pgo_g1' | head -5
+61128 bash /home/qch/pgo/Python-3.11.6/configure --prefix=/home/qch/opt/cpython-vllm/G1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/home/qch/opt/cpython-vllm/G1/lib
+61129 /usr/bin/gcc -o conftest -Wl,-rpath,/home/qch/opt/cpython-vllm/G1/lib conftest.c -ldl
+-- 日志头 --
+[2026-12-23 17:16:17] configure...
+
+### 完成：PGO G1 已后台启动
