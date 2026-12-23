@@ -1,0 +1,49 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:27:04Z
+### 只读：PGO G1 进度
+
+===== 1. 进程 =====
+69959 bash -lc pgrep -af 'configure|make|gcc|pgo_g1' | head -5
+
+===== 2. 构建日志 =====
+[2026-12-23 17:16:34] patch Makefile...
+patched ok
+[2026-12-23 17:16:34] compile gcov_bridge.o...
+[2026-12-23 17:16:35] make build_all -j384...
+[2026-12-23 17:23:07] make altinstall...
+[2026-12-23 17:23:42] verify...
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-generate -fprofile-update=atomic -I/home/qch/pgo/Python-3.11.6/Include/internal
+0000000000824fe0 T __gcov_dump
+00000000001c94f0 T _PyPGO_BridgeVersion
+00000000001c9504 T _PyPGO_Dump
+00000000001c9580 T _PyPGO_DumpOwner
+00000000001c9500 T _PyPGO_Reset
+00000000001c9510 T _PyPGO_ResetOwner
+[2026-12-23 17:23:42] G1 DONE
+-- make 日志尾 --
+changing mode of build/scripts-3.11/idle3 from 644 to 755
+changing mode of build/scripts-3.11/2to3 from 644 to 755
+renaming build/scripts-3.11/pydoc3 to build/scripts-3.11/pydoc3.11
+renaming build/scripts-3.11/idle3 to build/scripts-3.11/idle3.11
+renaming build/scripts-3.11/2to3 to build/scripts-3.11/2to3-3.11
+Installing collected packages: setuptools, pip
+  WARNING: The script pip3.11 is installed in '/home/qch/opt/cpython-vllm/G1/bin' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed pip-23.2.1 setuptools-65.5.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+===== 3. 产物与符号 =====
+-rwxr-xr-x. 1 root root    78800 Dec 23 17:23 /home/qch/opt/cpython-vllm/G1/bin/python3.11
+-rwxr-xr-x. 1 root root 38593144 Dec 23 17:23 /home/qch/opt/cpython-vllm/G1/lib/libpython3.11.so.1.0
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-generate -fprofile-update=atomic -I/home/qch/pgo/Python-3.11.6/Include/internal
+0000000000824fe0 T __gcov_dump
+00000000001c94f0 T _PyPGO_BridgeVersion
+00000000001c9504 T _PyPGO_Dump
+00000000001c9580 T _PyPGO_DumpOwner
+00000000001c9500 T _PyPGO_Reset
+00000000001c9510 T _PyPGO_ResetOwner
+
+### 完成：PGO G1 进度
