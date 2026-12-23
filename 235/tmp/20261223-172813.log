@@ -1,0 +1,29 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:28:13Z
+### 写入：PGO 第 2 步 G1 采集 venv + 启动业务采集
+
+===== 1. 建 G1 采集 venv =====
+venv-created
+/home/qch/opt/corex311-pgo-train 3.11.6
+vllm 0.23.0 torch 2.10.0
+
+===== 2. 清理旧 gcda / 采集目录 =====
+-rw-r--r--. 1 root root 8 Dec 23 17:28 /home/qch/pgo/cases_pgo.txt
+
+===== 3. 后台启动业务采集（HOST_MEASURE=off, 400 prompts, 128/128） =====
+-- 进程 --
+70094 bash ./vllmBench_lite_base.sh
+70112 /home/qch/opt/corex311-pgo-train/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching
+70257 bash -lc pgrep -af 'vllmBench_lite_base|api_server' | head -4
+-- 采集日志头 --
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-23 17:28:39] PREFIX=/home/qch/opt/corex311-pgo-train
+[2026-12-23 17:28:39] multi_engine=1 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:28:39] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-23 17:28:39] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:28:39] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/pgo/prof/run/vllmBench/pgo-train
+[2026-12-23 17:28:39] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-23 17:28:39] 服务 PID=70112；所有 case 复用；日志=/home/qch/pgo/prof/run/vllmBench/pgo-train/logs/server.log
+
+### 完成：G1 采集已启动
