@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：写入。CPU-only bench 用真实权重（1017 layer 0 experts 0-5）跑 4/32 线程。
+# 本次：写入。CPU-only bench + PROFILE_BALANCE 拆解（真实权重，4/32 线程）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,7 +17,7 @@ SRC="$DIR/moe_offload"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### script: 132 CPU-only bench 真实权重（layer0 experts 0-5）"
+  echo "### script: 132 CPU-only bench PROFILE_BALANCE（真实权重）"
   echo
 
   echo "== 1. 部署脚本 =="
@@ -31,7 +31,7 @@ SRC="$DIR/moe_offload"
   echo "bench_rc=${PIPESTATUS[0]}"
 
   echo
-  echo "### 完成：真实权重 CPU-only bench"
+  echo "### 完成：PROFILE_BALANCE"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
