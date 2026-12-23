@@ -1,0 +1,25 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:54:34Z
+### 写入：opt 脚本 verify 更新 + 单 case 冒烟
+
+===== 1. 更新 opt 脚本 =====
+206:    grep -q 'Compact token graph status=ready' "$SERVER_LOG" || { log 'ERROR: compact_greedy 未生效'; return 1; }
+207:    grep -q "Host opt modes=" "$SERVER_LOG" || { log 'ERROR: host_opt 未生效'; return 1; }
+syntax OK
+
+===== 2. 预检（GPU / 端口） =====
+| N/A  37C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  37C   P0       103W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       102W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+8848 free
+
+===== 3. 单 case 冒烟（128 128） =====
+ERROR: Python 或配套文件缺失
+smoke_rc=2
+
+===== 4. 冒烟结果与生效证据 =====
+dir=
+
+### 完成：opt 单 case 冒烟
