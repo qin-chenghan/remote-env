@@ -1,0 +1,139 @@
+### server: 235
+### host:   localhost.localdomain
+### arch:   aarch64
+### time:   2026-12-23T06:52:13Z
+### 只读：235 环境与已有工具/数据探测
+
+===== 1. 系统与 CPU =====
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.aarch64 #1 SMP Mon Dec 29 23:09:17 CST 2025 aarch64 aarch64 aarch64 GNU/Linux
+CPU(s):                               384
+Model name:                           -
+BIOS Model name:                      Kunpeng 950 7592C To Be Filled By O.E.M. CPU @ 2.3GHz
+Thread(s) per core:                   2
+Core(s) per socket:                   96
+Socket(s):                            2
+L3 cache:                             546 MiB (24 instances)
+NUMA node(s):                         4
+NUMA node0 CPU(s):                    0-95
+NUMA node1 CPU(s):                    96-191
+NUMA node2 CPU(s):                    192-287
+NUMA node3 CPU(s):                    288-383
+-- NUMA 节点 --
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 0 size: 377226 MB
+node 0 free: 339886 MB
+node 1 cpus: 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191
+node 1 size: 387001 MB
+node 1 free: 364203 MB
+node 2 cpus: 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287
+-- 内存 --
+               total        used        free      shared  buff/cache   available
+Mem:            1501          14        1423           2          72        1486
+Swap:              3           0           3
+-- 磁盘 --
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-home  6.9T  224G  6.3T   4% /home
+/dev/mapper/openeuler-root   69G   38G   28G  59% /
+/dev/mapper/openeuler-root   69G   38G   28G  59% /
+-- 主频/boost --
+boost=0
+cpu0 cur=2298841 max=2300000
+cpu64 cur=2298319 max=2300000
+cpu192 cur=2299193 max=2300000
+
+===== 2. GPU / 驱动 =====
+/usr/local/bin/ixsmi
+Timestamp    Wed Dec 23 14:52:13 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  37C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  37C   P0       102W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  33C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  34C   P0       102W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+/dev/iluvatar0
+/dev/iluvatar1
+/dev/iluvatar2
+/dev/iluvatar3
+
+===== 3. 容器 =====
+corex5-v0.23.0	corex:5.0.0	Up 45 hours
+-- corex5-v0.23.0 详情 --
+running corex:5.0.0
+Python 3.12.11
+corex-host
+pip
+
+===== 4. 已有工具残留 =====
+-- /home/qch 目录 --
+total 16
+drwxr-xr-x.  4 root root 4096 Dec 23 14:41 .
+drwxr-xr-x. 10 root root 4096 Dec 23 14:39 ..
+drwxr-xr-x.  2 root root 4096 Dec 23 14:41 env
+drwxr-xr-x.  3 root root 4096 Dec 23 14:42 tools
+-- /home/qch/scripts --
+-- litehost_perf --
+-- vllmBench 相关目录 --
+/home/qch/tools/remote-env/litehost_toolkit
+-- vllmBench 脚本 --
+/home/qch/tools/remote-env/184/vllmBench_lite_timeline.sh
+/home/qch/tools/remote-env/192/vllmBench_lite_opt.sh
+/home/qch/tools/remote-env/192/vllmBench_lite_final_torch_base.sh
+/home/qch/tools/remote-env/192/vllmBench_lite_final_ixsys_opt.sh
+/home/qch/tools/remote-env/192/vllmBench_lite_final_ixsys_base.sh
+/home/qch/tools/remote-env/192/vllmBench_lite_final_torch_opt.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_timeline_py312.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_mock.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_mock_py312.sh
+/home/qch/tools/remote-env/litehost_toolkit/vllmBench_lite_base_timeline.sh
+-- 插件目录 --
+
+===== 5. 已有基线数据 =====
+-- vllmBench 结果目录 --
+-- 模型路径 --
+/home/models/download.log
+/home/models/micro_file_1.json
+/home/models/Qwen3-32B-W8A8
+/home/models/Qwen3-32B-W8A8.tar.gz
+-- 权重目录列表 --
+/home/models:
+total 28876880
+drwxr-xr-x.  3 root root       57344 Dec 21 20:35 .
+drwxr-xr-x. 10 root root        4096 Dec 23 14:39 ..
+-rw-r--r--.  1 root root     9879296 Dec 18 03:07 download.log
+-rw-r--r--.  1 root root       78772 Dec 19 11:16 micro_file_1.json
+drwxr-xr-x.  4 root root        4096 Dec 18 03:07 Qwen3-32B-W8A8
+-rw-r--r--.  1 root root 29559883544 Dec 21 21:01 Qwen3-32B-W8A8.tar.gz
+
+===== 6. 端口与运行进程 =====
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess                            
+LISTEN 0      128          0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=18079,fd=3))   
+LISTEN 0      4096         0.0.0.0:111       0.0.0.0:*    users:(("rpcbind",pid=17914,fd=8))
+LISTEN 0      128             [::]:22           [::]:*    users:(("sshd",pid=18079,fd=4))   
+LISTEN 0      4096            [::]:111          [::]:*    users:(("rpcbind",pid=17914,fd=11))
+无 vllm/bench 进程
+
+### 完成：235 探测
