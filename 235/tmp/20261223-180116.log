@@ -1,0 +1,52 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T10:01:16Z
+### 只读：base 数据确认 + opt 进度
+
+===== 1. vllmBench 目录 =====
+total 16
+drwxr-xr-x. 4 root root 4096 Dec 23 17:59 .
+drwxr-xr-x. 4 root root 4096 Dec 23 17:59 ..
+drwxr-xr-x. 6 root root 4096 Dec 23 17:10 base_20261223_153304
+drwxr-xr-x. 6 root root 4096 Dec 23 18:00 opt_20261223_175948
+
+===== 2. base 数据完整性 =====
+total 80
+drwxr-xr-x.  6 root root 4096 Dec 23 17:10 .
+drwxr-xr-x.  4 root root 4096 Dec 23 17:59 ..
+-rw-------.  1 root root   79 Dec 23 16:51 bench.process.json
+-rw-r--r--.  1 root root 1038 Dec 23 16:16 bs8_in1024_out1024.json
+-rw-r--r--.  1 root root 1035 Dec 23 16:06 bs8_in1024_out128.json
+-rw-r--r--.  1 root root 1032 Dec 23 16:36 bs8_in1024_out2048.json
+-rw-r--r--.  1 root root 1035 Dec 23 15:45 bs8_in128_out1024.json
+-rw-r--r--.  1 root root 1030 Dec 23 15:35 bs8_in128_out128.json
+-rw-r--r--.  1 root root 1035 Dec 23 16:03 bs8_in128_out2048.json
+-rw-r--r--.  1 root root 1033 Dec 23 16:50 bs8_in2048_out1024.json
+-rw-r--r--.  1 root root 1033 Dec 23 16:39 bs8_in2048_out128.json
+-rw-r--r--.  1 root root 1039 Dec 23 17:10 bs8_in2048_out2048.json
+-rw-r--r--.  1 root root  433 Dec 23 15:33 config.txt
+drwxr-xr-x.  2 root root 4096 Dec 23 15:33 control
+drwxr-xr-x.  2 root root 4096 Dec 23 17:10 host_summary
+drwxr-xr-x. 11 root root 4096 Dec 23 16:51 litehost
+drwxr-xr-x.  2 root root 4096 Dec 23 17:10 logs
+-rw-------.  1 root root   79 Dec 23 15:33 server.process.json
+-rw-------.  1 root root  876 Dec 23 15:33 session.json
+-- base json 数 / summary 行数 --
+9
+10 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/summary.csv
+95 /home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304/host_summary/report.txt
+9
+
+===== 3. opt 进度 =====
+[2026-12-23 17:59:48] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-23 17:59:48] 服务 PID=102761；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/logs/server.log
+[2026-12-23 18:00:28] 服务就绪 (40s)
+[2026-12-23 18:00:28] hugetext reports=8
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/litehost/bs8_in128_out128
+[2026-12-23 18:00:28] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+ 102739 bash ./vllmBench_lite_opt.sh
+ 102761 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+opt dir=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948
+0
+
+### 完成：base 确认 + opt 进度
