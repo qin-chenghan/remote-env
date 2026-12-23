@@ -146,7 +146,7 @@ def load_real_weights(model_dir, layer, experts, hidden, intermediate):
             hdr = _json.loads(fh.read(hlen))
             hdr["__header_len__"] = hlen
             for name, w, kind, shape in items:
-                e = int(name.split(".")[3])
+                e = int(name.split(".")[4])
                 t = read_tensor(fh, hdr, name)
                 if kind == 0:  # weight packed fp4: [rows, k/2] -> NZ [k/32, rows, 16]
                     rows, half_k = t.shape
