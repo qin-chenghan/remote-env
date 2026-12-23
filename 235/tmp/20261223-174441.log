@@ -1,0 +1,21 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:44:41Z
+### 只读：V1 反馈编译进度
+
+===== 1. 进程 =====
+
+===== 2. 构建日志 =====
+[2026-12-23 17:43:55] configure...
+[2026-12-23 17:44:14] patch Makefile (profile-use)...
+patched ok, all-fix n= 1
+[2026-12-23 17:44:14] place gcda into /home/qch/pgo/v1/obj ...
+placed: 218
+[2026-12-23 17:44:14] make build_all -j384 ...
+-- make/install 日志尾 --
+make: *** No rule to make target 'build_all'.  Stop.
+
+===== 3. 产物与符号 =====
+V1 未装好
+
+### 完成：V1 进度
