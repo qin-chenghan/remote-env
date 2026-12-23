@@ -1,0 +1,66 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T09:56:37Z
+### 写入：修复 opt 脚本 PREFIX + 单 case 冒烟
+
+===== 1. 更新 opt 脚本 =====
+8:PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"
+9:PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
+syntax OK
+lrwxrwxrwx. 1 root root 10 Dec 23 17:49 /home/qch/opt/corex311-cpython-vllm/bin/python3 -> python3.11
+
+===== 2. 单 case 冒烟（128 128） =====
+[2026-12-23 17:56:37] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-23 17:56:37] multi_engine=1 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:56:37] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-23 17:56:37] TEST_ID=opt-smoke_20261223_175637 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95,192-287
+[2026-12-23 17:56:37] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637
+[2026-12-23 17:56:37] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-23 17:56:37] 服务 PID=101266；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637/logs/server.log
+[2026-12-23 17:57:42] 服务就绪 (65s)
+[2026-12-23 17:57:42] hugetext reports=8
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637/litehost/bs8_in128_out128
+[2026-12-23 17:57:43] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-23 17:58:57] 完成 bs8_in128_out128 → /home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637/bs8_in128_out128.json
+[2026-12-23 17:58:58] 停止本次服务 PID=101266（不使用全局 pkill）
+[2026-12-23 17:58:59] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=226.493 TTFT_mean=219.063ms TPOT_mean=32.611ms ITL_mean=32.611ms
+===== LiteHost：四 rank、所有 case 的 H 与 H+G =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; four-rank means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in128_out128  run_id=7115d9a5e04d4d8dbf3decd0a243b611
+  rank0 pid=101549 formal=1692 warmup_excluded=262 T_total=55.786333s S_total=54.014244s H_total=1.772089s G_total=0.723635s H+G=2.495724s
+  rank1 pid=101550 formal=1692 warmup_excluded=262 T_total=56.005193s S_total=54.338886s H_total=1.666307s G_total=0.504750s H+G=2.171057s
+  rank2 pid=101551 formal=1692 warmup_excluded=262 T_total=56.050926s S_total=54.505036s H_total=1.545890s G_total=0.459018s H+G=2.004908s
+  rank3 pid=101552 formal=1692 warmup_excluded=262 T_total=56.040905s S_total=54.440602s H_total=1.600303s G_total=0.469045s H+G=2.069348s
+  all_formal       four_rank_mean_total_H_s=1.646147
+  graph_formal     four_rank_mean_total_H_s=1.645959
+  no_graph_formal  four_rank_mean_total_H_s=0.000188
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 1.646147 s G_total=0.539112s H+G=2.185259s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-23 17:58:59] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637/host_summary/report.txt
+smoke_rc=0
+
+===== 3. 冒烟结果与生效证据 =====
+dir=/home/qch/scripts/litehost_perf/vllmBench/opt-smoke_20261223_175637
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+opt-smoke_20261223_175637,bs8_in128_out128,100,56.5137917099928,1.7694795725822434,226.49338529052716,452.9867705810543,219.06328130018665,238.2914100016933,243.58757019217592,32.61134500866462,32.67047472442977,33.77472253933853,32.61134568190039,33.24734000489116,34.76738830737304
+PREFILL_FUSE plugin enabled (norm/act fusion)
+PREFILL_FUSE plugin enabled (qk_rope fusion)
+QKKV_FUSE plugin enabled (qk norm+rope+kv store fusion)
+(EngineCore pid=101411) PREFILL_FUSE plugin enabled (norm/act fusion)
+(EngineCore pid=101411) PREFILL_FUSE plugin enabled (qk_rope fusion)
+(EngineCore pid=101411) QKKV_FUSE plugin enabled (qk norm+rope+kv store fusion)
+PREFILL_FUSE plugin enabled (norm/act fusion)
+PREFILL_FUSE plugin enabled (norm/act fusion)
+PREFILL_FUSE plugin enabled (qk_rope fusion)
+PREFILL_FUSE plugin enabled (qk_rope fusion)
+PREFILL_FUSE plugin enabled (norm/act fusion)
+PREFILL_FUSE plugin enabled (qk_rope fusion)
+hugetext reports: 8
+
+### 完成：opt 单 case 冒烟
