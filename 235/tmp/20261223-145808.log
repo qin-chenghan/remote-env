@@ -1,0 +1,308 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-23T06:58:08Z
+### 只读：非 /home/qch 的残留探测
+
+===== 1. /home 下其他用户 =====
+total 108
+drwxr-xr-x. 10 root                           root                            4096 Dec 23 14:39 .
+dr-xr-xr-x. 20 root                           root                            4096 Dec 17 14:40 ..
+drwxr-xr-x. 10 computinglab_collector_monitor users                           4096 Oct 31 23:43 bisheng-jdk-11.0.21
+drwx------.  3 computinglab_collector_monitor computinglab_collector_monitor  4096 Dec 23 14:52 computinglab_collector_monitor
+drwxrwxr-x. 13 root                           root                            4096 Oct 17 01:51 jemalloc-5.3.0
+drwx------.  2 root                           root                           16384 Sep 12 22:45 lost+found
+drwxr-xr-x.  3 root                           root                           57344 Dec 21 20:35 models
+drwxr-xr-x. 37 root                           root                            4096 Dec 16 23:44 perfagent-plus
+drwxr-xr-x.  4 root                           root                            4096 Dec 23 14:41 qch
+drwxr-xr-x.  7 root                           root                            4096 Dec 23 11:46 z00992651
+-- /home 顶层二级目录（排除 qch）--
+/home
+/home/models
+/home/models/Qwen3-32B-W8A8
+/home/jemalloc-5.3.0
+/home/jemalloc-5.3.0/test
+/home/jemalloc-5.3.0/bin
+/home/jemalloc-5.3.0/doc
+/home/jemalloc-5.3.0/doc_internal
+/home/jemalloc-5.3.0/include
+/home/jemalloc-5.3.0/msvc
+/home/jemalloc-5.3.0/src
+/home/jemalloc-5.3.0/scripts
+/home/jemalloc-5.3.0/build
+/home/jemalloc-5.3.0/m4
+/home/jemalloc-5.3.0/build-aux
+/home/computinglab_collector_monitor
+/home/computinglab_collector_monitor/.config
+/home/perfagent-plus
+/home/perfagent-plus/CPUbench
+/home/perfagent-plus/sysbench
+/home/perfagent-plus/speccpu2017-backup
+/home/perfagent-plus/UnixBench_test
+/home/perfagent-plus/lmbench_test
+/home/perfagent-plus/compiler_install
+/home/perfagent-plus/gemm_test_bisheng3
+/home/perfagent-plus/TC20260114034174
+/home/perfagent-plus/stream_test-backup
+/home/perfagent-plus/lmbench_test-backup
+/home/perfagent-plus/Unixbench6.0.0_test
+/home/perfagent-plus/UnixBench
+/home/perfagent-plus/multichase_test
+/home/perfagent-plus/testcase-template
+/home/perfagent-plus/specjbb-backup
+/home/perfagent-plus/Tools
+/home/perfagent-plus/linpack-backup
+/home/perfagent-plus/specjbb_bisheng17
+/home/perfagent-plus/hpcg
+/home/perfagent-plus/lmbench_bw_1024
+/home/perfagent-plus/gemm_test_openmpi406
+/home/perfagent-plus/gemm_test
+
+===== 2. /data /opt /srv /root =====
+total 12
+drwxr-xr-x.  3 root root 4096 Dec 17 14:40 .
+dr-xr-xr-x. 20 root root 4096 Dec 17 14:40 ..
+drwxr-xr-x.  2 root root 4096 Dec 17 14:40 output
+total 732
+drwxr-xr-x.  5 root root   4096 Dec 11 22:05 .
+dr-xr-xr-x. 20 root root   4096 Dec 17 14:40 ..
+-rw-r--r--.  1 root root    169 Sep 28 21:48 cpulimit-stress.sh
+-rw-r--r--.  1 root root    714 Sep 28 21:48 fio.sh
+-rw-r--r--.  1 root root   2962 Sep 23 11:32 freq_result.log
+-rw-r--r--.  1 root root    362 Sep 28 22:42 get_all_cores_frequency.sh
+-rwxr-xr-x.  1 root root 704376 Sep 28 22:42 getfre
+drwxr-xr-x.  4 root root   4096 Dec 15 22:00 java
+drwxr-xr-x.  2 root root   4096 Oct 19 18:36 KunpengTools
+-rw-r--r--.  1 root root    287 Sep 28 21:48 mem.sh
+-rw-r--r--.  1 root root    138 Sep 28 21:48 net.sh
+drwxr-xr-x.  4 root root   4096 Sep 12 22:52 patch_workspace
+total 8
+drwxr-xr-x.  2 root root 4096 Dec 21  2025 .
+dr-xr-xr-x. 20 root root 4096 Dec 17 14:40 ..
+total 12268
+dr-xr-x---. 10 root root    4096 Dec 23 14:41 .
+dr-xr-xr-x. 20 root root    4096 Dec 17 14:40 ..
+-rwx--x--x.  1 root root     743 Sep 12 22:55 anaconda-ks.cfg
+-rw-------.  1 root root   30944 Dec 22 21:50 .bash_history
+-rw-r--r--.  1 root root      18 Dec 21  2025 .bash_logout
+-rw-r--r--.  1 root root     176 Dec 21  2025 .bash_profile
+-rw-r--r--.  1 root root     176 Dec 21  2025 .bashrc
+drwxr-xr-x.  5 root root    4096 Dec 23 09:44 .cache
+drwx------.  3 root root    4096 Sep 16 04:05 .config
+-rwxr-xr-x.  1 root root   68032 Nov 14  2022 cpulimit
+-rw-r--r--.  1 root root     100 Dec 21  2025 .cshrc
+drwxr-xr-x.  9 root root    4096 Dec 19 15:43 .debug
+-rwxr-xr-x.  1 root root 5163768 Oct 18  2025 fio
+-rw-r--r--.  1 root root     211 Dec 23 14:41 .gitconfig
+drwxr-xr-x.  3 root root    4096 Nov  2 11:46 .HPCKit
+-rwxr-xr-x.  1 root root   67816 Dec  5  2022 iostat
+-rwxr-xr-x.  1 root root  307656 Sep 29  2025 iperf
+-rwxr-xr-x.  1 root root 1038672 Nov  2  2024 ipmitool
+-rwxr-xr-x.  1 root root  775696 Nov  5 17:51 ipu_tool
+-rwxr-xr-x.  1 root root  638272 Oct 31 21:18 ipu_tool_920g_uv100_aarch64
+-rwxr-xr-x.  1 root root 4213048 Oct 31 21:19 ipu_tool_950
+drwxr-xr-x.  3 root root    4096 Oct 31 21:36 .java
+-rw-------.  1 root root      20 Dec 19 15:44 .lesshst
+-rwxr-xr-x.  1 root root   67976 Dec 22  2022 memtester
+drwxr-xr-x.  3 root root    4096 Dec 17 16:01 .modelscope
+-rw-------.  1 root root      69 Oct 31 21:21 nohup.out
+drwxr-xr-x.  5 root root    4096 Dec 23 14:44 .remotedev-server
+-rwxr-xr-x.  1 root root     295 Sep 23 10:21 repo.sh
+drwx------.  2 root root    4096 Dec 10 20:29 .ssh
+
+===== 3. 全盘搜 vllmBench / litehost_perf / summary.csv =====
+-- 目录名 --
+/home/qch/tools/remote-env/litehost_toolkit
+/home/z00992651/vllmBench
+/home/z00992651/litehost_perf
+/root/.debug/home/z00992651/litehost_perf
+-- 脚本 --
+/home/z00992651/Huawei_ts_program/test/test_metrics/vllmBench.sh
+/home/z00992651/litehost_perf/vllmBench_lite.sh
+-- 结果文件 --
+/home/z00992651/vllmBench/litehost_case_20261222_165052/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261222_214220/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261221_210300/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261222_204122/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261222_200627_1/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261223_113645/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261222_105001/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261221_142047/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261221_211347/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261222_205209/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261221_190846/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261221_195335/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261223_111911/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261222_211352/summary.csv
+/home/z00992651/vllmBench/litehost_case_20261221_210901/summary.csv
+
+===== 4. 容器挂载与镜像 =====
+-- container corex5-v0.23.0 --
+running corex:5.0.0
+/dev -> /dev
+/home -> /home
+/lib/modules -> /lib/modules
+/usr/local/corex-5.0.0/lib64 -> /opt/corex-host
+/data/output -> /output
+/usr/src -> /usr/src
+
+-- container corex5-v0.23.0-old --
+exited corex:5.0.0
+/dev -> /dev
+/home -> /home
+/lib/modules -> /lib/modules
+/usr/local/corex-5.0.0/lib64 -> /opt/corex-host
+/data/output -> /output
+/usr/src -> /usr/src
+
+-- images --
+corex:5.0.0-backup 45 hours ago
+corex:5.0.0 3 months ago
+
+===== 5. 容器内已装 vllm/torch 及 venv =====
+/usr/local/bin/python3
+Python 3.12.11
+corex-host
+pip
+/opt/corex-host
+0.23.0 /usr/local/lib/python3.12/site-packages/vllm/__init__.py
+2.10.0
+apex                                     0.1.0+corex.5.0.0
+dali                                     1.21.0+corex.5.0.0
+deep_ep                                  1.2.1+corex.5.0.0
+ixformer                                 0.7.0+corex.5.0.0
+numpy                                    1.26.4
+pyg_lib                                  0.2.0+corex.5.0.0
+torch                                    2.10.0+corex.5.0.0
+torch_cluster                            1.6.0+corex.5.0.0
+torch_quiver                             0.1.0+corex.5.0.0
+torch_scatter                            2.1.0+corex.5.0.0
+torch_sparse                             0.6.16+corex.5.0.0
+torchaudio                               2.10.0+corex.5.0.0
+torchdebug                               5.0.0+corex.5.0.0
+torchvision                              0.25.0+corex.5.0.0
+triton                                   3.2.0+corex.5.0.0
+vllm                                     0.23.0+corex.5.0.0
+PWD=/usr/local/corex-5.0.0
+COREX_VERSION=5.0.0
+PYTHONPATH=/usr/local/lib/python3.12/site-packages
+LD_LIBRARY_PATH=/opt/corex-host:/usr/local/corex/lib64:/usr/local/openmpi/lib:/usr/local/lib
+PATH=/usr/local/corex/bin:/usr/local/lib/python3.12/site-packages/bin:/usr/local/openmpi/bin:/usr/local/openmpi/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+-- /home in container --
+bisheng-jdk-11.0.21
+computinglab_collector_monitor
+jemalloc-5.3.0
+lost+found
+models
+perfagent-plus
+qch
+z00992651
+-- /data in container --
+
+===== 6. 历史命令 / shell 残留 =====
+-rw-------. 1 computinglab_collector_monitor computinglab_collector_monitor 56596 Dec 23 14:52 /home/computinglab_collector_monitor/.bash_history
+-rw-------. 1 root                           root                           30944 Dec 22 21:50 /root/.bash_history
+-- /root/.bash_history (tail) --
+touch "$RUN_DIR/.bench_done" 2>/dev/null || true
+echo ""
+echo "===== 完成 rc=$RC ====="
+echo "结果目录: $RUN_DIR"
+echo "watcher 日志: /home/z00992651/watcher_${TEST_ID}.log"
+SEOF
+
+chmod +x /home/z00992651/start_corex.sh
+echo "start_corex.sh 就位"
+sed -i 's/__FILL_ME__/0-191/' /home/z00992651/start_corex.sh
+lsscsi 
+lspci |grep -i iluvatar
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+ip route show|grep 'default'|awk '{print $5}{print $3}'
+ip addr|grep -A 1 'state UP'|awk '{print $2}'
+ip addr|grep -A 1 '\<00:e0:4b:16:57:37\>'|grep 'inet'|awk '{print $2}'
+-- /home/computinglab_collector_monitor/.bash_history (tail) --
+sudo su - root -c 'stat -c %Y /root/.bash_history'
+sudo su - root -c 'date +%s'
+top -b -n 1 | grep Cpu | awk '{print $8}'
+free -m | grep 'Mem' | awk '{print $2, $3}'
+ls -v /var/log/wtmp* | xargs -I {} last -w -f {} -s '-20m' -t 'now' | grep -v -e 'monitor' -e 'autotest' | grep pts
+sudo su - root -c 'stat -c %Y /root/.bash_history'
+sudo su - root -c 'date +%s'
+top -b -n 1 | grep Cpu | awk '{print $8}'
+free -m | grep 'Mem' | awk '{print $2, $3}'
+ls -v /var/log/wtmp* | xargs -I {} last -w -f {} -s '-20m' -t 'now' | grep -v -e 'monitor' -e 'autotest' | grep pts
+sudo su - root -c 'stat -c %Y /root/.bash_history'
+sudo su - root -c 'date +%s'
+top -b -n 1 | grep Cpu | awk '{print $8}'
+free -m | grep 'Mem' | awk '{print $2, $3}'
+ls -v /var/log/wtmp* | xargs -I {} last -w -f {} -s '-20m' -t 'now' | grep -v -e 'monitor' -e 'autotest' | grep pts
+sudo su - root -c 'stat -c %Y /root/.bash_history'
+sudo su - root -c 'date +%s'
+top -b -n 1 | grep Cpu | awk '{print $8}'
+free -m | grep 'Mem' | awk '{print $2, $3}'
+ls -v /var/log/wtmp* | xargs -I {} last -w -f {} -s '-20m' -t 'now' | grep -v -e 'monitor' -e 'autotest' | grep pts
+sudo su - root -c 'stat -c %Y /root/.bash_history'
+sudo su - root -c 'date +%s'
+top -b -n 1 | grep Cpu | awk '{print $8}'
+free -m | grep 'Mem' | awk '{print $2, $3}'
+ls -v /var/log/wtmp* | xargs -I {} last -w -f {} -s '-20m' -t 'now' | grep -v -e 'monitor' -e 'autotest' | grep pts
+sudo su - root -c 'stat -c %Y /root/.bash_history'
+sudo su - root -c 'date +%s'
+top -b -n 1 | grep Cpu | awk '{print $8}'
+free -m | grep 'Mem' | awk '{print $2, $3}'
+ls -v /var/log/wtmp* | xargs -I {} last -w -f {} -s '-20m' -t 'now' | grep -v -e 'monitor' -e 'autotest' | grep pts
+-- /tmp --
+total 4
+drwxrwxrwt. 133 root root 2660 Dec 23 14:57 .
+dr-xr-xr-x.  20 root root 4096 Dec 17 14:40 ..
+drwxrwxrwt.   2 root root   40 Dec 21 16:56 .font-unix
+drwxr-xr-x.   2 root root   40 Dec 22 21:50 hsperfdata_root
+drwxrwxrwt.   2 root root   40 Dec 21 16:56 .ICE-unix
+drwx------.   6 root root  460 Dec 22 17:25 _MEI0QDpff
+drwx------.   6 root root  460 Dec 22 20:09 _MEI1eOCE3
+drwx------.   6 root root  460 Dec 22 16:51 _MEI1LQyKF
+drwx------.   6 root root  460 Dec 22 17:35 _MEI1V97r6
+drwx------.   6 root root  460 Dec 21 21:26 _MEI2JeQGh
+drwx------.   6 root root  460 Dec 22 17:35 _MEI3MM62M
+drwx------.   6 root root  460 Dec 21 21:48 _MEI3Q5viw
+drwx------.   6 root root  460 Dec 22 11:24 _MEI43oFU6
+drwx------.   6 root root  460 Dec 21 22:17 _MEI48ZtDc
+drwx------.   6 root root  460 Dec 22 11:24 _MEI4cSXro
+drwx------.   6 root root  460 Dec 21 22:20 _MEI4KhCav
+drwx------.   6 root root  460 Dec 22 11:54 _MEI59GD4b
+drwx------.   6 root root  460 Dec 21 19:09 _MEI5lS18e
+drwx------.   6 root root  460 Dec 21 21:58 _MEI5ZbeYA
+drwx------.   6 root root  460 Dec 22 11:57 _MEI62qQLg
+drwx------.   6 root root  460 Dec 22 21:53 _MEI6Q7gkR
+drwx------.   6 root root  460 Dec 22 22:03 _MEI7oJhJo
+drwx------.   6 root root  460 Dec 21 22:20 _MEI7rzfmM
+drwx------.   6 root root  460 Dec 21 22:20 _MEI8poLcA
+drwx------.   6 root root  460 Dec 22 11:03 _MEI8Q2a5n
+drwx------.   6 root root  460 Dec 21 21:14 _MEI8sMMZu
+drwx------.   6 root root  460 Dec 22 22:22 _MEI9IfMYk
+drwx------.   6 root root  460 Dec 22 21:53 _MEIaAcX4I
+drwx------.   6 root root  460 Dec 21 21:58 _MEIAFIjy3
+
+===== 7. 模型与权重 =====
+total 28876880
+drwxr-xr-x.  3 root root       57344 Dec 21 20:35 .
+drwxr-xr-x. 10 root root        4096 Dec 23 14:39 ..
+-rw-r--r--.  1 root root     9879296 Dec 18 03:07 download.log
+-rw-r--r--.  1 root root       78772 Dec 19 11:16 micro_file_1.json
+drwxr-xr-x.  4 root root        4096 Dec 18 03:07 Qwen3-32B-W8A8
+-rw-r--r--.  1 root root 29559883544 Dec 21 21:01 Qwen3-32B-W8A8.tar.gz
+/home/models/Qwen3-32B-W8A8
+
+### 完成：非 /home/qch 残留探测
