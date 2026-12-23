@@ -1,0 +1,72 @@
+### server: 132
+### host:   master
+### time:   2026-12-23T04:50:53Z
+### script: 132 A7 内核变体测试
+
+== 1. 部署脚本 ==
+
+== 2. A7 ==
+[build] a7
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h: In member function ‘void kt::cpu_trace::Writer::run()’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h:73:24: warning: zero-length gnu_printf format string [-Wformat-zero-length]
+   73 |         fprintf(file_, "");
+      |                        ^~
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h: In member function ‘void kt::cpu_trace::Writer::push(const kt::cpu_trace::Record&)’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h:120:105: warning: ignoring return value of ‘bool std::unique_lock<_Mutex>::try_lock() [with _Mutex = std::mutex]’, declared with attribute ‘nodiscard’ [-Wunused-result]
+  120 |     if(record.phase && (record.phase[0]=='w'||record.phase[0]=='p'||record.phase[0]=='n')) lock.try_lock();
+      |                                                                                            ~~~~~~~~~~~~~^~
+In file included from /usr/include/c++/13/condition_variable:43,
+                 from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/execution/task_queue.h:15,
+                 from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/execution/task_queue.cpp:10:
+/usr/include/c++/13/bits/unique_lock.h:148:7: note: declared here
+  148 |       try_lock()
+      |       ^~~~~~~~
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/compute/x86.cpp: In function ‘kt_nz::simd::Decoded kt_nz::simd::decode_unscaled(const uint8_t*)’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/compute/x86.cpp:21:27: error: ‘_mm512_setr_epi16’ was not declared in this scope; did you mean ‘_mm512_set_epi16’?
+   21 |     const __m512i table = _mm512_setr_epi16(
+      |                           ^~~~~~~~~~~~~~~~~
+      |                           _mm512_set_epi16
+In file included from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/execution/worker_pool.cpp:12:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h: In member function ‘void kt::cpu_trace::Writer::run()’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h:73:24: warning: zero-length gnu_printf format string [-Wformat-zero-length]
+   73 |         fprintf(file_, "");
+      |                        ^~
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h: In member function ‘void kt::cpu_trace::Writer::push(const kt::cpu_trace::Record&)’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h:120:105: warning: ignoring return value of ‘bool std::unique_lock<_Mutex>::try_lock() [with _Mutex = std::mutex]’, declared with attribute ‘nodiscard’ [-Wunused-result]
+  120 |     if(record.phase && (record.phase[0]=='w'||record.phase[0]=='p'||record.phase[0]=='n')) lock.try_lock();
+      |                                                                                            ~~~~~~~~~~~~~^~
+In file included from /usr/include/c++/13/condition_variable:43,
+                 from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/execution/worker_pool.h:18,
+                 from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/execution/worker_pool.cpp:11:
+/usr/include/c++/13/bits/unique_lock.h:148:7: note: declared here
+  148 |       try_lock()
+      |       ^~~~~~~~
+gmake[2]: *** [CMakeFiles/_kernels.dir/build.make:121: CMakeFiles/_kernels.dir/csrc/compute/x86.cpp.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....
+In file included from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/compute/moe.hpp:12,
+                 from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/bindings/compute.cpp:5:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h: In member function ‘void kt::cpu_trace::Writer::run()’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h:73:24: warning: zero-length gnu_printf format string [-Wformat-zero-length]
+   73 |         fprintf(file_, "");
+      |                        ^~
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h: In member function ‘void kt::cpu_trace::Writer::push(const kt::cpu_trace::Record&)’:
+/home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/diagnostics/compute_trace.h:120:105: warning: ignoring return value of ‘bool std::unique_lock<_Mutex>::try_lock() [with _Mutex = std::mutex]’, declared with attribute ‘nodiscard’ [-Wunused-result]
+  120 |     if(record.phase && (record.phase[0]=='w'||record.phase[0]=='p'||record.phase[0]=='n')) lock.try_lock();
+      |                                                                                            ~~~~~~~~~~~~~^~
+In file included from /usr/include/c++/13/mutex:46,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/detail/internals.h:24,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/gil.h:27,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/detail/holder_caster_foreign_helpers.h:13,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/cast.h:16,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/attr.h:14,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/detail/class.h:12,
+                 from /usr/local/python3.11.10/lib/python3.11/site-packages/pybind11/include/pybind11/pybind11.h:12,
+                 from /home/qch/moe-offload/cpu_moe_compute/cpu_moe/backend/csrc/bindings/compute.cpp:3:
+/usr/include/c++/13/bits/unique_lock.h:148:7: note: declared here
+  148 |       try_lock()
+      |       ^~~~~~~~
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/_kernels.dir/all] Error 2
+gmake: *** [Makefile:136: all] Error 2
+a7_rc=1
+
+### 完成：A7
