@@ -1,0 +1,81 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-24T01:05:41Z
+### 只读：base/opt 9case 结果导出
+
+===== 1. base host_summary FINAL =====
+FINAL [bs8_in1024_out1024]: four_rank_mean_total_H_s = 17.568130 s G_total=5.827282s H+G=23.395411s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in1024_out128]: four_rank_mean_total_H_s = 4.224583 s G_total=0.724727s H+G=4.949311s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in1024_out2048]: four_rank_mean_total_H_s = 32.326520 s G_total=11.513911s H+G=43.840431s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out1024]: four_rank_mean_total_H_s = 15.347351 s G_total=5.678384s H+G=21.025735s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 2.519579 s G_total=0.836286s H+G=3.355865s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out2048]: four_rank_mean_total_H_s = 29.872765 s G_total=11.055584s H+G=40.928349s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out1024]: four_rank_mean_total_H_s = 17.700901 s G_total=5.623119s H+G=23.324020s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 5.102793 s G_total=0.792930s H+G=5.895724s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 31.946841 s G_total=10.994299s H+G=42.941140s (all_formal, no warmup, gap sync NOT subtracted)
+
+===== 2. base summary.csv =====
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+base_20261223_153304,bs8_in1024_out1024,100,479.23128829998313,0.20866751074358747,213.67553100143357,427.35106200286714,679.6218151014182,646.0784899827559,1667.8332344105002,35.53568233167126,35.691177991206004,36.07793172558985,35.53568257663703,34.54193999641575,37.87819059274625
+base_20261223_153304,bs8_in1024_out128,100,76.30123641999671,1.31059475169648,167.75612821714944,1509.8051539543449,677.5057826988632,643.3785050030565,1666.4952133828774,41.40682668976512,41.642461574886646,44.828820293796745,41.40682795589632,34.426155005348846,216.16006789292442
+base_20261223_153304,bs8_in1024_out2048,100,941.2364899000095,0.10624322481443885,217.58612441997076,326.3791866299561,680.0363680010196,645.6169099983526,1673.0223161980393,35.17895136453299,35.31458550805598,35.51628044509198,35.17895145017062,34.61808500287589,38.15978040074697
+base_20261223_153304,bs8_in128_out1024,100,458.8261172299972,0.21794748869945582,223.17822842824276,251.0755069817731,227.67544020083733,247.37014500715304,258.1231959059369,34.389795314270586,34.49772942815177,34.63381465036042,34.38979542873939,34.335010015638545,36.69037080515409
+base_20261223_153304,bs8_in128_out128,100,59.68277705999208,1.675525250768438,214.46723209836006,428.9344641967201,227.86622340179747,247.89939999755006,258.34813460329315,34.49747421258307,34.50498066926888,35.70748255348638,34.49747505040443,34.28421000717208,36.73892032500589
+base_20261223_153304,bs8_in128_out2048,100,919.1540203200129,0.10879569450741669,222.81358235118938,236.73943124813871,227.74534550058888,247.1510300092632,259.06054659950314,34.54329897127551,34.663987850512044,34.74082596316794,34.54329902481689,34.45783999632113,37.71680039761122
+base_20261223_153304,bs8_in2048_out1024,100,502.0439860399929,0.1991857342795338,203.9661919022426,611.8985757067278,1400.525118597434,1493.4413050068542,3347.615255492565,36.603749517402534,36.51628237048277,37.6078145352956,36.60374971632594,34.725474994047545,38.31891472451389
+base_20261223_153304,bs8_in2048_out128,100,97.74162482999964,1.0231055619745253,130.95751193273924,2226.277702856567,1399.1414258003351,1491.0910850012442,3347.018622977776,49.156589960623506,47.267805590609626,56.11089220705009,49.15659129134229,34.60072001325898,418.76656569802435
+base_20261223_153304,bs8_in2048_out2048,100,969.9501350700157,0.10309808348321073,211.14487497361557,422.28974994723114,1402.4806756005273,1494.6701099979691,3348.5806683087144,35.94044365735238,35.96253234733389,36.506339621735805,35.940443741524305,34.97561000403948,38.261740302550606
+
+===== 3. opt host_summary FINAL =====
+FINAL [bs8_in1024_out1024]: four_rank_mean_total_H_s = 11.272316 s G_total=3.796751s H+G=15.069066s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in1024_out128]: four_rank_mean_total_H_s = 2.856658 s G_total=0.519305s H+G=3.375963s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in1024_out2048]: four_rank_mean_total_H_s = 20.825142 s G_total=7.515204s H+G=28.340345s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out1024]: four_rank_mean_total_H_s = 9.789855 s G_total=3.718897s H+G=13.508753s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 1.632986 s G_total=0.509681s H+G=2.142667s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out2048]: four_rank_mean_total_H_s = 19.121827 s G_total=7.452228s H+G=26.574055s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out1024]: four_rank_mean_total_H_s = 11.656236 s G_total=3.808897s H+G=15.465133s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 3.450698 s G_total=0.522238s H+G=3.972936s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 21.127403 s G_total=7.473370s H+G=28.600773s (all_formal, no warmup, gap sync NOT subtracted)
+
+===== 4. base / opt config.txt（差异） =====
+-- base --
+test_id=base_20261223_153304
+started=2026-12-23T15:33:04+08:00
+prefix=/home/z00992651/opt/corex311
+multi_engine=1
+cpu_range=0-95,192-287
+model_path=/home/models/Qwen3-32B-W8A8
+gpus=0,1,2,3 tp=4
+prompts=100 concurrency=8 warmups=16
+host_path=off host_measure=lite mimalloc=off
+host_opt=off inputs=off arena=off bookkeeping=off positions=off metadata=off diagnostics=0
+compilation_config={"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+-- opt --
+test_id=opt_20261223_175948
+started=2026-12-23T17:59:48+08:00
+prefix=/home/qch/opt/corex311-cpython-vllm
+multi_engine=1
+cpu_range=0-95,192-287
+model_path=/home/models/Qwen3-32B-W8A8
+gpus=0,1,2,3 tp=4
+prompts=100 concurrency=8 warmups=16
+host_measure=lite
+umd_buffer_number=256 umd_buffer_size=16384
+host_path=on host_measure=lite mimalloc=on
+host_opt=on inputs=on arena=on bookkeeping=on positions=on metadata=on diagnostics=0 arena_max_reqs=2048
+fastpath=slot_native
+plugins=v1:1 v2:1 qkkv:1 linear_ar:0 greedy_max:0
+plugin_path=/home/qch/plugins/prefill_fuse:/home/qch/plugins/qkkv
+hugetext_root=/home/qch/plugins/hugetext/hugetext_20261112/runtime libs=libpython3.11,libtorch_cpu,libtorch_python,_multiarray_umath
+torch_extensions=/home/qch/plugins/ext_build
+compilation_config={"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
+
+===== 5. opt 生效证据（server.log grep 计数） =====
+PREFILL_FUSE plugin enabled              12
+QKKV_FUSE plugin enabled                 6
+Compact token graph status=ready         4
+Host opt modes=                          4
+hugetext reports: 8
+-- opt server.log 中 torch fastpath / mimalloc 迹象 --
+
+### 完成：base/opt 9case 导出
