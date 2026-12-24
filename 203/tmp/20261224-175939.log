@@ -1,0 +1,37 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T09:59:39Z
+### 只读：等 203 PGO G1 完成
+
+===== 1. 轮询 G1 DONE（最多 600s，每 15s） =====
+G1 DONE (i=3)
+
+===== 2. 进程 =====
+
+===== 3. 构建日志 =====
+[2026-12-24 17:54:25] make build_all -j255...
+[2026-12-24 17:59:05] make altinstall...
+[2026-12-24 17:59:57] verify...
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-generate -fprofile-update=atomic -I/home/qch/pgo/Python-3.11.6/Include/internal
+000000000075db50 T __gcov_dump
+00000000001c8560 T _PyPGO_BridgeVersion
+00000000001c8580 T _PyPGO_Dump
+00000000001c85e0 T _PyPGO_DumpOwner
+00000000001c8570 T _PyPGO_Reset
+00000000001c8590 T _PyPGO_ResetOwner
+[2026-12-24 17:59:57] G1 DONE
+
+===== 4. 产物与符号 =====
+-rwxr-xr-x. 1 root root    34784 Dec 24 17:59 /home/qch/opt/cpython-vllm/G1/bin/python3.11
+-rwxr-xr-x. 1 root root 35053248 Dec 24 17:59 /home/qch/opt/cpython-vllm/G1/lib/libpython3.11.so.1.0
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-generate -fprofile-update=atomic -I/home/qch/pgo/Python-3.11.6/Include/internal
+000000000075db50 T __gcov_dump
+00000000001c8560 T _PyPGO_BridgeVersion
+00000000001c8580 T _PyPGO_Dump
+00000000001c85e0 T _PyPGO_DumpOwner
+00000000001c8570 T _PyPGO_Reset
+00000000001c8590 T _PyPGO_ResetOwner
+
+### 完成：203 PGO G1 等待结束
