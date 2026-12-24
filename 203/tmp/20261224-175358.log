@@ -1,0 +1,66 @@
+### server: 203
+### host:   localhost.localdomain
+### arch:   x86_64
+### time:   2026-12-24T09:53:58Z
+### 写入：203 opt 部署第 1 步（payload + PGO G1）
+
+===== 1. 旧 dockerd + 容器 =====
+corex5-py311
+corex5-py311	Up 6 minutes
+
+===== 2. 部署 opt payload 到 /home/qch/plugins =====
+total 2308
+drwxr-xr-x. 2 root root    4096 Dec 24 17:53 .
+drwxr-xr-x. 8 root root    4096 Dec 24 17:53 ..
+-rw-r--r--. 1 root root   53550 Dec 24 17:53 hugetext_20261112.zip
+-rw-r--r--. 1 root root 1573678 Dec 24 17:53 mimalloc-3.6.1.tar.gz
+-rw-r--r--. 1 root root  200756 Dec 24 17:53 plugins_payload.tgz
+-rw-r--r--. 1 root root  514065 Dec 24 17:53 r14.zip
+-- plugins_payload.tgz --
+unpacked
+-- r14.zip --
+unpacked
+-- hugetext_20261112.zip --
+unpacked
+-- mimalloc-3.6.1.tar.gz --
+unpacked
+-- 目录树（2 层）--
+/home/qch/plugins
+/home/qch/plugins/host_opt
+/home/qch/plugins/host_opt/native
+/home/qch/plugins/host_opt/patched
+/home/qch/plugins/hugetext
+/home/qch/plugins/hugetext/hugetext_20261112
+/home/qch/plugins/hugetext/__MACOSX
+/home/qch/plugins/mimalloc
+/home/qch/plugins/mimalloc/mimalloc-3.6.1
+/home/qch/plugins/prefill_fuse
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse
+/home/qch/plugins/prefill_fuse/vllm_prefill_fuse-0.0.1.dist-info
+/home/qch/plugins/qkkv
+/home/qch/plugins/qkkv/vllm_greedy_fuse
+/home/qch/plugins/qkkv/vllm_greedy_fuse-0.0.1.dist-info
+/home/qch/plugins/qkkv/vllm_qkkv_fuse
+/home/qch/plugins/qkkv/vllm_qkkv_fuse-0.0.1.dist-info
+/home/qch/plugins/r14
+/home/qch/plugins/r14/host-opt-pr-validation-20261106-r14
+/home/qch/plugins/torch_attr_fastpath
+/home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath
+/home/qch/plugins/torch_attr_fastpath/torch_module_attr_fastpath-0.1.0.dev2.dist-info
+
+===== 3. 部署 PGO 脚本 + CPython 源码 =====
+scripts syntax OK
+-rw-r--r--. 1 root root 20067204 Nov  5 16:30 /home/z30059427/corex5-py311-x86_64-20261105/Python-3.11.6.tar.xz
+extracted
+/home/qch/pgo/Python-3.11.6
+
+===== 4. 后台启动 G1 构建（容器内） =====
+-- 进程 --
+1843250 bash /home/qch/pgo/pgo_g1_build.sh
+1843253 bash /home/qch/pgo/Python-3.11.6/configure --prefix=/home/qch/opt/cpython-vllm/G1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/home/qch/opt/cpython-vllm/G1/lib
+1850520 bash /home/qch/pgo/Python-3.11.6/configure --prefix=/home/qch/opt/cpython-vllm/G1 --enable-shared --enable-optimizations --with-lto --with-ensurepip=install CC=/usr/bin/gcc CXX=/usr/bin/g++ AR=/usr/bin/gcc-ar RANLIB=/usr/bin/gcc-ranlib LDFLAGS=-Wl,-rpath,/home/qch/opt/cpython-vllm/G1/lib
+1850521 [gcc] <defunct>
+-- 日志头 --
+[2026-12-24 17:54:02] configure...
+
+### 完成：203 opt 部署第 1 步
