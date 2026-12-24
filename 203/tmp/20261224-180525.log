@@ -1,0 +1,36 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T10:05:25Z
+### 只读：等 203 G1 采集结束
+
+===== 1. 轮询采集结束（最多 600s） =====
+采集结束 (i=21)
+
+===== 2. 采集日志尾 =====
+[2026-12-24 18:03:12] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-24 18:03:12] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/pgo/prof/run/pgo-train
+[2026-12-24 18:03:12] GPU 0: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] GPU 1: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] GPU 2: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] GPU 3: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] 服务 PID=1866613；所有 case 复用；日志=/home/qch/pgo/prof/run/pgo-train/logs/server.log
+[2026-12-24 18:06:27] 服务就绪 (195s)
+[2026-12-24 18:06:27] ==== bs8_in128_out128 | mode=off | warmup=16 | 同一服务 ====
+[2026-12-24 18:10:19] 完成 bs8_in128_out128 → /home/qch/pgo/prof/run/pgo-train/bs8_in128_out128.json
+[2026-12-24 18:10:19] 停止本次服务 PID=1866613（不使用全局 pkill）
+[2026-12-24 18:10:28] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in128_out128: output_tok/s=291.106 TTFT_mean=305.462ms TPOT_mean=25.258ms ITL_mean=25.324ms
+[2026-12-24 18:10:28] 全部完成 | benchmark=/home/qch/pgo/prof/run/pgo-train/summary.csv | host=OFF/未采集
+
+===== 3. 结果 =====
+-rw-r--r--. 1 root root 1044 Dec 24 18:10 /home/qch/pgo/prof/run/pgo-train/bs8_in128_out128.json
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+pgo-train,bs8_in128_out128,400,175.88119874699623,2.2742624160493525,291.1055892543171,582.2111785086342,305.46187934232876,277.32306701363996,620.3933540169963,25.257970880729985,25.393036216603754,27.206967377012656,25.324277549708654,22.013205016264692,117.69676027062815
+
+===== 4. gcda =====
+gcda count: 220
+size: 2.0M
+/home/qch/pgo/prof/gcda/home/qch/pgo/g1/obj/Python/ceval.gcda
+
+### 完成：203 G1 采集结束确认
