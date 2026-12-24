@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**（启动旧 dockerd + corex5-py311 容器，不改其内文件）。
-#       然后只读：容器内 venv / vllm baseline 哈希 / 编译工具 / Python headers / r14 条件。
+# 本次：**写入**。203 opt 部署第 1 步：
+#   1) 启动旧 dockerd + corex5-py311（若未启动）
+#   2) 部署 opt payload 到 /home/qch/plugins（plugins/r14/hugetext/mimalloc）
+#   3) 部署 PGO 脚本，解 CPython 3.11.6 源码到 /home/qch/pgo
+#   4) 后台启动 G1（插桩 + LTO）构建
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,74 +13,81 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-D="docker"
 DOLD="docker -H unix:///var/run/docker-old.sock"
+CT=corex5-py311
+H=/home/qch
+PLUG=$H/plugins
+PGO=$H/pgo
+PAY=$DIR/opt_payload
+PGOSRC=$DIR/pgo
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
+  echo "### arch:   $(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：启动旧 dockerd + corex5-py311；只读检查容器内环境"
+  echo "### 写入：203 opt 部署第 1 步（payload + PGO G1）"
   echo
 
-  echo "===== 1. 启动旧 dockerd（若未运行） ====="
+  echo "===== 1. 旧 dockerd + 容器 ====="
   [ -f /tmp/docker-old-daemon.json ] || echo '{"data-root": "/home/docker"}' > /tmp/docker-old-daemon.json
-  if $DOLD info >/dev/null 2>&1; then
-    echo "旧 dockerd 已在运行"
-  else
-    nohup dockerd --config-file=/tmp/docker-old-daemon.json \
-      -H unix:///var/run/docker-old.sock \
-      --pidfile=/var/run/docker-old.pid \
-      --exec-root=/tmp/docker-old-exec \
-      --iptables=false --ip-forward=false --bridge=none \
-      >/tmp/dockerd-old.log 2>&1 &
+  if ! $DOLD info >/dev/null 2>&1; then
+    nohup dockerd --config-file=/tmp/docker-old-daemon.json -H unix:///var/run/docker-old.sock \
+      --pidfile=/var/run/docker-old.pid --exec-root=/tmp/docker-old-exec \
+      --iptables=false --ip-forward=false --bridge=none >/tmp/dockerd-old.log 2>&1 &
     sleep 6
-    echo "已启动旧 dockerd"
   fi
-  $DOLD info 2>/dev/null | grep -E "Docker Root Dir|Containers:|Running:" | head -3
+  $DOLD start $CT 2>/dev/null || true
+  sleep 3
+  $DOLD ps --format '{{.Names}}\t{{.Status}}' | head -3
 
   echo
-  echo "===== 2. 启动 corex5-py311 ====="
-  $DOLD inspect -f '{{.State.Status}}' corex5-py311 2>&1 | head -1
-  $DOLD start corex5-py311 2>&1 | head -2 || true
-  sleep 5
-  $DOLD ps --format '{{.Names}}\t{{.Status}}' 2>/dev/null | head -5
+  echo "===== 2. 部署 opt payload 到 $PLUG ====="
+  ls -la $PAY
+  mkdir -p $PLUG
+  echo "-- plugins_payload.tgz --"
+  tar xzf $PAY/plugins_payload.tgz -C $PLUG && echo unpacked
+  echo "-- r14.zip --"
+  rm -rf $PLUG/r14 && mkdir -p $PLUG/r14 && unzip -q -o $PAY/r14.zip -d $PLUG/r14 && echo unpacked
+  echo "-- hugetext_20261112.zip --"
+  mkdir -p $PLUG/hugetext && cp -f $PAY/hugetext_20261112.zip $PLUG/hugetext/
+  (cd $PLUG/hugetext && unzip -q -o hugetext_20261112.zip && echo unpacked)
+  echo "-- mimalloc-3.6.1.tar.gz --"
+  mkdir -p $PLUG/mimalloc && cp -f $PAY/mimalloc-3.6.1.tar.gz $PLUG/mimalloc/
+  (cd $PLUG/mimalloc && tar xzf mimalloc-3.6.1.tar.gz && echo unpacked)
+  echo "-- 目录树（2 层）--"
+  find $PLUG -maxdepth 2 -type d | sort | head -30
 
   echo
-  echo "===== 3. 容器内 venv / vllm / 工具 ====="
-  $DOLD exec corex5-py311 bash -lc '
-    echo "-- venv --"
-    ls -d /opt/corex311 /opt/python-3.11.6 2>/dev/null
-    /opt/corex311/bin/python -V 2>&1 | head -1
-    cat /opt/corex311/pyvenv.cfg 2>/dev/null
-    echo "-- r14 baseline 哈希 --"
-    SP=/opt/corex311/lib/python3.11/site-packages
-    for f in vllm/envs.py vllm/v1/worker/gpu_model_runner.py vllm/v1/attention/backends/ilu_flash_attn.py vllm/config/compilation.py vllm/model_executor/layers/logits_processor.py; do
-      [ -f "$SP/$f" ] && echo "$(sha256sum "$SP/$f" | cut -d" " -f1)  $f" || echo "MISS  $f"
-    done
-    echo "-- 已装组件 --"
-    ls $SP | grep -iE "host_opt|torch_module_attr|hugetext|prefill_fuse|qkkv" | head
-    echo "-- vllm/torch 版本 --"
-    /opt/corex311/bin/python -c "import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)" 2>&1 | tail -1
-    echo "-- 编译工具 --"
-    for c in gcc g++ cmake make ninja unzip git curl; do printf "%-8s " $c; command -v $c || echo MISS; done
-    gcc -dumpfullversion 2>/dev/null; gcc -dumpmachine 2>/dev/null
-    ls /usr/lib/gcc/x86_64-linux-gnu/*/include/gcov.h 2>/dev/null | head -2
-    which gcc-ar gcc-ranlib gcov-tool 2>/dev/null
-    ls /opt/python-3.11.6/include/python3.11/Python.h /opt/corex311/include/python3.11/Python.h 2>&1 | head -3
-    nproc
-    echo "-- GPU --"
-    ls /dev/iluvatar* 2>/dev/null | head -4
-    /opt/corex311/bin/python -c "import torch; print(\"cuda avail:\", torch.cuda.is_available(), torch.cuda.device_count())" 2>&1 | tail -1
-  ' 2>&1 | head -50
+  echo "===== 3. 部署 PGO 脚本 + CPython 源码 ====="
+  mkdir -p $PGO
+  cp -f $PGOSRC/pgo_g1_build.sh $PGOSRC/pgo_v1_build.sh $PGO/
+  chmod +x $PGO/pgo_*.sh
+  bash -n $PGO/pgo_g1_build.sh && bash -n $PGO/pgo_v1_build.sh && echo "scripts syntax OK"
+  SRC_TAR=/home/z30059427/corex5-py311-x86_64-20261105/Python-3.11.6.tar.xz
+  ls -la $SRC_TAR
+  if [ ! -d "$PGO/Python-3.11.6" ]; then
+    cp -f $SRC_TAR $PGO/ && (cd $PGO && tar xf Python-3.11.6.tar.xz) && echo "extracted"
+  else
+    echo "Python-3.11.6 exists"
+  fi
+  ls -d $PGO/Python-3.11.6
 
   echo
-  echo "===== 4. 容器挂载 / 磁盘 ====="
-  $DOLD inspect corex5-py311 --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}' 2>/dev/null | head -10
-  df -h / /home /tmp /data-hdd /data-ssd 2>/dev/null | head -8
+  echo "===== 4. 后台启动 G1 构建（容器内） ====="
+  $DOLD exec -d $CT bash -lc "
+    export JOBS=\$(nproc)
+    nohup bash $PGO/pgo_g1_build.sh > $PGO/pgo_g1_build.log 2>&1 &
+    echo started
+  " 2>&1
+  sleep 15
+  echo "-- 进程 --"
+  $DOLD exec $CT bash -lc "ps -eo pid,cmd | grep -E 'configure|make|gcc|pgo_g1' | grep -v grep | head -4"
+  echo "-- 日志头 --"
+  $DOLD exec $CT bash -lc "tail -8 $PGO/pgo_g1_build.log 2>/dev/null"
 
   echo
-  echo "### 完成：旧 dockerd + corex5-py311 启动与环境检查"
+  echo "### 完成：203 opt 部署第 1 步"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
