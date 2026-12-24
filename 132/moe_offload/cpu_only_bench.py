@@ -93,6 +93,9 @@ def make_weights(num_experts, hidden, intermediate):
 
 
 def load_real_weights(model_dir, layer, experts, hidden, intermediate):
+    """`experts` may be an int (use ids 0..N-1) or an explicit list of expert ids."""
+    expert_ids = list(range(experts)) if isinstance(experts, int) else list(experts)
+    experts = len(expert_ids)
     """Load real MXFP4 weights for `experts` ids of one MoE layer into NZ layout.
 
     Safetensors layout (DeepSeek-V4.1-Flash-1017):
@@ -121,7 +124,7 @@ def load_real_weights(model_dir, layer, experts, hidden, intermediate):
 
     # gather needed tensors by shard
     need = {}
-    for e in range(experts):
+    for slot, e in enumerate(expert_ids):
         for w, shard, shape in (("w1", 0, (intermediate, hidden // 2)), ("w3", 0, (intermediate, hidden // 2)),
                                 ("w2", 0, (hidden, intermediate // 2)),
                                 ("w1", 1, (intermediate, g13)), ("w3", 1, (intermediate, g13)),
@@ -147,24 +150,25 @@ def load_real_weights(model_dir, layer, experts, hidden, intermediate):
             hdr["__header_len__"] = hlen
             for name, w, kind, shape in items:
                 e = int(name.split(".")[4])
+                slot = expert_ids.index(e)
                 t = read_tensor(fh, hdr, name)
                 if kind == 0:  # weight packed fp4: [rows, k/2] -> NZ [k/32, rows, 16]
                     rows, half_k = t.shape
                     t = t.reshape(rows, g13 if w != "w2" else g2, 16).transpose(1, 0, 2)
                     if w == "w1":
-                        w13[e, :, :intermediate, :] = t
+                        w13[slot, :, :intermediate, :] = t
                     elif w == "w3":
-                        w13[e, :, intermediate:, :] = t
+                        w13[slot, :, intermediate:, :] = t
                     else:
-                        w2[e] = t
+                        w2[slot] = t
                 else:  # scale [rows, groups] -> row-major [rows, groups]
                     rows, groups = t.shape
                     if w == "w1":
-                        s13[e, :intermediate, :] = t
+                        s13[slot, :intermediate, :] = t
                     elif w == "w3":
-                        s13[e, intermediate:, :] = t
+                        s13[slot, intermediate:, :] = t
                     else:
-                        s2[e] = t
+                        s2[slot] = t
     ptrs = [
         [w13.ctypes.data + e * w13[0].nbytes for e in range(experts)],
         [w2.ctypes.data + e * w2[0].nbytes for e in range(experts)],
@@ -183,8 +187,14 @@ def perf(args):
     threads = args.threads
     cpu, bound = make_cpu(threads, args.spread)
     t0 = time.perf_counter()
+    expert_ids = list(range(args.experts))
+    if args.expert_ids:
+        expert_ids = [int(x) for x in args.expert_ids.split(",")]
+    elif args.random_experts:
+        rs = np.random.default_rng(args.seed)
+        expert_ids = sorted(rs.choice(384, size=args.experts, replace=False).tolist())
     if args.real:
-        ptrs, keep = load_real_weights(args.real, args.layer, args.experts, args.hidden, args.intermediate)
+        ptrs, keep = load_real_weights(args.real, args.layer, expert_ids, args.hidden, args.intermediate)
     else:
         ptrs, keep = make_weights(args.experts, args.hidden, args.intermediate)
     rss = 0
@@ -192,6 +202,7 @@ def perf(args):
         if line.startswith("VmRSS:"):
             rss = int(line.split()[1])
     print(json.dumps({"event": "weights", "gb": round(sum(a.nbytes for a in keep) / 1e9, 2),
+                      "expert_ids": expert_ids if len(expert_ids) <= 16 else expert_ids[:16],
                       "alloc_s": round(time.perf_counter() - t0, 2),
                       "rss_gb": round(rss / 1e6, 2),
                       "cpus": bound,
@@ -203,10 +214,11 @@ def perf(args):
         if args.zero:
             ids_np = np.full((tokens, args.topk), -1, dtype=np.int64)
         elif args.unique_experts:
-            ids_np = np.array([[(t * args.topk + k) % args.experts for k in range(args.topk)]
+            ids_np = np.array([[(t * args.topk + k) % len(expert_ids) for k in range(args.topk)]
                                for t in range(tokens)], dtype=np.int64)
         else:
-            ids_np = np.array([rng.choice(args.experts, args.topk, replace=False)
+            # slots into the loaded expert list (which may be a random subset)
+            ids_np = np.array([rng.choice(len(expert_ids), args.topk, replace=False)
                                for _ in range(tokens)], dtype=np.int64)
         routes_np = rng.random((tokens, args.topk)).astype(np.float32)
         routes_np /= routes_np.sum(axis=1, keepdims=True)
@@ -341,6 +353,12 @@ def main():
                    help="all routes invalid (active=0): measures submit/sync overhead only")
     p.add_argument("--spread", type=int, default=1,
                    help="pick worker CPUs spaced by this stride across the NUMA inventory (1 = consecutive)")
+    p.add_argument("--expert-ids", default=None,
+                   help="comma-separated real expert ids to load (overrides --experts); slots are 0..len-1")
+    p.add_argument("--random-experts", action="store_true",
+                   help="load --experts random distinct expert ids from 0..383 (seeded by --seed)")
+    p.add_argument("--seed-sweep", default=None,
+                   help="comma-separated seeds: repeat perf with each seed (random expert set + routes)")
     args = parser.parse_args()
     if args.cmd == "smoke":
         sys.exit(smoke())
@@ -348,6 +366,13 @@ def main():
         bw(args)
     elif args.cmd == "once":
         once(args)
+    elif args.seed_sweep:
+        import copy
+        for sd in [int(x) for x in args.seed_sweep.split(",")]:
+            a = copy.copy(args)
+            a.seed = sd
+            print(json.dumps({"event": "seed", "seed": sd}), flush=True)
+            perf(a)
     else:
         perf(args)
 
