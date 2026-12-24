@@ -1,0 +1,158 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T09:42:47Z
+### 只读：203 容器/venv/opt残留进一步确认
+
+===== 1. 所有容器（含 exited） =====
+start-81683d26-1ea3-5897-0030-89e45e625752	141.61.11.203:30443/e2b-orchestration/client-proxy:2630fit	Exited (137) 13 days ago
+start-32d9c0be-1371-591b-ba6f-dc295d1eae8d	141.61.11.203:30443/e2b-orchestration/api:2630fit	Exited (137) 13 days ago
+start-e4cac28e-d26d-9028-7b23-df7b94f925f5	141.61.11.203:30443/e2b-orchestration/redis:7.4.4-alpine	Exited (0) 13 days ago
+nginx	goharbor/nginx-photon:v2.13.0	Exited (128) 2 days ago
+harbor-jobservice	goharbor/harbor-jobservice:v2.13.0	Exited (128) 2 days ago
+harbor-core	goharbor/harbor-core:v2.13.0	Up 35 seconds (health: starting)
+harbor-portal	goharbor/harbor-portal:v2.13.0	Exited (128) 2 days ago
+registry	goharbor/registry-photon:v2.13.0	Exited (128) 2 days ago
+registryctl	goharbor/harbor-registryctl:v2.13.0	Exited (128) 2 days ago
+redis	goharbor/redis-photon:v2.13.0	Exited (128) 2 days ago
+harbor-db	goharbor/harbor-db:v2.13.0	Up 2 days (healthy)
+harbor-log	goharbor/harbor-log:v2.13.0	Up 2 days (healthy)
+postgres	postgres:latest	Up 2 days
+-- docker root --
+ Storage Driver: overlay2
+ Docker Root Dir: /data-ssd/docker
+
+===== 2. /opt 内容（宿主） =====
+total 44
+drwxr-xr-x. 11 root   root   4096 Dec  8 15:51 .
+dr-xr-xr-x. 31 root   root   4096 Nov 23 12:23 ..
+drwx------. 10 root   root   4096 Sep 10 16:56 clabagent
+drwxr-xr-x.  6 consul consul 4096 Nov 21 14:22 consul
+drwx--x--x.  4 root   root   4096 Aug 14 15:42 containerd
+lrwxrwxrwx.  1 root   root     19 Nov 21 14:21 e2b-infra -> /data-ssd/e2b-infra
+lrwxrwxrwx.  1 root   root     21 Nov 21 15:18 e2b-scripts -> /data-ssd/e2b-scripts
+lrwxrwxrwx.  1 root   root     13 Nov 21 15:17 fqy -> /data-ssd/fqy
+drwxr-xr-x.  3 root   root   4096 Apr 14  2026 hygon
+lrwxrwxrwx.  1 root   root     25 Nov 21 15:17 kas-bin-2630fit -> /data-ssd/kas-bin/2630fit
+drwxr-xr-x.  2 root   root   4096 Dec  8 15:51 kas-bin-c1208
+lrwxrwxrwx.  1 root   root     21 Nov 21 15:17 kas-bin-c59 -> /data-ssd/kas-bin/c59
+lrwxrwxrwx.  1 root   root     20 Nov 21 15:17 kas-bin-zc -> /data-ssd/kas-bin/zc
+lrwxrwxrwx.  1 root   root     15 Mar  2  2026 maca -> /opt/maca-3.3.0
+drwxr-xr-x. 15 root   root   4096 Mar  2  2026 maca-3.3.0
+drwxr-xr-x.  6 root   root   4096 Mar  2  2026 mxdriver
+drwxr-xr-x.  6 nomad  nomad  4096 Nov 21 14:22 nomad
+drwxr-xr-x.  3 root   root   4096 Sep 24 16:36 perf-host
+
+===== 3. 容器内 venv 与 vllm =====
+
+===== 4. /home/qch/opt203 与 vllmBench/opt203, opt, 203opt =====
+total 72
+drwxr-xr-x.  6 root root  4096 Dec  5 18:44 .
+drwxr-xr-x. 14 root root  4096 Dec 18 14:32 ..
+drwxr-xr-x.  3 root root  4096 Dec  5 16:22 build
+-rw-r--r--.  1 root root     0 Dec  5 18:44 DRIVER_DONE_1205
+-rw-r--r--.  1 root root 36694 Dec  5 18:44 driver.log
+drwxr-xr-x.  6 root root  4096 Dec  5 16:22 plugin
+-rwxr-xr-x.  1 root root  6183 Dec  5 16:22 run_1205_203.sh
+drwxr-xr-x.  4 root root  4096 Dec  5 18:44 runs
+drwxr-xr-x.  2 root root  4096 Dec  5 18:44 work
+-- vllmBench/203opt --
+total 76
+drwxr-xr-x.  6 root root 4096 Oct 31 11:01 .
+drwxr-xr-x. 13 root root 4096 Nov 26 15:08 ..
+-rw-------.  1 root root   85 Oct 31 10:47 bench.process.json
+-rw-r--r--.  1 root root 1039 Oct 31 10:20 bs8_in1024_out1024.json
+-rw-r--r--.  1 root root 1034 Oct 31 10:12 bs8_in1024_out128.json
+-rw-r--r--.  1 root root 1040 Oct 31 10:34 bs8_in1024_out2048.json
+-rw-r--r--.  1 root root 1040 Oct 31 09:56 bs8_in128_out1024.json
+-rw-r--r--.  1 root root 1037 Oct 31 09:49 bs8_in128_out128.json
+-rw-r--r--.  1 root root 1040 Oct 31 10:09 bs8_in128_out2048.json
+-- vllmBench/opt --
+total 76
+drwxr-xr-x.  6 root root 4096 Oct 27 23:05 .
+drwxr-xr-x. 13 root root 4096 Nov 26 15:08 ..
+-rw-------.  1 root root   85 Oct 27 22:51 bench.process.json
+-rw-r--r--.  1 root root 1037 Oct 27 22:23 bs8_in1024_out1024.json
+-rw-r--r--.  1 root root 1027 Oct 27 22:15 bs8_in1024_out128.json
+-rw-r--r--.  1 root root 1036 Oct 27 22:37 bs8_in1024_out2048.json
+-rw-r--r--.  1 root root 1030 Oct 27 21:59 bs8_in128_out1024.json
+-rw-r--r--.  1 root root 1028 Oct 27 21:51 bs8_in128_out128.json
+-rw-r--r--.  1 root root 1037 Oct 27 22:12 bs8_in128_out2048.json
+-- 结果里 summary 若有 --
+== /home/qch/scripts/litehost_perf/vllmBench/203opt/summary.csv
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+203opt,bs8_in1024_out1024,100,335.36440144700464,0.2981831093834875,305.3395040086912,610.6790080173824,673.6568362783873,652.0165814872598,1648.6102002079133,24.655340932347638,24.73452061633552,25.11445961886659,24.655341146618397,23.764280500472523,24.67578800482438
+203opt,bs8_in1024_out128,100,58.83524574400508,1.6996614654267734,217.556667574627,1958.0100081716428,671.8696072307648,650.9284539934015,1645.967896215152,30.81168976157957,31.09496859450894,34.14105393340597,30.811691449757568,23.44102099596057,219.05055660143265
+== /home/qch/scripts/litehost_perf/vllmBench/opt/summary.csv
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+litehost_gap_20261027_214920,bs8_in1024_out1024,100,345.03157635289244,0.2898285457146731,296.78443081182525,593.5688616236505,778.2022495463025,742.3593855346553,1830.9895465592854,25.29245683308172,25.380439446765184,25.831100354449074,25.292457047549924,24.246061977464706,25.102107333950695
+litehost_gap_20261027_214920,bs8_in1024_out128,100,61.53958240698557,1.6249704026046274,207.9962115333923,1871.965903800531,738.1225372152403,718.3395335450768,1763.388283016393,31.967377304081175,32.65536392536601,36.31108381297791,31.967379127640104,23.6674880143255,251.75423893611875
+
+===== 5. transfer 里的 zip 内容 ===
+== /home/qch/transfer/opt.zip1 ==
+/home/qch/transfer/opt.zip1: Zip archive data, at least v1.0 to extract, compression method=store
+Archive:  /home/qch/transfer/opt.zip1
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  10-27-2026 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/
+     1036  10-27-2026 22:37   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in1024_out2048.json
+     1036  10-27-2026 22:49   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in2048_out1024.json
+     1034  10-27-2026 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in2048_out2048.json
+     1027  10-27-2026 22:15   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in1024_out128.json
+     1032  10-27-2026 22:41   home/qch/scripts/litehost_perf/vllmBench/opt/bs8_in2048_out128.json
+       85  10-27-2026 22:51   home/qch/scripts/litehost_perf/vllmBench/opt/bench.process.json
+     2891  10-27-2026 23:05   home/qch/scripts/litehost_perf/vllmBench/opt/summary.csv
+        0  10-27-2026 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/
+      200  10-27-2026 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank2.ready.json
+      200  10-27-2026 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank0.ready.json
+      200  10-27-2026 21:50   home/qch/scripts/litehost_perf/vllmBench/opt/control/rank1.ready.json
+== /home/qch/transfer/203opt.zip1 ==
+/home/qch/transfer/203opt.zip1: Zip archive data, at least v1.0 to extract, compression method=store
+Archive:  /home/qch/transfer/203opt.zip1
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  10-31-2026 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/
+     1040  10-31-2026 10:34   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in1024_out2048.json
+     1039  10-31-2026 10:45   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in2048_out1024.json
+     1033  10-31-2026 11:00   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in2048_out2048.json
+     1034  10-31-2026 10:12   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in1024_out128.json
+     1036  10-31-2026 10:37   home/qch/scripts/litehost_perf/vllmBench/203opt/bs8_in2048_out128.json
+       85  10-31-2026 10:47   home/qch/scripts/litehost_perf/vllmBench/203opt/bench.process.json
+     2697  10-31-2026 11:01   home/qch/scripts/litehost_perf/vllmBench/203opt/summary.csv
+        0  10-31-2026 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/
+      200  10-31-2026 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank2.ready.json
+      200  10-31-2026 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank0.ready.json
+      200  10-31-2026 09:47   home/qch/scripts/litehost_perf/vllmBench/203opt/control/rank1.ready.json
+
+===== 6. 已装工具 / litehost --
+total 388
+drwxr-xr-x.  7 root root  4096 Dec 15 11:52 .
+drwxr-xr-x. 10 root root  4096 Nov  4 09:18 ..
+-rw-r--r--.  1 root root 14891 Dec 15 13:04 1215-final-base-launch.log
+-rw-r--r--.  1 root root 12719 Oct 27 11:46 analyze_litehost.py
+-rw-r--r--.  1 root root  6332 Oct 27 11:46 bench_driver.py
+-rw-r--r--.  1 root root  9147 Oct 27 11:46 build_corex.py
+-rw-r--r--.  1 root root    84 Nov 25 17:31 cases_9.txt
+-rw-r--r--.  1 root root  1682 Oct 27 11:46 collect_results.py
+drwxr-xr-x.  2 root root  4096 Oct 13 18:24 docs
+-rw-r--r--.  1 root root  2764 Oct 27 11:46 lh_common.py
+-rw-r--r--.  1 root root  7600 Oct 27 11:46 lhctl.py
+-rw-r--r--.  1 root root  7525 Oct 27 11:46 lh_diagnostics.py
+-rw-r--r--.  1 root root 10404 Oct 27 11:46 lh_runtime.py
+-rw-------.  1 root root   743 Oct 27 11:46 liblitehost.build.json
+-rw-r--r--.  1 root root 43580 Oct 13 18:52 liblitehost.build.log
+-rw-r--r--.  1 root root   978 Oct 27 11:46 liblitehost.exports.txt
+-rwxr-xr-x.  1 root root 22440 Oct 27 11:46 liblitehost.so
+-rw-r--r--.  1 root root  4598 Oct 27 11:46 liblitehost.wrappers.cpp
+-rw-r--r--.  1 root root  3047 Oct 27 11:46 light_host_worker.py
+-rw-r--r--.  1 root root  3288 Oct 13 08:27 litehost.c
+-rw-r--r--.  1 root root   407 Oct 13 08:27 litehost_internal.h
+-rw-r--r--.  1 root root   344 Oct 13 08:27 Makefile
+-rw-r--r--.  1 root root  1696 Oct 27 11:46 procutil.py
+drwxr-xr-x.  2 root root  4096 Nov 25 12:38 __pycache__
+-rw-r--r--.  1 root root  9625 Oct 13 18:25 README.md
+-rw-r--r--.  1 root root  1559 Oct 13 08:45 SHA256SUMS
+-rwxr-xr-x.  1 root root   977 Dec 15 11:52 start_base_1215.sh
+drwxr-xr-x.  2 root root  4096 Oct 13 18:24 tests
+-rwxr-xr-x.  1 root root 21991 Nov 25 19:10 timeline_ixsys_base.sh
+
+### 完成：203 进一步确认
