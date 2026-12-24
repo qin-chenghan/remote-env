@@ -1,0 +1,142 @@
+### server: 203
+### host:   localhost.localdomain
+### arch:   x86_64
+### time:   2026-12-24T09:40:59Z
+### 只读：203 opt 部署前置探测
+
+===== 1. 系统 / CPU / GPU =====
+NAME="openEuler"
+VERSION="24.03 (LTS-SP4)"
+ID="openEuler"
+6.6.0-159.4.21.175.oe2403sp4.x86_64
+CPU(s):                               256
+Model name:                           Hygon C86 7490 64-core Processor
+BIOS Model name:                      Hygon C86 7490 64-core Processor  CPU @ 2.7GHz
+Thread(s) per core:                   2
+Core(s) per socket:                   64
+Socket(s):                            2
+NUMA node(s):                         8
+NUMA node0 CPU(s):                    0-15,128-143
+boost=
+-- GPU --
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+/dev/iluvatar0
+/dev/iluvatar1
+/dev/iluvatar2
+/dev/iluvatar3
+1
+
+===== 2. 磁盘 / 内存 =====
+Filesystem                     Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root      69G   63G  2.8G  96% /
+/dev/mapper/openeuler-home     804G  706G   58G  93% /home
+tmpfs                          345G  2.0M  345G   1% /tmp
+/dev/sdd                       1.1T   26G 1018G   3% /data-hdd
+/dev/mapper/ubuntu--vg-e2bsys  118G   12G  101G  11% /data-ssd
+               total        used        free      shared  buff/cache   available
+Mem:             688          11         674           0           7         677
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,seclabel,nr_inodes=1048576)
+/dev/sdd on /data-hdd type ext4 (rw,relatime,seclabel,stripe=64)
+/dev/mapper/ubuntu--vg-e2bsys on /data-ssd type ext4 (rw,relatime,seclabel,stripe=64)
+
+===== 3. 容器与 venv =====
+harbor-core	goharbor/harbor-core:v2.13.0	Up 53 seconds (health: starting)
+harbor-db	goharbor/harbor-db:v2.13.0	Up 2 days (healthy)
+harbor-log	goharbor/harbor-log:v2.13.0	Up 2 days (healthy)
+postgres	postgres:latest	Up 2 days
+-- venv --
+./cmd.sh: line 46: /opt/corex311/bin/python: No such file or directory
+-- pyvenv.cfg --
+
+===== 4. vllm 版本与 r14 baseline 哈希 =====
+MISS  vllm/envs.py
+MISS  vllm/v1/worker/gpu_model_runner.py
+MISS  vllm/v1/attention/backends/ilu_flash_attn.py
+MISS  vllm/config/compilation.py
+MISS  vllm/model_executor/layers/logits_processor.py
+-- 期望（r14 MANIFEST baseline）--
+24e2e0aff019ca4a1f05517dfdba3764139fb775896e22904114715b258323bb  vllm/envs.py
+ff9f2df42976347b85fbd6e12623b217e1beda6d5248a5662b3cf397eacaef59  vllm/v1/worker/gpu_model_runner.py
+469e7198cfeb81135a7e043fa7ad885d8433571c7a629f30bd3057eff16e36cd  vllm/v1/attention/backends/ilu_flash_attn.py
+608629bb70d6f66f7250c31e3af4333e9a10c86f7c3ef5b84527d4166b44b4d3  vllm/config/compilation.py
+d6dfec7287020d587f4a4d475ce113c383b2eb55afe5ae9b0e037df2e2d13310  vllm/model_executor/layers/logits_processor.py
+-- 已装组件 --
+
+===== 5. CPython 源码 / 工具 / 代理 / THP =====
+/home/z30059427/corex5-py311-x86_64-20261105/Python-3.11.6.tar.xz
+-- 容器内编译工具 --
+Error response from daemon: No such container: corex5-py311
+-- 代理 --
+total 20
+drwxr-xr-x.  2 root root 4096 Sep 28 10:29 .
+drwxr-xr-x. 14 root root 4096 Dec 18 14:32 ..
+-rwxr-xr-x.  1 root root 4417 Aug 21 13:51 deepseek-env.sh
+-rwxr-xr-x.  1 root root 1074 Dec  7 09:09 set_proxy.sh
+export http_proxy=http://141.1.20.184:3129
+export https_proxy=http://141.1.20.184:3129
+
+# 内网/本机不走代理(与 CNTLM 的 NoProxy 对应, 避免内网流量被送去代理)
+export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+
+
+export no_proxy="$no_proxy,141.61.16.5,141.61.0.0/16"
+THP enabled=[always] madvise never
+hpage_pmd_size=2097152
+
+===== 6. /home/qch 与已有数据 =====
+total 60
+drwxr-xr-x. 14 root root 4096 Dec 18 14:32 .
+drwxr-xr-x. 42 root root 4096 Dec 21 17:21 ..
+drwxr-xr-x.  5 root root 4096 Nov 25 12:51 1125analysis
+drwxr-xr-x.  3 root root 4096 Nov 26 17:15 1126analysis
+drwxr-xr-x.  3 root root 4096 Sep 11 17:03 184
+drwxr-xr-x.  3 root root 4096 Nov 25 17:31 9case
+drwxr-xr-x.  2 root root 4096 Oct 31 09:42 analysis
+-rw-r--r--.  1 root root  774 Nov 23 16:19 docker-state-before-20261123-161907.txt
+drwxr-xr-x.  2 root root 4096 Sep 28 10:29 env
+drwxr-xr-x.  2 root root 4096 Sep 28 16:41 kunpeng-affinity-fix
+drwxr-xr-x.  6 root root 4096 Dec  5 18:44 opt203
+drwxr-xr-x.  3 root root 4096 Sep 24 14:47 outputs
+drwxr-xr-x. 10 root root 4096 Nov  4 09:18 scripts
+drwxr-xr-x.  6 root root 4096 Nov  9 17:03 tools
+drwxr-xr-x.  4 root root 4096 Dec 21 19:45 transfer
+-- litehost_perf 脚本 --
+-rwxr-xr-x. 1 root root 19689 Nov 26 15:07 /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+-rwxr-xr-x. 1 root root 18955 Nov 25 19:10 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline.sh
+-rwxr-xr-x. 1 root root 16574 Dec 15 11:48 /home/qch/scripts/litehost_perf/vllmBench_lite_final_base.sh
+-rwxr-xr-x. 1 root root 12826 Oct 28 14:28 /home/qch/scripts/litehost_perf/vllmBench_lite.sh
+-- vllmBench 结果 --
+total 52
+drwxr-xr-x. 13 root root 4096 Nov 26 15:08 .
+drwxr-xr-x.  7 root root 4096 Dec 15 11:52 ..
+drwxr-xr-x.  6 root root 4096 Oct 31 11:01 203opt
+drwxr-xr-x.  6 root root 4096 Oct 27 21:49 base
+drwxr-xr-x.  3 root root 4096 Nov 10 09:36 baseline_093041
+drwxr-xr-x.  4 root root 4096 Nov 19 11:51 base-timeline-1119
+drwxr-xr-x.  6 root root 4096 Nov 26 15:33 e2e-analysis-base1
+drwxr-xr-x.  6 root root 4096 Oct 27 23:05 opt
+drwxr-xr-x.  4 root root 4096 Nov 19 11:42 smoke-timeline-20261119-114005
+-- transfer --
+total 54688
+drwxr-xr-x.  4 root root     4096 Dec 21 19:45 .
+drwxr-xr-x. 14 root root     4096 Dec 18 14:32 ..
+-rw-r--r--.  1 root root 19255993 Oct 31 16:14 203opt.zip1
+-rwxr-xr-x.  1 root root  8943206 Sep 24 13:47 corex-driver-linux64-5.0.0_x86_64.run
+-rw-r--r--.  1 root root  8751816 Dec 21 19:46 corex-driver-linux64-5.0.0_x86_64.tar.gz
+drwxr-xr-x.  7 root root     4096 Nov 18 15:16 corex-drv-5.0.0-x86_64
+-rw-r--r--.  1 root root     3835 Sep 26 15:55 gpu_worker_184_to_203.patch
+-rw-r--r--.  1 root root      877 Sep 26 16:44 hygon_fix.patch
+drwxr-xr-x.  3 root root     4096 Oct 23 16:34 litehost_perf
+-rw-r--r--.  1 root root        0 Oct 23 16:35 litehost_perf - 副本.md.zip
+-rw-r--r--.  1 root root     2966 Dec 15 10:54 mimalloc调优项使能.md
+-rw-r--r--.  1 root root 18947816 Oct 31 17:07 opt.zip1
+-rw-r--r--.  1 root root     8231 Dec 15 14:05 PGO-LTO优化.md
+-rw-r--r--.  1 root root    50492 Sep 26 15:29 scripts_184_to_203.patch
+
+### 完成：203 opt 前置探测
