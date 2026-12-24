@@ -1,0 +1,77 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T09:47:01Z
+### 写入：启动旧 dockerd + corex5-py311；只读检查容器内环境
+
+===== 1. 启动旧 dockerd（若未运行） =====
+已启动旧 dockerd
+ Containers: 16
+  Running: 0
+ Docker Root Dir: /home/docker
+
+===== 2. 启动 corex5-py311 =====
+exited
+corex5-py311
+corex5-py311	Up 5 seconds
+
+===== 3. 容器内 venv / vllm / 工具 =====
+-- venv --
+/opt/corex311
+/opt/python-3.11.6
+Python 3.11.6
+home = /opt/python-3.11.6/bin
+include-system-site-packages = false
+version = 3.11.6
+executable = /opt/python-3.11.6/bin/python3.11
+command = /opt/python-3.11.6/bin/python3.11 -m venv /opt/corex311
+-- r14 baseline 哈希 --
+24e2e0aff019ca4a1f05517dfdba3764139fb775896e22904114715b258323bb  vllm/envs.py
+ff9f2df42976347b85fbd6e12623b217e1beda6d5248a5662b3cf397eacaef59  vllm/v1/worker/gpu_model_runner.py
+469e7198cfeb81135a7e043fa7ad885d8433571c7a629f30bd3057eff16e36cd  vllm/v1/attention/backends/ilu_flash_attn.py
+608629bb70d6f66f7250c31e3af4333e9a10c86f7c3ef5b84527d4166b44b4d3  vllm/config/compilation.py
+d6dfec7287020d587f4a4d475ce113c383b2eb55afe5ae9b0e037df2e2d13310  vllm/model_executor/layers/logits_processor.py
+-- 已装组件 --
+-- vllm/torch 版本 --
+vllm 0.23.0 torch 2.10.0
+-- 编译工具 --
+gcc      /usr/bin/gcc
+g++      /usr/bin/g++
+cmake    /usr/local/bin/cmake
+make     /usr/bin/make
+ninja    /opt/corex311/bin/ninja
+unzip    /usr/bin/unzip
+git      /usr/bin/git
+curl     /usr/bin/curl
+13.3.0
+x86_64-linux-gnu
+/usr/lib/gcc/x86_64-linux-gnu/13/include/gcov.h
+/usr/bin/gcc-ar
+/usr/bin/gcc-ranlib
+/usr/bin/gcov-tool
+ls: cannot access '/opt/corex311/include/python3.11/Python.h': No such file or directory
+/opt/python-3.11.6/include/python3.11/Python.h
+255
+-- GPU --
+/dev/iluvatar0
+/dev/iluvatar1
+/dev/iluvatar2
+/dev/iluvatar3
+cuda avail: True 4
+
+===== 4. 容器挂载 / 磁盘 =====
+/data/output -> /output
+/usr/src -> /usr/src
+/dev -> /dev
+/home -> /home
+/lib/modules -> /lib/modules
+/home/z30059427/corex5-py311-x86_64-20261105 -> /mnt/corex311-bundle
+/usr/local/corex-5.0.0/lib64 -> /opt/corex-host
+
+Filesystem                     Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root      69G   63G  2.8G  96% /
+/dev/mapper/openeuler-home     804G  706G   58G  93% /home
+tmpfs                          345G  2.5M  345G   1% /tmp
+/dev/sdd                       1.1T   26G 1018G   3% /data-hdd
+/dev/mapper/ubuntu--vg-e2bsys  118G   12G  101G  11% /data-ssd
+
+### 完成：旧 dockerd + corex5-py311 启动与环境检查
