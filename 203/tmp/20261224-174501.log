@@ -1,0 +1,52 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T09:45:01Z
+### 只读：203 旧 dockerd / corex5-py311 现状
+
+===== 1. dockerd 进程与 socket =====
+   9749 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+srw-rw----. 1 root docker 0 Dec 22 17:19 /run/docker.sock
+srw-rw----. 1 root docker 0 Dec 22 17:19 /var/run/docker.sock
+{
+  "data-root": "/data-ssd/docker",
+  "insecure-registries": [
+    "swr.cn-north-4.myhuaweicloud.com",
+    "downloads.unstructured.io",
+    "cr.metax-tech.com",
+    "registry-1.docker.io",
+    "pub-registry1.metax-tech.com"
+  ],
+  "registry-mirrors": [
+    "https://docker.xuanyuan.me",
+    "https://docker.1ms.run",
+    "https://docker.m.daocloud.io"
+  ],
+  "runtimes": {
+    "nvidia": {
+      "args": [],
+      "path": "nvidia-container-runtime"
+    }
+  }
+
+===== 2. 当前 docker daemon =====
+ Containers: 13
+  Running: 4
+ Docker Root Dir: /data-ssd/docker
+start-81683d26-1ea3-5897-0030-89e45e625752	Exited (137) 13 days ago
+start-32d9c0be-1371-591b-ba6f-dc295d1eae8d	Exited (137) 13 days ago
+start-e4cac28e-d26d-9028-7b23-df7b94f925f5	Exited (0) 13 days ago
+nginx	Exited (128) 2 days ago
+harbor-jobservice	Exited (128) 2 days ago
+harbor-core	Up 40 seconds (health: starting)
+harbor-portal	Exited (128) 2 days ago
+registry	Exited (128) 2 days ago
+registryctl	Exited (128) 2 days ago
+redis	Exited (128) 2 days ago
+
+===== 3. 旧 dockerd（若在） =====
+-- /home/docker 是否存在 --
+/home/docker
+206G	/home/docker
+-- 旧 daemon 配置 --
+
+### 完成：旧 dockerd/容器现状
