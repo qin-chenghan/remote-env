@@ -1,0 +1,61 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-24T00:59:15Z
+### 只读：opt 9 case 进度/完成检查
+
+===== 1. opt_run.log 尾部 =====
+  graph_formal     four_rank_mean_total_H_s=3.450472
+  no_graph_formal  four_rank_mean_total_H_s=0.000226
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 3.450698 s G_total=0.522238s H+G=3.972936s (all_formal, no warmup, gap sync NOT subtracted)
+
+CASE: bs8_in2048_out2048  run_id=a4c56d358b1a45258ab0aeea1194162c
+  rank0 pid=103044 formal=26667 warmup_excluded=4110 T_total=923.107254s S_total=901.930311s H_total=21.176943s G_total=8.366448s H+G=29.543392s
+  rank1 pid=103045 formal=26667 warmup_excluded=4110 T_total=924.072062s S_total=904.447667s H_total=19.624395s G_total=7.401548s H+G=27.025943s
+  rank2 pid=103046 formal=26667 warmup_excluded=4110 T_total=924.438408s S_total=902.512742s H_total=21.925666s G_total=7.035302s H+G=28.960968s
+  rank3 pid=103047 formal=26667 warmup_excluded=4110 T_total=924.383543s S_total=902.600934s H_total=21.782609s G_total=7.090182s H+G=28.872790s
+  all_formal       four_rank_mean_total_H_s=21.127403
+  graph_formal     four_rank_mean_total_H_s=21.127088
+  no_graph_formal  four_rank_mean_total_H_s=0.000315
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 21.127403 s G_total=7.473370s H+G=28.600773s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-23 19:33:42] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/host_summary/report.txt
+
+===== 2. 进程 =====
+
+===== 3. 结果文件 =====
+-rw-r--r--. 1 root root 1035 Dec 23 19:33 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in2048_out2048.json
+-rw-r--r--. 1 root root 1039 Dec 23 19:14 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in2048_out1024.json
+-rw-r--r--. 1 root root 1029 Dec 23 19:03 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in2048_out128.json
+-rw-r--r--. 1 root root 1032 Dec 23 19:00 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in1024_out2048.json
+-rw-r--r--. 1 root root 1036 Dec 23 18:42 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in1024_out1024.json
+-rw-r--r--. 1 root root 1032 Dec 23 18:32 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in1024_out128.json
+-rw-r--r--. 1 root root 1039 Dec 23 18:29 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in128_out2048.json
+-rw-r--r--. 1 root root 1034 Dec 23 18:11 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in128_out1024.json
+-rw-r--r--. 1 root root 1030 Dec 23 18:01 /home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948/bs8_in128_out128.json
+-- 完成 case 数 --
+9
+
+===== 4. summary.csv =====
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+opt_20261223_175948,bs8_in1024_out1024,100,460.302192490024,0.21724858501986663,222.46255106034343,444.92510212068686,635.9128279992728,605.661074994714,1554.6342842193553,34.14517947839659,34.277215048875945,34.643408920925616,34.14517958562983,33.412414995837025,35.36516550171655
+opt_20261223_175948,bs8_in1024_out128,100,73.08210985999904,1.3683239330605899,175.1454634317555,1576.3091708857996,635.7077592026326,605.4370000056224,1556.990432808525,39.7572804456572,40.049657992162466,42.923815469353784,39.75728168267313,33.33614001167007,203.13403928652406
+opt_20261223_175948,bs8_in1024_out2048,100,905.4745869699982,0.11043932258179806,226.17973264752243,339.26959897128364,636.1906623991672,606.2381849915255,1555.4750110773603,33.84320648329364,33.96162741573585,34.14566655980246,33.84320655964834,33.5459100024309,35.0846414960688
+opt_20261223_175948,bs8_in128_out1024,100,442.46633405998,0.22600589536930546,231.4300368581688,260.3587914654399,219.92084170196904,238.38323500240222,248.7707075185608,33.166428649070184,33.27557140761744,33.415779231363345,33.166428737243976,33.31987500132527,35.98605040286202
+opt_20261223_175948,bs8_in128_out128,100,56.59428576999926,1.7669628415561733,226.1712437191902,452.3424874383804,219.1306711998186,238.0844700091984,247.0944244042039,32.66233788267663,32.69912311030408,33.78669800245988,32.66233864094829,33.27524500491563,33.970289979770314
+opt_20261223_175948,bs8_in128_out2048,100,885.0730414800055,0.1129850253181156,231.39333185150076,245.85541509221954,218.6436670983676,237.31966999184806,248.08317910152255,33.260761349877896,33.37237711773587,33.446976754561994,33.260761391400834,33.346809999784455,35.826701283222064
+opt_20261223_175948,bs8_in2048_out1024,100,482.7676983900019,0.20713896214161248,212.11029723301118,636.3308916990336,1310.6984782009386,1395.7252599939238,3131.0862936961353,35.22142550742966,35.10115439395324,36.12724622120444,35.221425666764155,33.63058000104502,36.402283805655316
+opt_20261223_175948,bs8_in2048_out128,100,93.07970852998551,1.0743480139689643,137.51654578802743,2337.7812783964664,1310.248544800852,1395.402855006978,3134.9590752105,46.968981680314975,45.20529799205049,53.4731432914117,46.9689828850394,33.57585001504049,391.56312919425545
+opt_20261223_175948,bs8_in2048_out2048,100,931.4866150300077,0.10735527315846456,219.86359942853542,439.72719885707085,1312.0945922992541,1396.170144987991,3133.740176174906,34.51625732647742,34.51888158035896,35.0270937272677,34.51625741582675,33.707950002280995,35.47615009127185
+
+===== 5. host_summary report（若已生成） =====
+FINAL [bs8_in1024_out1024]: four_rank_mean_total_H_s = 11.272316 s G_total=3.796751s H+G=15.069066s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in1024_out128]: four_rank_mean_total_H_s = 2.856658 s G_total=0.519305s H+G=3.375963s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in1024_out2048]: four_rank_mean_total_H_s = 20.825142 s G_total=7.515204s H+G=28.340345s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out1024]: four_rank_mean_total_H_s = 9.789855 s G_total=3.718897s H+G=13.508753s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out128]: four_rank_mean_total_H_s = 1.632986 s G_total=0.509681s H+G=2.142667s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in128_out2048]: four_rank_mean_total_H_s = 19.121827 s G_total=7.452228s H+G=26.574055s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out1024]: four_rank_mean_total_H_s = 11.656236 s G_total=3.808897s H+G=15.465133s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out128]: four_rank_mean_total_H_s = 3.450698 s G_total=0.522238s H+G=3.972936s (all_formal, no warmup, gap sync NOT subtracted)
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 21.127403 s G_total=7.473370s H+G=28.600773s (all_formal, no warmup, gap sync NOT subtracted)
+
+### 完成：opt 进度检查
