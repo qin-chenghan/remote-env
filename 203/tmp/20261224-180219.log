@@ -1,0 +1,40 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T10:02:19Z
+### 写入：203 PGO 第 2 步 G1 采集 venv + 业务采集
+
+===== 1. 查看 base 脚本可覆盖的变量 =====
+4:MODEL_PATH="${MODEL_PATH:-/home/hc/modules/Qwen3-32B-W8A8}"
+5:TEST_ID="${TEST_ID:-1215-final-base_$(date +%Y%m%d_%H%M%S)}"
+6:PREFIX="${PREFIX:-/opt/corex311}"
+7:PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
+11:NUM_PROMPTS="${NUM_PROMPTS:-100}"
+15:CPU_RANGE="${CPU_RANGE-0-15,128-143}"
+16:HOST_MEASURE="${HOST_MEASURE:-lite}"         # lite | off (never enable Torch Profiler here)
+-rwxr-xr-x. 1 root root 16574 Dec 15 11:48 /home/qch/scripts/litehost_perf/vllmBench_lite_final_base.sh
+
+===== 2. 建 G1 采集 venv =====
+venv-created
+/home/qch/opt/corex311-pgo-train 3.11.6
+vllm 0.23.0 torch 2.10.0
+
+===== 3. 清理旧 gcda / 采集目录 =====
+128 128
+
+===== 4. 后台启动业务采集（HOST_MEASURE=off, 400 prompts, 128/128） =====
+-- 进程 --
+1866580 bash ./vllmBench_lite_final_base.sh
+1866613 /home/qch/opt/corex311-pgo-train/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching
+-- 采集日志头 --
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-24 18:03:11] PREFIX=/home/qch/opt/corex311-pgo-train
+[2026-12-24 18:03:11] multi_engine=1 | CPU_RANGE=0-15,128-143
+[2026-12-24 18:03:11] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-24 18:03:12] TEST_ID=pgo-train | MODE=off | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-24 18:03:12] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/pgo/prof/run/pgo-train
+[2026-12-24 18:03:12] GPU 0: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] GPU 1: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] GPU 2: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-24 18:03:12] GPU 3: free=32702 MiB（原预检阈值 20480 MiB）
+
+### 完成：203 G1 采集已启动
