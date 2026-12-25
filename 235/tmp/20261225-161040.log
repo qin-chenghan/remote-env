@@ -1,0 +1,56 @@
+### server: 235
+### time:   2026-12-25T08:10:40Z
+### 写入：停旧 TP2 进程 → 重启 base/opt 并行链
+
+===== 部署 stop_and_start 脚本 =====
+syntax OK
+
+===== 执行（容器内） =====
+### server: 235 (in-container: stop old TP2 + start parallel)
+===== 1. 停旧进程（按命令行精确匹配） =====
+-- chain_235_tp2.sh --
+-- vllmBench_lite_base_tp2.sh --
+127899 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+-- vllmBench_lite_opt_tp2.sh --
+129600 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+-- chain_235_tp2_parallel.sh --
+129588 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+129592 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+-- 清理 api_server（带 qwen3-8b-w8a8） --
+kill 127917
+kill 129638
+-- 残留进程 --
+127899 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+127917 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+-- 端口 --
+8848/8849 free
+
+===== 2. 清理半成品目录 =====
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_160755
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_160424
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_160755
+-- 剩余 --
+
+===== 3. 启动并行链 =====
+started pid=131426
+-- log --
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_par_20261225_161044.log
+[2026-12-25 16:10:44] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161044
+[2026-12-25 16:10:44] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:10:44] 服务 PID=131477；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161044/logs/server.log
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+OSError: [Errno 98] Address already in use
+[2026-12-25 16:10:44] FATAL: 启动失败
+[2026-12-25 16:10:44] END base rc=1
+-- 进程 --
+131426 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+131431 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+131701 head -3
+127917 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --ma
+131477 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype au
+-- 端口 --
+尚未监听
+### done
+
+### 完成：停旧 + 启动并行链
