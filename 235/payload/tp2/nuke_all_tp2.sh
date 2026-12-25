@@ -51,7 +51,8 @@ for f in /proc/[0-9]*/cmdline; do
   hit=0
   case "$cl" in
     *chain_235_tp2*.sh*|*vllmBench_lite_base_tp2.sh*|*vllmBench_lite_opt_tp2.sh*|*stop_and_start_parallel.sh*|*force_stop_and_start.sh*|*clean_orphans_start_opt.sh*|*nuke_all_tp2.sh*) hit=1;;
-    *api_server*"--port 8848"*|*api_server*"--port 8849"*|*api_server*qwen3-8b-w8a8*) hit=1;;
+    *api_server*--port\ 8848*|*api_server*--port\ 8849*) env_is_ours "$pid" && hit=1;;
+    *api_server*qwen3-8b-w8a8*) hit=1;;
   esac
   if [ $hit = 0 ]; then
     if ls -l /proc/$pid/fd/* 2>/dev/null | grep -q '/dev/iluvatar' && env_is_ours "$pid"; then hit=1; fi
