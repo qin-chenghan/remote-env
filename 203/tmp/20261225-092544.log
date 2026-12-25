@@ -1,0 +1,63 @@
+### server: 203
+### time:   2026-12-25T01:25:44Z
+### 只读：bash -x 定位 opt 冒烟 rc=1
+
+===== 1. 手动 lhctl init 到空目录 =====
+SESSION: ff0e673e31624c088452dc6ec139a555
+init_rc=0
+
+===== 2. bash -x 跑 opt 冒烟（单 case 128/128，最多 300s） =====
+rc=1
+-- tail 50 --
++ CASES=("128 128" "128 1024" "128 2048" "1024 128" "1024 1024" "1024 2048" "2048 128" "2048 1024" "2048 2048")
++ [[ -n /home/qch/scripts/litehost_perf/cases_smoke_opt.txt ]]
++ [[ -f /home/qch/scripts/litehost_perf/cases_smoke_opt.txt ]]
++ mapfile -t CASES
+++ grep -Ev '^[[:space:]]*(#|$)' /home/qch/scripts/litehost_perf/cases_smoke_opt.txt
++ CLEAN_ENV=(env -u PYTHONPATH -u PYTHONHOME -u LD_PRELOAD -u LD_AUDIT -u LD_DEBUG -u LD_DEBUG_OUTPUT -u LD_BIND_NOT -u LD_PROFILE -u VLLM_TORCH_PROFILER_DIR -u PROFILER_CONFIG -u TORCH_PROFILER_DIR -u VLLM_HOST_OPT -u VLLM_HOST_OPT_INPUTS -u VLLM_HOST_OPT_ARENA -u VLLM_HOST_OPT_BOOKKEEPING -u VLLM_HOST_OPT_POSITIONS -u VLLM_HOST_OPT_METADATA -u VLLM_HOST_OPT_ARENA_MAX_REQS -u VLLM_HOST_OPT_DIAGNOSTICS -u TORCH_MODULE_ATTR_FASTPATH -u HUGETEXT_LIBS -u HUGETEXT_REPORT)
++ SERVER_PREFIX=()
++ [[ -n 0-15,128-143 ]]
++ SERVER_PREFIX=(taskset -c "$CPU_RANGE")
++ COMPILATION_CONFIG='{"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0}'
++ DEFAULT_COMPILATION_CONFIG_EXTRA='{"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}'
++ COMPILATION_CONFIG_EXTRA='{"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}'
++ [[ -n {"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} ]]
+++ /home/qch/opt/corex311-cpython-vllm/bin/python3 - '{"cudagraph_mode":"FULL_DECODE_ONLY", "mode":0}' '{"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}'
++ COMPILATION_CONFIG='{"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}'
++ echo 'COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}'
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
++ SERVER_ARGS=(-m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port "$PORT" --model "$MODEL_PATH" --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size "$GPUS_PER_INSTANCE" --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config "$COMPILATION_CONFIG" --async-scheduling --no-enable-prefix-caching)
++ [[ lite == lite ]]
++ SERVER_ARGS+=(--worker-cls light_host_worker.LightHostWorker)
++ trap cleanup EXIT
++ trap 'exit 130' INT
++ trap 'exit 143' TERM
++ log PREFIX=/home/qch/opt/corex311-cpython-vllm
+++ date '+%Y-%m-%d %H:%M:%S'
++ printf '[%s] %s\n' '2026-12-25 09:25:44' PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 09:25:44] PREFIX=/home/qch/opt/corex311-cpython-vllm
++ log 'HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on'
+++ date '+%Y-%m-%d %H:%M:%S'
++ printf '[%s] %s\n' '2026-12-25 09:25:44' 'HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on'
+[2026-12-25 09:25:44] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on
++ env -u PYTHONPATH -u PYTHONHOME -u LD_PRELOAD -u LD_AUDIT -u LD_DEBUG -u LD_DEBUG_OUTPUT -u LD_BIND_NOT -u LD_PROFILE -u VLLM_TORCH_PROFILER_DIR -u PROFILER_CONFIG -u TORCH_PROFILER_DIR -u VLLM_HOST_OPT -u VLLM_HOST_OPT_INPUTS -u VLLM_HOST_OPT_ARENA -u VLLM_HOST_OPT_BOOKKEEPING -u VLLM_HOST_OPT_POSITIONS -u VLLM_HOST_OPT_METADATA -u VLLM_HOST_OPT_ARENA_MAX_REQS -u VLLM_HOST_OPT_DIAGNOSTICS -u TORCH_MODULE_ATTR_FASTPATH -u HUGETEXT_LIBS -u HUGETEXT_REPORT /home/qch/opt/corex311-cpython-vllm/bin/python3 - 0,1,2,3 100 16 8 0 10 '128 128'
++ log 'TEST_ID=dbg-smoke_20261225_092544 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143'
+++ date '+%Y-%m-%d %H:%M:%S'
++ printf '[%s] %s\n' '2026-12-25 09:25:44' 'TEST_ID=dbg-smoke_20261225_092544 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143'
+[2026-12-25 09:25:44] TEST_ID=dbg-smoke_20261225_092544 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143
++ log 'prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/dbg-smoke_20261225_092544'
+++ date '+%Y-%m-%d %H:%M:%S'
++ printf '[%s] %s\n' '2026-12-25 09:25:44' 'prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/dbg-smoke_20261225_092544'
+[2026-12-25 09:25:44] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/dbg-smoke_20261225_092544
++ [[ 0 == 1 ]]
++ [[ -d /home/hc/modules/Qwen3-32B-W8A8 ]]
++ [[ -e /home/qch/scripts/litehost_perf/vllmBench-final/dbg-smoke_20261225_092544 ]]
++ mkdir -p /home/qch/scripts/litehost_perf/vllmBench-final/dbg-smoke_20261225_092544/logs
++ cleanup
++ [[ 0 == 1 ]]
++ CLEANED=1
++ [[ -n '' ]]
++ [[ -n '' ]]
++ [[ 0 == 1 ]]
+
+### 完成：bash -x 定位
