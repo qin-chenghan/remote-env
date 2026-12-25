@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**只读**。235 探测小模型/脚本/容器/磁盘/GPU，准备 TP2（Qwen3-8B-W8A8）采集。
+# 本次：**只读**。235 探查 8B 模型获取途径（下载记录/网络/其他机器可达性/zip/缓存）。
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -10,61 +10,56 @@ mkdir -p "$DIR/tmp"
 
 {
   echo "### server: $SERVER"
-  echo "### host:   $(hostname 2>/dev/null || echo unknown)"
-  echo "### arch:   $(uname -m)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：235 小模型 TP2 部署前置探测"
+  echo "### 只读：235 找 8B 模型来源"
   echo
 
-  echo "===== 1. 模型目录（找 8B / 小模型） ====="
-  ls -d /home/models/* 2>/dev/null
-  echo "-- 8B 相关 --"
-  ls -ld /home/models/*8[Bb]* 2>/dev/null || echo "无 /home/models/*8B*"
-  for d in /home/models/*8[Bb]*; do
-    [ -d "$d" ] && { echo "== $d =="; ls -la "$d" | head -20; echo "-- config.json 关键项 --"; grep -E '"(model_type|architectures|num_hidden_layers|hidden_size|quant_method)"' "$d/config.json" 2>/dev/null | head; }
+  echo "===== 1. 32B 下载记录（看渠道/地址） ====="
+  head -60 /home/models/download.log 2>/dev/null
+  echo "-- tail --"
+  tail -20 /home/models/download.log 2>/dev/null
+
+  echo
+  echo "===== 2. 全盘找 8b / qwen3-8b / 小模型 ====="
+  find /home /data* /opt /root /tmp -maxdepth 4 \( -iname '*qwen3*8b*' -o -iname '*Qwen3-4B*' -o -iname '*0.6B*' \) 2>/dev/null | head -30
+  echo "-- /home 下目录一览 --"
+  ls -la /home 2>/dev/null | head -30
+  ls -la /home/models 2>/dev/null
+
+  echo
+  echo "===== 3. 网络 / 代理 / 到其他机器 ====="
+  env | grep -i proxy || echo "无 proxy 环境变量"
+  cat /etc/profile.d/*proxy* 2>/dev/null | head -10
+  echo "-- 到 192 / 32 / 203 连通性（ssh 端口探测，只读） --"
+  for ip in 47.114.79.32 192.168.25.192 192.168.25.84; do
+    timeout 3 bash -c "echo > /dev/tcp/$ip/22" 2>/dev/null && echo "$ip:22 open" || echo "$ip:22 unreachable"
   done
-  echo "-- 其他路径找 8B --"
-  find /home/qch /home/z00992651 /home/model /home/hc -maxdepth 3 -iname '*8b*' 2>/dev/null | head -20
+  echo "-- 本地内网 SSH 配置 --"
+  ls ~/.ssh/ 2>/dev/null; cat ~/.ssh/config 2>/dev/null | head -30
 
   echo
-  echo "===== 2. 磁盘 / 内存 / GPU ====="
-  df -h / /home /tmp 2>/dev/null
-  free -g | head -3
-  /usr/local/corex/bin/ixsmi --query-gpu=index,memory.used,memory.total,temperature.gpu --format=csv 2>/dev/null || ixsmi 2>/dev/null | head -20
-  echo "-- 8848 / 进程 --"
-  ss -lnt 2>/dev/null | grep 8848 || echo "8848 free"
-  pgrep -af 'vllm.entrypoints|api_server' | head -5 || true
+  echo "===== 4. 其他机器是否有 8B 模型（通过 32/192 通道？这里只看本地挂载/共享） ====="
+  mount | grep -Ei 'nfs|cifs|smb|192\.168' | head -10
+  ls /data 2>/dev/null | head
+  ls /data-hdd 2>/dev/null | head
+  ls /data-ssd 2>/dev/null | head
 
   echo
-  echo "===== 3. 容器 / venv ====="
-  docker ps --format '{{.Names}}\t{{.Status}}\t{{.Image}}' 2>/dev/null | head -10
+  echo "===== 5. 容器内 /opt/corex311 是否可用（上轮 43/46 行有报错） ====="
   docker exec corex5-v0.23.0 bash -lc '
-    echo "-- python / vllm --"
-    which python3; python3 -V
-    ls -d /opt/corex311* /home/z00992651/opt/* /home/qch/opt/* 2>/dev/null
-    /opt/corex311/bin/python3 -c "import vllm,torch;print(\"corex311 vllm\",vllm.__version__,\"torch\",torch.__version__)" 2>&1 | head -3
-    /home/qch/opt/corex311-cpython-vllm/bin/python3 -c "import vllm,torch;print(\"pgo vllm\",vllm.__version__,\"torch\",torch.__version__)" 2>&1 | head -3
-    echo "-- multi_engine --"
-    cat /sys/module/iluvatar/parameters/itr_multi_compute_engine 2>/dev/null || echo unknown
-    echo "-- GPU torch --"
-    CUDA_VISIBLE_DEVICES=0,1 python3 -c "import torch;print(\"count\",torch.cuda.device_count(),\"avail\",torch.cuda.is_available())" 2>&1 | head -3
-    echo "-- 容器内 /home/models --"
-    ls /home/models 2>/dev/null | head -20
-  ' 2>&1 | head -60
+    ls -la /home/z00992651/opt/corex311/bin/python3* 2>/dev/null
+    /home/z00992651/opt/corex311/bin/python3 -V 2>&1
+    /home/z00992651/opt/corex311/bin/python3 -c "import vllm,torch;print(\"z009 corex311 vllm\",vllm.__version__,\"torch\",torch.__version__)" 2>&1 | tail -3
+    echo "-- pgo venv --"
+    /home/qch/opt/corex311-cpython-vllm/bin/python3 -V 2>&1
+    /home/qch/opt/corex311-cpython-vllm/bin/python3 -c "import vllm,torch;print(\"pgo vllm\",vllm.__version__,\"torch\",torch.__version__)" 2>&1 | tail -3
+  ' 2>&1 | head -30
 
   echo
-  echo "===== 4. 现有脚本 / 工具包 ====="
-  ls -la /home/qch/scripts/litehost_perf/*.sh 2>/dev/null | head -30
-  echo "-- toolkit --"
-  ls /home/qch/scripts/litehost_perf/lhctl.py /home/qch/scripts/litehost_perf/liblitehost.so /home/qch/scripts/litehost_perf/bench_driver.py 2>/dev/null
-  echo "-- 现有结果目录 --"
-  ls -d /home/qch/scripts/litehost_perf/vllmBench* 2>/dev/null
-  ls -dt /home/qch/scripts/litehost_perf/vllmBench/* 2>/dev/null | head -5
-  ls -dt /home/qch/scripts/litehost_perf/vllmBench-final/* 2>/dev/null | head -5
+  echo "===== 6. 容器/镜像列表（是否已有含小模型的镜像或挂载） ====="
+  docker images --format '{{.Repository}}:{{.Tag}}\t{{.Size}}' 2>/dev/null | head -10
+  docker inspect corex5-v0.23.0 --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{"\n"}}{{end}}' 2>/dev/null | head -20
 
   echo
-  echo "===== 5. TP2 相关脚本是否存在 ====="
-  ls /home/qch/scripts/litehost_perf/*tp2* /home/qch/scripts/litehost_perf/*TP2* 2>/dev/null || echo "无 tp2 脚本"
-  echo
-  echo "### 完成：235 前置探测"
+  echo "### 完成：235 找 8B 来源"
 } 2>&1 | tee "$OUT"
