@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下面的标记区间。
-# 本次：**只读**。查看 235 TP2 串行链进度（冒烟→base→opt）。
+# 本次：**写入**。停掉 235 当前 TP2 串行链（只停本链进程），改用 base/opt 并行：
+#   base: GPU 0,1 + CPU 0-95   + PORT 8848
+#   opt : GPU 2,3 + CPU 192-287 + PORT 8849
 set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER="$(basename "$DIR")"
@@ -9,49 +11,67 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
+TP2="$DIR/payload/tp2"
 P=/home/qch/scripts/litehost_perf
 
 {
   echo "### server: $SERVER"
+  echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：235 TP2 串行链进度"
+  echo "### 写入：切到 235 TP2 base/opt 并行链"
   echo
 
-  echo "===== 1. 链日志 ====="
+  echo "===== 1. 停掉当前串行链（仅本链进程） ====="
   docker exec "$CT" bash -lc "
-    log=\$(ls -t $P/chain_235_tp2_*.log 2>/dev/null | head -1)
-    echo \"log=\$log\"
-    [ -n \"\$log\" ] && { grep -E 'START|END|全部完成|=== chain' \"\$log\" | tail -12; echo '-- tail --'; tail -8 \"\$log\"; }
-  " 2>&1
-
-  echo
-  echo "===== 2. 结果目录 / 完成数 ====="
-  docker exec "$CT" bash -lc "
-    for d in \$(ls -dt $P/vllmBench-tp2/* 2>/dev/null | head -3); do
-      echo \"== \$d ==\"
-      echo \"  json=\$(ls \$d/*.json 2>/dev/null | wc -l)  summary=\$(ls \$d/summary.csv 2>/dev/null | wc -l)\"
+    pgrep -af 'chain_235_tp2.sh|vllmBench_lite_.*_tp2.sh' | head -5
+    # 只停 chain 和本链 vllmBench tp2 脚本
+    for pid in \$(pgrep -f 'chain_235_tp2.sh' || true); do kill \$pid 2>/dev/null || true; done
+    for pid in \$(pgrep -f 'vllmBench_lite_.*_tp2.sh' || true); do kill \$pid 2>/dev/null || true; done
+    sleep 3
+    # 再清本链残留的 api_server（必须带 qwen3-8b-w8a8 模型路径，避免误伤他人）
+    for pid in \$(pgrep -af 'api_server' | awk '/qwen3-8b-w8a8/ {print \$1}'); do
+      kill \$pid 2>/dev/null || true
+      sleep 2
+      kill -9 \$pid 2>/dev/null || true
     done
-  " 2>&1
+    sleep 2
+    echo '-- 残留进程 --'
+    pgrep -af 'chain_235_tp2|vllmBench_lite_.*_tp2|api_server' | head -5 || echo '无'
+  " 2>&1 | head -25
 
   echo
-  echo "===== 3. 进程 ====="
-  docker exec "$CT" bash -lc "pgrep -af 'chain_235_tp2|vllmBench_lite_.*tp2|api_server' | head -6 || echo '无进程（可能已结束）'" 2>&1
-
-  echo
-  echo "===== 4. 当前 server.log 生效证据（若已生成） ====="
+  echo "===== 2. 清理本次串行 smoke/base/opt 半成品目录 ====="
   docker exec "$CT" bash -lc "
-    d=\$(ls -dt $P/vllmBench-tp2/* 2>/dev/null | head -1)
-    [ -z \"\$d\" ] && exit 0
-    s=\$d/logs/server.log
-    [ -f \"\$s\" ] || exit 0
-    for pat in 'PREFILL_FUSE plugin enabled' 'QKKV_FUSE plugin enabled' 'Compact token graph status=ready' 'Host opt modes='; do
-      printf '%-40s %s\n' \"\$pat\" \"\$(grep -c \"\$pat\" \$s 2>/dev/null)\"
-    done
-    echo \"hugetext reports: \$(ls \$d/hugetext 2>/dev/null | wc -l)\"
-    echo '-- server.log errors --'
-    grep -E 'ERROR|Traceback' \$s 2>/dev/null | tail -5
-  " 2>&1
+    ls -dt $P/vllmBench-tp2/* 2>/dev/null | head -5
+    rm -rf $P/vllmBench-tp2/tp2-opt-smoke_* $P/vllmBench-tp2/tp2-base_* $P/vllmBench-tp2/tp2-opt_2* 2>/dev/null || true
+    echo '-- 剩余 --'; ls -dt $P/vllmBench-tp2/* 2>/dev/null | head -5
+  " 2>&1 | head -15
 
   echo
-  echo "### 完成：235 TP2 进度检查"
+  echo "===== 3. 部署并行链脚本 + 预检 ====="
+  cp -f "$TP2/chain_235_tp2_parallel.sh" "$P/chain_235_tp2_parallel.sh"
+  chmod +x "$P/chain_235_tp2_parallel.sh"
+  bash -n "$P/chain_235_tp2_parallel.sh" && echo "syntax OK"
+  docker exec "$CT" bash -lc "
+    ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '8848/8849 free'
+    ls -l /home/models/qwen3-8b-w8a8/model.safetensors
+  " 2>&1 | head -5
+  /usr/local/corex/bin/ixsmi 2>/dev/null | grep -E 'MiB /' | head -6 || ixsmi 2>/dev/null | grep -E 'MiB /' | head -6
+
+  echo
+  echo "===== 4. 后台启动 base/opt 并行链 ====="
+  docker exec "$CT" bash -lc "
+    cd $P
+    nohup bash $P/chain_235_tp2_parallel.sh > $P/chain_235_tp2_par_nohup.log 2>&1 &
+    echo started pid=\$!
+  " 2>&1
+  sleep 12
+  echo "-- parallel log --"
+  docker exec "$CT" bash -lc "ls -t $P/chain_235_tp2_par_*.log 2>/dev/null | head -1 | xargs -r tail -6" 2>&1
+  echo "-- 进程 --"
+  docker exec "$CT" bash -lc "pgrep -af 'chain_235_tp2_parallel|vllmBench_lite_.*_tp2|api_server' | head -8" 2>&1
+  echo "-- 端口 --"
+  docker exec "$CT" bash -lc "ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]'" 2>&1
+  echo
+  echo "### 完成：235 TP2 base/opt 并行链已启动"
 } 2>&1 | tee "$OUT"
