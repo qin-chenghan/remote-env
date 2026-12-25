@@ -1,0 +1,33 @@
+### server: 235
+### time:   2026-12-25T08:24:45Z
+### 写入：全部停止 vLLM/TP2 进程（不动其他用户任务）
+
+syntax OK
+
+===== 执行（容器内） =====
+self=136143 ppid=0 ancestors=[]
+-- 待停进程（12）--
+  133682 ppid=133333 /home/z00992651/opt/corex311/bin/python3 -c from multiprocessing.resource_tracker import main;main(36) 
+  133683 ppid=133333 VLLM::EngineCore                                                                                                                                      
+  133276 ppid=1 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh 
+  131627 ppid=1 VLLM::EngineCore                                                                                                                                      
+  133333 ppid=133288 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust
+  133949 ppid=133683 VLLM::Worker_TP1                                                                                                                                      
+  133948 ppid=133683 VLLM::Worker_TP0                                                                                                                                      
+  131788 ppid=131627 VLLM::Worker_TP1                                                                                                                                      
+  131787 ppid=131627 VLLM::Worker_TP0                                                                                                                                      
+  135617 ppid=133288 /home/z00992651/opt/corex311/bin/python3 /home/qch/scripts/litehost_perf/bench_driver.py --backend vllm --num_prompts 100 --num-warmups 16 --max-concu
+  133280 ppid=133276 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh 
+  133288 ppid=133280 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh 
+-- TERM --
+-- 复查并 KILL --
+-- 残留检查：命令行匹配 --
+无残留
+-- 残留检查：持有 /dev/iluvatar 的进程 --
+无
+-- 显存 --
+-- 端口 --
+8848/8849 free
+### done
+
+### 完成：已全部停止
