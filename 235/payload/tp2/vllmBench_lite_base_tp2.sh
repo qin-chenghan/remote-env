@@ -191,7 +191,10 @@ start_server() {
     # Refuse an occupied port. Never kill an unrelated service by name/port.
     "${CLEAN_ENV[@]}" "$PYTHON_BIN" - "$PORT" <<'PY' || return 1
 import socket,sys
-with socket.socket() as s:s.bind(('127.0.0.1',int(sys.argv[1])))
+# SO_REUSEADDR: 忽略 TIME_WAIT 残留，但仍会拒绝已有 LISTEN 的端口
+s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+try: s.bind(('127.0.0.1',int(sys.argv[1])))
+finally: s.close()
 PY
     check_gpu_memory "$GPU_LIST"
     local -a env_args=(CUDA_VISIBLE_DEVICES="$GPU_LIST" VLLM_ENFORCE_CUDA_GRAPH=1 VLLM_USE_V1=1

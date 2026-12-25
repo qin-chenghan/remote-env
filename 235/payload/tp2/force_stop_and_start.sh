@@ -41,6 +41,21 @@ sleep 2
 echo "left=$left"
 echo "-- 端口 --"
 ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '8848/8849 free'
+# 等端口可绑（SO_REUSEADDR，忽略 TIME_WAIT），最多 60s
+for port in 8848 8849; do
+  for i in $(seq 1 60); do
+    python3 - "$port" <<'PORTCHK' && break
+import socket,sys
+s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+try:
+    s.bind(('127.0.0.1',int(sys.argv[1])))
+finally:
+    s.close()
+PORTCHK
+    sleep 1
+  done
+  echo "port $port ready check done"
+done
 
 echo
 echo "===== 2. 清半成品目录 ====="
