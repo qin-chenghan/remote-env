@@ -1,0 +1,40 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-25T01:23:17Z
+### 只读：opt 冒烟失败原因（logs/preflight + dry-run）
+
+===== 1. 冒烟目录所有文件 =====
+ 48929663      4 drwxr-xr-x   3 root     root         4096 Dec 25 09:18 /home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803
+ 48929665      4 -rw-r--r--   1 root     root          308 Dec 25 09:18 /home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803/config.txt
+ 48929664      4 drwxr-xr-x   2 root     root         4096 Dec 25 09:18 /home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803/logs
+
+===== 2. logs 下所有文件内容 =====
+== /home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803/logs/* ==
+
+===== 3. dry-run（HOST_DRY_RUN=1，看 SERVER 行/错误） =====
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
+[2026-12-25 09:23:17] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 09:23:17] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on
+[2026-12-25 09:23:17] TEST_ID=dryrun_opt | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-25 09:23:17] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/dryrun_opt
+SERVER: taskset -c 0-15\,128-143 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\,\"compact_greedy\":true\,\"sample_logits_cudagraph\":true\,\"sample_logits_cudagraph_scope\":\"all_admitted\"\,\"sample_logits_cudagraph_capture_sizes\":\[1\,2\,3\,4\,5\,6\,7\,8\]\,\"sample_logits_cudagraph_max_bytes\":67108864\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+rc=0
+
+===== 4. 关键文件是否存在（容器内） =====
+lrwxrwxrwx. 1 root root 10 Dec 25 09:08 /home/qch/opt/corex311-cpython-vllm/bin/python3 -> python3.11
+-rw-r--r--. 1 501 uucp 9002 Dec 16 18:03 /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py
+-rw-r--r--. 1 501 uucp 7509 Dec 16 18:03 /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
+total 56
+drwxr-xr-x. 2 root root  4096 Dec 25 09:10 .
+drwxr-xr-x. 6 root root  4096 Dec 25 09:10 ..
+-rwxr-xr-x. 1 root root 35576 Dec 25 09:10 _hugetext.cpython-311-x86_64-linux-gnu.so
+-rw-r--r--. 1 root root  4492 Dec 25 09:10 hugetext.py
+-rw-r--r--. 1 root root    80 Dec 25 09:10 sitecustomize.py
+-rw-r--r--. 1 root root 287224 Dec 25 09:09 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+total 33539068
+drwx---rwx. 2 root root       4096 Apr 18  2026 .
+drwxr-xr-x. 6 root root       4096 Nov 19 12:20 ..
+0.23.0 2.10.0
+
+### 完成：opt 冒烟失败原因
