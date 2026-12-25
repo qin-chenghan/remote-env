@@ -1,0 +1,36 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-25T08:04:24Z
+### 写入：235 TP2 串行链部署 + 后台启动
+
+===== 1. 部署 chain 脚本 + 更新 TP2 脚本 =====
+syntax OK
+
+===== 2. 预检（GPU / 8848 / 模型） =====
+| N/A  34C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       91W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+8848 free
+-rw-r--r--. 1 root root 9438580672 Dec 25 16:00 /home/models/qwen3-8b-w8a8/model.safetensors
+126682 bash -lc      ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'     ls -l /home/models/qwen3-8b-w8a8/model.safetensors     pgrep -af 'vllmBench_lite|api_server' | head -3 || echo '无残留 vllm 进程'   
+
+===== 3. 容器内后台启动串行链 =====
+started pid=126702
+-- chain log --
+[2026-12-25 16:04:24] START opt-smoke TEST_ID=tp2-opt-smoke_20261225_160424
+[2026-12-25 16:04:24] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 16:04:24] multi_engine=1 | CPU_RANGE=0-95
+[2026-12-25 16:04:24] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-25 16:04:24] TEST_ID=tp2-opt-smoke_20261225_160424 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-25 16:04:24] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt-smoke_20261225_160424
+[2026-12-25 16:04:25] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:04:25] 服务 PID=126732；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt-smoke_20261225_160424/logs/server.log
+-- 进程 --
+126702 bash /home/qch/scripts/litehost_perf/chain_235_tp2.sh
+126709 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+126732 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+126953 bash -lc pgrep -af 'chain_235_tp2|vllmBench_lite_.*tp2|api_server' | head -5
+126962 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+
+### 完成：235 TP2 串行链已后台启动
