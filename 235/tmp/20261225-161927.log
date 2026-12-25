@@ -1,0 +1,57 @@
+### server: 235
+### time:   2026-12-25T08:19:27Z
+### 只读：235 TP2 并行链进度
+
+===== 1. 链日志（含两实例 START/END）=====
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_par_20261225_161421.log
+=== parallel chain start 2026-12-25 16:14:21 stamp=20261225_161421 ===
+[2026-12-25 16:14:21] START base
+[2026-12-25 16:14:21] START opt
+[2026-12-25 16:14:51] END opt rc=1
+-- tail --
+[2026-12-25 16:14:51] FATAL: 启动失败
+[2026-12-25 16:14:51] 停止本次服务 PID=133327（不使用全局 pkill）
+[2026-12-25 16:14:51] END opt rc=1
+[2026-12-25 16:14:56] 服务就绪 (35s)
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161421/litehost/bs8_in128_out128
+[2026-12-25 16:14:56] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-25 16:15:30] 完成 bs8_in128_out128 → /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161421/bs8_in128_out128.json
+[2026-12-25 16:15:30] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161421/litehost/bs8_in128_out1024
+[2026-12-25 16:16:30] ==== bs8_in128_out1024 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. 结果目录 =====
+== tp2-base_20261225_161421 ==
+  json=4  summary=0  host=0
+== tp2-opt_20261225_161421 ==
+  json=2  summary=0  host=0
+
+===== 3. 进程 / 端口 =====
+133333 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8
+135484 bash -lc 
+    for f in /proc/[0-9]*/cmdline; do
+      pid=${f#/proc/}; pid=${pid%/cmdline}
+      cl=$(tr '\0' ' ' < $f 2>/dev/null || true)
+
+无监听
+-- chain 进程 --
+133276 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+133280 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+133288 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+135484 bash -lc      for f in /proc/[0-9]*/cmdline; do       pid=${f#/proc/}; pid=${pid%/cmdline}       cl=$(tr '\0' ' ' < $f 2>/dev/null || true)       case "$cl" in *api_server*qwen3-8b-w8a8*) echo "$pid ${cl:0:140}";; esac     done     ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '无监听'     echo '-- chain 进程 --'     pgrep -af 'chain_235_tp2_parallel|vllmBench_lite_.*_tp2.sh' | head -6 || echo '无链进程'   
+
+===== 4. 生效证据（opt 侧 server.log）=====
+PREFILL_FUSE plugin enabled              8
+QKKV_FUSE plugin enabled                 4
+Compact token graph status=ready         0
+Host opt modes=                          0
+hugetext reports: 5
+-- errors --
+(EngineCore pid=133612) ERROR 12-25 16:14:44 [core.py:1235]   File "/home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/v1/executor/multiproc_executor.py", line 762, in wait_for_ready
+(EngineCore pid=133612) ERROR 12-25 16:14:44 [core.py:1235]     raise e from None
+(EngineCore pid=133612) ERROR 12-25 16:14:44 [core.py:1235] Exception: WorkerProc initialization failed due to an exception in a background process. See stack trace for root cause.
+(EngineCore pid=133612) Traceback (most recent call last):
+(APIServer pid=133327) Traceback (most recent call last):
+-- base errors --
+
+### 完成：235 TP2 并行进度检查
