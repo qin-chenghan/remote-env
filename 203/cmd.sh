@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查 opt 冒烟失败原因：smoke 目录 logs/preflight.log 及文件清单；dry-run 看脚本行为。
+# 本次：**只读**。定位 opt 冒烟 rc=1：手动跑 lhctl init 看报错；bash -x 跑 smoke 看最后几步。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,48 +12,48 @@ mkdir -p "$DIR/tmp"
 DOLD="docker -H unix:///var/run/docker-old.sock"
 CT=corex5-py311
 P=/home/qch/scripts/litehost_perf
-D=$P/vllmBench-final/opt-smoke_20261225_091803
 
 {
   echo "### server: $SERVER"
-  echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：opt 冒烟失败原因（logs/preflight + dry-run）"
+  echo "### 只读：定位 opt 冒烟 rc=1"
   echo
 
-  echo "===== 1. 冒烟目录所有文件 ====="
-  $DOLD exec $CT bash -lc "find $D -maxdepth 3 -ls 2>/dev/null | head -30"
-
-  echo
-  echo "===== 2. logs 下所有文件内容 ====="
-  $DOLD exec $CT bash -lc "
-    for f in $D/logs/*; do echo \"== \$f ==\"; head -40 \"\$f\"; done 2>/dev/null
-  " 2>&1 | head -60
-
-  echo
-  echo "===== 3. dry-run（HOST_DRY_RUN=1，看 SERVER 行/错误） ====="
+  echo "===== 1. 手动跑 lhctl.py init ====="
   $DOLD exec $CT bash -lc "
     unset PYTHONPATH PYTHONHOME
-    export PYTHONNOUSERSITE=1
     source /opt/corex311/bin/activate
-    cd /home/qch/scripts/litehost_perf
-    HOST_DRY_RUN=1 TEST_ID=dryrun_opt bash ./vllmBench_lite_opt.sh 2>&1 | tail -20
-    echo rc=\$?
-  " 2>&1 | tail -25
+    cd $P
+    mkdir -p /tmp/lh_probe_$$ && rm -rf /tmp/lh_probe_$$ && mkdir -p /tmp/lh_probe_$$
+    $P/vllmBench_lite_opt.sh 2>/dev/null >/dev/null || true
+  " 2>&1 | tail -5
 
-  echo
-  echo "===== 4. 关键文件是否存在（容器内） ====="
   $DOLD exec $CT bash -lc "
-    ls -la /home/qch/opt/corex311-cpython-vllm/bin/python3
-    ls -la /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
-    ls -la /home/qch/plugins/hugetext/hugetext_20261112/runtime/
-    ls -la /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
-    ls -la /home/hc/modules/Qwen3-32B-W8A8 | head -3
-    /home/qch/opt/corex311-cpython-vllm/bin/python -c 'import vllm,torch;print(vllm.__version__,torch.__version__)' 2>&1 | tail -1
-  " 2>&1 | tail -20
+    unset PYTHONPATH PYTHONHOME
+    source /opt/corex311/bin/activate
+    PY=/home/qch/opt/corex311-cpython-vllm/bin/python3
+    ls -la /tmp/lh_probe_test 2>/dev/null
+    mkdir -p /tmp/lh_probe_test
+    \$PY $P/lhctl.py init --run-dir /tmp/lh_probe_test --timeout 120 --max-scopes 200000; echo init_rc=\$?
+  " 2>&1 | tail -10
 
   echo
-  echo "### 完成：opt 冒烟失败原因"
+  echo "===== 2. bash -x 跑 opt 冒烟（单 case），取最后 40 行 ====="
+  $DOLD exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    source /opt/corex311/bin/activate
+    cd $P
+    echo '128 128' > $P/cases_smoke_opt.txt
+    export CASES_FILE=$P/cases_smoke_opt.txt
+    export CASE_INTERVAL=10
+    export TEST_ID=dbg-smoke_$(date +%Y%m%d_%H%M%S)
+    bash -x ./vllmBench_lite_opt.sh > /tmp/dbg_smoke.log 2>&1
+    echo rc=\$?
+    tail -40 /tmp/dbg_smoke.log
+  " 2>&1 | tail -50
+
+  echo
+  echo "### 完成：定位 opt 冒烟 rc=1"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
