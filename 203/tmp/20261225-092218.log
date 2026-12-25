@@ -1,0 +1,37 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-25T01:22:18Z
+### 只读：203 opt 冒烟失败诊断
+
+===== 1. 最新链日志全文 =====
+=== chain start 2026-12-25 09:18:03 stamp=20261225_091803 ===
+[2026-12-25 09:18:03] START opt-smoke TEST_ID=opt-smoke_20261225_091803
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
+[2026-12-25 09:18:03] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 09:18:03] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on
+[2026-12-25 09:18:03] TEST_ID=opt-smoke_20261225_091803 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-25 09:18:03] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803
+[2026-12-25 09:18:03] END opt-smoke rc=1
+smoke failed; stop
+
+===== 2. vllmBench-final 目录 =====
+total 8
+drwxr-xr-x. 3 root root 4096 Dec 25 09:18 opt-smoke_20261225_091803
+drwxr-xr-x. 6 root root 4096 Dec 15 13:04 1215-final-base_20261215_115249
+
+===== 3. opt-smoke 结果目录与 server.log =====
+dir=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803
+total 16
+drwxr-xr-x. 3 root root 4096 Dec 25 09:18 .
+drwxr-xr-x. 4 root root 4096 Dec 25 09:18 ..
+-rw-r--r--. 1 root root  308 Dec 25 09:18 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 25 09:18 logs
+-- server.log 尾 40 行 --
+-- server.log 中 ERROR/Traceback --
+
+===== 4. 进程与 nphup 日志 =====
+[2026-12-25 09:18:03] START opt-smoke TEST_ID=opt-smoke_20261225_091803
+[2026-12-25 09:18:03] END opt-smoke rc=1
+smoke failed; stop
+
+### 完成：203 opt 冒烟失败诊断
