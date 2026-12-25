@@ -1,0 +1,40 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-25T01:17:59Z
+### 写入：后台启动 203 base→opt 串行链
+
+===== 1. 旧 dockerd + 容器 =====
+corex5-py311
+corex5-py311	Up 16 hours
+
+===== 2. 部署脚本 =====
+opt syntax OK
+-rwxr-xr-x. 1 root root 16574 Dec 15 11:48 /home/qch/scripts/litehost_perf/vllmBench_lite_final_base.sh
+-rwxr-xr-x. 1 root root 21995 Dec 25 09:18 /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+16:PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"
+39:HOST_PATH="${HOST_PATH:-on}"
+40:MIMALLOC="${MIMALLOC:-on}"
+115:BASE_DIR="${RESULT_ROOT:-/home/qch/scripts/litehost_perf/vllmBench-final}"
+
+===== 3. 预检 =====
+| N/A  35C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  34C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+8848 free
+301048 docker -H unix:///var/run/docker-old.sock exec corex5-py311 bash -lc ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'; pgrep -af 'vllmBench|api_server' | head -3 || true
+301071 bash -lc ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'; pgrep -af 'vllmBench|api_server' | head -3 || true
+
+===== 4. 后台启动串行链（容器内 nohup） =====
+-- 进程 --
+-- 链日志头 --
+[2026-12-25 09:18:03] START opt-smoke TEST_ID=opt-smoke_20261225_091803
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
+[2026-12-25 09:18:03] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 09:18:03] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on
+[2026-12-25 09:18:03] TEST_ID=opt-smoke_20261225_091803 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-25 09:18:03] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_091803
+[2026-12-25 09:18:03] END opt-smoke rc=1
+smoke failed; stop
+
+### 完成：203 串行链已后台启动
