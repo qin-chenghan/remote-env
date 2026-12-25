@@ -1,0 +1,55 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-25T01:08:22Z
+### 写入：203 PGO venv + r14 + torch_fastpath + mimalloc + hugetext
+
+===== 1. 建 PGO venv =====
+venv-created
+/home/qch/opt/corex311-cpython-vllm 3.11.6
+/home/qch/opt/corex311-cpython-vllm/bin/python
+vllm 0.23.0 torch 2.10.0
+CFLAGS_NODIST has profile-use: True
+
+===== 2. r14 安装 =====
+would apply 0002-ilu-metadata.patch
+would apply 0003-compact-greedy.patch
+dry run: baseline and patches PASS; nothing changed
++ cmake --build /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2 -j2
+[ 50%] Building C object CMakeFiles/_host_opt_meta_native.dir/native.c.o
+[100%] Linking C shared module _host_opt_meta_native.cpython-311-x86_64-linux-gnu.so
+[100%] Built target _host_opt_meta_native
++ cmake --install /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/.host-opt-pr-build/pr2
+-- Install configuration: "Release"
+-- Installing: /home/qch/opt/corex311-cpython-vllm/lib/python3.11/site-packages/vllm/_host_opt_meta_native.cpython-311-x86_64-linux-gnu.so
+installed: defaults remain off; run scripts/verify.py separately
+installed source digests and both built modules: PASS
+  "default_graph_scope": "decode",
+  "unchanged_backbone_compile_hash": true,
+  "pytest_exit_code": 0
+}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+
+===== 3. torch_module_attr_fastpath 装进 PGO venv 并编译 _native.c =====
+total 40
+-rw-r--r--. 1 root root  5208 Dec 25 09:09 __init__.py
+-rw-r--r--. 1 root root  9808 Dec 25 09:09 _native.c
+-rwxr-xr-x. 1 root root 18568 Dec 25 09:09 _native.cpython-311-x86_64-linux-gnu.so
+-- 冒烟（默认 / slot_native）--
+default {'enabled': False, 'mode': None, 'patched_types': 0, 'tracks_new_types': False, 'scope': 'process', 'version': '0.1.0.dev2'}
+slot_native {'enabled': True, 'mode': 'slot_native', 'patched_types': 355, 'tracks_new_types': True, 'scope': 'process', 'version': '0.1.0.dev2'}
+
+===== 4. mimalloc 编译 =====
+lrwxrwxrwx. 1 root root     16 Dec 25 09:09 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so -> libmimalloc.so.3
+lrwxrwxrwx. 1 root root     18 Dec 25 09:09 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3 -> libmimalloc.so.3.6
+-rw-r--r--. 1 root root 287224 Dec 25 09:09 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+
+===== 5. hugetext 编译 + runtime =====
+-rwxr-xr-x. 1 root root 35576 Dec 25 09:10 /home/qch/plugins/hugetext/hugetext_20261112/pkg/src/_hugetext.cpython-311-x86_64-linux-gnu.so
+total 56
+drwxr-xr-x. 2 root root  4096 Dec 25 09:10 .
+drwxr-xr-x. 6 root root  4096 Dec 25 09:10 ..
+-rwxr-xr-x. 1 root root 35576 Dec 25 09:10 _hugetext.cpython-311-x86_64-linux-gnu.so
+-rw-r--r--. 1 root root  4492 Dec 25 09:10 hugetext.py
+-rw-r--r--. 1 root root    80 Dec 25 09:10 sitecustomize.py
+
+### 完成：203 opt 组件部署
