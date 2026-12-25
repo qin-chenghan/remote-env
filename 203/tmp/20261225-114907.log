@@ -1,0 +1,46 @@
+### server: 203
+### time:   2026-12-25T03:49:07Z
+### 只读：203 串行链进度
+
+===== 1. 链日志 =====
+log=/home/qch/scripts/litehost_perf/chain_203_20261225_092711.log
+=== chain start 2026-12-25 09:27:11 stamp=20261225_092711 ===
+[2026-12-25 09:27:11] START opt-smoke TEST_ID=opt-smoke_20261225_092711
+[2026-12-25 09:29:40] END opt-smoke rc=0
+[2026-12-25 09:29:40] START base TEST_ID=1225-base_20261225_092711
+[2026-12-25 10:40:54] END base rc=0
+[2026-12-25 10:40:54] START opt TEST_ID=1225-opt_20261225_092711
+[2026-12-25 11:48:20] END opt rc=0
+=== chain done 2026-12-25 11:48:20 ===
+-- tail --
+  rank0 pid=382479 formal=26667 warmup_excluded=4110 T_total=624.639292s S_total=596.282338s H_total=28.356954s G_total=10.574318s H+G=38.931272s
+  rank1 pid=382480 formal=26667 warmup_excluded=4110 T_total=626.532360s S_total=600.123345s H_total=26.409015s G_total=8.681339s H+G=35.090354s
+  rank2 pid=382481 formal=26667 warmup_excluded=4110 T_total=627.049842s S_total=601.617328s H_total=25.432514s G_total=8.163861s H+G=33.596375s
+  rank3 pid=382482 formal=26667 warmup_excluded=4110 T_total=626.826770s S_total=600.925950s H_total=25.900821s G_total=8.386915s H+G=34.287736s
+  all_formal       four_rank_mean_total_H_s=26.524826
+  graph_formal     four_rank_mean_total_H_s=26.524427
+  no_graph_formal  four_rank_mean_total_H_s=0.000399
+FINAL [bs8_in2048_out2048]: four_rank_mean_total_H_s = 26.524826 s G_total=8.951608s H+G=35.476434s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-25 11:48:20] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench-final/1225-opt_20261225_092711/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench-final/1225-opt_20261225_092711/host_summary/report.txt
+[2026-12-25 11:48:20] END opt rc=0
+=== chain done 2026-12-25 11:48:20 ===
+
+===== 2. 结果目录 =====
+total 16
+drwxr-xr-x. 7 root root 4096 Dec 25 11:48 1225-opt_20261225_092711
+drwxr-xr-x. 6 root root 4096 Dec 25 10:40 1225-base_20261225_092711
+drwxr-xr-x. 7 root root 4096 Dec 25 09:29 opt-smoke_20261225_092711
+drwxr-xr-x. 6 root root 4096 Dec 15 13:04 1215-final-base_20261215_115249
+-- 各目录 json 数 / summary --
+opt-smoke_20261225_092711: json=1 summary=2
+1225-base_20261225_092711: json=9 summary=10
+1225-opt_20261225_092711: json=9 summary=10
+
+===== 3. 进程 =====
+
+===== 4. opt-smoke 生效证据（若已有 server.log） =====
+26
+8
+
+### 完成：203 串行链进度
