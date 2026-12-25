@@ -1,0 +1,35 @@
+### server: 203
+### host:   localhost.localdomain
+### time:   2026-12-24T10:14:03Z
+### 写入：203 V1 反馈编译（前台）
+
+===== 1. 采集产物与脚本确认 =====
+gcda count: 220
+/home/qch/pgo/prof/gcda/home/qch/pgo/g1/obj/Python/ceval.gcda
+13:cd "$OBJ"
+45:cd "$OBJ"
+
+===== 2. 前台运行 V1 构建（最多 900s） =====
+[2026-12-24 18:14:03] configure...
+[2026-12-24 18:14:25] patch Makefile (profile-use)...
+patched ok, all-fix n= 1
+[2026-12-24 18:14:25] place gcda into /home/qch/pgo/v1/obj ...
+placed: 220
+[2026-12-24 18:14:25] make build_all -j255 ...
+[2026-12-24 18:17:17] make altinstall...
+[2026-12-24 18:17:29] verify...
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -I/home/qch/pgo/Python-3.11.6/Include/internal
+-- 是否残留 PGO 桥接(应无) --
+no _PyPGO_ (good)
+[2026-12-24 18:17:29] V1 DONE
+v1_rc=0
+
+===== 3. V1 产物与符号 =====
+-rwxr-xr-x. 1 root root    18496 Dec 24 18:17 /home/qch/opt/cpython-vllm/V1/bin/python3.11
+-rwxr-xr-x. 1 root root 24589760 Dec 24 18:17 /home/qch/opt/cpython-vllm/V1/lib/libpython3.11.so.1.0
+Python 3.11.6
+CFLAGS_NODIST: -fno-semantic-interposition -flto -fuse-linker-plugin -ffat-lto-objects -flto-partition=none -g -std=c11 -Wextra -Wno-unused-parameter -Wno-missing-field-initializers -Werror=implicit-function-declaration -fvisibility=hidden -fprofile-use -fprofile-correction -fopt-info-inline-optimized-missed -I/home/qch/pgo/Python-3.11.6/Include/internal
+no _PyPGO_ (good)
+
+### 完成：203 V1 反馈编译
