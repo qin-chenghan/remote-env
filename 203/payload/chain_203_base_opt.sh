@@ -22,7 +22,8 @@ cd /home/qch/scripts/litehost_perf
 unset PYTHONPATH PYTHONHOME
 source /opt/corex311/bin/activate
 
-# 0. opt 单 case 冒烟
+# 0. opt 单 case 冒烟（先清旧 smoke 目录）
+rm -rf $P/vllmBench-final/opt-smoke_*
 echo '128 128' > $P/cases_smoke_opt.txt
 CASES_FILE=$P/cases_smoke_opt.txt CASE_INTERVAL=10 \
   run opt-smoke vllmBench_lite_opt.sh "opt-smoke_${STAMP}" || { echo "smoke failed; stop" | tee -a $LOG; exit 1; }
