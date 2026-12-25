@@ -1,0 +1,47 @@
+### server: 235
+### time:   2026-12-25T08:12:18Z
+### 写入：kill -9 强制停旧 TP2 进程 + 重启 base/opt 并行链
+
+===== 部署 force_stop_and_start 脚本 =====
+syntax OK
+
+===== 执行（容器内） =====
+### server: 235 (force stop TP2 + start parallel)
+===== 1. 强制停进程（/proc cmdline 匹配，不含自身） =====
+kill -9 127899 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh 
+kill -9 127917 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /hom
+kill -9 131426 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh 
+kill -9 131431 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh 
+kill -9 131439 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh 
+kill -9 131477 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --mod
+killed=6
+left=0
+-- 端口 --
+8848/8849 free
+
+===== 2. 清半成品目录 =====
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_160424
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161044
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161044
+-- 剩余 --
+
+===== 3. 启动并行链 =====
+started pid=132707
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_par_20261225_161223.log
+[2026-12-25 16:12:23] TEST_ID=tp2-opt_20261225_161223 | MODE=lite | WARMUP=16 | CPU_RANGE=192-287
+[2026-12-25 16:12:23] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161223
+[2026-12-25 16:12:23] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161223
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+OSError: [Errno 98] Address already in use
+[2026-12-25 16:12:23] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:12:23] FATAL: 启动失败
+[2026-12-25 16:12:23] 服务 PID=132759；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161223/logs/server.log
+[2026-12-25 16:12:23] END base rc=1
+-- 进程（api_server）--
+132759 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/models/qwen3-8b-w8a8 
+-- 端口 --
+尚未监听
+### done
+
+### 完成：强制停 + 启动并行链
