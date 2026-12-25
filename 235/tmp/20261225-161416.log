@@ -1,0 +1,47 @@
+### server: 235
+### time:   2026-12-25T08:14:16Z
+### 写入：端口预检修复后重启 TP2 base/opt 并行链
+
+===== 部署脚本 =====
+syntax OK
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh:194:# SO_REUSEADDR: 忽略 TIME_WAIT 残留，但仍会拒绝已有 LISTEN 的端口
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh:195:s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+/home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh:213:# SO_REUSEADDR: 忽略 TIME_WAIT 残留，但仍会拒绝已有 LISTEN 的端口
+/home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh:214:s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+
+===== 执行（容器内） =====
+### server: 235 (force stop TP2 + start parallel)
+===== 1. 强制停进程（/proc cmdline 匹配，不含自身） =====
+killed=0
+left=0
+-- 端口 --
+8848/8849 free
+port 8848 ready check done
+port 8849 ready check done
+
+===== 2. 清半成品目录 =====
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161223
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161223
+-- 剩余 --
+
+===== 3. 启动并行链 =====
+started pid=133276
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_par_20261225_161421.log
+[2026-12-25 16:14:21] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-25 16:14:21] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-25 16:14:21] TEST_ID=tp2-opt_20261225_161421 | MODE=lite | WARMUP=16 | CPU_RANGE=192-287
+[2026-12-25 16:14:21] TEST_ID=tp2-base_20261225_161421 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-25 16:14:21] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161421
+[2026-12-25 16:14:21] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161421
+[2026-12-25 16:14:21] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:14:21] 服务 PID=133327；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_161421/logs/server.log
+[2026-12-25 16:14:21] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:14:21] 服务 PID=133333；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_161421/logs/server.log
+-- 进程（api_server）--
+133327 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/models/qwen3-8b-w8a8 
+133333 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust
+-- 端口 --
+尚未监听
+### done
+
+### 完成
