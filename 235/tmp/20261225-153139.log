@@ -1,0 +1,62 @@
+### server: 235
+### host:   localhost.localdomain
+### arch:   aarch64
+### time:   2026-12-25T07:31:39Z
+### 写入：235 代理下载 Qwen3-8B-W8A8-INT8（ModelScope）
+
+===== 0. 环境 ===== 
+/dev/mapper/openeuler-home     7022G  178G     6490G   3% /home
+-- 代理 --
+-rwxr-xr-x. 1 root root 1102 Dec 23 14:41 /home/qch/env/set_proxy.sh
+export http_proxy=http://70.252.90.240:3129
+export https_proxy=http://70.252.90.240:3129
+export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+export no_proxy="$no_proxy,71.11.41.235,71.11.0.0/16"
+export NO_PROXY="$no_proxy"
+-- 已有目录? --
+无 /home/models/qwen3-8b-w8a8
+
+===== 1. 小文件下载（验证代理 + 模型元数据） =====
+dl config.json http=200 size=2911
+dl generation_config.json http=200 size=213
+dl tokenizer_config.json http=200 size=694
+dl tokenizer.json http=200 size=11422650
+dl chat_template.jinja http=200 size=4168
+dl configuration.json http=200 size=64
+dl recipe.yaml http=200 size=597
+total 11252
+drwxr-xr-x. 3 root root     4096 Dec 25 15:31 .
+drwxr-xr-x. 4 root root    57344 Dec 25 15:31 ..
+-rw-r--r--. 1 root root     4168 Dec 25 15:31 chat_template.jinja
+-rw-r--r--. 1 root root     2911 Dec 25 15:31 config.json
+-rw-r--r--. 1 root root       64 Dec 25 15:31 configuration.json
+-rw-r--r--. 1 root root      213 Dec 25 15:31 generation_config.json
+drwxr-xr-x. 2 root root     4096 Dec 25 15:31 parts
+-rw-r--r--. 1 root root      597 Dec 25 15:31 recipe.yaml
+-rw-r--r--. 1 root root      694 Dec 25 15:31 tokenizer_config.json
+-rw-r--r--. 1 root root 11422650 Dec 25 15:31 tokenizer.json
+-- 小文件校验 --
+  "architectures": [
+  "num_hidden_layers": 36,
+  "quantization_config": {
+-- 代理连通性（测 100 字节 range） --
+HTTP/1.1 200 Connection established
+HTTP/1.1 302 Found
+HTTP/1.1 200 Connection established
+HTTP/1.1 206 Partial Content
+Content-Length: 100
+
+===== 2. 分块下载 model.safetensors（后台，536870912 字节/块，4 路并行） =====
+parts 目录：
+total 8
+drwxr-xr-x. 2 root root 4096 Dec 25 15:31 .
+drwxr-xr-x. 3 root root 4096 Dec 25 15:31 ..
+started pid=1355128
+-- dl_chunks.log --
+http.proxy=http://70.252.90.240:3129
+https.proxy=http://70.252.90.240:3129
+[2026-12-25 15:31:57] round 1 pending=18/18
+-- dl.log --
+
+### 完成：235 8B 下载已启动（后台）
+进度查看（下次 pull 前可手动）：tail -f /home/models/qwen3-8b-w8a8/dl_chunks.log; du -sh /home/models/qwen3-8b-w8a8/parts
