@@ -1,0 +1,31 @@
+### server: 235
+### time:   2026-12-25T07:36:09Z
+### 只读：235 8B 下载进度
+
+-- 进程 --
+1355128 bash /tmp/dl_8b_chunks.sh
+1355192 bash /tmp/dl_8b_chunks.sh
+1355193 bash /tmp/dl_8b_chunks.sh
+1355194 bash /tmp/dl_8b_chunks.sh
+1355196 bash /tmp/dl_8b_chunks.sh
+1355212 curl -fsL --retry 5 --retry-delay 5 -m 1800 -r 0-536870911 -o /home/models/qwen3-8b-w8a8/parts/part_00.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+1355213 curl -fsL --retry 5 --retry-delay 5 -m 1800 -r 536870912-1073741823 -o /home/models/qwen3-8b-w8a8/parts/part_01.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+1355214 curl -fsL --retry 5 --retry-delay 5 -m 1800 -r 1073741824-1610612735 -o /home/models/qwen3-8b-w8a8/parts/part_02.tmp https://www.modelscope.cn/api/v1/models/RedHatAI/Qwen3-8B-W8A8-INT8/repo?Revision=master&FilePath=model.safetensors
+-- dl_chunks.log --
+http.proxy=http://70.252.90.240:3129
+https.proxy=http://70.252.90.240:3129
+[2026-12-25 15:31:57] round 1 pending=18/18
+-- parts --
+total 1598052
+drwxr-xr-x. 2 root root      4096 Dec 25 15:31 .
+drwxr-xr-x. 3 root root      4096 Dec 25 15:31 ..
+-rw-r--r--. 1 root root 405807104 Dec 25 15:36 part_00.tmp
+-rw-r--r--. 1 root root 414081024 Dec 25 15:36 part_01.tmp
+-rw-r--r--. 1 root root 406745088 Dec 25 15:36 part_02.tmp
+-rw-r--r--. 1 root root 409751552 Dec 25 15:36 part_03.tmp
+-- 已下载大小 --
+1.6G	/home/models/qwen3-8b-w8a8/parts
+11M	/home/models/qwen3-8b-w8a8
+model.safetensors 尚未生成
+-- dl.log 尾 --
+### 完成
