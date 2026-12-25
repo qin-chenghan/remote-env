@@ -1,0 +1,43 @@
+### server: 203
+### time:   2026-12-25T01:40:53Z
+### 只读：203 串行链进度
+
+===== 1. 链日志 =====
+log=/home/qch/scripts/litehost_perf/chain_203_20261225_092711.log
+=== chain start 2026-12-25 09:27:11 stamp=20261225_092711 ===
+[2026-12-25 09:27:11] START opt-smoke TEST_ID=opt-smoke_20261225_092711
+[2026-12-25 09:29:40] END opt-smoke rc=0
+[2026-12-25 09:29:40] START base TEST_ID=1225-base_20261225_092711
+-- tail --
+[2026-12-25 09:29:40] 服务 PID=313506；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-final/1225-base_20261225_092711/logs/server.log
+[2026-12-25 09:30:35] 服务就绪 (55s)
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-final/1225-base_20261225_092711/litehost/bs8_in128_out128
+[2026-12-25 09:30:35] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-25 09:31:40] 完成 bs8_in128_out128 → /home/qch/scripts/litehost_perf/vllmBench-final/1225-base_20261225_092711/bs8_in128_out128.json
+[2026-12-25 09:31:40] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-final/1225-base_20261225_092711/litehost/bs8_in128_out1024
+[2026-12-25 09:32:40] ==== bs8_in128_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-25 09:38:44] 完成 bs8_in128_out1024 → /home/qch/scripts/litehost_perf/vllmBench-final/1225-base_20261225_092711/bs8_in128_out1024.json
+[2026-12-25 09:38:44] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-final/1225-base_20261225_092711/litehost/bs8_in128_out2048
+[2026-12-25 09:39:44] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. 结果目录 =====
+total 12
+drwxr-xr-x. 5 root root 4096 Dec 25 09:39 1225-base_20261225_092711
+drwxr-xr-x. 7 root root 4096 Dec 25 09:29 opt-smoke_20261225_092711
+drwxr-xr-x. 6 root root 4096 Dec 15 13:04 1215-final-base_20261215_115249
+-- 各目录 json 数 / summary --
+opt-smoke_20261225_092711: json=1 summary=2
+1225-base_20261225_092711: json=2 summary=0
+
+===== 3. 进程 =====
+ 309429 bash /home/qch/scripts/litehost_perf/chain_203_base_opt.sh
+ 313471 bash /home/qch/scripts/litehost_perf/vllmBench_lite_final_base.sh
+ 313506 /opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+
+===== 4. opt-smoke 生效证据（若已有 server.log） =====
+26
+8
+
+### 完成：203 串行链进度

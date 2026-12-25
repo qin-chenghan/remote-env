@@ -1,0 +1,39 @@
+### server: 203
+### time:   2026-12-25T01:29:18Z
+### 只读：203 串行链进度
+
+===== 1. 链日志 =====
+log=/home/qch/scripts/litehost_perf/chain_203_20261225_092711.log
+=== chain start 2026-12-25 09:27:11 stamp=20261225_092711 ===
+[2026-12-25 09:27:11] START opt-smoke TEST_ID=opt-smoke_20261225_092711
+-- tail --
+[2026-12-25 09:27:11] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on
+[2026-12-25 09:27:11] TEST_ID=opt-smoke_20261225_092711 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-25 09:27:11] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_092711
+[2026-12-25 09:27:11] GPU 0: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] GPU 1: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] GPU 2: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] GPU 3: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] 服务 PID=309471；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_092711/logs/server.log
+[2026-12-25 09:28:37] 服务就绪 (85s)
+[2026-12-25 09:28:37] hugetext reports=8
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_092711/litehost/bs8_in128_out128
+[2026-12-25 09:28:37] ==== bs8_in128_out128 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. 结果目录 =====
+total 8
+drwxr-xr-x. 6 root root 4096 Dec 25 09:28 opt-smoke_20261225_092711
+drwxr-xr-x. 6 root root 4096 Dec 15 13:04 1215-final-base_20261215_115249
+-- 各目录 json 数 / summary --
+opt-smoke_20261225_092711: json=0 summary=0
+
+===== 3. 进程 =====
+ 309429 bash /home/qch/scripts/litehost_perf/chain_203_base_opt.sh
+ 309436 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+ 309471 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/hc/modules/Qwen3-32B-W8A8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 4 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker
+
+===== 4. opt-smoke 生效证据（若已有 server.log） =====
+26
+8
+
+### 完成：203 串行链进度
