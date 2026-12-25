@@ -1,0 +1,80 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-25T04:47:27Z
+### 只读：导出 235 base/opt host_summary rank 行（T/S）
+
+########## base_20261223_153304 ##########
+bs8_in1024_out1024   rank0 pid=47491 formal=13342 warmup_excluded=2058 T_total=470.946471s S_total=450.517081s H_total=20.429390s G_total=8.274335s H+G=28.703726s
+bs8_in1024_out1024   rank1 pid=47492 formal=13342 warmup_excluded=2058 T_total=474.217861s S_total=458.132967s H_total=16.084894s G_total=5.002750s H+G=21.087644s
+bs8_in1024_out1024   rank2 pid=47493 formal=13342 warmup_excluded=2058 T_total=473.918101s S_total=456.096890s H_total=17.821211s G_total=5.302507s H+G=23.123718s
+bs8_in1024_out1024   rank3 pid=47494 formal=13342 warmup_excluded=2058 T_total=474.491067s S_total=458.554043s H_total=15.937023s G_total=4.729535s H+G=20.666558s
+bs8_in1024_out128   rank0 pid=47491 formal=1694 warmup_excluded=266 T_total=75.474403s S_total=71.346197s H_total=4.128207s G_total=0.817665s H+G=4.945872s
+bs8_in1024_out128   rank1 pid=47492 formal=1694 warmup_excluded=266 T_total=75.578225s S_total=71.473417s H_total=4.104808s G_total=0.713770s H+G=4.818578s
+bs8_in1024_out128   rank2 pid=47493 formal=1694 warmup_excluded=266 T_total=75.584816s S_total=71.040923s H_total=4.543892s G_total=0.707170s H+G=5.251063s
+bs8_in1024_out128   rank3 pid=47494 formal=1694 warmup_excluded=266 T_total=75.631663s S_total=71.510237s H_total=4.121426s G_total=0.660304s H+G=4.781730s
+bs8_in1024_out2048   rank0 pid=47491 formal=26654 warmup_excluded=4106 T_total=924.865570s S_total=887.147521s H_total=37.718049s G_total=16.359449s H+G=54.077498s
+bs8_in1024_out2048   rank1 pid=47492 formal=26654 warmup_excluded=4106 T_total=931.291172s S_total=901.281799s H_total=30.009373s G_total=9.933857s H+G=39.943230s
+bs8_in1024_out2048   rank2 pid=47493 formal=26654 warmup_excluded=4106 T_total=931.032050s S_total=899.345409s H_total=31.686641s G_total=10.192949s H+G=41.879590s
+bs8_in1024_out2048   rank3 pid=47494 formal=26654 warmup_excluded=4106 T_total=931.655622s S_total=901.763603s H_total=29.892020s G_total=9.569388s H+G=39.461408s
+bs8_in128_out1024   rank0 pid=47491 formal=13340 warmup_excluded=2054 T_total=452.457089s S_total=437.490038s H_total=14.967051s G_total=6.362224s H+G=21.329276s
+bs8_in128_out1024   rank1 pid=47492 formal=13340 warmup_excluded=2054 T_total=453.343629s S_total=438.754464s H_total=14.589165s G_total=5.475675s H+G=20.064840s
+bs8_in128_out1024   rank2 pid=47493 formal=13340 warmup_excluded=2054 T_total=453.214935s S_total=436.865680s H_total=16.349255s G_total=5.604371s H+G=21.953626s
+bs8_in128_out1024   rank3 pid=47494 formal=13340 warmup_excluded=2054 T_total=453.548034s S_total=438.064100s H_total=15.483934s G_total=5.271264s H+G=20.755198s
+bs8_in128_out128   rank0 pid=47491 formal=1692 warmup_excluded=262 T_total=58.734163s S_total=56.300919s H_total=2.433244s G_total=0.941388s H+G=3.374632s
+bs8_in128_out128   rank1 pid=47492 formal=1692 warmup_excluded=262 T_total=58.870394s S_total=56.480081s H_total=2.390313s G_total=0.805145s H+G=3.195458s
+bs8_in128_out128   rank2 pid=47493 formal=1692 warmup_excluded=262 T_total=58.870033s S_total=56.225791s H_total=2.644242s G_total=0.805496s H+G=3.449737s
+bs8_in128_out128   rank3 pid=47494 formal=1692 warmup_excluded=262 T_total=58.882395s S_total=56.271877s H_total=2.610518s G_total=0.793116s H+G=3.403634s
+bs8_in128_out2048   rank0 pid=47491 formal=26652 warmup_excluded=4102 T_total=906.479317s S_total=877.171109s H_total=29.308208s G_total=12.666472s H+G=41.974680s
+bs8_in128_out2048   rank1 pid=47492 formal=26652 warmup_excluded=4102 T_total=908.892045s S_total=880.464897s H_total=28.427147s G_total=10.253614s H+G=38.680761s
+bs8_in128_out2048   rank2 pid=47493 formal=26652 warmup_excluded=4102 T_total=908.247840s S_total=876.740086s H_total=31.507754s G_total=10.897944s H+G=42.405699s
+bs8_in128_out2048   rank3 pid=47494 formal=26652 warmup_excluded=4102 T_total=908.741454s S_total=878.493503s H_total=30.247951s G_total=10.404307s H+G=40.652258s
+bs8_in2048_out1024   rank0 pid=47491 formal=13355 warmup_excluded=2062 T_total=493.889226s S_total=472.832812s H_total=21.056414s G_total=8.141066s H+G=29.197480s
+bs8_in2048_out1024   rank1 pid=47492 formal=13355 warmup_excluded=2062 T_total=497.346486s S_total=481.333390s H_total=16.013096s G_total=4.683810s H+G=20.696906s
+bs8_in2048_out1024   rank2 pid=47493 formal=13355 warmup_excluded=2062 T_total=497.233215s S_total=480.307758s H_total=16.925457s G_total=4.797089s H+G=21.722546s
+bs8_in2048_out1024   rank3 pid=47494 formal=13355 warmup_excluded=2062 T_total=497.159785s S_total=480.351148s H_total=16.808637s G_total=4.870511s H+G=21.679148s
+bs8_in2048_out128   rank0 pid=47491 formal=1707 warmup_excluded=270 T_total=96.548274s S_total=90.942180s H_total=5.606094s G_total=1.180066s H+G=6.786161s
+bs8_in2048_out128   rank1 pid=47492 formal=1707 warmup_excluded=270 T_total=97.060252s S_total=92.100146s H_total=4.960107s G_total=0.668126s H+G=5.628232s
+bs8_in2048_out128   rank2 pid=47493 formal=1707 warmup_excluded=270 T_total=97.065789s S_total=92.162831s H_total=4.902957s G_total=0.662578s H+G=5.565536s
+bs8_in2048_out128   rank3 pid=47494 formal=1707 warmup_excluded=270 T_total=97.067414s S_total=92.125400s H_total=4.942014s G_total=0.660951s H+G=5.602966s
+bs8_in2048_out2048   rank0 pid=47491 formal=26667 warmup_excluded=4110 T_total=954.174810s S_total=916.077288s H_total=38.097522s G_total=15.763237s H+G=53.860759s
+bs8_in2048_out2048   rank1 pid=47492 formal=26667 warmup_excluded=4110 T_total=960.932922s S_total=932.665315s H_total=28.267607s G_total=9.005195s H+G=37.272802s
+bs8_in2048_out2048   rank2 pid=47493 formal=26667 warmup_excluded=4110 T_total=960.300970s S_total=929.154660s H_total=31.146310s G_total=9.637133s H+G=40.783443s
+bs8_in2048_out2048   rank3 pid=47494 formal=26667 warmup_excluded=4110 T_total=960.366480s S_total=930.090554s H_total=30.275926s G_total=9.571631s H+G=39.847557s
+########## opt_20261223_175948 ##########
+bs8_in1024_out1024   rank0 pid=103044 formal=13342 warmup_excluded=2058 T_total=456.023321s S_total=444.762530s H_total=11.260791s G_total=4.270066s H+G=15.530857s
+bs8_in1024_out1024   rank1 pid=103045 formal=13342 warmup_excluded=2058 T_total=456.628788s S_total=446.129748s H_total=10.499040s G_total=3.664584s H+G=14.163624s
+bs8_in1024_out1024   rank2 pid=103046 formal=13342 warmup_excluded=2058 T_total=456.671816s S_total=444.984286s H_total=11.687530s G_total=3.621548s H+G=15.309077s
+bs8_in1024_out1024   rank3 pid=103047 formal=13342 warmup_excluded=2058 T_total=456.662583s S_total=445.020681s H_total=11.641902s G_total=3.630805s H+G=15.272706s
+bs8_in1024_out128   rank0 pid=103044 formal=1694 warmup_excluded=266 T_total=72.496239s S_total=69.701741s H_total=2.794498s G_total=0.576286s H+G=3.370784s
+bs8_in1024_out128   rank1 pid=103045 formal=1694 warmup_excluded=266 T_total=72.559811s S_total=69.841973s H_total=2.717837s G_total=0.512599s H+G=3.230437s
+bs8_in1024_out128   rank2 pid=103046 formal=1694 warmup_excluded=266 T_total=72.562990s S_total=69.537871s H_total=3.025120s G_total=0.509504s H+G=3.534624s
+bs8_in1024_out128   rank3 pid=103047 formal=1694 warmup_excluded=266 T_total=72.593686s S_total=69.704509s H_total=2.889178s G_total=0.478829s H+G=3.368007s
+bs8_in1024_out2048   rank0 pid=103044 formal=26654 warmup_excluded=4106 T_total=897.044541s S_total=876.090509s H_total=20.954032s G_total=8.422748s H+G=29.376780s
+bs8_in1024_out2048   rank1 pid=103045 formal=26654 warmup_excluded=4106 T_total=898.267505s S_total=878.917314s H_total=19.350190s G_total=7.199670s H+G=26.549860s
+bs8_in1024_out2048   rank2 pid=103046 formal=26654 warmup_excluded=4106 T_total=898.484398s S_total=877.611889s H_total=20.872509s G_total=6.982882s H+G=27.855392s
+bs8_in1024_out2048   rank3 pid=103047 formal=26654 warmup_excluded=4106 T_total=898.011790s S_total=875.887955s H_total=22.123834s G_total=7.455515s H+G=29.579349s
+bs8_in128_out1024   rank0 pid=103044 formal=13340 warmup_excluded=2054 T_total=438.205863s S_total=428.183705s H_total=10.022158s G_total=4.252545s H+G=14.274703s
+bs8_in128_out1024   rank1 pid=103045 formal=13340 warmup_excluded=2054 T_total=438.783890s S_total=429.575244s H_total=9.208646s G_total=3.674634s H+G=12.883280s
+bs8_in128_out1024   rank2 pid=103046 formal=13340 warmup_excluded=2054 T_total=438.965626s S_total=428.961303s H_total=10.004323s G_total=3.492895s H+G=13.497218s
+bs8_in128_out1024   rank3 pid=103047 formal=13340 warmup_excluded=2054 T_total=439.003005s S_total=429.078711s H_total=9.924294s G_total=3.455514s H+G=13.379808s
+bs8_in128_out128   rank0 pid=103044 formal=1692 warmup_excluded=262 T_total=56.009222s S_total=54.369472s H_total=1.639750s G_total=0.577927s H+G=2.217677s
+bs8_in128_out128   rank1 pid=103045 formal=1692 warmup_excluded=262 T_total=56.090605s S_total=54.538784s H_total=1.551821s G_total=0.496443s H+G=2.048263s
+bs8_in128_out128   rank2 pid=103046 formal=1692 warmup_excluded=262 T_total=56.106202s S_total=54.425300s H_total=1.680902s G_total=0.480920s H+G=2.161822s
+bs8_in128_out128   rank3 pid=103047 formal=1692 warmup_excluded=262 T_total=56.103702s S_total=54.444231s H_total=1.659471s G_total=0.483434s H+G=2.142905s
+bs8_in128_out2048   rank0 pid=103044 formal=26652 warmup_excluded=4102 T_total=876.589026s S_total=856.983768s H_total=19.605258s G_total=8.476230s H+G=28.081489s
+bs8_in128_out2048   rank1 pid=103045 formal=26652 warmup_excluded=4102 T_total=877.725873s S_total=860.043887s H_total=17.681986s G_total=7.339363s H+G=25.021349s
+bs8_in128_out2048   rank2 pid=103046 formal=26652 warmup_excluded=4102 T_total=878.046574s S_total=858.213519s H_total=19.833055s G_total=7.018671s H+G=26.851726s
+bs8_in128_out2048   rank3 pid=103047 formal=26652 warmup_excluded=4102 T_total=878.090585s S_total=858.723577s H_total=19.367008s G_total=6.974646s H+G=26.341654s
+bs8_in2048_out1024   rank0 pid=103044 formal=13355 warmup_excluded=2062 T_total=478.401138s S_total=466.457052s H_total=11.944085s G_total=4.355755s H+G=16.299840s
+bs8_in2048_out1024   rank1 pid=103045 formal=13355 warmup_excluded=2062 T_total=478.986914s S_total=468.094310s H_total=10.892605s G_total=3.769978s H+G=14.662583s
+bs8_in2048_out1024   rank2 pid=103046 formal=13355 warmup_excluded=2062 T_total=479.188219s S_total=467.220113s H_total=11.968105s G_total=3.568658s H+G=15.536764s
+bs8_in2048_out1024   rank3 pid=103047 formal=13355 warmup_excluded=2062 T_total=479.215691s S_total=467.395542s H_total=11.820149s G_total=3.541197s H+G=15.361346s
+bs8_in2048_out128   rank0 pid=103044 formal=1707 warmup_excluded=270 T_total=92.492553s S_total=89.126667s H_total=3.365886s G_total=0.576125s H+G=3.942011s
+bs8_in2048_out128   rank1 pid=103045 formal=1707 warmup_excluded=270 T_total=92.560444s S_total=89.225503s H_total=3.334941s G_total=0.508103s H+G=3.843044s
+bs8_in2048_out128   rank2 pid=103046 formal=1707 warmup_excluded=270 T_total=92.580601s S_total=89.109712s H_total=3.470888s G_total=0.488049s H+G=3.958938s
+bs8_in2048_out128   rank3 pid=103047 formal=1707 warmup_excluded=270 T_total=92.551990s S_total=88.920911s H_total=3.631079s G_total=0.516674s H+G=4.147752s
+bs8_in2048_out2048   rank0 pid=103044 formal=26667 warmup_excluded=4110 T_total=923.107254s S_total=901.930311s H_total=21.176943s G_total=8.366448s H+G=29.543392s
+bs8_in2048_out2048   rank1 pid=103045 formal=26667 warmup_excluded=4110 T_total=924.072062s S_total=904.447667s H_total=19.624395s G_total=7.401548s H+G=27.025943s
+bs8_in2048_out2048   rank2 pid=103046 formal=26667 warmup_excluded=4110 T_total=924.438408s S_total=902.512742s H_total=21.925666s G_total=7.035302s H+G=28.960968s
+bs8_in2048_out2048   rank3 pid=103047 formal=26667 warmup_excluded=4110 T_total=924.383543s S_total=902.600934s H_total=21.782609s G_total=7.090182s H+G=28.872790s
+### 完成
