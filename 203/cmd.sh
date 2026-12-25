@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。查看串行链 opt 冒烟失败原因（链日志全文 + 结果目录 + 服务日志）。
+# 本次：**只读**。查 opt 冒烟失败原因：smoke 目录 logs/preflight.log 及文件清单；dry-run 看脚本行为。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,40 +12,48 @@ mkdir -p "$DIR/tmp"
 DOLD="docker -H unix:///var/run/docker-old.sock"
 CT=corex5-py311
 P=/home/qch/scripts/litehost_perf
+D=$P/vllmBench-final/opt-smoke_20261225_091803
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：203 opt 冒烟失败诊断"
+  echo "### 只读：opt 冒烟失败原因（logs/preflight + dry-run）"
   echo
 
-  echo "===== 1. 最新链日志全文 ====="
-  $DOLD exec $CT bash -lc "ls -t $P/chain_203_*.log 2>/dev/null | head -1 | xargs -r cat" 2>&1 | tail -80
+  echo "===== 1. 冒烟目录所有文件 ====="
+  $DOLD exec $CT bash -lc "find $D -maxdepth 3 -ls 2>/dev/null | head -30"
 
   echo
-  echo "===== 2. vllmBench-final 目录 ====="
-  $DOLD exec $CT bash -lc "ls -lt $P/vllmBench-final/ 2>/dev/null | head -8"
-
-  echo
-  echo "===== 3. opt-smoke 结果目录与 server.log ====="
-  D=$($DOLD exec $CT bash -lc "ls -dt $P/vllmBench-final/opt-smoke_* 2>/dev/null | head -1" | tr -d '\r')
-  echo "dir=$D"
+  echo "===== 2. logs 下所有文件内容 ====="
   $DOLD exec $CT bash -lc "
-    ls -la $D 2>/dev/null | head -10
-    echo '-- server.log 尾 40 行 --'
-    tail -40 $D/logs/server.log 2>/dev/null
-    echo '-- server.log 中 ERROR/Traceback --'
-    grep -nE 'ERROR|Traceback|Error|Exception' $D/logs/server.log 2>/dev/null | tail -15
-  " 2>&1 | tail -70
+    for f in $D/logs/*; do echo \"== \$f ==\"; head -40 \"\$f\"; done 2>/dev/null
+  " 2>&1 | head -60
 
   echo
-  echo "===== 4. 进程与 nphup 日志 ====="
-  $DOLD exec $CT bash -lc "ps -eo pid,cmd | grep -E 'vllmBench|api_server|chain_203' | grep -v grep | head -4" || echo "无进程"
-  $DOLD exec $CT bash -lc "tail -15 $P/chain_203_nohup.log 2>/dev/null"
+  echo "===== 3. dry-run（HOST_DRY_RUN=1，看 SERVER 行/错误） ====="
+  $DOLD exec $CT bash -lc "
+    unset PYTHONPATH PYTHONHOME
+    export PYTHONNOUSERSITE=1
+    source /opt/corex311/bin/activate
+    cd /home/qch/scripts/litehost_perf
+    HOST_DRY_RUN=1 TEST_ID=dryrun_opt bash ./vllmBench_lite_opt.sh 2>&1 | tail -20
+    echo rc=\$?
+  " 2>&1 | tail -25
 
   echo
-  echo "### 完成：203 opt 冒烟失败诊断"
+  echo "===== 4. 关键文件是否存在（容器内） ====="
+  $DOLD exec $CT bash -lc "
+    ls -la /home/qch/opt/corex311-cpython-vllm/bin/python3
+    ls -la /home/qch/plugins/prefill_fuse/vllm_prefill_fuse/__init__.py /home/qch/plugins/qkkv/vllm_qkkv_fuse/__init__.py
+    ls -la /home/qch/plugins/hugetext/hugetext_20261112/runtime/
+    ls -la /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6
+    ls -la /home/hc/modules/Qwen3-32B-W8A8 | head -3
+    /home/qch/opt/corex311-cpython-vllm/bin/python -c 'import vllm,torch;print(vllm.__version__,torch.__version__)' 2>&1 | tail -1
+  " 2>&1 | tail -20
+
+  echo
+  echo "### 完成：opt 冒烟失败原因"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
