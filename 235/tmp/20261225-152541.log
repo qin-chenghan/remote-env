@@ -1,0 +1,84 @@
+### server: 235
+### host:   localhost.localdomain
+### arch:   aarch64
+### time:   2026-12-25T07:25:41Z
+### 只读：235 小模型 TP2 部署前置探测
+
+===== 1. 模型目录（找 8B / 小模型） =====
+/home/models/download.log
+/home/models/micro_file_1.json
+/home/models/Qwen3-32B-W8A8
+/home/models/Qwen3-32B-W8A8.tar.gz
+-- 8B 相关 --
+无 /home/models/*8B*
+-- 其他路径找 8B --
+
+===== 2. 磁盘 / 内存 / GPU =====
+Filesystem                  Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler-root   69G   38G   28G  59% /
+/dev/mapper/openeuler-home  6.9T  178G  6.4T   3% /home
+tmpfs                       751G  2.7G  748G   1% /tmp
+               total        used        free      shared  buff/cache   available
+Mem:            1501          19        1403           2          88        1482
+Swap:              3           0           3
+index, memory.used [MiB], memory.total [MiB], temperature.gpu [C]
+0, 66 MiB, 32768 MiB, 34 C
+1, 66 MiB, 32768 MiB, 34 C
+2, 66 MiB, 32768 MiB, 31 C
+3, 66 MiB, 32768 MiB, 31 C
+-- 8848 / 进程 --
+8848 free
+
+===== 3. 容器 / venv =====
+corex5-v0.23.0	Up 3 days	corex:5.0.0
+-- python / vllm --
+/usr/local/bin/python3
+Python 3.12.11
+/home/qch/opt/corex311-cpython-vllm
+/home/qch/opt/corex311-pgo-train
+/home/qch/opt/cpython-vllm
+/home/z00992651/opt/build-python311
+/home/z00992651/opt/corex311
+/home/z00992651/opt/python-3.11.6
+bash: line 5: /opt/corex311/bin/python3: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/local/lib/python3.12/site-packages/vllm/__init__.py", line 24, in <module>
+-- multi_engine --
+1
+-- GPU torch --
+count 2 avail True
+-- 容器内 /home/models --
+download.log
+micro_file_1.json
+Qwen3-32B-W8A8
+Qwen3-32B-W8A8.tar.gz
+
+===== 4. 现有脚本 / 工具包 =====
+-rwxr-xr-x. 1 root root 16575 Dec 23 15:33 /home/qch/scripts/litehost_perf/vllmBench_lite_base_235.sh
+-rwxr-xr-x. 1 root root 23427 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_mock_py312.sh
+-rwxr-xr-x. 1 root root 23344 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_mock.sh
+-rwxr-xr-x. 1 root root 16575 Dec 23 15:33 /home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+-rwxr-xr-x. 1 root root 19733 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline_py312.sh
+-rwxr-xr-x. 1 root root 19716 Dec 23 15:25 /home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline.sh
+-rwxr-xr-x. 1 root root 18579 Dec 23 17:56 /home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+-- toolkit --
+/home/qch/scripts/litehost_perf/bench_driver.py
+/home/qch/scripts/litehost_perf/lhctl.py
+/home/qch/scripts/litehost_perf/liblitehost.so
+-- 现有结果目录 --
+/home/qch/scripts/litehost_perf/vllmBench
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_235.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_mock_py312.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_mock.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline_py312.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_timeline.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_opt.sh
+/home/qch/scripts/litehost_perf/vllmBench/opt_20261223_175948
+/home/qch/scripts/litehost_perf/vllmBench/base_20261223_153304
+
+===== 5. TP2 相关脚本是否存在 =====
+无 tp2 脚本
+
+### 完成：235 前置探测
