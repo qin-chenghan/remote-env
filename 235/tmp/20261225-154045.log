@@ -1,0 +1,89 @@
+### server: 235
+### time:   2026-12-25T07:40:45Z
+### 等待 235 8B 下载完成 + 校验 + 部署 TP2
+
+===== 1. 等下载完成（按 DONE 标记，最多 2400s，每 30s）=====
+[15:40:45] 等待中 i=1 size=3.2G 进程=5
+[15:42:46] 等待中 i=5 size=3.9G 进程=5
+[15:44:47] 等待中 i=9 size=4.6G 进程=5
+[15:46:48] 等待中 i=13 size=5.3G 进程=5
+[15:48:48] 等待中 i=17 size=6.0G 进程=4
+[15:50:49] 等待中 i=21 size=6.7G 进程=5
+[15:52:50] 等待中 i=25 size=7.4G 进程=5
+[15:54:51] 等待中 i=29 size=8.0G 进程=3
+[15:56:52] 等待中 i=33 size=8.4G 进程=3
+[15:58:53] 等待中 i=37 size=8.7G 进程=2
+-- dl_chunks.log tail --
+[2026-12-25 15:54:44] part 15 done
+[2026-12-25 15:54:51] part 14 done
+[2026-12-25 15:55:07] part 12 done
+[2026-12-25 15:58:20] part 17 done
+[2026-12-25 16:00:28] part 16 done
+[2026-12-25 16:00:29] round 2 pending=0/18
+[2026-12-25 16:00:29] 拼接 model.safetensors
+[2026-12-25 16:00:30] DONE size=9438580672
+-- model.safetensors --
+-rw-r--r--. 1 root root 9438580672 Dec 25 16:00 /home/models/qwen3-8b-w8a8/model.safetensors
+-- 目录 --
+total 9228616
+drwxr-xr-x. 2 root root       4096 Dec 25 16:00 .
+drwxr-xr-x. 4 root root      57344 Dec 25 15:31 ..
+-rw-r--r--. 1 root root       4168 Dec 25 15:31 chat_template.jinja
+-rw-r--r--. 1 root root       2911 Dec 25 15:31 config.json
+-rw-r--r--. 1 root root         64 Dec 25 15:31 configuration.json
+-rw-r--r--. 1 root root        872 Dec 25 16:00 dl_chunks.log
+-rw-r--r--. 1 root root          0 Dec 25 15:31 dl.log
+-rw-r--r--. 1 root root        213 Dec 25 15:31 generation_config.json
+-rw-r--r--. 1 root root 9438580672 Dec 25 16:00 model.safetensors
+-rw-r--r--. 1 root root        597 Dec 25 15:31 recipe.yaml
+-rw-r--r--. 1 root root        694 Dec 25 15:31 tokenizer_config.json
+-rw-r--r--. 1 root root   11422650 Dec 25 15:31 tokenizer.json
+ok=1
+
+===== 2. 模型校验 =====
+size=9438580672
+ 270   ' 001  \0  \0  \0  \0  \0
+arch= ['Qwen3ForCausalLM'] layers= 36 quant= compressed-tensors
+
+===== 3. 部署 TP2 脚本 + ranks 版 toolkit 到 /home/qch/scripts/litehost_perf =====
+total 80
+drwxr-xr-x. 2 root root  4096 Dec 25 15:39 .
+drwxr-xr-x. 4 root root  4096 Dec 25 15:39 ..
+-rw-r--r--. 1 root root 11736 Dec 25 15:39 analyze_litehost.py
+-rw-r--r--. 1 root root  6391 Dec 25 15:39 bench_driver.py
+-rw-r--r--. 1 root root  2501 Dec 25 15:39 lh_common.py
+-rw-r--r--. 1 root root  7987 Dec 25 15:39 lhctl.py
+-rwxr-xr-x. 1 root root 16509 Dec 25 15:39 vllmBench_lite_base_tp2.sh
+-rw-r--r--. 1 root root 18679 Dec 25 15:39 vllmBench_lite_opt_tp2.sh
+-- 文件 --
+-rw-r--r--. 1 root root 11736 Dec 25 16:00 /home/qch/scripts/litehost_perf/analyze_litehost.py
+-rw-r--r--. 1 root root  6391 Dec 25 16:00 /home/qch/scripts/litehost_perf/bench_driver.py
+-rw-r--r--. 1 root root  2501 Dec 25 16:00 /home/qch/scripts/litehost_perf/lh_common.py
+-rw-r--r--. 1 root root  7987 Dec 25 16:00 /home/qch/scripts/litehost_perf/lhctl.py
+-rwxr-xr-x. 1 root root 16509 Dec 25 16:00 /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+-rwxr-xr-x. 1 root root 18679 Dec 25 16:00 /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+-- 语法检查（容器内）--
+syntax OK
+toolkit VERSION= 0.4.0-compat
+-- liblitehost 校验 --
+build version 0.4.0-compat sha match True
+
+===== 4. HOST_DRY_RUN 干跑（不启动服务）=====
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-25 16:00:54] PREFIX=/home/z00992651/opt/corex311
+[2026-12-25 16:00:54] multi_engine=1 | CPU_RANGE=0-95
+[2026-12-25 16:00:54] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-25 16:00:54] TEST_ID=dryrun_tp2 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-25 16:00:54] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/dryrun_tp2
+SERVER: taskset -c 0-95 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+-- opt 干跑 --
+[2026-12-25 16:00:54] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 16:00:54] multi_engine=1 | CPU_RANGE=0-95
+[2026-12-25 16:00:54] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-25 16:00:54] TEST_ID=dryrun_tp2_opt | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-25 16:00:54] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/dryrun_tp2_opt
+SERVER: taskset -c 0-95 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/qwen3-8b-w8a8 --trust_remote_code --dtype auto --max_model_len 4096 --distributed_executor_backend mp --pipeline_parallel_size 1 --tensor_parallel_size 2 --data_parallel_size 1 --quantization compressed-tensors --gpu_memory_utilization 0.9 --kv_cache_dtype auto --enable_chunked_prefill --compilation-config \{\"cudagraph_mode\":\"FULL_DECODE_ONLY\"\,\"mode\":0\,\"compact_greedy\":true\,\"sample_logits_cudagraph\":true\,\"sample_logits_cudagraph_scope\":\"all_admitted\"\,\"sample_logits_cudagraph_capture_sizes\":\[1\,2\,3\,4\,5\,6\,7\,8\]\,\"sample_logits_cudagraph_max_bytes\":67108864\} --async-scheduling --no-enable-prefix-caching --worker-cls light_host_worker.LightHostWorker 
+CASES: 128 128; 128 1024; 128 2048; 1024 128; 1024 1024; 1024 2048; 2048 128; 2048 1024; 2048 2048; 
+
+### 完成：235 TP2 部署 + 干跑
