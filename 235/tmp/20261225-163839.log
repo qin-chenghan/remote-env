@@ -1,0 +1,57 @@
+### server: 235
+### time:   2026-12-25T08:38:39Z
+### 只读：235 TP2 并行链进度
+
+===== 1. 链日志 =====
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_par_20261225_162654.log
+=== parallel chain start 2026-12-25 16:26:54 stamp=20261225_162654 ===
+[2026-12-25 16:26:54] START base
+[2026-12-25 16:26:54] START opt
+[2026-12-25 16:27:30] 服务就绪 (35s)
+[2026-12-25 16:27:30] 服务就绪 (35s)
+-- tail --
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024
+[2026-12-25 16:29:04] ==== bs8_in128_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-25 16:32:05] 完成 bs8_in128_out1024 → /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_162654/bs8_in128_out1024.json
+[2026-12-25 16:32:05] 等待 60s
+[2026-12-25 16:32:19] 完成 bs8_in128_out1024 → /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/bs8_in128_out1024.json
+[2026-12-25 16:32:19] 等待 60s
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_162654/litehost/bs8_in128_out2048
+[2026-12-25 16:33:05] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048
+[2026-12-25 16:33:19] ==== bs8_in128_out2048 | mode=lite | warmup=16 | 同一服务 ====
+
+===== 2. 结果目录 =====
+== tp2-base_20261225_162654 ==
+  json=5  summary=0  host=0
+bench.process.json
+bs8_in128_out1024.json
+bs8_in128_out128.json
+== tp2-opt_20261225_162654 ==
+  json=5  summary=0  host=0
+bench.process.json
+bs8_in128_out1024.json
+bs8_in128_out128.json
+
+===== 3. 进程 / 端口 =====
+136440 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/m
+136446 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/q
+141313 bash -lc 
+    for f in /proc/[0-9]*/cmdline; do pid=${f#/proc/}; pid=${pid%/cmdline}; cl=$(tr '\0' ' ' < $f 2>/dev/null || true); 
+无监听
+136390 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+136393 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+136394 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+136401 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+136402 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+
+===== 4. 生效证据（opt 侧） =====
+PREFILL_FUSE plugin enabled              8
+QKKV_FUSE plugin enabled                 4
+Compact token graph status=ready         2
+Host opt modes=                          2
+hugetext reports: 6
+-- opt errors --
+-- base errors --
+
+### 完成：235 TP2 并行进度
