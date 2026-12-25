@@ -1,0 +1,54 @@
+### server: 235
+### time:   2026-12-25T08:25:54Z
+### 写入：启动 235 TP2 base/opt 并行链
+
+===== 1. 预检（无残留 + GPU 空 + 端口可绑） =====
+-- 残留 vllm 进程 --
+136354 bash -lc 
+    echo '-- 残留 vllm 进程 --'
+    for f in /proc/[0-9]*/cmdline; do pid=${f#/proc/}; pid=${p
+-- 端口 --
+8848/8849 free
+-- 显存 --
+-- 模型 --
+-rw-r--r--. 1 root root 9438580672 Dec 25 16:00 /home/models/qwen3-8b-w8a8/model.safetensors
+
+===== 2. 等待 60s 让端口彻底释放 =====
+8848/8849 free after wait
+
+===== 3. 确认脚本就位 =====
+-rwxr-xr-x. 1 root root  1228 Dec 25 16:14 /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+-rwxr-xr-x. 1 root root 16661 Dec 25 16:14 /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+-rwxr-xr-x. 1 root root 18831 Dec 25 16:14 /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+/home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh:2
+/home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh:2
+
+===== 4. 后台启动并行链 =====
+started pid=136390
+-- 链日志 --
+[2026-12-25 16:26:55] multi_engine=1 | CPU_RANGE=192-287
+[2026-12-25 16:26:55] multi_engine=1 | CPU_RANGE=0-95
+[2026-12-25 16:26:55] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-25 16:26:55] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-25 16:26:55] TEST_ID=tp2-opt_20261225_162654 | MODE=lite | WARMUP=16 | CPU_RANGE=192-287
+[2026-12-25 16:26:55] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_162654
+[2026-12-25 16:26:55] TEST_ID=tp2-base_20261225_162654 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-25 16:26:55] prefix cache=OFF | backend=vllm | 同一服务运行 9 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654
+[2026-12-25 16:26:55] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:26:55] 服务 PID=136440；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_162654/logs/server.log
+[2026-12-25 16:26:55] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-25 16:26:55] 服务 PID=136446；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/logs/server.log
+-- 进程 --
+136440 /home/qch/opt/corex311-cpython-vllm/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8849 --model /home/m
+136446 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/models/q
+137084 bash -lc 
+    for f in /proc/[0-9]*/cmdline; do pid=${f#/proc/}; pid=${pid%/cmdline}; cl=$(tr '\0' ' ' < $f 2>/dev/null || true); 
+136390 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+136393 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+136394 bash /home/qch/scripts/litehost_perf/chain_235_tp2_parallel.sh
+136401 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+136402 bash /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+-- 端口 --
+尚未监听（可能还在加载模型）
+
+### 完成：并行链已启动
