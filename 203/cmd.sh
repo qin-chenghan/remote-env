@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。部署 203 opt 脚本 + 单 case 128/128 冒烟（前台，最多 900s）。
+# 本次：**写入**。后台启动 203 串行链：opt 冒烟（128/128）→ base 9case → opt 9case。
+#       结果写到 /home/qch/scripts/litehost_perf/vllmBench-final/；链日志 chain_203_<stamp>.log。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,53 +13,58 @@ mkdir -p "$DIR/tmp"
 DOLD="docker -H unix:///var/run/docker-old.sock"
 CT=corex5-py311
 P=/home/qch/scripts/litehost_perf
-SRC="$DIR/payload"
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：203 opt 脚本部署 + 单 case 冒烟"
+  echo "### 写入：后台启动 203 base→opt 串行链"
   echo
 
-  echo "===== 1. 部署 opt 脚本 ====="
-  cp -f "$SRC/vllmBench_lite_opt_203.sh" "$P/vllmBench_lite_opt.sh"
+  echo "===== 1. 旧 dockerd + 容器 ====="
+  [ -f /tmp/docker-old-daemon.json ] || echo '{"data-root": "/home/docker"}' > /tmp/docker-old-daemon.json
+  if ! $DOLD info >/dev/null 2>&1; then
+    nohup dockerd --config-file=/tmp/docker-old-daemon.json -H unix:///var/run/docker-old.sock \
+      --pidfile=/var/run/docker-old.pid --exec-root=/tmp/docker-old-exec \
+      --iptables=false --ip-forward=false --bridge=none >/tmp/dockerd-old.log 2>&1 &
+    sleep 6
+  fi
+  $DOLD start $CT 2>/dev/null || true
+  sleep 3
+  $DOLD ps --format '{{.Names}}\t{{.Status}}' | head -3
+
+  echo
+  echo "===== 2. 部署脚本 ====="
+  cp -f "$DIR/payload/vllmBench_lite_opt_203.sh" "$P/vllmBench_lite_opt.sh"
   chmod +x "$P/vllmBench_lite_opt.sh"
-  bash -n "$P/vllmBench_lite_opt.sh" && echo "syntax OK"
-  grep -n '^PREFIX=\|^HOST_PATH=\|^MIMALLOC=\|^HUGE_ROOT=\|^PLUGIN_PATH=\|^TORCH_MODULE_ATTR_FASTPATH=' "$P/vllmBench_lite_opt.sh" | head -8
-  echo "-- 组件存在性 --"
-  ls -la /home/qch/opt/corex311-cpython-vllm/bin/python3 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 /home/qch/plugins/hugetext/hugetext_20261112/runtime/_hugetext*.so 2>&1 | head -5
+  bash -n "$P/vllmBench_lite_opt.sh" && echo "opt syntax OK"
+  ls -la $P/vllmBench_lite_final_base.sh $P/vllmBench_lite_opt.sh
+  grep -n '^BASE_DIR=\|^PREFIX=\|^HOST_PATH=\|^MIMALLOC=' $P/vllmBench_lite_opt.sh | head -6
 
   echo
-  echo "===== 2. 预检 ====="
+  echo "===== 3. 预检 ====="
   ixsmi 2>/dev/null | grep -E "MiB /" | head -4
-  $DOLD exec $CT bash -lc "ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'"
+  $DOLD exec $CT bash -lc "ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'; pgrep -af 'vllmBench|api_server' | head -3 || true"
 
   echo
-  echo "===== 3. 单 case 冒烟（128 128，前台，最多 900s） ====="
-  echo '128 128' > "$P/cases_smoke_opt.txt"
-  timeout 900 $DOLD exec $CT bash -lc "
+  echo "===== 4. 后台启动串行链（容器内 nohup） ====="
+  cp -f "$DIR/payload/chain_203_base_opt.sh" "$P/chain_203_base_opt.sh"
+  chmod +x "$P/chain_203_base_opt.sh"
+  $DOLD exec -d $CT bash -lc "
     unset PYTHONPATH PYTHONHOME
     export PYTHONNOUSERSITE=1
     source /opt/corex311/bin/activate
-    cd /home/qch/scripts/litehost_perf
-    export TEST_ID=opt-smoke_$(date +%Y%m%d_%H%M%S)
-    export CASES_FILE=/home/qch/scripts/litehost_perf/cases_smoke_opt.txt
-    export CASE_INTERVAL=10
-    bash ./vllmBench_lite_opt.sh
-  " 2>&1 | tail -50
-  echo "smoke_rc=${PIPESTATUS[0]}"
+    nohup bash $P/chain_203_base_opt.sh > $P/chain_203_nohup.log 2>&1 &
+    echo started
+  " 2>&1
+  sleep 15
+  echo "-- 进程 --"
+  $DOLD exec $CT bash -lc "ps -eo pid,cmd | grep -E 'chain_203|vllmBench_lite|api_server' | grep -v grep | head -4"
+  echo "-- 链日志头 --"
+  $DOLD exec $CT bash -lc "ls -t $P/chain_203_*.log 2>/dev/null | head -1 | xargs -r tail -8"
 
   echo
-  echo "===== 4. 冒烟结果与生效证据 ====="
-  d=$(ls -dt $P/vllmBench/opt-smoke_* 2>/dev/null | head -1)
-  echo "dir=$d"
-  [ -n "$d" ] && cat "$d/summary.csv" 2>/dev/null
-  [ -n "$d" ] && grep -E 'PREFILL_FUSE plugin enabled|QKKV_FUSE plugin enabled|Compact token graph status=ready|Host opt modes=' "$d/logs/server.log" 2>/dev/null | head -10
-  [ -n "$d" ] && echo "hugetext reports: $(ls "$d/hugetext" 2>/dev/null | wc -l)"
-
-  echo
-  echo "### 完成：203 opt 单 case 冒烟"
+  echo "### 完成：203 串行链已后台启动"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
