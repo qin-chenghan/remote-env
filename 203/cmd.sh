@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。203 建最终 PGO venv /home/qch/opt/corex311-cpython-vllm（V1 python + corex311 site-packages）
-#       → 验证 → r14 安装 → torch_fastpath 编译安装 → mimalloc 编译 → hugetext 编译部署。
+# 本次：**写入**。部署 203 opt 脚本 + 单 case 128/128 冒烟（前台，最多 900s）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,101 +11,54 @@ mkdir -p "$DIR/tmp"
 
 DOLD="docker -H unix:///var/run/docker-old.sock"
 CT=corex5-py311
-V=/home/qch/opt/corex311-cpython-vllm
-SP=$V/lib/python3.11/site-packages
-V1INC=/home/qch/opt/cpython-vllm/V1/include/python3.11
-PLUG=/home/qch/plugins
-R14=$PLUG/r14/host-opt-pr-validation-20261106-r14
-HG=$PLUG/hugetext/hugetext_20261112
-MK=$PLUG/mimalloc
+P=/home/qch/scripts/litehost_perf
+SRC="$DIR/payload"
 
 {
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：203 PGO venv + r14 + torch_fastpath + mimalloc + hugetext"
+  echo "### 写入：203 opt 脚本部署 + 单 case 冒烟"
   echo
 
-  echo "===== 1. 建 PGO venv ====="
-  $DOLD exec $CT bash -lc "
-    set -e
-    unset PYTHONPATH PYTHONHOME
-    if [ ! -d $V ]; then
-      /home/qch/opt/cpython-vllm/V1/bin/python3.11 -m venv $V
-      cp -a /opt/corex311/lib/python3.11/site-packages/. $SP/
-      echo venv-created
-    else
-      echo venv-exists
-    fi
-    $V/bin/python -c 'import sys; print(sys.prefix, sys.version.split()[0]); print(sys.executable)'
-    $V/bin/python -c 'import vllm, torch; print(\"vllm\", vllm.__version__, \"torch\", torch.__version__)' 2>&1 | tail -1
-    $V/bin/python -c 'import sysconfig; print(\"CFLAGS_NODIST has profile-use:\", \"-fprofile-use\" in (sysconfig.get_config_var(\"PY_CFLAGS_NODIST\") or \"\"))'
-  " 2>&1 | tail -8
+  echo "===== 1. 部署 opt 脚本 ====="
+  cp -f "$SRC/vllmBench_lite_opt_203.sh" "$P/vllmBench_lite_opt.sh"
+  chmod +x "$P/vllmBench_lite_opt.sh"
+  bash -n "$P/vllmBench_lite_opt.sh" && echo "syntax OK"
+  grep -n '^PREFIX=\|^HOST_PATH=\|^MIMALLOC=\|^HUGE_ROOT=\|^PLUGIN_PATH=\|^TORCH_MODULE_ATTR_FASTPATH=' "$P/vllmBench_lite_opt.sh" | head -8
+  echo "-- 组件存在性 --"
+  ls -la /home/qch/opt/corex311-cpython-vllm/bin/python3 /home/qch/plugins/mimalloc/install/lib/libmimalloc.so.3.6 /home/qch/plugins/hugetext/hugetext_20261112/runtime/_hugetext*.so 2>&1 | head -5
 
   echo
-  echo "===== 2. r14 安装 ====="
-  $DOLD exec $CT bash -lc "
+  echo "===== 2. 预检 ====="
+  ixsmi 2>/dev/null | grep -E "MiB /" | head -4
+  $DOLD exec $CT bash -lc "ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'"
+
+  echo
+  echo "===== 3. 单 case 冒烟（128 128，前台，最多 900s） ====="
+  echo '128 128' > "$P/cases_smoke_opt.txt"
+  timeout 900 $DOLD exec $CT bash -lc "
     unset PYTHONPATH PYTHONHOME
     export PYTHONNOUSERSITE=1
-    source $V/bin/activate
-    cd $R14
-    python3 scripts/install.py --root $SP --dry-run 2>&1 | tail -3
-    python3 scripts/install.py --root $SP 2>&1 | tail -8
-    python3 scripts/install.py --root $SP --check 2>&1 | tail -2
-    python3 scripts/verify.py --root $SP 2>&1 | tail -5
-  " 2>&1 | tail -20
+    source /opt/corex311/bin/activate
+    cd /home/qch/scripts/litehost_perf
+    export TEST_ID=opt-smoke_$(date +%Y%m%d_%H%M%S)
+    export CASES_FILE=/home/qch/scripts/litehost_perf/cases_smoke_opt.txt
+    export CASE_INTERVAL=10
+    bash ./vllmBench_lite_opt.sh
+  " 2>&1 | tail -50
+  echo "smoke_rc=${PIPESTATUS[0]}"
 
   echo
-  echo "===== 3. torch_module_attr_fastpath 装进 PGO venv 并编译 _native.c ====="
-  $DOLD exec $CT bash -lc "
-    set -e
-    unset PYTHONPATH PYTHONHOME
-    mkdir -p $SP/torch_module_attr_fastpath
-    cp -f $PLUG/torch_attr_fastpath/torch_module_attr_fastpath/__init__.py $SP/torch_module_attr_fastpath/
-    cp -f $PLUG/torch_attr_fastpath/torch_module_attr_fastpath/_native.c $SP/torch_module_attr_fastpath/
-    cp -f $PLUG/torch_attr_fastpath/torch_module_attr_fastpath_bootstrap.py $SP/
-    cp -f $PLUG/torch_attr_fastpath/torch_module_attr_fastpath.pth $SP/
-    cp -a $PLUG/torch_attr_fastpath/torch_module_attr_fastpath-0.1.0.dev2.dist-info $SP/
-    EXT=\$($V/bin/python -c 'import sysconfig; print(sysconfig.get_config_var(\"EXT_SUFFIX\"))')
-    rm -f $SP/torch_module_attr_fastpath/_native*.so
-    gcc -O2 -shared -fPIC -I$V1INC $SP/torch_module_attr_fastpath/_native.c -o $SP/torch_module_attr_fastpath/_native\$EXT 2>&1 | tail -5
-    ls -l $SP/torch_module_attr_fastpath/
-  " 2>&1 | tail -10
-  echo "-- 冒烟（默认 / slot_native）--"
-  $DOLD exec $CT bash -lc "
-    unset PYTHONPATH PYTHONHOME
-    $V/bin/python -c 'import torch, torch_module_attr_fastpath as m; print(\"default\", m.status())' 2>&1 | tail -1
-    TORCH_MODULE_ATTR_FASTPATH=slot_native $V/bin/python -c 'import torch, torch_module_attr_fastpath as m; print(\"slot_native\", m.status())' 2>&1 | tail -1
-  " 2>&1 | tail -4
+  echo "===== 4. 冒烟结果与生效证据 ====="
+  d=$(ls -dt $P/vllmBench/opt-smoke_* 2>/dev/null | head -1)
+  echo "dir=$d"
+  [ -n "$d" ] && cat "$d/summary.csv" 2>/dev/null
+  [ -n "$d" ] && grep -E 'PREFILL_FUSE plugin enabled|QKKV_FUSE plugin enabled|Compact token graph status=ready|Host opt modes=' "$d/logs/server.log" 2>/dev/null | head -10
+  [ -n "$d" ] && echo "hugetext reports: $(ls "$d/hugetext" 2>/dev/null | wc -l)"
 
   echo
-  echo "===== 4. mimalloc 编译 ====="
-  $DOLD exec $CT bash -lc "
-    set -e
-    cd $MK/mimalloc-3.6.1
-    rm -rf build && mkdir build && cd build
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DMI_BUILD_SHARED=ON -DMI_BUILD_STATIC=ON \
-      -DMI_BUILD_OBJECT=OFF -DMI_BUILD_TESTS=OFF -DMI_OPT_ARCH=OFF -DMI_PROFILE=OFF -DMI_STATS=OFF \
-      -DCMAKE_INSTALL_PREFIX=$MK/install > $MK/cmake.log 2>&1
-    make -j8 > $MK/build.log 2>&1
-    make install > $MK/install.log 2>&1
-    ls -la $MK/install/lib/libmimalloc.so*
-  " 2>&1 | tail -5
-
-  echo
-  echo "===== 5. hugetext 编译 + runtime ====="
-  $DOLD exec $CT bash -lc "
-    set -e
-    cd $HG/pkg
-    env -u PYTHONPATH -u PYTHONHOME $V/bin/python setup.py build_ext --inplace > $HG/build.log 2>&1 || { tail -20 $HG/build.log; exit 1; }
-    ls -la $HG/pkg/src/_hugetext*.so
-    rm -rf $HG/runtime && mkdir -p $HG/runtime
-    cp -f $HG/pkg/src/_hugetext*.so $HG/pkg/src/hugetext.py $HG/root/sitecustomize.py $HG/runtime/
-    ls -la $HG/runtime/
-  " 2>&1 | tail -8
-
-  echo
-  echo "### 完成：203 opt 组件部署"
+  echo "### 完成：203 opt 单 case 冒烟"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
