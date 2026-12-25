@@ -80,39 +80,40 @@ N=$(( (TOTAL + CHUNK - 1) / CHUNK ))
 source /home/qch/env/set_proxy.sh
 log(){ printf '[%s] %s\n' "$(date '+%F %T')" "$*"; }
 mkdir -p "$DST/parts"
-for _ in $(seq 1 30); do
-  # 已完成的块
+fetch_one() {
+  local i="$1"
+  local s=$(( i * CHUNK )); local e=$(( s + CHUNK - 1 ))
+  [ $e -ge $TOTAL ] && e=$((TOTAL-1))
+  local need=$(( e - s + 1 ))
+  local p; p=$(printf '%s/parts/part_%02d' "$DST" "$i")
+  local have; have=$(stat -c%s "$p.done" 2>/dev/null || echo 0)
+  [ "$have" = "$need" ] && return 0
+  rm -f "$p.tmp"
+  curl -fsL --retry 5 --retry-delay 5 -m 1800 -r "$s-$e" -o "$p.tmp" "${BASE}model.safetensors" >> "$DST/dl.log" 2>&1
+  if [ "$(stat -c%s "$p.tmp" 2>/dev/null || echo 0)" = "$need" ]; then
+    mv -f "$p.tmp" "$p.done"; log "part $i done"
+  else
+    log "part $i incomplete $(stat -c%s "$p.tmp" 2>/dev/null || echo 0)/$need"
+  fi
+}
+for round in $(seq 1 30); do
   pending=()
   for i in $(seq 0 $((N-1))); do
     s=$(( i * CHUNK )); e=$(( s + CHUNK - 1 )); [ $e -ge $TOTAL ] && e=$((TOTAL-1))
     need=$(( e - s + 1 )); p=$(printf '%s/parts/part_%02d' "$DST" "$i")
     have=$(stat -c%s "$p.done" 2>/dev/null || echo 0)
-    [ "$have" = "$need" ] || pending+=("$i:${s}-${e}:$p:$need")
+    [ "$have" = "$need" ] || pending+=("$i")
   done
-  log "pending=${#pending[@]}/$N"
+  log "round $round pending=${#pending[@]}/$N"
   [ ${#pending[@]} -eq 0 ] && break
-  # 4 路并行
-  for item in "${pending[@]}"; do
-    IFS=: read -r i range p need <<< "$item"
-    if [ ! -f "$p.tmp" ] || [ "$(stat -c%s "$p.tmp" 2>/dev/null || echo 0)" -lt "$need" ]; then
-      curl -fsL --retry 5 --retry-delay 5 -m 1800 -r "$range" -o "$p.tmp" "${BASE}model.safetensors" >> "$DST/dl.log" 2>&1 &
-      echo $! > "$p.pid"
-    fi
-    # 最多 4 个并发
-    while [ "$(jobs -rp | wc -l)" -ge 4 ]; do sleep 2; done
-  done
-  wait
-  for item in "${pending[@]}"; do
-    IFS=: read -r i range p need <<< "$item"
-    if [ -f "$p.tmp" ] && [ "$(stat -c%s "$p.tmp" 2>/dev/null || echo 0)" = "$need" ]; then
-      mv -f "$p.tmp" "$p.done"
-    else
-      log "part $i incomplete: $(stat -c%s "$p.tmp" 2>/dev/null || echo 0)/$need"
-      rm -f "$p.tmp"
-    fi
+  # 每批 4 路并行
+  for (( k=0; k<${#pending[@]}; k+=4 )); do
+    for (( j=k; j<k+4 && j<${#pending[@]}; j++ )); do
+      fetch_one "${pending[$j]}" &
+    done
+    wait
   done
 done
-# 拼接
 all_ok=1
 for i in $(seq 0 $((N-1))); do
   p=$(printf '%s/parts/part_%02d' "$DST" "$i")
