@@ -1,0 +1,34 @@
+### server: 203
+### time:   2026-12-25T01:27:11Z
+### 写入：修 opt 脚本 + 重新后台启动 base→opt 串行链
+
+===== 1. 部署脚本 =====
+syntax OK
+78:VLLM_HOST_OPT_ARENA_MAX_REQS="${VLLM_HOST_OPT_ARENA_MAX_REQS:-2048}"
+89:    VLLM_HOST_OPT_ARENA_MAX_REQS="${VLLM_HOST_OPT_ARENA_MAX_REQS:-2048}"
+
+===== 2. 清旧 smoke 目录 + 预检 =====
+total 12
+drwxr-xr-x. 3 root root 4096 Dec 25 09:27 .
+drwxr-xr-x. 7 root root 4096 Dec 25 09:18 ..
+drwxr-xr-x. 6 root root 4096 Dec 15 13:04 1215-final-base_20261215_115249
+| N/A  35C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  35C   P0       53W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  32C   P0       54W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+8848 free
+
+===== 3. 后台启动串行链 =====
+-- 链日志头 --
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0,"compact_greedy":true,"sample_logits_cudagraph":true,"sample_logits_cudagraph_scope":"all_admitted","sample_logits_cudagraph_capture_sizes":[1,2,3,4,5,6,7,8],"sample_logits_cudagraph_max_bytes":67108864}
+[2026-12-25 09:27:11] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-25 09:27:11] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on
+[2026-12-25 09:27:11] TEST_ID=opt-smoke_20261225_092711 | MODE=lite | WARMUP=16 | CPU_RANGE=0-15,128-143
+[2026-12-25 09:27:11] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_092711
+[2026-12-25 09:27:11] GPU 0: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] GPU 1: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] GPU 2: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] GPU 3: free=32702 MiB（原预检阈值 20480 MiB）
+[2026-12-25 09:27:11] 服务 PID=309471；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-final/opt-smoke_20261225_092711/logs/server.log
+
+### 完成：串行链已重新启动
