@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**。后台启动 203 串行链：opt 冒烟（128/128）→ base 9case → opt 9case。
-#       结果写到 /home/qch/scripts/litehost_perf/vllmBench-final/；链日志 chain_203_<stamp>.log。
+# 本次：**只读**。查看串行链 opt 冒烟失败原因（链日志全文 + 结果目录 + 服务日志）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,53 +17,35 @@ P=/home/qch/scripts/litehost_perf
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：后台启动 203 base→opt 串行链"
+  echo "### 只读：203 opt 冒烟失败诊断"
   echo
 
-  echo "===== 1. 旧 dockerd + 容器 ====="
-  [ -f /tmp/docker-old-daemon.json ] || echo '{"data-root": "/home/docker"}' > /tmp/docker-old-daemon.json
-  if ! $DOLD info >/dev/null 2>&1; then
-    nohup dockerd --config-file=/tmp/docker-old-daemon.json -H unix:///var/run/docker-old.sock \
-      --pidfile=/var/run/docker-old.pid --exec-root=/tmp/docker-old-exec \
-      --iptables=false --ip-forward=false --bridge=none >/tmp/dockerd-old.log 2>&1 &
-    sleep 6
-  fi
-  $DOLD start $CT 2>/dev/null || true
-  sleep 3
-  $DOLD ps --format '{{.Names}}\t{{.Status}}' | head -3
+  echo "===== 1. 最新链日志全文 ====="
+  $DOLD exec $CT bash -lc "ls -t $P/chain_203_*.log 2>/dev/null | head -1 | xargs -r cat" 2>&1 | tail -80
 
   echo
-  echo "===== 2. 部署脚本 ====="
-  cp -f "$DIR/payload/vllmBench_lite_opt_203.sh" "$P/vllmBench_lite_opt.sh"
-  chmod +x "$P/vllmBench_lite_opt.sh"
-  bash -n "$P/vllmBench_lite_opt.sh" && echo "opt syntax OK"
-  ls -la $P/vllmBench_lite_final_base.sh $P/vllmBench_lite_opt.sh
-  grep -n '^BASE_DIR=\|^PREFIX=\|^HOST_PATH=\|^MIMALLOC=' $P/vllmBench_lite_opt.sh | head -6
+  echo "===== 2. vllmBench-final 目录 ====="
+  $DOLD exec $CT bash -lc "ls -lt $P/vllmBench-final/ 2>/dev/null | head -8"
 
   echo
-  echo "===== 3. 预检 ====="
-  ixsmi 2>/dev/null | grep -E "MiB /" | head -4
-  $DOLD exec $CT bash -lc "ss -lnt 2>/dev/null | grep 8848 || echo '8848 free'; pgrep -af 'vllmBench|api_server' | head -3 || true"
+  echo "===== 3. opt-smoke 结果目录与 server.log ====="
+  D=$($DOLD exec $CT bash -lc "ls -dt $P/vllmBench-final/opt-smoke_* 2>/dev/null | head -1" | tr -d '\r')
+  echo "dir=$D"
+  $DOLD exec $CT bash -lc "
+    ls -la $D 2>/dev/null | head -10
+    echo '-- server.log 尾 40 行 --'
+    tail -40 $D/logs/server.log 2>/dev/null
+    echo '-- server.log 中 ERROR/Traceback --'
+    grep -nE 'ERROR|Traceback|Error|Exception' $D/logs/server.log 2>/dev/null | tail -15
+  " 2>&1 | tail -70
 
   echo
-  echo "===== 4. 后台启动串行链（容器内 nohup） ====="
-  cp -f "$DIR/payload/chain_203_base_opt.sh" "$P/chain_203_base_opt.sh"
-  chmod +x "$P/chain_203_base_opt.sh"
-  $DOLD exec -d $CT bash -lc "
-    unset PYTHONPATH PYTHONHOME
-    export PYTHONNOUSERSITE=1
-    source /opt/corex311/bin/activate
-    nohup bash $P/chain_203_base_opt.sh > $P/chain_203_nohup.log 2>&1 &
-    echo started
-  " 2>&1
-  sleep 15
-  echo "-- 进程 --"
-  $DOLD exec $CT bash -lc "ps -eo pid,cmd | grep -E 'chain_203|vllmBench_lite|api_server' | grep -v grep | head -4"
-  echo "-- 链日志头 --"
-  $DOLD exec $CT bash -lc "ls -t $P/chain_203_*.log 2>/dev/null | head -1 | xargs -r tail -8"
+  echo "===== 4. 进程与 nphup 日志 ====="
+  $DOLD exec $CT bash -lc "ps -eo pid,cmd | grep -E 'vllmBench|api_server|chain_203' | grep -v grep | head -4" || echo "无进程"
+  $DOLD exec $CT bash -lc "tail -15 $P/chain_203_nohup.log 2>/dev/null"
 
   echo
-  echo "### 完成：203 串行链已后台启动"
+  echo "### 完成：203 opt 冒烟失败诊断"
   # ---- 命令结束 ----
 } 2>&1 | tee "$OUT"
 
