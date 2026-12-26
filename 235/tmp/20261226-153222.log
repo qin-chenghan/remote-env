@@ -1,0 +1,58 @@
+### server: 235
+### time:   2026-12-26T07:32:22Z
+### 只读：235 trace gpu_memcpy / kernel 预算（同 32 口径）
+
+===== 0. trace 文件 =====
+-rw-r--r--. 1 root root  575448360 Dec 26 12:48 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1024_out1024/trace/rank0.1798259898688168150.pt.trace.json.gz
+-rw-r--r--. 1 root root 1058326299 Dec 26 12:17 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1_out2048/trace/rank0.1798257565103670980.pt.trace.json.gz
+-rw-r--r--. 1 root root   90177674 Dec 26 12:30 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in2048_out1/trace/rank0.1798259327844752880.pt.trace.json.gz
+-rw-r--r--. 1 root root  470276083 Dec 26 13:40 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1024_out1024/trace/rank0.1798263127947852230.pt.trace.json.gz
+-rw-r--r--. 1 root root  878876285 Dec 26 13:18 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1_out2048/trace/rank0.1798261401672561060.pt.trace.json.gz
+-rw-r--r--. 1 root root   45409075 Dec 26 13:25 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in2048_out1/trace/rank0.1798262679600205320.pt.trace.json.gz
+
+===== 1. 扫描（rank0，逐 case） =====
+-- tp2-torch-base_20261226_114849 bs8_in1024_out1024 --
+  steps=13249 kernels n=444546 sum=26.437s per_step=1.995ms union=26.433s
+  dev7 Memcpy DtoD (Device -> Device) n= 46588 sum=2.647s per_step=0.1998ms
+  dev7 Memcpy DtoH (Device -> Pinned) n= 26686 sum=0.061s per_step=0.0046ms
+  dev7 Memcpy HtoD (Pinned -> Device) n= 93662 sum=0.374s per_step=0.0282ms
+  dev9 Memcpy DtoH (Device -> Pinned) n= 13344 sum=0.032s per_step=0.0024ms
+  memcpy_total=3.115s union_k+m=29.515s per_step=2.228ms graph_launch=13253
+
+-- tp2-torch-base_20261226_114849 bs8_in1_out2048 --
+  steps=26649 kernels n=746497 sum=41.375s per_step=1.553ms union=41.367s
+  dev7 Memcpy DtoD (Device -> Device) n= 79943 sum=0.177s per_step=0.0066ms
+  dev7 Memcpy DtoH (Device -> Pinned) n= 53312 sum=0.122s per_step=0.0046ms
+  dev7 Memcpy HtoD (Pinned -> Device) n=186683 sum=0.751s per_step=0.0282ms
+  dev9 Memcpy DtoH (Device -> Pinned) n= 26657 sum=0.064s per_step=0.0024ms
+  memcpy_total=1.114s union_k+m=42.417s per_step=1.592ms graph_launch=26655
+
+-- tp2-torch-base_20261226_114849 bs8_in2048_out1 --
+  steps=1 kernels n=63716 sum=10.372s per_step=10372.449ms union=10.370s
+  dev7 Memcpy DtoD (Device -> Device) n=  7503 sum=5.097s per_step=5097.0567ms
+  dev7 Memcpy HtoD (Pinned -> Device) n=   801 sum=0.003s per_step=3.3138ms
+  dev9 Memcpy DtoH (Device -> Pinned) n=   100 sum=0.000s per_step=0.2437ms
+  memcpy_total=5.101s union_k+m=15.470s per_step=15469.855ms graph_launch=0
+
+-- tp2-torch-opt_20261226_125416 bs8_in1024_out1024 --
+  steps=13249 kernels n=124576 sum=5.341s per_step=0.403ms union=5.340s
+  dev7 Memcpy DtoD (Device -> Device) n= 46588 sum=2.676s per_step=0.2019ms
+  dev7 Memcpy HtoD (Pinned -> Device) n= 80327 sum=0.342s per_step=0.0258ms
+  dev9 Memcpy DtoH (Device -> Pinned) n= 13342 sum=0.032s per_step=0.0024ms
+  memcpy_total=3.050s union_k+m=8.356s per_step=0.631ms graph_launch=26594
+
+-- tp2-torch-opt_20261226_125416 bs8_in1_out2048 --
+  steps=26649 kernels n=133480 sum=0.642s per_step=0.024ms union=0.642s
+  dev7 Memcpy DtoD (Device -> Device) n= 79931 sum=0.213s per_step=0.0080ms
+  dev7 Memcpy HtoD (Pinned -> Device) n=160043 sum=0.675s per_step=0.0253ms
+  dev9 Memcpy DtoH (Device -> Pinned) n= 26658 sum=0.065s per_step=0.0024ms
+  memcpy_total=0.952s union_k+m=1.530s per_step=0.057ms graph_launch=53314
+
+-- tp2-torch-opt_20261226_125416 bs8_in2048_out1 --
+  steps=1 kernels n=48006 sum=8.989s per_step=8989.360ms union=8.989s
+  dev7 Memcpy DtoD (Device -> Device) n=  7501 sum=5.107s per_step=5106.8754ms
+  dev7 Memcpy HtoD (Pinned -> Device) n=   706 sum=0.003s per_step=3.1034ms
+  dev9 Memcpy DtoH (Device -> Pinned) n=   100 sum=0.000s per_step=0.2460ms
+  memcpy_total=5.110s union_k+m=14.098s per_step=14098.035ms graph_launch=100
+
+### 完成：235 trace memcpy 预算

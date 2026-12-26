@@ -1,0 +1,38 @@
+{
+ "trace": "/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1_out2048/trace/rank0.1798257565103670980.pt.trace.json.gz",
+ "steps": 26649,
+ "kernels": {
+  "n": 746497,
+  "sum_s": 41.37545561100684,
+  "per_step_ms": 1.5526081883375302,
+  "union_s": 41.366868375976566
+ },
+ "kernel_top_per_step_ms": {},
+ "memcpy": {
+  "dev7 Memcpy DtoD (Device -> Device)": {
+   "n": 79943,
+   "sum_s": 0.177214195999925,
+   "per_step_ms": 0.006649937933878382
+  },
+  "dev7 Memcpy DtoH (Device -> Pinned)": {
+   "n": 53312,
+   "sum_s": 0.12179010000004528,
+   "per_step_ms": 0.004570156478668816
+  },
+  "dev7 Memcpy HtoD (Pinned -> Device)": {
+   "n": 186683,
+   "sum_s": 0.7512424729994475,
+   "per_step_ms": 0.02819026879055302
+  },
+  "dev9 Memcpy DtoH (Device -> Pinned)": {
+   "n": 26657,
+   "sum_s": 0.06415685000002236,
+   "per_step_ms": 0.002407476828399653
+  }
+ },
+ "memcpy_total_s": 1.1144036189994402,
+ "union_kernel_memcpy_s": 42.4168613203125,
+ "union_per_step_ms": 1.5916867920114262,
+ "graph_launch_n": 26655,
+ "graph_launch_span_s": 337.4592322001953
+}

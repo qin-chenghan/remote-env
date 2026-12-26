@@ -1,0 +1,33 @@
+{
+ "trace": "/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1_out2048/trace/rank0.1798261401672561060.pt.trace.json.gz",
+ "steps": 26649,
+ "kernels": {
+  "n": 133480,
+  "sum_s": 0.6422935810000091,
+  "per_step_ms": 0.024101976847161585,
+  "union_s": 0.6421716474609375
+ },
+ "kernel_top_per_step_ms": {},
+ "memcpy": {
+  "dev7 Memcpy DtoD (Device -> Device)": {
+   "n": 79931,
+   "sum_s": 0.2127672349999845,
+   "per_step_ms": 0.007984060752748115
+  },
+  "dev7 Memcpy HtoD (Pinned -> Device)": {
+   "n": 160043,
+   "sum_s": 0.6748173329996117,
+   "per_step_ms": 0.025322426094773223
+  },
+  "dev9 Memcpy DtoH (Device -> Pinned)": {
+   "n": 26658,
+   "sum_s": 0.06463766300002392,
+   "per_step_ms": 0.0024255192690166207
+  }
+ },
+ "memcpy_total_s": 0.95222223099962,
+ "union_kernel_memcpy_s": 1.5295333828125,
+ "union_per_step_ms": 0.05739552639170325,
+ "graph_launch_n": 53314,
+ "graph_launch_span_s": 311.0445838203125
+}
