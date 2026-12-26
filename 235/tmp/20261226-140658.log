@@ -1,0 +1,53 @@
+### server: 235
+### time:   2026-12-26T06:06:58Z
+### 只读：提取 235 TP2 torch trace -> JSON（同 32 口径）
+
+===== 1. trace 文件 =====
+-rw-r--r--. 1 root root  575448360 Dec 26 12:48 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1024_out1024/trace/rank0.1798259898688168150.pt.trace.json.gz
+-rw-r--r--. 1 root root  512128009 Dec 26 12:47 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1024_out1024/trace/rank1.1798259887181536530.pt.trace.json.gz
+-rw-r--r--. 1 root root 1058326299 Dec 26 12:17 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1_out2048/trace/rank0.1798257565103670980.pt.trace.json.gz
+-rw-r--r--. 1 root root  931237721 Dec 26 12:15 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in1_out2048/trace/rank1.1798257541306559000.pt.trace.json.gz
+-rw-r--r--. 1 root root   90177674 Dec 26 12:30 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in2048_out1/trace/rank0.1798259327844752880.pt.trace.json.gz
+-rw-r--r--. 1 root root   91407017 Dec 26 12:30 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in2048_out1/trace/rank1.1798259328229577980.pt.trace.json.gz
+-rw-r--r--. 1 root root  470276083 Dec 26 13:40 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1024_out1024/trace/rank0.1798263127947852230.pt.trace.json.gz
+-rw-r--r--. 1 root root  404629393 Dec 26 13:39 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1024_out1024/trace/rank1.1798263119233958180.pt.trace.json.gz
+-rw-r--r--. 1 root root  878876285 Dec 26 13:18 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1_out2048/trace/rank0.1798261401672561060.pt.trace.json.gz
+-rw-r--r--. 1 root root  743101535 Dec 26 13:15 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1_out2048/trace/rank1.1798261383098967900.pt.trace.json.gz
+-rw-r--r--. 1 root root   45409075 Dec 26 13:25 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in2048_out1/trace/rank0.1798262679600205320.pt.trace.json.gz
+-rw-r--r--. 1 root root   45264114 Dec 26 13:25 /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in2048_out1/trace/rank1.1798262679575423460.pt.trace.json.gz
+
+===== 2. 启动后台提取 =====
+started pid=1571077 workdir=/tmp/tp2torch_extract_1571064
+
+===== 3. 等待提取完成（最多 2400s，15s 轮询） =====
+DONE i=2
+-- run.log --
+2026-12-26 14:06:58 done base_20261226_114849_bs8_in1024_out1024
+2026-12-26 14:06:58 done base_20261226_114849_bs8_in1_out2048
+2026-12-26 14:06:58 done base_20261226_114849_bs8_in2048_out1
+2026-12-26 14:06:58 done opt_20261226_125416_bs8_in1024_out1024
+2026-12-26 14:06:58 done opt_20261226_125416_bs8_in1_out2048
+2026-12-26 14:06:58 done opt_20261226_125416_bs8_in2048_out1
+-- errors --
+python3: can't open file '/home/qch/tools/remote-env/235/192/extract_torch_regex.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/extract_torch_regex.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/extract_torch_regex.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/extract_torch_regex.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/extract_torch_regex.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/extract_torch_regex.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/hg_self.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/hg_self.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/hg_self.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/hg_self.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/hg_self.py': [Errno 2] No such file or directory
+python3: can't open file '/home/qch/tools/remote-env/235/192/hg_self.py': [Errno 2] No such file or directory
+
+===== 4. 提取结果（紧凑 JSON） =====
+@@HG_ERR hg_base_20261226_114849_bs8_in1024_out1024.json Expecting value: line 1 column 1 (char 0)
+@@HG_ERR hg_base_20261226_114849_bs8_in1_out2048.json Expecting value: line 1 column 1 (char 0)
+@@HG_ERR hg_base_20261226_114849_bs8_in2048_out1.json Expecting value: line 1 column 1 (char 0)
+@@HG_ERR hg_opt_20261226_125416_bs8_in1024_out1024.json Expecting value: line 1 column 1 (char 0)
+@@HG_ERR hg_opt_20261226_125416_bs8_in1_out2048.json Expecting value: line 1 column 1 (char 0)
+@@HG_ERR hg_opt_20261226_125416_bs8_in2048_out1.json Expecting value: line 1 column 1 (char 0)
+
+### 完成：235 TP2 torch trace 提取
