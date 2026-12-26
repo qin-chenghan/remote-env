@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。235 硬件对齐复查（补充项）：
-#   1) 根端口 / 桥的 LnkCtl（ASPM、RCB）与 GPU 侧对齐；
-#   2) 12-25 TP2 测量窗口内是否有他人任务运行（残留进程状态 + 目录时间）；
-#   3) dmesg 里的 PCIe/iluvatar 异常。
+# 本次：**只读**（只起 8-10 秒短时负载采样）。
+#   1) 235 负载态 GPU 时钟/功耗采样（同 32 同脚本，短时 matmul 负载，不改配置）；
+#   2) 235 单线程 CPU 微基准（同 32 同脚本，用于核对 H 领先幅度 1.7-1.8× 是否合理）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,56 +11,86 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+CT=corex5-v0.23.0
+PYBIN=/home/z00992651/opt/corex311/bin/python3
+
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：235 硬件对齐复查（补充项）"
+  echo "### 只读：235 负载态 GPU 时钟 + CPU 单线程微基准"
   echo
 
-  echo "===== 1. 根端口 LnkCtl / RCB / ASPM ====="
-  for pl in 20:10.0 a0:08.0; do
-    echo "-- root port $pl"
-    lspci -vv -s "$pl" 2>/dev/null | grep -E "LnkCap:|LnkSta:|LnkCtl:|ACSCtl:|MaxPayload|MaxReadReq" | head -8
-  done
-  echo
-
-  echo "===== 2. 所有 GPU 路径桥的 LnkCtl ====="
-  for b in 27:00.0 28:00.0 28:04.0 29:00.0 2a:00.0 2c:00.0 2d:00.0 \
-           a1:00.0 a2:00.0 a2:04.0 a3:00.0 a4:00.0 a6:00.0 a7:00.0; do
-    printf "%-10s %s\n" "$b" "$(lspci -vv -s "$b" 2>/dev/null | grep -E '^[[:space:]]+LnkCtl:' | head -1 | sed 's/^[[:space:]]*//')"
-  done
-  echo
-
-  echo "===== 3. 他人残留进程（z00992651）状态 ====="
-  ps -eo pid,ppid,lstart,etime,stat,pcpu,pmem,args --sort=pid 2>/dev/null | grep -E 'kperf_watcher|vllmBench_lite\.sh|vllmBench_lite |litehost_case_20261224' | grep -v grep | cut -c1-220
-  echo "-- 该进程的 /proc 状态 --"
-  for p in $(pgrep -f 'kperf_watcher|vllmBench_lite\.sh' 2>/dev/null); do
-    [ -r "/proc/$p/status" ] || continue
-    echo "-- pid=$p"
-    grep -E '^(Name|State|PPid|Threads|voluntary)' "/proc/$p/status" 2>/dev/null
-    echo "wchan: $(cat /proc/$p/wchan 2>/dev/null)"
-    echo "cmdline: $(tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | cut -c1-200)"
-  done
-  echo "-- 最近修改的 litehost 目录（看是否有活动）--"
-  ls -lt --time-style=long-iso /home/z00992651/vllmBench/ 2>/dev/null | head -8
-  echo
-
-  echo "===== 4. 近 3 天有否大负载（CPU 负载 / 其他用户进程） ====="
+  echo "===== 0. 前置：空闲态 GPU / 负载 ====="
+  ixsmi 2>&1 | grep -E "MiB /|No running" | head -8
   uptime
-  echo "-- 当前 top CPU 进程 --"
-  ps -eo pid,pcpu,etime,args --sort=-pcpu 2>/dev/null | head -12 | cut -c1-160
   echo
 
-  echo "===== 5. dmesg 里 PCIe / iluvatar 异常 ====="
-  dmesg 2>/dev/null | grep -iE 'iluvatar|AER|pcie.*error|link is down|timeout' | tail -20
-  echo
+  echo "===== 1. CPU 单线程微基准（同 32，pin 0 核，py3.11）====="
+  cat > /tmp/micro_cpu.py <<'PY'
+import os, time
+os.sched_setaffinity(0, {int(os.environ.get("PIN", "0"))})
+d = {i: i for i in range(1024)}
+def f(x):
+    return x + 1
+N = 3000000
+t0 = time.perf_counter(); s = 0
+for i in range(N):
+    s = f(d[i & 1023])
+t1 = time.perf_counter()
+print("dict+call ns/iter", round((t1 - t0) / N * 1e9, 1))
+class C: pass
+c = C(); c.a = 1
+t0 = time.perf_counter()
+for i in range(N):
+    s = c.a + c.a
+t1 = time.perf_counter()
+print("attr ns/iter", round((t1 - t0) / N * 1e9, 1))
+t0 = time.perf_counter()
+for i in range(N):
+    s = i * 2 + 1
+t1 = time.perf_counter()
+print("int loop ns/iter", round((t1 - t0) / N * 1e9, 1))
+PY
+python3 --version
+docker exec -i "$CT" "$PYBIN" --version
+for i in 1 2 3; do
+  echo -n "run $i: "
+  docker exec -i -e PIN=0 "$CT" "$PYBIN" - < /tmp/micro_cpu.py 2>&1 | tr '\n' ' '; echo
+done
+echo
 
-  echo "===== 6. 当前 GPU 时钟/功耗（采样 3 次，间隔 1s，空闲态）====="
-  for i in 1 2 3; do
-    ixsmi --query-gpu=index,clocks.sm,clocks.mem,power.draw,pstate --format=csv,noheader 2>&1 | head -6
-    echo "--"
+  echo "===== 2. GPU 负载态时钟/功耗采样（GPU0，8s matmul，同 32）====="
+  docker exec -i "$CT" "$PYBIN" - 0 8 <<'PY' &
+import sys, time
+gpus = [int(x) for x in sys.argv[1].split(",") if x.strip() != ""]
+dur = float(sys.argv[2])
+import torch
+dev = gpus[0]
+torch.cuda.set_device(dev)
+x = torch.randn(4096, 4096, dtype=torch.bfloat16, device="cuda")
+y = torch.randn(4096, 4096, dtype=torch.bfloat16, device="cuda")
+torch.cuda.synchronize()
+t0 = time.perf_counter(); n = 0
+while time.perf_counter() - t0 < dur:
+    z = x @ y
+    torch.cuda.synchronize(); n += 1
+print("matmul iters", n, "elapsed", round(time.perf_counter() - t0, 2), flush=True)
+PY
+  LP=$!
+  sleep 3
+  for i in 1 2 3 4 5 6; do
+    echo "sample $i: $(ixsmi --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,gpu.power.draw --format=csv,noheader -i 0 2>&1)"
     sleep 1
   done
+  wait $LP
+  echo
 
-  echo "### 完成：235 硬件对齐复查"
+  echo "===== 3. 空闲态时钟（对照）====="
+  ixsmi --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,gpu.power.draw --format=csv,noheader -i 0 2>&1
+  echo
+  echo "===== 4. 当前进程 / 占用 ====="
+  ixsmi 2>&1 | grep -E "MiB /|No running" | head -8
+  pgrep -af 'api_server|vllmBench' | grep -v "^$$ " | head -5 || true
+  echo
+  echo "### 完成：235 负载态时钟 + CPU 微基准"
 } 2>&1 | tee "$OUT"
