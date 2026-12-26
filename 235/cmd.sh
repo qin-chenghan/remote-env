@@ -35,7 +35,7 @@ mkdir -p "$DEST"
   pgrep -af 'run.sh|extract_torch_regex|hg_self' | grep -v "$$" | head -5 || echo "无"
   echo
 
-  echo "===== 1. 复用 / 补算（结果写入 $DEST） ====="
+  echo "===== 1. 后台提取（断点续跑，结果写入 $DEST，随 git 带回） ====="
   # 先把已有产物拷进 DEST
   for w in $(ls -dt /tmp/tp2torch_extract_* 2>/dev/null); do
     for f in "$w"/ext_*.json "$w"/hg_*.json; do
@@ -45,29 +45,50 @@ mkdir -p "$DEST"
     done
   done
 
-  for d in "$ROOT"/tp2-torch-*; do
-    [ -d "$d" ] || continue
-    tag=$(basename "$d"); tag="${tag#tp2-torch_}"
-    for c in "$d"/bs8_*; do
-      [ -d "$c" ] || continue
-      case_id=$(basename "$c")
-      name="${tag}_${case_id}"
-      if [ -f "$DEST/ext_$name.json" ] && [ -f "$DEST/hg_$name.json" ]; then
-        echo "[reuse] $name"; continue
-      fi
-      echo "[run] $name ..."
-      if [ ! -f "$DEST/ext_$name.json" ]; then
-        timeout 900 python3 "$EX/extract_torch_regex.py" --torch "$c/trace" --out "$DEST/ext_$name.json" \
-          > "$DEST/ext_$name.err" 2>&1 || echo "  ext rc=$? err=$(tail -1 "$DEST/ext_$name.err" 2>/dev/null | cut -c1-100)"
-      fi
-      if [ ! -f "$DEST/hg_$name.json" ]; then
-        r0=$(ls "$c"/trace/rank0.*.pt.trace.json.gz 2>/dev/null | head -1)
-        [ -n "$r0" ] && timeout 1800 python3 "$EX/hg_self.py" "$r0" --top 30 \
-          > "$DEST/hg_$name.json" 2> "$DEST/hg_$name.err" || echo "  hg rc=$? err=$(tail -1 "$DEST/hg_$name.err" 2>/dev/null | cut -c1-100)"
-      fi
-      echo "  done $name"
-    done
+  cat > /tmp/tp2torch_extract_run.sh <<'EOS'
+#!/usr/bin/env bash
+set -uo pipefail
+EX="$1"; ROOT="$2"; DEST="$3"
+for d in "$ROOT"/tp2-torch-*; do
+  [ -d "$d" ] || continue
+  tag=$(basename "$d"); tag="${tag#tp2-torch_}"
+  for c in "$d"/bs8_*; do
+    [ -d "$c" ] || continue
+    case_id=$(basename "$c")
+    name="${tag}_${case_id}"
+    if [ -f "$DEST/ext_$name.json" ] && [ -f "$DEST/hg_$name.json" ]; then
+      echo "[reuse] $name"; continue
+    fi
+    echo "[run] $name $(date +%T)"
+    if [ ! -f "$DEST/ext_$name.json" ]; then
+      timeout 900 python3 "$EX/extract_torch_regex.py" --torch "$c/trace" --out "$DEST/ext_$name.json" \
+        > "$DEST/ext_$name.err" 2>&1 || echo "  ext rc=$? err=$(tail -1 "$DEST/ext_$name.err" 2>/dev/null | cut -c1-100)"
+    fi
+    if [ ! -f "$DEST/hg_$name.json" ]; then
+      r0=$(ls "$c"/trace/rank0.*.pt.trace.json.gz 2>/dev/null | head -1)
+      [ -n "$r0" ] && timeout 1800 python3 "$EX/hg_self.py" "$r0" --top 30 \
+        > "$DEST/hg_$name.json" 2> "$DEST/hg_$name.err" || echo "  hg rc=$? err=$(tail -1 "$DEST/hg_$name.err" 2>/dev/null | cut -c1-100)"
+    fi
+    echo "[done] $name $(date +%T)"
   done
+done
+touch "$DEST/.done"
+EOS
+  chmod +x /tmp/tp2torch_extract_run.sh
+  rm -f "$DEST/.done"
+  nohup bash /tmp/tp2torch_extract_run.sh "$EX" "$ROOT" "$DEST" > "$DEST/run.log" 2>&1 &
+  RPID=$!
+  echo "started pid=$RPID（后台继续，未完成也会保留已出的文件）"
+  echo "-- 等待（最多 540s，15s 轮询）--"
+  for i in $(seq 1 36); do
+    if [ -f "$DEST/.done" ]; then echo "DONE i=$i"; break; fi
+    if ! kill -0 "$RPID" 2>/dev/null; then echo "EXIT i=$i"; break; fi
+    if (( i % 4 == 0 )); then
+      echo "[$(date '+%F %T')] i=$i files=$(ls "$DEST"/ext_*.json "$DEST"/hg_*.json 2>/dev/null | wc -l | tr -d ' ') | $(tail -1 "$DEST/run.log" 2>/dev/null | cut -c1-90)"
+    fi
+    sleep 15
+  done
+  echo "-- run.log --"; tail -20 "$DEST/run.log" 2>/dev/null
   echo
 
   echo "===== 2. 产物清单 ====="
