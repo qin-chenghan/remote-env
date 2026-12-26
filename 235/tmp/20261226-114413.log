@@ -1,0 +1,109 @@
+### server: 235
+### time:   2026-12-26T03:44:13Z
+### 只读：235 TP2 litehost decode/prefill 拆分（lh_split 同口径）
+
+===== base (/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654) =====
+total 44
+drwxr-xr-x. 11 root root 4096 Dec 25 17:02 .
+drwxr-xr-x.  6 root root 4096 Dec 25 17:09 ..
+drwxr-xr-x.  3 root root 4096 Dec 25 16:46 bs8_in1024_out1024
+drwxr-xr-x.  3 root root 4096 Dec 25 16:41 bs8_in1024_out128
+drwxr-xr-x.  3 root root 4096 Dec 25 16:54 bs8_in1024_out2048
+drwxr-xr-x.  3 root root 4096 Dec 25 16:32 bs8_in128_out1024
+drwxr-xr-x.  3 root root 4096 Dec 25 16:28 bs8_in128_out128
+drwxr-xr-x.  3 root root 4096 Dec 25 16:39 bs8_in128_out2048
+drwxr-xr-x.  3 root root 4096 Dec 25 17:01 bs8_in2048_out1024
+drwxr-xr-x.  3 root root 4096 Dec 25 16:56 bs8_in2048_out128
+drwxr-xr-x.  3 root root 4096 Dec 25 17:09 bs8_in2048_out2048
+-- cases --
+bs8_in1024_out1024
+bs8_in1024_out128
+bs8_in1024_out2048
+bs8_in128_out1024
+bs8_in128_out128
+bs8_in128_out2048
+bs8_in2048_out1024
+bs8_in2048_out128
+bs8_in2048_out2048
+-- 逐 case 拆分（两份 rank 均值）--
+CASE bs8_in1024_out1024 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out1024 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out1024 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in1024_out128 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out128 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out128 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in1024_out2048 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out2048 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out2048 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in128_out1024 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out1024 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out1024 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in128_out128 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out128 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out128 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in128_out2048 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out2048 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out2048 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in2048_out1024 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out1024 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out1024 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in2048_out128 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out128 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out128 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in2048_out2048 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out2048 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out2048 gap_tot=0.000 gap_med_us=0.0
+
+===== opt (/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_162654) =====
+total 44
+drwxr-xr-x. 11 root root 4096 Dec 25 17:00 .
+drwxr-xr-x.  7 root root 4096 Dec 25 17:07 ..
+drwxr-xr-x.  3 root root 4096 Dec 25 16:45 bs8_in1024_out1024
+drwxr-xr-x.  3 root root 4096 Dec 25 16:40 bs8_in1024_out128
+drwxr-xr-x.  3 root root 4096 Dec 25 16:52 bs8_in1024_out2048
+drwxr-xr-x.  3 root root 4096 Dec 25 16:32 bs8_in128_out1024
+drwxr-xr-x.  3 root root 4096 Dec 25 16:28 bs8_in128_out128
+drwxr-xr-x.  3 root root 4096 Dec 25 16:39 bs8_in128_out2048
+drwxr-xr-x.  3 root root 4096 Dec 25 16:59 bs8_in2048_out1024
+drwxr-xr-x.  3 root root 4096 Dec 25 16:54 bs8_in2048_out128
+drwxr-xr-x.  3 root root 4096 Dec 25 17:07 bs8_in2048_out2048
+-- cases --
+bs8_in1024_out1024
+bs8_in1024_out128
+bs8_in1024_out2048
+bs8_in128_out1024
+bs8_in128_out128
+bs8_in128_out2048
+bs8_in2048_out1024
+bs8_in2048_out128
+bs8_in2048_out2048
+-- 逐 case 拆分（两份 rank 均值）--
+CASE bs8_in1024_out1024 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out1024 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out1024 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in1024_out128 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out128 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out128 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in1024_out2048 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out2048 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in1024_out2048 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in128_out1024 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out1024 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out1024 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in128_out128 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out128 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out128 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in128_out2048 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out2048 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in128_out2048 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in2048_out1024 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out1024 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out1024 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in2048_out128 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out128 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out128 gap_tot=0.000 gap_med_us=0.0
+CASE bs8_in2048_out2048 decode n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out2048 prefill n=0 Ttot=0.000 Stot=0.000 Htot=0.000 Tmed=0.000 Smed=0.000 Hmed=0.000 stream=0.000 event=0.000
+CASE bs8_in2048_out2048 gap_tot=0.000 gap_med_us=0.0
+
+### 完成：235 TP2 litehost decode/prefill 拆分
