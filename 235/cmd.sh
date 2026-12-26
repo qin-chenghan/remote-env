@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**（起服务跑压测，不改环境）。
-#   已确认无残留进程/端口空闲；清理之前失败/被打断的 serial-* 数据与链日志，
-#   重新干净启动串行复测：base(GPU0,1/CPU0-95/8848) -> sleep60 -> opt(GPU2,3/CPU192-287/8849)，
-#   只跑 1024/1024 单 case（CASES_FILE=case_only_1024.txt），约 10 分钟。
+# 本次：**只读**。等 235 串行复测（serial-base_1024 / serial-opt_1024）跑完并导出：
+#   summary.csv、host_report FINAL/rank 行、逐 step 的 T/S/H 均值，
+#   并与 12-25 并行的 tp2-base/opt_162654 并排对比。
+#   注意：本脚本不启动任何服务；重复执行只读，安全。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -18,71 +18,78 @@ P=/home/qch/scripts/litehost_perf
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：清理失败数据并重启串行复测（1024/1024 base→opt）"
+  echo "### 只读：等串行复测跑完 + 导出对比"
   echo
 
-  echo "===== 1. 预检（确认已清空） ====="
+  echo "===== 0. 等链结束（最多 1500s；只读轮询） ====="
   docker exec "$CT" bash -lc "
-    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -5 || echo '无链进程'
-    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done | head -3
-    ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '8848/8849 free'
-    ( ixsmi 2>/dev/null || /usr/local/corex/bin/ixsmi 2>/dev/null ) | grep -E 'MiB /' | head -4
-  " 2>&1
-  echo
-
-  echo "===== 2. 清理失败/被打断的 serial-* 数据与链日志 ====="
-  docker exec "$CT" bash -lc "
-    echo '-- 待删 --'
-    ls -d $P/vllmBench-tp2/serial-* 2>/dev/null
-    ls $P/chain_235_serial_check_*.log $P/chain_235_serial_check_nohup.log 2>/dev/null
-    ls $P/vllmBench-tp2/*.log 2>/dev/null | grep -i serial || true
-    rm -rf $P/vllmBench-tp2/serial-base_1024_* $P/vllmBench-tp2/serial-opt_1024_* 2>/dev/null || true
-    rm -f $P/chain_235_serial_check_*.log $P/chain_235_serial_check_nohup.log 2>/dev/null || true
-    echo '-- 剩余 --'
-    ls -d $P/vllmBench-tp2/serial-* 2>/dev/null || echo '无 serial-* 残留'
-    ls $P/chain_235_serial_check_*.log 2>/dev/null || echo '无旧链日志'
+    for i in \$(seq 1 50); do
+      if ! pgrep -f '[c]hain_235_serial_check' >/dev/null 2>&1; then echo \"chain not running i=\$i\"; break; fi
+      if [ \$((i % 2)) -eq 0 ]; then
+        echo \"[\$(date '+%F %T')] i=\$i \$(ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -1 | xargs -r tail -1 | cut -c1-110)\"
+      fi
+      sleep 30
+    done
   " 2>&1
   echo
 
-  echo "===== 3. 启动干净串行链（后台） ====="
+  echo "===== 1. 链日志 ====="
   docker exec "$CT" bash -lc "
-    cd $P
-    printf '1024 1024\\n' > $P/case_only_1024.txt
-    cat > $P/chain_235_serial_check.sh <<'EOS'
-#!/usr/bin/env bash
-set -uo pipefail
-unset PYTHONPATH PYTHONHOME
-P=/home/qch/scripts/litehost_perf
-LOG=\$P/chain_235_serial_check_\$(date +%Y%m%d_%H%M%S).log
-: > \"\$LOG\"
-log() { echo \"\$(date '+%F %T') \$*\" | tee -a \"\$LOG\"; }
-log 'START base (serial)'
-TEST_ID=serial-base_1024_\$(date +%Y%m%d_%H%M%S) GPU_LIST=0,1 CPU_RANGE=0-95 PORT=8848 \\
-  CASES_FILE=\$P/case_only_1024.txt bash \$P/vllmBench_lite_base_tp2.sh >> \"\$LOG\" 2>&1
-rcb=\$?
-log \"END base rc=\$rcb\"
-if (( rcb != 0 )); then log 'ABORT: base 失败，不跑 opt'; exit 1; fi
-sleep 60
-log 'START opt (serial)'
-TEST_ID=serial-opt_1024_\$(date +%Y%m%d_%H%M%S) GPU_LIST=2,3 CPU_RANGE=192-287 PORT=8849 \\
-  CASES_FILE=\$P/case_only_1024.txt bash \$P/vllmBench_lite_opt_tp2.sh >> \"\$LOG\" 2>&1
-rco=\$?
-log \"END opt rc=\$rco\"
-log 'ALL DONE'
-EOS
-    chmod +x $P/chain_235_serial_check.sh
-    bash -n $P/chain_235_serial_check.sh && echo 'chain syntax OK'
-    nohup bash $P/chain_235_serial_check.sh > $P/chain_235_serial_check_nohup.log 2>&1 &
-    echo started pid=\$!
-  " 2>&1
-  sleep 50
-  echo "-- 链日志 --"
-  docker exec "$CT" bash -lc "ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -1 | xargs -r tail -14" 2>&1
-  echo "-- 进程 --"
-  docker exec "$CT" bash -lc "
-    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -5 || true
-    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done | head -3
+    f=\$(ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -1)
+    echo \"log=\$f\"
+    grep -E 'START|END|ABORT|ALL DONE|服务就绪|完成 bs8|ERROR|FATAL|停止本次|等待' \"\$f\" 2>/dev/null | tail -25
   " 2>&1
   echo
-  echo "### 完成：干净串行复测已启动（约 10 分钟）"
+
+  echo "===== 2. serial-* 结果 ====="
+  docker exec "$CT" bash -lc "
+    for t in serial-base_1024 serial-opt_1024; do
+      d=\$(ls -dt $P/vllmBench-tp2/\${t}_* 2>/dev/null | head -1)
+      echo \"== \$d\"
+      [ -n \"\$d\" ] || continue
+      [ -f \$d/summary.csv ] && cat \$d/summary.csv || echo '(no summary.csv)'
+      [ -f \$d/host_summary/report.txt ] && grep -E '^FINAL|^  rank[0-9]' \$d/host_summary/report.txt || echo '(no host report)'
+    done
+  " 2>&1
+  echo
+
+  echo "===== 3. 逐 step T/S/H 对比（串行 vs 12-25 并行） ====="
+  docker exec -i "$CT" python3 - "$P/vllmBench-tp2" <<'PY' 2>&1
+import csv, glob, os, re, sys
+root = sys.argv[1]
+SCOPE = re.compile(r'execute_context_(\d+)\((\d+)\)_generation_(\d+)\((\d+)\)')
+def kind(s):
+    m = SCOPE.match(s or '')
+    return 'prefill' if m and int(m.group(1)) > 0 else 'decode'
+def stats(d):
+    out = []
+    for f in sorted(glob.glob(os.path.join(d, 'litehost', 'bs8_in1024_out1024', 'rank*_pid*.csv'))):
+        rows = list(csv.DictReader(open(f)))
+        dec = [r for r in rows if kind(r['scope']) == 'decode']
+        if not dec: continue
+        n = len(dec)
+        T = sum(int(r['total_ns']) for r in dec) / n / 1e6
+        S = sum(int(r['sync_ns']) for r in dec) / n / 1e6
+        out.append((n, T, S, T - S))
+    return out
+def avg(xs):
+    if not xs: return None
+    return (sum(x[0] for x in xs)/len(xs), sum(x[1] for x in xs)/len(xs),
+            sum(x[2] for x in xs)/len(xs), sum(x[3] for x in xs)/len(xs))
+def one(label, d):
+    if not d or not os.path.isdir(d): return
+    st = stats(d); a = avg(st)
+    if a:
+        print('%-30s T/step=%8.3f  S/step=%8.3f  H/step=%8.3f  n=%d ranks=%d  ts=%s' % (
+            label, a[1], a[2], a[3], int(a[0]), len(st), os.path.basename(d)))
+    else:
+        print('%-30s 无 litehost CSV (%s)' % (label, d))
+dg = lambda pat: (sorted(glob.glob(os.path.join(root, pat))) or [None])[-1]
+one('serial-base (1024/1024)', dg('serial-base_1024_*'))
+one('serial-opt  (1024/1024)', dg('serial-opt_1024_*'))
+one('12-25 并行 base (162654)', dg('tp2-base_20261225_162654'))
+one('12-25 并行 opt  (162654)', dg('tp2-opt_20261225_162654'))
+PY
+  echo
+  echo "### 完成：串行复测导出"
 } 2>&1 | tee "$OUT"
