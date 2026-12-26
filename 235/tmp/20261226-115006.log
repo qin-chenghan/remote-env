@@ -1,0 +1,99 @@
+### server: 235
+### time:   2026-12-26T03:50:06Z
+### 阻塞监控：等 235 TP2 torch 链结束（最多 7200s）
+
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_torch_nohup.log
+[2026-12-26 11:51:46] i=6 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 11:53:46] i=12 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 11:55:46] i=18 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 11:57:46] i=24 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 11:59:46] i=30 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:01:46] i=36 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:03:46] i=42 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:05:46] i=48 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:07:46] i=54 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:09:46] i=60 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:11:46] i=66 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:13:46] i=72 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:15:46] i=78 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:17:46] i=84 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:19:46] i=90 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:21:46] i=96 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:23:46] i=102 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:25:46] i=108 0 cases_done | [2026-12-26 11:49:24] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:27:46] i=114 1 cases_done | [2026-12-26 12:27:23] 服务 PID=150619 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-bas
+[2026-12-26 12:29:47] i=120 1 cases_done | [2026-12-26 12:27:58] ==== bs8_in2048_out1 | mode=torch | warmup=16 ====
+[2026-12-26 12:31:47] i=126 2 cases_done | [2026-12-26 12:31:13] 等待 60s
+[2026-12-26 12:33:47] i=132 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:35:47] i=138 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:37:47] i=144 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:39:47] i=150 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:41:47] i=156 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:43:47] i=162 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:45:47] i=168 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:47:47] i=174 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:49:47] i=180 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:51:47] i=186 2 cases_done | [2026-12-26 12:32:48] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 12:53:47] i=192 3 cases_done | 2026-12-26 12:53:16 结束 vllmBench_lite_torch_base_tp2.sh rc=0
+[2026-12-26 12:55:47] i=198 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:57:47] i=204 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 12:59:47] i=210 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:01:47] i=216 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:03:47] i=222 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:05:47] i=228 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:07:47] i=234 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:09:47] i=240 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:11:47] i=246 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:13:47] i=252 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:15:47] i=258 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:17:47] i=264 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:19:47] i=270 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:21:47] i=276 3 cases_done | [2026-12-26 12:54:51] ==== bs8_in1_out2048 | mode=torch | warmup=16 ====
+[2026-12-26 13:23:47] i=282 4 cases_done | [2026-12-26 13:23:31] 服务 PID=154721 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt
+[2026-12-26 13:25:47] i=288 4 cases_done | [2026-12-26 13:24:06] ==== bs8_in2048_out1 | mode=torch | warmup=16 ====
+[2026-12-26 13:27:47] i=294 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:29:47] i=300 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:31:47] i=306 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:33:48] i=312 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:35:48] i=318 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:37:48] i=324 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:39:48] i=330 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:41:48] i=336 5 cases_done | [2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+DONE i=341
+===== chain log 尾部 =====
+[2026-12-26 13:23:31] 服务 PID=154721 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in2048_out1/trace
+[2026-12-26 13:24:06] 服务就绪 (35s)
+[2026-12-26 13:24:06] hugetext reports=6
+[2026-12-26 13:24:06] ==== bs8_in2048_out1 | mode=torch | warmup=16 ====
+[2026-12-26 13:25:48] 完成 bs8_in2048_out1
+[2026-12-26 13:25:48] bs8_in2048_out1 结束，停服务落盘...
+[2026-12-26 13:25:48] 停止服务 PID=154721（等 profiler 落盘）
+[2026-12-26 13:25:54] torch trace 文件数=2 (87M)
+[2026-12-26 13:25:54] 等待 60s
+[2026-12-26 13:26:54] ---- [3/3] bs8_in1024_out1024 ----
+[2026-12-26 13:26:54] 服务 PID=155907 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1024_out1024/trace
+[2026-12-26 13:27:29] 服务就绪 (35s)
+[2026-12-26 13:27:29] hugetext reports=6
+[2026-12-26 13:27:29] ==== bs8_in1024_out1024 | mode=torch | warmup=16 ====
+[2026-12-26 13:42:18] 完成 bs8_in1024_out1024
+[2026-12-26 13:42:18] bs8_in1024_out1024 结束，停服务落盘...
+[2026-12-26 13:42:18] 停止服务 PID=155907（等 profiler 落盘）
+[2026-12-26 13:42:24] torch trace 文件数=2 (835M)
+[2026-12-26 13:42:24] 全部结束：mode=torch elapsed=48min
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=311.1s artifact=1.6G
+bs8_in2048_out1: bench_duration=14.8s artifact=87M
+bs8_in1024_out1024: bench_duration=169.1s artifact=835M
+2026-12-26 13:42:24 结束 vllmBench_lite_torch_opt_tp2.sh rc=0
+2026-12-26 13:43:24 === 235 TP2 torch 全部结束 ===
+===== 结果目录 =====
+== tp2-torch-opt_20261226_125416 ==
+  bs8_in1024_out1024: trace_files=2 size=835M
+  bs8_in1_out2048: trace_files=2 size=1.6G
+  bs8_in2048_out1: trace_files=2 size=87M
+== tp2-torch-base_20261226_114849 ==
+  bs8_in1024_out1024: trace_files=2 size=1.1G
+  bs8_in1_out2048: trace_files=2 size=1.9G
+  bs8_in2048_out1: trace_files=2 size=174M
+
+### 完成：监控退出
