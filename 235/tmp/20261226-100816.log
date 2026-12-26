@@ -1,0 +1,126 @@
+### server: 235
+### time:   2026-12-26T02:08:16Z
+### 只读：235 硬件对齐复查（补充项）
+
+===== 1. 根端口 LnkCtl / RCB / ASPM =====
+-- root port 20:10.0
+		DevCap:	MaxPayload 512 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM L1, Exit Latency L1 <8us
+		LnkCtl:	ASPM L1 Enabled; RCB 64 bytes, Disabled- CommClk-
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- root port a0:08.0
+		DevCap:	MaxPayload 512 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM L1, Exit Latency L1 <8us
+		LnkCtl:	ASPM L1 Enabled; RCB 64 bytes, Disabled- CommClk-
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+===== 2. 所有 GPU 路径桥的 LnkCtl =====
+27:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+28:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+28:04.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+29:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+2a:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+2c:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+2d:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a1:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a2:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a2:04.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a3:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a4:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a6:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+a7:00.0    LnkCtl:	ASPM Disabled; Disabled- CommClk-
+
+===== 3. 他人残留进程（z00992651）状态 =====
+1017785 1017765 Thu Dec 24 15:53:15 2026  1-18:15:01 T     0.0  0.0 bash /home/z00992651/kperf_watcher.sh /home/z00992651/vllmBench/litehost_case_20261224_155315
+1017786 1017765 Thu Dec 24 15:53:15 2026  1-18:15:01 Tl    0.0  0.0 docker exec corex5-v0.23.0 bash -c  unset PYTHONPATH PYTHONHOME export PYTHONNOUSERSITE=1 source /home/z00992651/opt/corex311/bin/activate cd /home/z009
+-- 该进程的 /proc 状态 --
+-- pid=1017785
+Name:	bash
+State:	T (stopped)
+PPid:	1017765
+Threads:	1
+voluntary_ctxt_switches:	21
+wchan: do_signal_stop
+cmdline: bash /home/z00992651/kperf_watcher.sh /home/z00992651/vllmBench/litehost_case_20261224_155315 
+-- pid=1017786
+Name:	docker
+State:	T (stopped)
+PPid:	1017765
+Threads:	13
+voluntary_ctxt_switches:	389
+wchan: do_signal_stop
+cmdline: docker exec corex5-v0.23.0 bash -c 
+unset PYTHONPATH PYTHONHOME
+export PYTHONNOUSERSITE=1
+source /home/z00992651/opt/corex311/bin/activate
+cd /home/z00992651
+export MODEL_PATH=/home/models/Qwen3-32B-W8A8
+export TEST_ID=litehost_case_20261224_155315
+export PYTHON_BIN=/home/z00992651/opt/corex311/bin/python
+export CPU_RANGE=0-191
+export CASES_FILE=/home/z00992651/lite_cases.txt
+bash ./litehost_perf/vllmBench_lite.sh
+ 
+-- 最近修改的 litehost 目录（看是否有活动）--
+total 7632
+drwxr-xr-x. 5 root root    4096 2026-12-25 11:20 litehost_case_20261225_105907
+drwxr-xr-x. 5 root root    4096 2026-12-24 16:36 litehost_case_20261224_163425
+drwxr-xr-x. 5 root root    4096 2026-12-24 16:30 litehost_case_20261224_162808
+drwxr-xr-x. 5 root root    4096 2026-12-24 16:27 litehost_case_20261224_162630
+drwxr-xr-x. 5 root root    4096 2026-12-24 16:22 litehost_case_20261224_162036
+drwxr-xr-x. 5 root root    4096 2026-12-24 16:13 litehost_case_20261224_161115
+drwxr-xr-x. 5 root root    4096 2026-12-24 15:58 litehost_case_20261224_155606
+
+===== 4. 近 3 天有否大负载（CPU 负载 / 其他用户进程） =====
+ 10:08:17 up 4 days, 17:11,  5 users,  load average: 0.09, 0.05, 0.00
+-- 当前 top CPU 进程 --
+    PID %CPU     ELAPSED COMMAND
+  18225  0.8  4-17:11:17 containerd --config /var/run/docker/containerd/containerd.toml --log-level info
+  18166  0.2  4-17:11:17 /usr/bin/dockerd --live-restore
+  17957  0.2  4-17:11:18 /usr/sbin/irqbalance --hintpolicy=subset --pid=/var/run/irqbalance.pid
+      1  0.1  4-17:11:35 /usr/lib/systemd/systemd --switched-root --system --deserialize=34 rhgb
+     16  0.0  4-17:11:35 [rcu_sched]
+   1935  0.0  4-17:11:34 [kworker/383:1-cgroup_free]
+  17942  0.0  4-17:11:18 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+  17956  0.0  4-17:11:18 /usr/sbin/rngd -f -O jitter:timeout:10
+ 451898  0.0  3-11:24:32 [kworker/226:1-events_power_efficient]
+  18176  0.0  4-17:11:17 /usr/sbin/rsyslogd -n -i/var/run/rsyslogd.pid
+   1974  0.0  4-17:11:34 [khugepaged]
+
+===== 5. dmesg 里 PCIe / iluvatar 异常 =====
+[    5.511268] acpi PNP0A08:05: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    5.516359] acpi PNP0A08:08: _OSC: platform does not support [SHPCHotplug AER LTR DPC]
+[    5.567680] acpi PNP0A08:09: _OSC: platform does not support [SHPCHotplug AER LTR DPC]
+[    5.572930] acpi PNP0A08:0a: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    5.577644] acpi PNP0A08:0b: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    5.582882] acpi PNP0A08:0c: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    5.588251] acpi PNP0A08:0d: _OSC: platform does not support [PCIeHotplug SHPCHotplug PME AER LTR DPC]
+[    7.908309] sbsa-gwdt sbsa-gwdt.0: Initialized with 10s timeout @ 100000000 Hz, action=0.
+[    8.049321] nvme nvme0: Shutdown timeout set to 8 seconds
+[   11.612219] systemd[1]: Created slice Slice /system/iluvatarcorex-init.
+[   13.132365] iluvatar: loading out-of-tree module taints kernel.
+[   13.132383] iluvatar: module verification failed: signature and/or required key missing - tainting kernel
+[   13.139387] iluvatar 0000:2b:00.0: enabling device (0140 -> 0142)
+[   13.873451] iluvatar 0000:2b:00.0: DEV-0 is okay.
+[   13.873613] iluvatar 0000:2e:00.0: enabling device (0140 -> 0142)
+[   14.610402] iluvatar 0000:2e:00.0: DEV-1 is okay.
+[   14.610566] iluvatar 0000:a5:00.0: enabling device (0140 -> 0142)
+[   15.346508] iluvatar 0000:a5:00.0: DEV-2 is okay.
+[   15.346642] iluvatar 0000:a8:00.0: enabling device (0140 -> 0142)
+[   16.086165] iluvatar 0000:a8:00.0: DEV-3 is okay.
+
+===== 6. 当前 GPU 时钟/功耗（采样 3 次，间隔 1s，空闲态）=====
+Field "power.draw" is not a valid field to query.
+
+--
+Field "power.draw" is not a valid field to query.
+
+--
+Field "power.draw" is not a valid field to query.
+
+--
+### 完成：235 硬件对齐复查
