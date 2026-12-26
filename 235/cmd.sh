@@ -102,7 +102,16 @@ IXSMI="$(command -v ixsmi || echo /usr/local/corex/bin/ixsmi)"
   echo "===== 13. 容器与驱动版本 ====="
   docker ps --format '{{.Names}} {{.Status}} {{.Image}}' 2>/dev/null | head
   lsmod 2>/dev/null | grep -i iluvatar | head -3
-  modinfo iluvatar 2>/dev/null | grep -E "^version|^filename" | head -3
+  modinfo iluvatar 2>/dev/null | grep -E "^version|^filename|^parm" | head -40
+  echo "-- GPU 0-3 板卡信息（Board ID / Serial / Position / VBIOS）--"
+  for g in 0 1 2 3; do
+    echo "-- GPU $g"
+    "$IXSMI" -q -i "$g" 2>&1 | grep -E "Bus Id|Serial Number|VBIOS Version|MultiGPU Board|Board ID|Board Part Number|GPU Position|PCIe Generation|Max  |Current|Link Width" | head -20
+  done
+  echo
+
+  echo "===== 13a. iluvatar 驱动模块参数 ====="
+  for f in /sys/module/iluvatar/parameters/*; do printf "%s=%s\n" "$(basename "$f")" "$(cat "$f" 2>/dev/null)"; done
   echo
 
   echo "===== 14. 当前 GPU 占用 / 进程 ====="
