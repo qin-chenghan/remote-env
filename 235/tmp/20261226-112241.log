@@ -1,0 +1,54 @@
+### server: 235
+### time:   2026-12-26T03:22:41Z
+### 只读：235 负载态 GPU 时钟 + CPU 单线程微基准
+
+===== 0. 前置：空闲态 GPU / 负载 =====
+| N/A  33C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  33C   P0       91W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+|  No running processes found                                                    |
+ 11:22:41 up 4 days, 18:25,  5 users,  load average: 0.08, 0.04, 0.00
+
+===== 1. CPU 单线程微基准（同 32，pin 0 核，py3.11）=====
+Python 3.11.6
+Python 3.11.6
+run 1: dict+call ns/iter 146.9 attr ns/iter 89.6 int loop ns/iter 87.0 
+run 2: dict+call ns/iter 148.0 attr ns/iter 87.6 int loop ns/iter 88.9 
+run 3: dict+call ns/iter 146.5 attr ns/iter 76.4 int loop ns/iter 86.8 
+
+===== 2. GPU 负载态时钟/功耗采样（GPU0，8s matmul，同 32）=====
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/usr/local/lib/python3.12/site-packages/torch/__init__.py", line 1034, in <module>
+    raise ImportError(
+ImportError: Failed to load PyTorch C extensions:
+    It appears that PyTorch has loaded the `torch/_C` folder
+    of the PyTorch repository rather than the C extensions which
+    are expected in the `torch._C` namespace. This can occur when
+    using the `install` workflow. e.g.
+        $ python -m pip install --no-build-isolation -v . && python -c "import torch"
+
+    This error can generally be solved using the `develop` workflow
+        $ python -m pip install --no-build-isolation -v -e . && python -c "import torch"  # This should succeed
+    or by running Python from a different directory.
+sample 1: 0, 1500 MHz, 1600 MHz, 33 C, 32 W
+sample 2: 0, 1500 MHz, 1600 MHz, 33 C, 32 W
+sample 3: 0, 1500 MHz, 1600 MHz, 33 C, 32 W
+sample 4: 0, 1500 MHz, 1600 MHz, 33 C, 32 W
+sample 5: 0, 1500 MHz, 1600 MHz, 33 C, 32 W
+sample 6: 0, 1500 MHz, 1600 MHz, 33 C, 32 W
+
+===== 3. 空闲态时钟（对照）=====
+0, 1500 MHz, 1600 MHz, 33 C, 32 W
+
+===== 4. 当前进程 / 占用 =====
+| N/A  33C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  33C   P0       91W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+|  No running processes found                                                    |
+1017785 bash /home/z00992651/kperf_watcher.sh /home/z00992651/vllmBench/litehost_case_20261224_155315
+1017786 docker exec corex5-v0.23.0 bash -c  unset PYTHONPATH PYTHONHOME export PYTHONNOUSERSITE=1 source /home/z00992651/opt/corex311/bin/activate cd /home/z00992651 export MODEL_PATH=/home/models/Qwen3-32B-W8A8 export TEST_ID=litehost_case_20261224_155315 export PYTHON_BIN=/home/z00992651/opt/corex311/bin/python export CPU_RANGE=0-191 export CASES_FILE=/home/z00992651/lite_cases.txt bash ./litehost_perf/vllmBench_lite.sh 
+
+### 完成：235 负载态时钟 + CPU 微基准
