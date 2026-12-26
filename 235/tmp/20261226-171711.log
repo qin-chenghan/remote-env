@@ -1,0 +1,68 @@
+### server: 235
+### time:   2026-12-26T09:17:11Z
+### 只读：串行复测 base 启动失败排查
+
+===== 1. 失败 run 的 server.log 尾部 =====
+dir=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438
+Traceback (most recent call last):
+  File "<frozen runpy>", line 189, in _run_module_as_main
+  File "<frozen runpy>", line 112, in _get_module_details
+  File "/usr/local/lib/python3.12/site-packages/vllm/__init__.py", line 24, in <module>
+    import vllm.env_override  # noqa: F401
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/vllm/env_override.py", line 87, in <module>
+    import torch
+  File "/usr/local/lib/python3.12/site-packages/torch/__init__.py", line 1034, in <module>
+    raise ImportError(
+ImportError: Failed to load PyTorch C extensions:
+    It appears that PyTorch has loaded the `torch/_C` folder
+    of the PyTorch repository rather than the C extensions which
+    are expected in the `torch._C` namespace. This can occur when
+    using the `install` workflow. e.g.
+        $ python -m pip install --no-build-isolation -v . && python -c "import torch"
+
+    This error can generally be solved using the `develop` workflow
+        $ python -m pip install --no-build-isolation -v -e . && python -c "import torch"  # This should succeed
+    or by running Python from a different directory.
+
+===== 2. 串行链日志 =====
+2026-12-26 17:04:38 START base (serial)
+COMPILATION_CONFIG: {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0}
+[2026-12-26 17:04:38] PREFIX=/home/z00992651/opt/corex311
+[2026-12-26 17:04:38] multi_engine=1 | CPU_RANGE=0-95
+[2026-12-26 17:04:38] HOST_PATH=off | HOST_OPT=off | POSITIONS=off | ARENA=off | MIMALLOC=off
+[2026-12-26 17:04:38] TEST_ID=serial-base_1024_20261226_170438 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-26 17:04:38] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438
+[2026-12-26 17:04:38] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-26 17:04:38] 服务 PID=169200；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438/logs/server.log
+[2026-12-26 17:04:43] ERROR: 服务已退出，查看 /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438/logs/server.log
+[2026-12-26 17:04:43] FATAL: 启动失败
+[2026-12-26 17:04:43] 停止本次服务 PID=169200（不使用全局 pkill）
+2026-12-26 17:04:44 END base rc=1
+2026-12-26 17:05:44 START opt (serial)
+[2026-12-26 17:05:44] PREFIX=/home/qch/opt/corex311-cpython-vllm
+[2026-12-26 17:05:44] multi_engine=1 | CPU_RANGE=192-287
+[2026-12-26 17:05:44] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-26 17:05:44] TEST_ID=serial-opt_1024_20261226_170544 | MODE=lite | WARMUP=16 | CPU_RANGE=192-287
+[2026-12-26 17:05:44] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt_1024_20261226_170544
+[2026-12-26 17:05:44] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-26 17:05:44] 服务 PID=169254；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt_1024_20261226_170544/logs/server.log
+[2026-12-26 17:06:19] 服务就绪 (35s)
+[2026-12-26 17:06:19] hugetext reports=6
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt_1024_20261226_170544/litehost/bs8_in1024_out1024
+[2026-12-26 17:06:19] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+2026-12-26 17:09:26 END opt rc=137
+2026-12-26 17:09:26 ALL DONE
+
+===== 3. 当前进程 / 端口 / GPU =====
+170489 bash -lc 
+    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -5 || echo '无链进程
+170499 bash -lc 
+    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -5 || echo '无链进程
+8848/8849 free
+| N/A  32C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  33C   P0       91W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+
+### 完成：启动失败排查
