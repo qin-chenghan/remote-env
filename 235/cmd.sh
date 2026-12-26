@@ -11,7 +11,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-EX="$DIR/192"
+EX="$DIR/../192"
 ROOT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final
 W=/tmp/tp2torch_extract_$$
 
@@ -19,6 +19,10 @@ W=/tmp/tp2torch_extract_$$
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "### 只读：提取 235 TP2 torch trace -> JSON（同 32 口径）"
+  echo
+
+  echo "===== 0. 脚本存在性 ====="
+  ls -la "$EX/extract_torch_regex.py" "$EX/hg_self.py" 2>&1
   echo
 
   echo "===== 1. trace 文件 ====="
