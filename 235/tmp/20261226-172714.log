@@ -1,0 +1,49 @@
+### server: 235
+### time:   2026-12-26T09:27:14Z
+### 只读：串行复测状态
+
+===== 1. 进程 / 端口 =====
+171868 bash -lc 
+    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -6 || echo '无链进程
+171878 bash -lc 
+    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -6 || echo '无链进程
+bash: line 3: /proc/171879/cmdline: No such file or directory
+8848/8849 free
+
+===== 2. 串行链日志（最近 3 份，尾部） =====
+== /home/qch/scripts/litehost_perf/chain_235_serial_check_20261226_171945.log
+2026-12-26 17:19:45 START base (serial)
+[2026-12-26 17:20:20] 服务就绪 (35s)
+[2026-12-26 17:23:55] ERROR: case 失败 rc=2；查看 /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_171945/logs/bench_bs8_in1024_out1024.log
+[2026-12-26 17:23:55] 停止本次服务 PID=170571（不使用全局 pkill）
+2026-12-26 17:26:58 END base rc=137
+2026-12-26 17:26:58 ABORT: base 失败，不跑 opt
+== /home/qch/scripts/litehost_perf/chain_235_serial_check_nohup.log
+2026-12-26 17:21:50 START base (serial)
+2026-12-26 17:26:58 END base rc=137
+2026-12-26 17:26:58 ABORT: base 失败，不跑 opt
+== /home/qch/scripts/litehost_perf/chain_235_serial_check_20261226_172150.log
+2026-12-26 17:21:50 START base (serial)
+[2026-12-26 17:21:50] FATAL: 启动失败
+2026-12-26 17:21:50 END base rc=1
+2026-12-26 17:21:50 ABORT: base 失败，不跑 opt
+
+===== 3. serial-* 目录 =====
+== /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_171945
+total 12
+drwxr-xr-x. 3 root root 4096 Dec 26 17:23 .
+drwxr-xr-x. 6 root root 4096 Dec 26 17:23 ..
+drwxr-xr-x. 3 root root 4096 Dec 26 17:23 litehost
+== /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_172150
+total 20
+drwxr-xr-x. 3 root root 4096 Dec 26 17:21 .
+drwxr-xr-x. 6 root root 4096 Dec 26 17:23 ..
+-rw-r--r--. 1 root root  432 Dec 26 17:21 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 26 17:21 logs
+-rw-------. 1 root root  906 Dec 26 17:21 session.json
+
+===== 4. 最近失败 run 的 server.log 尾部 =====
+== /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_171945
+== /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_172150
+
+### 完成：串行复测状态
