@@ -1,0 +1,262 @@
+{
+  "ixsys": {
+    "bench_duration_s": 168.38218750001397,
+    "aggregate": {
+      "devices": 2,
+      "window_s_total": 336.76437500002794,
+      "window_s_mean": 168.38218750001397,
+      "idle_s_total": 13.50384946600003,
+      "idle_pct": 4.009880637166241,
+      "idle_pct_min": 3.988565589219138,
+      "idle_pct_max": 4.031195685113344,
+      "decode_steps_total": 26446,
+      "decode_period_s_total": 319.50985172500066,
+      "decode_main_s_total": 278.7458984259996,
+      "decode_tail_s_total": 33.58575364499991,
+      "decode_idle_s_total": 7.1781996539999735,
+      "decode_tail_gap_s_total": 3.2426672770000073,
+      "decode_post_s_total": 3.935532376999992,
+      "long_steps_total": 50,
+      "long_period_s_total": 17.057135651000003,
+      "long_main_s_total": 0.5277831420000001,
+      "long_tail_s_total": 10.203702697,
+      "long_idle_s_total": 6.325649812,
+      "long_tail_gap_s_total": 6.321326797999999,
+      "long_post_s_total": 0.004323014,
+      "graph_sum_s_total": 312.512818457,
+      "graph_main_sum_s_total": 279.290868875,
+      "graph_small_sum_s_total": 33.221949582,
+      "kernel_sum_s_total": 10.659047257000001,
+      "median_decode_mean": {
+        "period_ms": 12.1151835,
+        "main_ms": 10.566834,
+        "tail_ms": 1.27473,
+        "tail_gap_ms": 0.1214405,
+        "post_ms": 0.14840550000000002,
+        "idle_ms": 0.2675225
+      },
+      "median_long_mean": {
+        "period_ms": 269.6548995,
+        "main_ms": 10.506844000000001,
+        "tail_ms": 160.377621,
+        "tail_gap_ms": 98.7814415,
+        "post_ms": 0.0191045,
+        "idle_ms": 98.79586549999999
+      }
+    },
+    "per_device": [
+      {
+        "device": 0,
+        "full_window_s": 194.392222931,
+        "window_start_offset_s": 26.010035430986026,
+        "window_s": 168.38218750001397,
+        "window_idle_s": 6.716033989000007,
+        "window_idle_pct": 3.988565589219138,
+        "window_busy_s": 161.621043027,
+        "graph_sum_s": 156.293905524,
+        "graph_main_sum_s": 139.692298782,
+        "graph_small_sum_s": 16.601606742,
+        "kernel_sum_s": 5.327137503,
+        "steps": 13248,
+        "decode": {
+          "n": 13223,
+          "period_s": 159.75488149100016,
+          "main_s": 139.41965895600006,
+          "tail_s": 16.783374179999882,
+          "idle_s": 3.5518483549999944,
+          "tail_gap_s": 1.6438844220000042,
+          "post_s": 1.9079639329999978
+        },
+        "long": {
+          "n": 25,
+          "period_s": 8.528610355000003,
+          "main_s": 0.264035892,
+          "tail_s": 5.100388829000001,
+          "idle_s": 3.164185634,
+          "tail_gap_s": 3.1620795119999996,
+          "post_s": 0.002106122
+        },
+        "median_decode": {
+          "period_ms": 12.114267,
+          "main_ms": 10.56983,
+          "tail_ms": 1.274755,
+          "tail_gap_ms": 0.122325,
+          "post_ms": 0.144213,
+          "idle_ms": 0.264359
+        },
+        "median_long": {
+          "period_ms": 269.669357,
+          "main_ms": 10.506442,
+          "tail_ms": 159.34554,
+          "tail_gap_ms": 99.818952,
+          "post_ms": 0.015212,
+          "idle_ms": 99.827675
+        }
+      },
+      {
+        "device": 1,
+        "full_window_s": 194.392276235,
+        "window_start_offset_s": 26.010088734986027,
+        "window_s": 168.38218750001397,
+        "window_idle_s": 6.787815477000024,
+        "window_idle_pct": 4.031195685113344,
+        "window_busy_s": 161.550822687,
+        "graph_sum_s": 156.218912933,
+        "graph_main_sum_s": 139.598570093,
+        "graph_small_sum_s": 16.62034284,
+        "kernel_sum_s": 5.331909754,
+        "steps": 13248,
+        "decode": {
+          "n": 13223,
+          "period_s": 159.75497023400047,
+          "main_s": 139.3262394699995,
+          "tail_s": 16.80237946500003,
+          "idle_s": 3.6263512989999795,
+          "tail_gap_s": 1.5987828550000032,
+          "post_s": 2.027568443999994
+        },
+        "long": {
+          "n": 25,
+          "period_s": 8.528525295999998,
+          "main_s": 0.26374725000000004,
+          "tail_s": 5.103313867999999,
+          "idle_s": 3.161464178,
+          "tail_gap_s": 3.1592472859999994,
+          "post_s": 0.002216892
+        },
+        "median_decode": {
+          "period_ms": 12.1161,
+          "main_ms": 10.563838,
+          "tail_ms": 1.274705,
+          "tail_gap_ms": 0.120556,
+          "post_ms": 0.152598,
+          "idle_ms": 0.270686
+        },
+        "median_long": {
+          "period_ms": 269.640442,
+          "main_ms": 10.507246,
+          "tail_ms": 161.409702,
+          "tail_gap_ms": 97.743931,
+          "post_ms": 0.022997,
+          "idle_ms": 97.764056
+        }
+      }
+    ],
+    "kernel_breakdown_dev0": {
+      "device": 0,
+      "total_s": 5.327137503,
+      "count": 124541,
+      "categories_s": {
+        "elementwise": 0.253439617,
+        "other": 0.681355388,
+        "copy": 0.075532906,
+        "comm/allreduce": 0.238278397,
+        "norm": 0.359473564,
+        "gemm/gemv": 3.381258361,
+        "quant": 0.33779927
+      },
+      "top": [
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, 64u, true,",
+          "s": 1.988155443,
+          "count": 6336
+        },
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<320u, 256u, 64u, 80u, 64u, true,",
+          "s": 0.688201512,
+          "count": 10800
+        },
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, 64u, true,",
+          "s": 0.680394171,
+          "count": 6336
+        },
+        {
+          "name": "void cuinfer::impl::kernel::compute_flash_attn<256u, 128u, 16u, 128u, 128u, 128u, 1u, true",
+          "s": 0.426558231,
+          "count": 3168
+        },
+        {
+          "name": "void ixformer::kernels::infer::act_and_mul_quant_kernel<__ix_bfloat16, 8, 2, &(__ix_bfloat",
+          "s": 0.266196527,
+          "count": 3276
+        },
+        {
+          "name": "void ixformer::kernels::infer::residual_rms_norm_smoothquant_kernel<__ix_bfloat16, __ix_bf",
+          "s": 0.265520294,
+          "count": 6248
+        },
+        {
+          "name": "void ixformer::comm::allreduce_two_card_kernel<__ix_bfloat16, 4>(ixformer::comm::OpParams)",
+          "s": 0.238278397,
+          "count": 6643
+        },
+        {
+          "name": "void cuinfer::impl::kernel::single_query_cached_kv_attention_kernel_256<__ix_bfloat16, 128",
+          "s": 0.164805708,
+          "count": 2664
+        },
+        {
+          "name": "void ixformer::kernels::infer::rms_norm_qk_rotary_embedding_kernel<__ix_bfloat16, __ix_bfl",
+          "s": 0.084561222,
+          "count": 3276
+        },
+        {
+          "name": "void at::native::corex::indexed_row_copy_kernel<c10::BFloat16, false>(c10::BFloat16 const*",
+          "s": 0.075532906,
+          "count": 13428
+        },
+        {
+          "name": "void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_bfloat16, true, 1>(__ix_bfloat1",
+          "s": 0.071602743,
+          "count": 3276
+        },
+        {
+          "name": "void at::native::elementwise_kernel<512, 4, at::native::corex::try_corex_ele_opt<2u, at::n",
+          "s": 0.070015349,
+          "count": 13339
+        },
+        {
+          "name": "void at::native::elementwise_kernel<512, 4, at::native::corex::try_corex_ele_opt<2u, at::n",
+          "s": 0.065935635,
+          "count": 13339
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array",
+          "s": 0.056661198,
+          "count": 13379
+        },
+        {
+          "name": "void ixformer::kernels::infer::reshape_and_cache_kernel<__ix_bfloat16, 2, true>(__ix_bfloa",
+          "s": 0.0563698,
+          "count": 3276
+        },
+        {
+          "name": "void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctorOnSelf_add<int>, std::",
+          "s": 0.052980036,
+          "count": 13340
+        },
+        {
+          "name": "cuinfer::impl::kernel::GemvImpl<signed char, signed char, float, float, __ix_bfloat16, __i",
+          "s": 0.015191501,
+          "count": 288
+        },
+        {
+          "name": "void cuinfer::impl::kernel::single_query_cached_kv_attention_kernel_256<__ix_bfloat16, 128",
+          "s": 0.013198016,
+          "count": 288
+        },
+        {
+          "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<64u, 128u, 64u, 32u, 64u, true, ",
+          "s": 0.009315734,
+          "count": 144
+        },
+        {
+          "name": "void cuinfer::impl::kernel::single_query_cached_kv_attention_kernel_256<__ix_bfloat16, 128",
+          "s": 0.009007937,
+          "count": 288
+        }
+      ]
+    }
+  }
+}

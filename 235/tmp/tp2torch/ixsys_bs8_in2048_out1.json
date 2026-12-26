@@ -1,0 +1,17 @@
+{
+  "ixsys": {
+    "bench_duration_s": 14.770397169981152,
+    "aggregate": null,
+    "per_device": [
+      {
+        "device": 0,
+        "error": "no main graph"
+      },
+      {
+        "device": 1,
+        "error": "no main graph"
+      }
+    ],
+    "kernel_breakdown_dev0": null
+  }
+}

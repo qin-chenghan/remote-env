@@ -1,0 +1,179 @@
+{
+  "ixsys": {
+    "bench_duration_s": 310.3641348800156,
+    "aggregate": {
+      "devices": 2,
+      "window_s_total": 620.7282697600313,
+      "window_s_mean": 310.3641348800156,
+      "idle_s_total": 14.496986832999967,
+      "idle_pct": 2.335480360610028,
+      "idle_pct_min": 2.335176268611658,
+      "idle_pct_max": 2.335784452608399,
+      "decode_steps_total": 53298,
+      "decode_period_s_total": 620.6881156299996,
+      "decode_main_s_total": 538.3820846730015,
+      "decode_tail_s_total": 67.80904412399997,
+      "decode_idle_s_total": 14.49698683299997,
+      "decode_tail_gap_s_total": 6.39437466,
+      "decode_post_s_total": 8.102612173,
+      "long_steps_total": 0,
+      "long_period_s_total": null,
+      "long_main_s_total": null,
+      "long_tail_s_total": null,
+      "long_idle_s_total": null,
+      "long_tail_gap_s_total": null,
+      "long_post_s_total": null,
+      "graph_sum_s_total": 604.920264492,
+      "graph_main_sum_s_total": 538.401479127,
+      "graph_small_sum_s_total": 66.518785365,
+      "kernel_sum_s_total": 1.290275384,
+      "median_decode_mean": {
+        "period_ms": 11.632663,
+        "main_ms": 10.081311,
+        "tail_ms": 1.277425,
+        "tail_gap_ms": 0.119367,
+        "post_ms": 0.150752,
+        "idle_ms": 0.26903699999999997
+      },
+      "median_long_mean": {}
+    },
+    "per_device": [
+      {
+        "device": 0,
+        "full_window_s": 358.44327383,
+        "window_start_offset_s": 48.07913894998439,
+        "window_s": 310.3641348800156,
+        "window_idle_s": 7.247549624000002,
+        "window_idle_pct": 2.335176268611658,
+        "window_busy_s": 303.106213761,
+        "graph_sum_s": 302.460682662,
+        "graph_main_sum_s": 269.201893007,
+        "graph_small_sum_s": 33.258789655,
+        "kernel_sum_s": 0.645531099,
+        "steps": 26649,
+        "decode": {
+          "n": 26649,
+          "period_s": 310.34404894399796,
+          "main_s": 269.1921870299998,
+          "tail_s": 33.9043122899999,
+          "idle_s": 7.247549624000002,
+          "tail_gap_s": 3.172328123000003,
+          "post_s": 4.0752215010000095
+        },
+        "long": null,
+        "median_decode": {
+          "period_ms": 11.633332,
+          "main_ms": 10.081165,
+          "tail_ms": 1.277303,
+          "tail_gap_ms": 0.118596,
+          "post_ms": 0.151267,
+          "idle_ms": 0.269207
+        },
+        "median_long": {
+          "period_ms": null,
+          "main_ms": null,
+          "tail_ms": null,
+          "tail_gap_ms": null,
+          "post_ms": null,
+          "idle_ms": null
+        }
+      },
+      {
+        "device": 1,
+        "full_window_s": 358.443415269,
+        "window_start_offset_s": 48.079280388984365,
+        "window_s": 310.3641348800156,
+        "window_idle_s": 7.249437208999965,
+        "window_idle_pct": 2.335784452608399,
+        "window_busy_s": 303.104326115,
+        "graph_sum_s": 302.45958183,
+        "graph_main_sum_s": 269.19958612,
+        "graph_small_sum_s": 33.25999571,
+        "kernel_sum_s": 0.644744285,
+        "steps": 26649,
+        "decode": {
+          "n": 26649,
+          "period_s": 310.3440666860016,
+          "main_s": 269.1898976430017,
+          "tail_s": 33.90473183400007,
+          "idle_s": 7.249437208999966,
+          "tail_gap_s": 3.222046536999998,
+          "post_s": 4.027390671999992
+        },
+        "long": null,
+        "median_decode": {
+          "period_ms": 11.631994,
+          "main_ms": 10.081457,
+          "tail_ms": 1.277547,
+          "tail_gap_ms": 0.120138,
+          "post_ms": 0.150237,
+          "idle_ms": 0.268867
+        },
+        "median_long": {
+          "period_ms": null,
+          "main_ms": null,
+          "tail_ms": null,
+          "tail_gap_ms": null,
+          "post_ms": null,
+          "idle_ms": null
+        }
+      }
+    ],
+    "kernel_breakdown_dev0": {
+      "device": 0,
+      "total_s": 0.645531099,
+      "count": 133406,
+      "categories_s": {
+        "elementwise": 0.498239315,
+        "copy": 0.147291784
+      },
+      "top": [
+        {
+          "name": "void at::native::corex::indexed_row_copy_kernel<c10::BFloat16, false>(c10::BFloat16 const*",
+          "s": 0.147291784,
+          "count": 26634
+        },
+        {
+          "name": "void at::native::elementwise_kernel<512, 4, at::native::corex::try_corex_ele_opt<2u, at::n",
+          "s": 0.141571222,
+          "count": 26649
+        },
+        {
+          "name": "void at::native::elementwise_kernel<512, 4, at::native::corex::try_corex_ele_opt<2u, at::n",
+          "s": 0.133002718,
+          "count": 26649
+        },
+        {
+          "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array",
+          "s": 0.11454982,
+          "count": 26687
+        },
+        {
+          "name": "void at::native::unrolled_elementwise_kernel<at::native::CUDAFunctorOnSelf_add<int>, std::",
+          "s": 0.10815211,
+          "count": 26650
+        },
+        {
+          "name": "void at::native::unrolled_elementwise_kernel<at::native::FillFunctor<long>, std::array<cha",
+          "s": 0.000332497,
+          "count": 74
+        },
+        {
+          "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native:",
+          "s": 0.000228674,
+          "count": 24
+        },
+        {
+          "name": "void at::native::_scatter_gather_elementwise_kernel<256, 8, at::native::_cuda_scatter_gath",
+          "s": 0.000225176,
+          "count": 24
+        },
+        {
+          "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native:",
+          "s": 0.000177098,
+          "count": 15
+        }
+      ]
+    }
+  }
+}

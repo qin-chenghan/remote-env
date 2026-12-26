@@ -1,0 +1,53 @@
+### server: 235
+### time:   2026-12-26T08:37:38Z
+### 只读：等 235 TP2 ixsys-opt 完成 + 提取
+
+===== 0. 等 ixsys 跑完（最多 1800s，30s 轮询） =====
+[2026-12-26 16:39:08] i=4 [2026-12-26 16:38:15] ==== bs8_in1024_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-26 16:41:08] i=8 [2026-12-26 16:38:15] ==== bs8_in1024_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-26 16:43:08] i=12 [2026-12-26 16:41:42] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+not running i=15
+
+===== 1. nohup 日志尾部 =====
+[2026-12-26 16:36:15] bs8_in2048_out1 结束，停服务落盘...
+[2026-12-26 16:36:15] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-26 16:36:17] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[2026-12-26 16:36:40] trace 校验: cuda_kernel=111362 cuda_graph=232 cuda_api=1597810 nvtx=0 bounds_ok=1 (86M)
+[2026-12-26 16:36:40] 等待 60s
+[2026-12-26 16:37:40] ---- [3/3] bs8_in1024_out1024 ----
+[2026-12-26 16:37:40] ixsys PID=167580 | trace=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261226_162141/bs8_in1024_out1024/bs8_in1024_out1024.ixsys.ptrace
+[2026-12-26 16:38:15] 服务就绪 (35s)
+[2026-12-26 16:38:15] hugetext reports=6
+[2026-12-26 16:38:15] ==== bs8_in1024_out1024 | mode=ixsys | warmup=16 ====
+[2026-12-26 16:41:40] 完成 bs8_in1024_out1024
+[2026-12-26 16:41:40] bs8_in1024_out1024 结束，停服务落盘...
+[2026-12-26 16:41:40] 停止 vLLM 进程树 (SIGTERM api_server)...
+[2026-12-26 16:41:42] 等待 ixsys 转换落盘 .ptrace (最多 2700s)...
+[2026-12-26 16:44:35] trace 校验: cuda_kernel=282120 cuda_graph=61380 cuda_api=10029686 nvtx=0 bounds_ok=1 (511M)
+[2026-12-26 16:44:35] 全部结束：mode=ixsys elapsed=22min
+===== 采集清单 =====
+bs8_in1_out2048: bench_duration=310.4s artifact=853M
+bs8_in2048_out1: bench_duration=14.8s artifact=86M
+bs8_in1024_out1024: bench_duration=168.4s artifact=511M
+
+===== 2. 产物 =====
+dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261226_162141
+  bs8_in1024_out1024: 511M json=yes
+  bs8_in1_out2048: 853M json=yes
+  bs8_in2048_out1: 86M json=yes
+
+===== 3. 提取（host 上跑 extract_case.py --ixsys，落 /home/qch/tools/remote-env/235/tmp/tp2torch） =====
+-rw-r--r--. 1 root root 18690 Dec 23 14:42 /home/qch/tools/remote-env/235/../192/extract_case.py
+dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-ixsys-opt_20261226_162141
+  extracted bs8_in1024_out1024
+  extracted bs8_in1_out2048
+  extracted bs8_in2048_out1
+
+===== 4. 摘要 =====
+IXSYS bs8_in1024_out1024: steps=26446 period=12.115ms main=10.567 tail=1.275 post=0.148 idle=0.268 | idle_pct=4.01%
+   kernel_total=5.33s count=124541 cat={'elementwise': 0.25, 'other': 0.68, 'copy': 0.08, 'comm/allreduce': 0.24, 'norm': 0.36, 'gemm/gemv': 3.38, 'quant': 0.34}
+IXSYS bs8_in1_out2048: steps=53298 period=11.633ms main=10.081 tail=1.277 post=0.151 idle=0.269 | idle_pct=2.34%
+   kernel_total=0.65s count=133406 cat={'elementwise': 0.5, 'copy': 0.15}
+ERR ixsys_bs8_in2048_out1.json 'NoneType' object is not subscriptable
+
+### 完成：235 ixsys-opt 提取
