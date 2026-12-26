@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**（起服务跑压测，不改环境）。串行复测 1024/1024 单 case：
-#   怀疑 12-25 的 litehost base/opt 并行采集互相干扰，把 950 的 T 抬了 ~3%；
-#   而 torch 采集（串行）只差 +0.5%。这里按原配置改成串行跑 base -> opt 各一个 case。
-#   base: GPU 0,1 / CPU 0-95 / 端口 8848；opt: GPU 2,3 / CPU 192-287 / 端口 8849（先后执行，不同时跑）。
+# 本次：**写入**（部署脚本 + 后台启动采集，不改环境）。
+#   采 235 TP2 ixsys-opt（3 case：1/2048、2048/1、1024/1024），与 32 的
+#   tp2-ixsys-opt_20261220_212850（cpython-vllm，干净）做 opt 对 opt 对齐。
+#   先预检 ixsys 二进制；不在就只报告不启动。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,53 +12,60 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+TP2="$DIR/payload/tp2"
 CT=corex5-v0.23.0
 P=/home/qch/scripts/litehost_perf
+ROOT=$P/vllmBench-tp2-final
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：串行复测 235 TP2 litehost 1024/1024（base 后再 opt）"
+  echo "### 写入：部署并后台启动 235 TP2 ixsys-opt（3 case）"
   echo
 
-  echo "===== 1. 预检 ====="
+  echo "===== 1. 只读预检（ixsys / 端口 / GPU / 进程） ====="
   docker exec "$CT" bash -lc "
+    echo '-- ixsys --'
+    ls -l /usr/local/corex/bin/ixsys 2>&1 || echo 'NO ixsys at /usr/local/corex/bin/ixsys'
+    command -v ixsys 2>/dev/null || true
+    echo '-- 端口 --'
     ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '8848/8849 free'
+    echo '-- GPU --'
     ( ixsmi 2>/dev/null || /usr/local/corex/bin/ixsmi 2>/dev/null ) | grep -E 'MiB /' | head -6
-    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done
-    echo '-- 脚本 --'; ls -la $P/vllmBench_lite_base_tp2.sh $P/vllmBench_lite_opt_tp2.sh
+    echo '-- 进程 --'
+    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*|*ixsys*) echo \"\$pid \${cl:0:110}\";; esac; done | head -5
+    echo '-- 磁盘 --'
+    df -h /home | tail -1
+    echo '-- 已有 opt 产物 --'
+    ls -d $ROOT/tp2-torch-opt_* 2>/dev/null
   " 2>&1
   echo
 
-  echo "===== 2. 开始串行链（后台） ====="
+  echo "===== 2. 部署脚本 ====="
+  cp -f "$TP2/vllmBench_lite_ixsys_opt_tp2.sh" "$P/vllmBench_lite_ixsys_opt_tp2.sh"
+  chmod +x "$P/vllmBench_lite_ixsys_opt_tp2.sh"
+  bash -n "$P/vllmBench_lite_ixsys_opt_tp2.sh" && echo "syntax OK"
+  grep -nE '^(MODE|PREFIX|GPU_LIST|CPU_RANGE|ROOT|TEST_ID|IXSYS_BIN|IXSYS_DEFER)=' "$P/vllmBench_lite_ixsys_opt_tp2.sh"
+  echo
+
+  echo "===== 3. 后台启动（容器内 nohup） ====="
   docker exec "$CT" bash -lc "
     cd $P
-    printf '1024 1024\\n' > $P/case_only_1024.txt
-    cat > $P/chain_235_serial_check.sh <<'EOS'
-#!/usr/bin/env bash
-set -uo pipefail
-P=/home/qch/scripts/litehost_perf
-LOG=\$P/chain_235_serial_check_\$(date +%Y%m%d_%H%M%S).log
-: > \"\$LOG\"
-log() { echo \"\$(date '+%F %T') \$*\" | tee -a \"\$LOG\"; }
-wait_port() { for i in \$(seq 1 60); do ss -ltn 2>/dev/null | grep -qE ':(8848|8849)[[:space:]]' || return 0; sleep 10; done; return 1; }
-log 'START base (serial)'
-TEST_ID=serial-base_1024_\$(date +%Y%m%d_%H%M%S) GPU_LIST=0,1 CPU_RANGE=0-95 PORT=8848 \
-  CASES_FILE=\$P/case_only_1024.txt bash \$P/vllmBench_lite_base_tp2.sh >> \"\$LOG\" 2>&1
-log \"END base rc=\$?\"
-sleep 60
-log 'START opt (serial)'
-TEST_ID=serial-opt_1024_\$(date +%Y%m%d_%H%M%S) GPU_LIST=2,3 CPU_RANGE=192-287 PORT=8849 \
-  CASES_FILE=\$P/case_only_1024.txt bash \$P/vllmBench_lite_opt_tp2.sh >> \"\$LOG\" 2>&1
-log \"END opt rc=\$?\"
-log 'ALL DONE'
-EOS
-    chmod +x $P/chain_235_serial_check.sh
-    nohup bash $P/chain_235_serial_check.sh > $P/chain_235_serial_check_nohup.log 2>&1 &
+    if [ ! -x /usr/local/corex/bin/ixsys ] && ! command -v ixsys >/dev/null 2>&1; then
+      echo 'NO_IXSYS: 不启动'
+      exit 0
+    fi
+    nohup bash $P/vllmBench_lite_ixsys_opt_tp2.sh > $P/ixsys_opt_235_nohup.log 2>&1 &
     echo started pid=\$!
   " 2>&1
-  sleep 25
-  docker exec "$CT" bash -lc "ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -1 | xargs -r tail -8" 2>&1
+  sleep 20
+  echo "-- 进程 --"
+  docker exec "$CT" bash -lc "
+    pgrep -af 'vllmBench_lite_ixsys_opt_tp2|ixsys' | grep -v pgrep | head -5 || true
+    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done | head -3
+  " 2>&1
+  echo "-- nohup 日志 --"
+  docker exec "$CT" bash -lc "tail -12 $P/ixsys_opt_235_nohup.log 2>/dev/null" 2>&1
   echo
-  echo "### 完成：串行复测已后台启动（预计 15 分钟内）"
+  echo "### 完成：235 TP2 ixsys-opt 启动检查"
 } 2>&1 | tee "$OUT"
