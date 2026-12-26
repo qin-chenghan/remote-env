@@ -1,0 +1,114 @@
+### server: 235
+### time:   2026-12-26T06:03:33Z
+### 只读：235 TP2 torch 链结果
+
+===== 0. 等待链结束（若还在跑，最多 1200s） =====
+chain not running i=1
+
+===== 1. 链日志 =====
+log=/home/qch/scripts/litehost_perf/chain_235_tp2_torch_20261226_114849.log
+2026-12-26 11:48:49 === 235 TP2 torch 链路启动 ===
+2026-12-26 11:48:49 开始 vllmBench_lite_torch_base_tp2.sh
+2026-12-26 12:53:16 结束 vllmBench_lite_torch_base_tp2.sh rc=0
+2026-12-26 12:54:16 开始 vllmBench_lite_torch_opt_tp2.sh
+2026-12-26 13:42:24 结束 vllmBench_lite_torch_opt_tp2.sh rc=0
+2026-12-26 13:43:24 === 235 TP2 torch 全部结束 ===
+
+===== 2. 结果目录与 trace =====
+== tp2-torch-opt_20261226_125416 ==
+total 36
+drwxr-xr-x. 6 root root 4096 Dec 26 13:42 .
+drwxr-xr-x. 4 root root 4096 Dec 26 12:54 ..
+drwxr-xr-x. 4 root root 4096 Dec 26 13:42 bs8_in1024_out1024
+drwxr-xr-x. 4 root root 4096 Dec 26 13:22 bs8_in1_out2048
+drwxr-xr-x. 4 root root 4096 Dec 26 13:25 bs8_in2048_out1
+-rw-r--r--. 1 root root 1314 Dec 26 12:54 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 26 13:26 logs
+-rw-r--r--. 1 root root  185 Dec 26 13:42 manifest.txt
+-rw-------. 1 root root   82 Dec 26 13:26 server.process.json
+  bs8_in1024_out1024: trace_files=2 dir_size=835M
+total 854468
+drwxr-xr-x. 2 root root      4096 Dec 26 13:42 .
+drwxr-xr-x. 4 root root      4096 Dec 26 13:42 ..
+-rw-r--r--. 1 root root     20653 Dec 26 13:42 profiler_out_0.txt
+-rw-r--r--. 1 root root     20653 Dec 26 13:41 profiler_out_1.txt
+-rw-r--r--. 1 root root 470276083 Dec 26 13:40 rank0.1798263127947852230.pt.trace.json.gz
+  -- bench duration --
+Successful requests:                     100       
+Benchmark duration (s):                  169.11    
+Peak output token throughput (tok/s):    680.00    
+  bs8_in1_out2048: trace_files=2 dir_size=1.6G
+total 1584016
+drwxr-xr-x. 2 root root      4096 Dec 26 13:22 .
+drwxr-xr-x. 4 root root      4096 Dec 26 13:22 ..
+-rw-r--r--. 1 root root     13138 Dec 26 13:22 profiler_out_0.txt
+-rw-r--r--. 1 root root     13129 Dec 26 13:19 profiler_out_1.txt
+-rw-r--r--. 1 root root 878876285 Dec 26 13:18 rank0.1798261401672561060.pt.trace.json.gz
+  -- bench duration --
+Successful requests:                     100       
+Benchmark duration (s):                  311.07    
+Peak output token throughput (tok/s):    736.00    
+  bs8_in2048_out1: trace_files=2 dir_size=87M
+total 88592
+drwxr-xr-x. 2 root root     4096 Dec 26 13:25 .
+drwxr-xr-x. 4 root root     4096 Dec 26 13:25 ..
+-rw-r--r--. 1 root root    15903 Dec 26 13:25 profiler_out_0.txt
+-rw-r--r--. 1 root root    15901 Dec 26 13:25 profiler_out_1.txt
+-rw-r--r--. 1 root root 45409075 Dec 26 13:25 rank0.1798262679600205320.pt.trace.json.gz
+  -- bench duration --
+Successful requests:                     100       
+Benchmark duration (s):                  14.83     
+Peak output token throughput (tok/s):    7.00      
+== tp2-torch-base_20261226_114849 ==
+total 36
+drwxr-xr-x. 6 root root 4096 Dec 26 12:53 .
+drwxr-xr-x. 4 root root 4096 Dec 26 12:54 ..
+drwxr-xr-x. 4 root root 4096 Dec 26 12:53 bs8_in1024_out1024
+drwxr-xr-x. 4 root root 4096 Dec 26 12:26 bs8_in1_out2048
+drwxr-xr-x. 4 root root 4096 Dec 26 12:31 bs8_in2048_out1
+-rw-r--r--. 1 root root  824 Dec 26 11:48 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 26 12:32 logs
+-rw-r--r--. 1 root root  186 Dec 26 12:53 manifest.txt
+-rw-------. 1 root root   82 Dec 26 12:32 server.process.json
+  bs8_in1024_out1024: trace_files=2 dir_size=1.1G
+total 1062156
+drwxr-xr-x. 2 root root      4096 Dec 26 12:53 .
+drwxr-xr-x. 4 root root      4096 Dec 26 12:53 ..
+-rw-r--r--. 1 root root     20654 Dec 26 12:53 profiler_out_0.txt
+-rw-r--r--. 1 root root     20654 Dec 26 12:51 profiler_out_1.txt
+-rw-r--r--. 1 root root 575448360 Dec 26 12:48 rank0.1798259898688168150.pt.trace.json.gz
+  -- bench duration --
+Successful requests:                     100       
+Benchmark duration (s):                  183.37    
+Peak output token throughput (tok/s):    624.00    
+  bs8_in1_out2048: trace_files=2 dir_size=1.9G
+total 1943000
+drwxr-xr-x. 2 root root       4096 Dec 26 12:26 .
+drwxr-xr-x. 4 root root       4096 Dec 26 12:26 ..
+-rw-r--r--. 1 root root      20654 Dec 26 12:26 profiler_out_0.txt
+-rw-r--r--. 1 root root      20654 Dec 26 12:23 profiler_out_1.txt
+-rw-r--r--. 1 root root 1058326299 Dec 26 12:17 rank0.1798257565103670980.pt.trace.json.gz
+  -- bench duration --
+Successful requests:                     100       
+Benchmark duration (s):                  337.48    
+Peak output token throughput (tok/s):    680.00    
+  bs8_in2048_out1: trace_files=2 dir_size=174M
+total 177388
+drwxr-xr-x. 2 root root     4096 Dec 26 12:31 .
+drwxr-xr-x. 4 root root     4096 Dec 26 12:31 ..
+-rw-r--r--. 1 root root    20455 Dec 26 12:31 profiler_out_0.txt
+-rw-r--r--. 1 root root    20455 Dec 26 12:31 profiler_out_1.txt
+-rw-r--r--. 1 root root 90177674 Dec 26 12:30 rank0.1798259327844752880.pt.trace.json.gz
+  -- bench duration --
+Successful requests:                     100       
+Benchmark duration (s):                  16.31     
+Peak output token throughput (tok/s):    7.00      
+
+===== 3. 进程 / 端口（应已清理） =====
+157426 bash -lc      pgrep -af 'chain_235_tp2_torch|vllmBench_lite_torch' | head -3 || echo '无链进程'     ss -lnt 2>/dev/null | grep -E ':(8848)[[:space:]]' || echo '8848 free'     ( ixsmi 2>/dev/null || /usr/local/corex/bin/ixsmi 2>/dev/null ) | grep -E 'MiB /' | head -6   
+8848 free
+
+===== 4. 磁盘 =====
+/dev/mapper/openeuler-home  6.9T  192G  6.4T   3% /home
+
+### 完成：235 TP2 torch 结果查看
