@@ -1,0 +1,20 @@
+### server: 235
+### time:   2026-12-26T09:21:50Z
+### 写入：串行复测 235 TP2 litehost 1024/1024（base 后再 opt）
+
+===== 1. 预检（清残留 / 端口 / GPU / 脚本） =====
+170546 bash /home/qch/scripts/litehost_perf/chain_235_serial_check.sh
+170552 bash /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+170571 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --
+171710 bash -lc 
+    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -5 || echo '无链进程
+8848/8849 free
+-rw-r--r--. 1 root root  1696 Dec 23 15:25 /home/qch/scripts/litehost_perf/procutil.py
+-rwxr-xr-x. 1 root root 16661 Dec 25 16:14 /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+-rwxr-xr-x. 1 root root 18831 Dec 25 16:14 /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+lrwxrwxrwx. 1 root root 10 Dec 23 17:49 /home/qch/opt/corex311-cpython-vllm/bin/python3 -> python3.11
+lrwxrwxrwx. 1 root root 10 Dec 17 15:05 /home/z00992651/opt/corex311/bin/python3 -> python3.11
+
+===== 2. 部署并启动串行链（后台） =====
+chain syntax OK
+started pid=171757
