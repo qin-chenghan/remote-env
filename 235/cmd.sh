@@ -23,7 +23,7 @@ P=/home/qch/scripts/litehost_perf
   docker exec "$CT" bash -lc "
     log=\$(ls -t $P/chain_235_tp2_torch_*.log 2>/dev/null | head -1)
     for i in \$(seq 1 40); do
-      if ! pgrep -f 'chain_235_tp2_torch.sh' >/dev/null 2>&1; then echo \"chain not running (i=\$i)\; done\"; break; fi
+      if ! pgrep -f '[c]hain_235_tp2_torch\.sh' >/dev/null 2>&1; then echo chain not running i=\$i; break; fi
       echo \"[\$(date '+%F %T')] i=\$i still running: \$(tail -1 \$log | cut -c1-110)\"
       sleep 30
     done
