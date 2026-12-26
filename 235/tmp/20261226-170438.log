@@ -1,0 +1,25 @@
+### server: 235
+### time:   2026-12-26T09:04:38Z
+### 写入：串行复测 235 TP2 litehost 1024/1024（base 后再 opt）
+
+===== 1. 预检 =====
+8848/8849 free
+169147 bash -lc 
+    ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '8848/8849 free'
+    ( ixsmi 2>/
+-- 脚本 --
+-rwxr-xr-x. 1 root root 16661 Dec 25 16:14 /home/qch/scripts/litehost_perf/vllmBench_lite_base_tp2.sh
+-rwxr-xr-x. 1 root root 18831 Dec 25 16:14 /home/qch/scripts/litehost_perf/vllmBench_lite_opt_tp2.sh
+
+===== 2. 开始串行链（后台） =====
+started pid=169175
+[2026-12-26 17:04:38] TEST_ID=serial-base_1024_20261226_170438 | MODE=lite | WARMUP=16 | CPU_RANGE=0-95
+[2026-12-26 17:04:38] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438
+[2026-12-26 17:04:38] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-26 17:04:38] 服务 PID=169200；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438/logs/server.log
+[2026-12-26 17:04:43] ERROR: 服务已退出，查看 /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_170438/logs/server.log
+[2026-12-26 17:04:43] FATAL: 启动失败
+[2026-12-26 17:04:43] 停止本次服务 PID=169200（不使用全局 pkill）
+2026-12-26 17:04:44 END base rc=1
+
+### 完成：串行复测已后台启动（预计 15 分钟内）
