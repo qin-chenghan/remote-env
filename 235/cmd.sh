@@ -16,19 +16,19 @@ P=/home/qch/scripts/litehost_perf
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 阻塞监控：等 235 TP2 torch 链结束（最多 2400s）"
+  echo "### 阻塞监控：等 235 TP2 torch 链结束（最多 7200s）"
   echo
 
   docker exec "$CT" bash -lc "
     log=\$(ls -t $P/chain_235_tp2_torch_*.log 2>/dev/null | head -1)
     echo \"log=\$log\"
-    for i in \$(seq 1 240); do
+    for i in \$(seq 1 360); do
       if grep -q '=== 235 TP2 torch 全部结束 ===' \"\$log\" 2>/dev/null; then echo \"DONE i=\$i\"; break; fi
       if ! pgrep -f 'chain_235_tp2_torch.sh' >/dev/null 2>&1; then echo \"CHAIN_EXITED i=\$i\"; break; fi
-      if [ \$((i % 2)) -eq 0 ]; then
+      if [ \$((i % 6)) -eq 0 ]; then
         echo \"[\$(date '+%F %T')] i=\$i \$(grep -c '完成 bs8_' \"\$log\" 2>/dev/null) cases_done | \$(tail -1 \"\$log\" | cut -c1-120)\"
       fi
-      sleep 10
+      sleep 20
     done
     echo '===== chain log 尾部 ====='
     tail -25 \"\$log\" 2>/dev/null
