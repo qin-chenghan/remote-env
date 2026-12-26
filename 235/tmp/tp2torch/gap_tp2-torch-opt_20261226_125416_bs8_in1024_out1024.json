@@ -1,0 +1,53 @@
+{
+ "trace": "/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1024_out1024/trace/rank0.1798263127947852230.pt.trace.json.gz",
+ "steps": 13249,
+ "span_gl_s": 169.05930335058594,
+ "busy_union_s": 8.35617375,
+ "busy_in_span_s": 8.3309791484375,
+ "nonbusy_in_span_s": 160.72832420214843,
+ "nonbusy_per_step_ms": 12.131355136398856,
+ "gap_n": 251424,
+ "gap_total_s": 160.74273942578125,
+ "gap_per_step_ms": 12.132443159920088,
+ "gap_median_us": 0.0058310546875,
+ "gap_p90_us": 1.2393984375,
+ "gap_hist": [
+  {
+   "lo_us": 0.0,
+   "hi_us": 1.0,
+   "n": 224731,
+   "sum_s": 1.4018672080078125
+  },
+  {
+   "lo_us": 1.0,
+   "hi_us": 5.0,
+   "n": 13444,
+   "sum_s": 16.923511025390624
+  },
+  {
+   "lo_us": 5.0,
+   "hi_us": 20.0,
+   "n": 13249,
+   "sum_s": 142.4173611923828
+  },
+  {
+   "lo_us": 20.0,
+   "hi_us": 100.0,
+   "n": 0,
+   "sum_s": 0.0
+  },
+  {
+   "lo_us": 100.0,
+   "hi_us": 1000.0,
+   "n": 0,
+   "sum_s": 0.0
+  },
+  {
+   "lo_us": 1000.0,
+   "hi_us": null,
+   "n": 0,
+   "sum_s": 0.0
+  }
+ ],
+ "gl_n": 26594
+}

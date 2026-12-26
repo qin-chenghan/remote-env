@@ -1,0 +1,34 @@
+### server: 235
+### time:   2026-12-26T07:43:37Z
+### 只读：235 trace 设备侧非 busy 时间 / 间隙（同 32 口径）
+
+===== 1. 扫描 rank0（base/opt × 3 case，仅 1024/1024 与 1/2048） =====
+-- tp2-torch-base_20261226_114849 bs8_in1024_out1024 --
+  span=183.3s busy_union=29.515s in_span=29.436s nonbusy=153.822s (11.610 ms/step)
+  gaps n=611357 total=153.837s (11.611 ms/step) median=0.0us p90=0.0us gl_n=13253
+    gap 0.0-1.0 us: n=597952 sum=5.398s
+    gap 1.0-5.0 us: n=156 sum=0.383s
+    gap 5.0-20.0 us: n=13249 sum=148.056s
+
+-- tp2-torch-base_20261226_114849 bs8_in1_out2048 --
+  span=337.5s busy_union=42.417s in_span=42.416s nonbusy=295.044s (11.071 ms/step)
+  gaps n=1066203 total=295.054s (11.072 ms/step) median=0.0us p90=0.0us gl_n=26655
+    gap 0.0-1.0 us: n=1039501 sum=9.310s
+    gap 1.0-5.0 us: n=52 sum=0.085s
+    gap 5.0-20.0 us: n=26650 sum=285.660s
+
+-- tp2-torch-opt_20261226_125416 bs8_in1024_out1024 --
+  span=169.1s busy_union=8.356s in_span=8.331s nonbusy=160.728s (12.131 ms/step)
+  gaps n=251424 total=160.743s (12.132 ms/step) median=0.0us p90=1.2us gl_n=26594
+    gap 0.0-1.0 us: n=224731 sum=1.402s
+    gap 1.0-5.0 us: n=13444 sum=16.924s
+    gap 5.0-20.0 us: n=13249 sum=142.417s
+
+-- tp2-torch-opt_20261226_125416 bs8_in1_out2048 --
+  span=311.0s busy_union=1.530s in_span=1.529s nonbusy=309.515s (11.615 ms/step)
+  gaps n=373370 total=309.526s (11.615 ms/step) median=0.0us p90=1.3us gl_n=53314
+    gap 0.0-1.0 us: n=320063 sum=2.071s
+    gap 1.0-5.0 us: n=26657 sum=33.334s
+    gap 5.0-20.0 us: n=26650 sum=274.120s
+
+### 完成：235 trace 间隙预算
