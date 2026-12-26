@@ -55,12 +55,12 @@ python3 --version
 docker exec -i "$CT" "$PYBIN" --version
 for i in 1 2 3; do
   echo -n "run $i: "
-  docker exec -i -e PIN=0 "$CT" "$PYBIN" - < /tmp/micro_cpu.py 2>&1 | tr '\n' ' '; echo
+  docker exec -i -e PIN=0 "$CT" env -u PYTHONPATH "$PYBIN" - < /tmp/micro_cpu.py 2>&1 | tr '\n' ' '; echo
 done
 echo
 
   echo "===== 2. GPU 负载态时钟/功耗采样（GPU0，8s matmul，同 32）====="
-  docker exec -i "$CT" "$PYBIN" - 0 8 <<'PY' &
+  docker exec -i "$CT" env -u PYTHONPATH -u PYTHONHOME "$PYBIN" - 0 8 <<'PY' &
 import sys, time
 gpus = [int(x) for x in sys.argv[1].split(",") if x.strip() != ""]
 dur = float(sys.argv[2])
