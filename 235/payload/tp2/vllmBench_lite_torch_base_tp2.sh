@@ -26,7 +26,7 @@ MODE="torch"
 [[ "$MODE" == torch || "$MODE" == ixsys ]] || { echo 'ERROR: MODE=torch|ixsys' >&2; exit 2; }
 
 MODEL_PATH="/home/models/qwen3-8b-w8a8"
-PREFIX="${PREFIX:-/home/qch/opt/corex311-cpython-vllm}"
+PREFIX="${PREFIX:-/home/z00992651/opt/corex311}"
 PYTHON_BIN="${PYTHON_BIN:-${PREFIX}/bin/python3}"
 GPU_LIST="${GPU_LIST:-0,1}"
 GPUS_PER_INSTANCE="${GPUS_PER_INSTANCE:-2}"
