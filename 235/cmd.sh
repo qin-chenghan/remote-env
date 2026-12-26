@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。等 235 串行复测（serial-base_1024 / serial-opt_1024）跑完，
-#   导出 summary.csv + host_summary report + 逐 step 的 T/S/H 均值，
-#   与 12-25 并行的 tp2-base/opt_162654 对照。
+# 本次：**只读**。查看串行复测当前状态：进程/端口、链日志、serial-* 目录与结果、
+#   失败 run 的 server.log 尾部。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,70 +16,44 @@ P=/home/qch/scripts/litehost_perf
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：串行复测结果导出"
+  echo "### 只读：串行复测状态"
   echo
 
-  echo "===== 0. 等链跑完（最多 1500s，30s 轮询） ====="
+  echo "===== 1. 进程 / 端口 ====="
   docker exec "$CT" bash -lc "
-    for i in \$(seq 1 50); do
-      if ! pgrep -f '[c]hain_235_serial_check' >/dev/null 2>&1; then echo \"done i=\$i\"; break; fi
-      if [ \$((i % 2)) -eq 0 ]; then echo \"[\$(date '+%F %T')] i=\$i \$(ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -1 | xargs -r tail -1 | cut -c1-110)\"; fi
-      sleep 30
+    pgrep -af 'chain_235_serial_check|vllmBench_lite_.*_tp2' | grep -v pgrep | head -6 || echo '无链进程'
+    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done | head -4
+    ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo '8848/8849 free'
+  " 2>&1
+  echo
+
+  echo "===== 2. 串行链日志（最近 3 份，尾部） ====="
+  docker exec "$CT" bash -lc "
+    for f in \$(ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -3); do
+      echo \"== \$f\"
+      grep -E 'START|END|ABORT|ALL DONE|服务就绪|完成 bs8|ERROR|FATAL|停止本次' \"\$f\" | tail -15
     done
   " 2>&1
   echo
 
-  echo "===== 1. 链日志 ====="
-  docker exec "$CT" bash -lc "ls -t $P/chain_235_serial_check_*.log 2>/dev/null | head -1 | xargs -r cat" 2>&1 | tail -35
-  echo
-
-  echo "===== 2. 串行 base / opt 结果 ====="
+  echo "===== 3. serial-* 目录 ====="
   docker exec "$CT" bash -lc "
-    for t in serial-base_1024 serial-opt_1024; do
-      d=\$(ls -dt $P/vllmBench-tp2/\${t}_* 2>/dev/null | head -1)
+    for d in \$(ls -dt $P/vllmBench-tp2/serial-* 2>/dev/null | head -6); do
       echo \"== \$d\"
-      [ -n \"\$d\" ] || continue
-      echo '-- summary.csv --'; cat \$d/summary.csv 2>/dev/null
-      echo '-- host report FINAL --'; grep -E '^FINAL|rank[0-9]' \$d/host_summary/report.txt 2>/dev/null | head -6
+      ls -la \$d 2>/dev/null | head -8
+      [ -f \$d/summary.csv ] && echo '  -- summary --' && cat \$d/summary.csv
+      [ -f \$d/host_summary/report.txt ] && echo '  -- FINAL --' && grep -E '^FINAL' \$d/host_summary/report.txt | head -3
     done
   " 2>&1
   echo
 
-  echo "===== 3. 逐 step T/S/H 对比（串行 vs 12-25 并行） ====="
-  docker exec -i "$CT" python3 - "$P/vllmBench-tp2" <<'PY' 2>&1
-import csv, glob, os, re, sys
-root = sys.argv[1]
-SCOPE = re.compile(r'execute_context_(\d+)\((\d+)\)_generation_(\d+)\((\d+)\)')
-def kind(s):
-    m = SCOPE.match(s or '')
-    return 'prefill' if m and int(m.group(1)) > 0 else 'decode'
-def stats(d):
-    out = []
-    for f in sorted(glob.glob(os.path.join(d, 'litehost', 'bs8_in1024_out1024', 'rank*_pid*.csv'))):
-        rows = list(csv.DictReader(open(f)))
-        dec = [r for r in rows if kind(r['scope']) == 'decode']
-        if not dec: continue
-        n = len(dec)
-        T = sum(int(r['total_ns']) for r in dec) / n / 1e6
-        S = sum(int(r['sync_ns']) for r in dec) / n / 1e6
-        out.append((n, T, S, T - S))
-    return out
-def avg(xs):
-    if not xs: return None
-    n = sum(x[0] for x in xs) / len(xs)
-    return n, sum(x[1] for x in xs) / len(xs), sum(x[2] for x in xs) / len(xs), sum(x[3] for x in xs) / len(xs)
-cands = []
-for pat in ['serial-base_1024_*', 'serial-opt_1024_*', 'tp2-base_20261225_162654', 'tp2-opt_20261225_162654']:
-    ds = sorted(glob.glob(os.path.join(root, pat)))
-    if ds: cands.append((pat, ds[-1]))
-for pat, d in cands:
-    st = stats(d)
-    a = avg(st)
-    if a:
-        print('%-28s n/step=%.0f  T/step=%.3f  S/step=%.3f  H/step=%.3f  (ranks=%d)' % (pat, a[0], a[1], a[2], a[3], len(st)))
-    else:
-        print('%-28s 无 litehost CSV (%s)' % (pat, d))
-PY
+  echo "===== 4. 最近失败 run 的 server.log 尾部 ====="
+  docker exec "$CT" bash -lc "
+    for d in \$(ls -dt $P/vllmBench-tp2/serial-base_1024_* 2>/dev/null | head -2); do
+      echo \"== \$d\"
+      tail -25 \$d/logs/server.log 2>/dev/null
+    done
+  " 2>&1
   echo
-  echo "### 完成：串行复测结果导出"
+  echo "### 完成：串行复测状态"
 } 2>&1 | tee "$OUT"
