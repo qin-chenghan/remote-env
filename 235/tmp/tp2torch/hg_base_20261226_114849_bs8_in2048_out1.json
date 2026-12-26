@@ -1,0 +1,401 @@
+{
+ "trace": "/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base_20261226_114849/bs8_in2048_out1/trace/rank0.1798259327844752880.pt.trace.json.gz",
+ "main_tid": 150908,
+ "scopes": 103,
+ "T_s": 15.119446220703125,
+ "S_s": 0.00037269140625,
+ "H_s": 15.119129139648438,
+ "events_in_H": 2113747,
+ "self_top": [
+  {
+   "cat": "cuda_runtime",
+   "name": "cudaLaunchKernel",
+   "s": 9.39700471484375,
+   "n": 63215
+  },
+  {
+   "cat": "cuda_runtime",
+   "name": "cudaMemcpyAsync",
+   "s": 1.2138158427734376,
+   "n": 8301
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::empty",
+   "s": 0.4667456123046875,
+   "n": 36508
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::empty_strided",
+   "s": 0.42951147265625,
+   "n": 36207
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method scaled_int8_quant of PyCapsule object at 0xfffe86a05b60>",
+   "s": 0.243380958984375,
+   "n": 14403
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method w8a8_gemm of PyCapsule object at 0xfffe86a05b00>",
+   "s": 0.23501978125,
+   "n": 14404
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method all_reduce of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cx",
+   "s": 0.1685301943359375,
+   "n": 7301
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(651): forward",
+   "s": 0.1655914404296875,
+   "n": 3600
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method empty of type object at 0xffffa8e0d130>",
+   "s": 0.128987064453125,
+   "n": 36208
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method residual_rms_norm of PyCapsule object at 0xfffe86a055f0>",
+   "s": 0.118358875,
+   "n": 7202
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method ixinfer_flash_attn_unpad_with_block_tables of PyCapsule object at 0xfffe86a04de0>",
+   "s": 0.1126306279296875,
+   "n": 3602
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method view of Tensor object at 0xfffe87131e50>",
+   "s": 0.1121839873046875,
+   "n": 75814
+  },
+  {
+   "cat": "python_function",
+   "name": "torch/nn/modules/module.py(1780): _call_impl",
+   "s": 0.1096801376953125,
+   "n": 47207
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(265): apply_",
+   "s": 0.0834278671875,
+   "n": 14402
+  },
+  {
+   "cat": "python_function",
+   "name": "torch/nn/modules/module.py(1952): __getattr__",
+   "s": 0.078872296875,
+   "n": 166516
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/model_executor/models/qwen3.py(152): forward",
+   "s": 0.0768293291015625,
+   "n": 3600
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method empty_like of type object at 0xffffa8e0d130>",
+   "s": 0.0757364912109375,
+   "n": 36006
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method rms_norm_qk of PyCapsule object at 0xfffe86a05620>",
+   "s": 0.0641868349609375,
+   "n": 3600
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method vllm_rotary_embedding of PyCapsule object at 0xfffe869ef540>",
+   "s": 0.057812173828125,
+   "n": 3600
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method silu_and_mul of PyCapsule object at 0xfffe86a041b0>",
+   "s": 0.0574371484375,
+   "n": 3602
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in function getattr>",
+   "s": 0.0567388564453125,
+   "n": 114536
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::empty_like",
+   "s": 0.0512851435546875,
+   "n": 36007
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/model_executor/models/qwen3.py(226): forward",
+   "s": 0.048812630859375,
+   "n": 3601
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::slice",
+   "s": 0.0436645205078125,
+   "n": 26909
+  },
+  {
+   "cat": "python_function",
+   "name": "ixformer/inference/functions/w8a8.py(418): w8a8",
+   "s": 0.042142982421875,
+   "n": 14404
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method vllm_reshape_and_cache of PyCapsule object at 0xfffe869ef630>",
+   "s": 0.0406858828125,
+   "n": 3600
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/iluvatar/patch/ilu_custom_ops.py(362): scaled_int8_quant",
+   "s": 0.0404394794921875,
+   "n": 14402
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py(954): apply",
+   "s": 0.0380509150390625,
+   "n": 14402
+  },
+  {
+   "cat": "python_function",
+   "name": "ixformer/inference/functions/w8a8.py(97): w8a8_gemm",
+   "s": 0.0366745810546875,
+   "n": 14403
+  },
+  {
+   "cat": "python_function",
+   "name": "inspect.py(2333): _signature_from_function",
+   "s": 0.0327847783203125,
+   "n": 3601
+  }
+ ],
+ "owner_top": [
+  {
+   "name": "ixformer/inference/functions/w8a8.py(238): dynamic_scaled_int8_quant",
+   "s": 2.64144609765625
+  },
+  {
+   "name": "ixformer/distributed/_distributed.py(389): all_reduce",
+   "s": 2.3730610283203126
+  },
+  {
+   "name": "ixformer/inference/functions/w8a8.py(97): w8a8_gemm",
+   "s": 2.23447168359375
+  },
+  {
+   "name": "ixformer/inference/functions/rms_norm.py(157): _residual_rms_norm_ixformer_perf",
+   "s": 1.5522361572265626
+  },
+  {
+   "name": "ixformer/contrib/vllm_flash_attn/flash_attn_interface.py(69): flash_attn_varlen_func",
+   "s": 0.6988843154296875
+  },
+  {
+   "name": "ixformer/inference/functions/vllm.py(1888): vllm_rotary_embedding",
+   "s": 0.59935271484375
+  },
+  {
+   "name": "ixformer/inference/functions/rms_norm.py(305): _rms_norm_qk_ixformer_perf",
+   "s": 0.58517758984375
+  },
+  {
+   "name": "ixformer/inference/functions/act_and_mul.py(71): silu_and_mul",
+   "s": 0.5465108203125
+  },
+  {
+   "name": "ixformer/inference/functions/vllm.py(2441): reshape_and_cache_flash",
+   "s": 0.5230738935546875
+  },
+  {
+   "name": "vllm/iluvatar/patch/ilu_custom_ops.py(362): scaled_int8_quant",
+   "s": 0.5056060947265625
+  },
+  {
+   "name": "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(265): apply_",
+   "s": 0.326329837890625
+  },
+  {
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(651): forward",
+   "s": 0.255955443359375
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(1981): _prepare_inputs",
+   "s": 0.1780935
+  },
+  {
+   "name": "vllm/model_executor/models/qwen3.py(152): forward",
+   "s": 0.1319676484375
+  },
+  {
+   "name": "torch/nn/modules/module.py(1780): _call_impl",
+   "s": 0.131185298828125
+  },
+  {
+   "name": "vllm/model_executor/layers/layernorm.py(57): rms_norm_qk",
+   "s": 0.116538271484375
+  },
+  {
+   "name": "vllm/model_executor/layers/attention/attention.py(461): forward",
+   "s": 0.10960308984375
+  },
+  {
+   "name": "vllm/v1/utils.py(138): copy_to_gpu",
+   "s": 0.09065473046875
+  },
+  {
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(366): build",
+   "s": 0.085994947265625
+  },
+  {
+   "name": "torch/nn/modules/module.py(1952): __getattr__",
+   "s": 0.078872296875
+  },
+  {
+   "name": "vllm/model_executor/layers/activation.py(145): forward_cuda",
+   "s": 0.0737731337890625
+  },
+  {
+   "name": "ixformer/core/config.py(111): _get",
+   "s": 0.06906690625
+  },
+  {
+   "name": "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(63): _get_la",
+   "s": 0.067759318359375
+  },
+  {
+   "name": "vllm/model_executor/models/qwen3.py(226): forward",
+   "s": 0.065071005859375
+  },
+  {
+   "name": "torch/_tensor.py(1051): split",
+   "s": 0.052544849609375
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(4154): execute_model",
+   "s": 0.0474731005859375
+  },
+  {
+   "name": "ixformer/inference/functions/w8a8.py(418): w8a8",
+   "s": 0.0463107119140625
+  },
+  {
+   "name": "vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py(954): apply",
+   "s": 0.0380509150390625
+  },
+  {
+   "name": "vllm/model_executor/models/qwen2.py(113): forward",
+   "s": 0.034552294921875
+  },
+  {
+   "name": "inspect.py(2333): _signature_from_function",
+   "s": 0.03447837109375
+  }
+ ],
+ "owner_all": {
+  "ixformer/inference/functions/w8a8.py(238): dynamic_scaled_int8_quant": 2.64144609765625,
+  "ixformer/distributed/_distributed.py(389): all_reduce": 2.3730610283203126,
+  "ixformer/inference/functions/w8a8.py(97): w8a8_gemm": 2.23447168359375,
+  "ixformer/inference/functions/rms_norm.py(157): _residual_rms_norm_ixformer_perf": 1.5522361572265626,
+  "ixformer/contrib/vllm_flash_attn/flash_attn_interface.py(69): flash_attn_varlen_func": 0.6988843154296875,
+  "ixformer/inference/functions/vllm.py(1888): vllm_rotary_embedding": 0.59935271484375,
+  "ixformer/inference/functions/rms_norm.py(305): _rms_norm_qk_ixformer_perf": 0.58517758984375,
+  "ixformer/inference/functions/act_and_mul.py(71): silu_and_mul": 0.5465108203125,
+  "ixformer/inference/functions/vllm.py(2441): reshape_and_cache_flash": 0.5230738935546875,
+  "vllm/iluvatar/patch/ilu_custom_ops.py(362): scaled_int8_quant": 0.5056060947265625,
+  "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(265): apply_": 0.326329837890625,
+  "vllm/v1/attention/backends/ilu_flash_attn.py(651): forward": 0.255955443359375,
+  "vllm/v1/worker/gpu_model_runner.py(1981): _prepare_inputs": 0.1780935,
+  "vllm/model_executor/models/qwen3.py(152): forward": 0.1319676484375,
+  "torch/nn/modules/module.py(1780): _call_impl": 0.131185298828125,
+  "vllm/model_executor/layers/layernorm.py(57): rms_norm_qk": 0.116538271484375,
+  "vllm/model_executor/layers/attention/attention.py(461): forward": 0.10960308984375,
+  "vllm/v1/utils.py(138): copy_to_gpu": 0.09065473046875,
+  "vllm/v1/attention/backends/ilu_flash_attn.py(366): build": 0.085994947265625,
+  "torch/nn/modules/module.py(1952): __getattr__": 0.078872296875,
+  "vllm/model_executor/layers/activation.py(145): forward_cuda": 0.0737731337890625,
+  "ixformer/core/config.py(111): _get": 0.06906690625,
+  "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(63): _get_la": 0.067759318359375,
+  "vllm/model_executor/models/qwen3.py(226): forward": 0.065071005859375,
+  "torch/_tensor.py(1051): split": 0.052544849609375,
+  "vllm/v1/worker/gpu_model_runner.py(4154): execute_model": 0.0474731005859375,
+  "ixformer/inference/functions/w8a8.py(418): w8a8": 0.0463107119140625,
+  "vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py(954): apply": 0.0380509150390625,
+  "vllm/model_executor/models/qwen2.py(113): forward": 0.034552294921875,
+  "inspect.py(2333): _signature_from_function": 0.03447837109375,
+  "vllm/model_executor/layers/attention/attention.py(515): direct_forward": 0.0314645693359375,
+  "vllm/model_executor/models/qwen2.py(389): forward": 0.026345529296875,
+  "ixformer/inference/backend_registry.py(378): resolve": 0.0262261015625,
+  "ixformer/distributed/_distributed.py(444): all_gather_into_tensor": 0.0248742998046875,
+  "inspect.py(2428): _signature_from_callable": 0.0245523095703125,
+  "vllm/model_executor/layers/linear.py(1772): forward": 0.024367560546875,
+  "vllm/model_executor/layers/attention/kv_transfer_utils.py(15): maybe_transfer_kv_layer": 0.0242411904296875,
+  "vllm/model_executor/layers/layernorm.py(22): fused_add_rms_norm": 0.02365181640625,
+  "ixformer/inference/backend_registry.py(52): current_cuda_arch": 0.0218284140625,
+  "vllm/model_executor/layers/layernorm.py(172): forward_native": 0.02141155859375,
+  "ixformer/inference/functions/w8a8.py(391): handle_pading": 0.01987376953125,
+  "inspect.py(2686): __init__": 0.0188645966796875,
+  "triton/backends/iluvatar/driver.py(472): __call__": 0.01862330078125,
+  "ixformer/inference/backend_registry.py(455): dispatch": 0.0165453671875,
+  "ixformer/inference/functions/linear.py(57): linear": 0.0165244912109375,
+  "vllm/model_executor/layers/linear.py(615): forward": 0.016005984375,
+  "vllm/model_executor/layers/vocab_parallel_embedding.py(472): forward": 0.01582293359375,
+  "torch/nn/functional.py(2634): embedding": 0.0157257939453125,
+  "vllm/model_executor/layers/quantization/compressed_tensors/ilu_utils.py(197): unpad_tensor": 0.0149534501953125,
+  "functools.py(35): update_wrapper": 0.0146762568359375,
+  "vllm/model_executor/layers/layernorm.py(193): forward_cuda": 0.0136660771484375,
+  "vllm/model_executor/layers/rotary_embedding/base.py(221): forward_cuda": 0.013016625,
+  "vllm/model_executor/custom_op.py(135): forward": 0.012356501953125,
+  "inspect.py(2972): __init__": 0.0113334794921875,
+  "ixformer/inference/backend_registry.py(478): _pick_if_available": 0.0110073974609375,
+  "ixformer/inference/backend_registry.py(472): _require": 0.010923734375,
+  "torch/_inductor/runtime/static_cuda_launcher.py(229): run": 0.0107797490234375,
+  "ixformer/inference/functions/rms_norm.py(55): _rms_norm_ixformer_perf": 0.0103834794921875,
+  "vllm/iluvatar/distributed/device_communicators/ilu_cuda_communicator.py(86): all_reduce": 0.0101197646484375,
+  "inspect.py(167): get_annotations": 0.0092778388671875,
+  "ixformer/inference/backend_registry.py(143): usable": 0.009107705078125,
+  "vllm/model_executor/layers/rotary_embedding/base.py(105): _match_cos_sin_cache_dtype": 0.00899859765625,
+  "vllm/v1/worker/gpu_model_runner.py(2313): _build_attention_metadata": 0.0088314404296875,
+  "vllm/distributed/communication_op.py(12): tensor_model_parallel_all_reduce": 0.0082252802734375,
+  "inspect.py(735): unwrap": 0.0072977392578125,
+  "vllm/v1/worker/gpu_input_batch.py(384): add_request": 0.0068901435546875,
+  "ixformer/inference/backend_registry.py(501): _env_backend_for": 0.0066069404296875,
+  "vllm/utils/torch_utils.py(77): is_quantized_kv_cache": 0.0064963505859375,
+  "ixformer/inference/functions/rms_norm.py(220): residual_rms_norm": 0.0063126083984375,
+  "vllm/distributed/parallel_state.py(607): all_reduce": 0.006069759765625,
+  "ixformer/distributed/_distributed.py(119): _check_group": 0.0060477783203125,
+  "vllm/v1/worker/gpu_input_batch.py(919): _make_sampling_metadata": 0.0054360224609375,
+  "vllm/iluvatar/patch/ilu_custom_ops.py(187): fused_add_rms_norm": 0.0053799931640625,
+  "vllm/iluvatar/distributed/device_communicators/ilu_cuda_communicator.py(96): all_gather": 0.005369087890625,
+  "triton/runtime/jit.py(729): run": 0.0052990830078125,
+  "enum.py(686): __call__": 0.00519080859375,
+  "vllm/distributed/parallel_state.py(631): _all_reduce_out_place": 0.005021552734375,
+  "vllm/v1/worker/gpu_model_runner.py(1160): _update_states": 0.0046391123046875,
+  "torch/_dynamo/eval_frame.py(904): compile_wrapper": 0.0044069423828125,
+  "inspect.py(3019): <genexpr>": 0.0041631787109375
+ },
+ "self_by_cat": {
+  "python_function": 3.3196774833984377,
+  "cpu_op": 1.16439190234375,
+  "cuda_runtime": 10.612668541015625,
+  "cuda_driver": 0.024002935546875
+ }
+}

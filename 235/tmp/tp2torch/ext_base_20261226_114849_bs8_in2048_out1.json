@@ -1,0 +1,39 @@
+{
+  "torch": {
+    "aggregate": null,
+    "ranks": [
+      {
+        "file": "rank0.1798259327844752880.pt.trace.json.gz",
+        "_events": {
+          "kernel": 63700,
+          "cuda_runtime": 73732,
+          "cpu_op": 281511,
+          "kernels_dev": [
+            [
+              0,
+              63700
+            ]
+          ]
+        },
+        "error": "no cudaGraphLaunch",
+        "_seconds": 6.0
+      },
+      {
+        "file": "rank1.1798259328229577980.pt.trace.json.gz",
+        "_events": {
+          "kernel": 63699,
+          "cuda_runtime": 73648,
+          "cpu_op": 281510,
+          "kernels_dev": [
+            [
+              1,
+              63699
+            ]
+          ]
+        },
+        "error": "no cudaGraphLaunch",
+        "_seconds": 5.9
+      }
+    ]
+  }
+}

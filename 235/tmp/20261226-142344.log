@@ -1,0 +1,103 @@
+### server: 235
+### time:   2026-12-26T06:23:44Z
+### 只读：提取 235 TP2 torch trace -> JSON（同 32 口径，结果落文件）
+
+===== 0. 脚本与旧产物 =====
+-rw-r--r--. 1 root root 8701 Dec 23 14:42 /home/qch/tools/remote-env/235/../192/extract_torch_regex.py
+-rw-r--r--. 1 root root 6256 Dec 23 14:42 /home/qch/tools/remote-env/235/../192/hg_self.py
+-- 上次 workdir --
+  /tmp/tp2torch_extract_1571064: done=yes files=6
+/tmp/tp2torch_extract_1571064/hg_base_20261226_114849_bs8_in1024_out1024.json
+/tmp/tp2torch_extract_1571064/hg_base_20261226_114849_bs8_in1_out2048.json
+/tmp/tp2torch_extract_1571064/hg_base_20261226_114849_bs8_in2048_out1.json
+/tmp/tp2torch_extract_1571064/hg_opt_20261226_125416_bs8_in1024_out1024.json
+/tmp/tp2torch_extract_1571064/hg_opt_20261226_125416_bs8_in1_out2048.json
+/tmp/tp2torch_extract_1571064/hg_opt_20261226_125416_bs8_in2048_out1.json
+  /tmp/tp2torch_extract_1571382: done=no files=8
+/tmp/tp2torch_extract_1571382/ext_base_20261226_114849_bs8_in1024_out1024.json
+/tmp/tp2torch_extract_1571382/ext_base_20261226_114849_bs8_in1_out2048.json
+/tmp/tp2torch_extract_1571382/ext_base_20261226_114849_bs8_in2048_out1.json
+/tmp/tp2torch_extract_1571382/ext_opt_20261226_125416_bs8_in1024_out1024.json
+/tmp/tp2torch_extract_1571382/hg_base_20261226_114849_bs8_in1024_out1024.json
+/tmp/tp2torch_extract_1571382/hg_base_20261226_114849_bs8_in1_out2048.json
+/tmp/tp2torch_extract_1571382/hg_base_20261226_114849_bs8_in2048_out1.json
+/tmp/tp2torch_extract_1571382/hg_opt_20261226_125416_bs8_in1024_out1024.json
+-- 是否还有提取进程 --
+1571396 bash /tmp/tp2torch_extract_1571382/run.sh /home/qch/tools/remote-env/235/../192 /home/qch/scripts/litehost_perf/vllmBench-tp2-final /tmp/tp2torch_extract_1571382
+1577750 python3 /home/qch/tools/remote-env/235/../192/extract_torch_regex.py --torch /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-opt_20261226_125416/bs8_in1_out2048/trace --out /tmp/tp2torch_extract_1571382/ext_opt_20261226_125416_bs8_in1_out2048.json
+
+===== 1. 后台提取（断点续跑，结果写入 /home/qch/tools/remote-env/235/tmp/tp2torch，随 git 带回） =====
+started pid=1577883（后台继续，未完成也会保留已出的文件）
+-- 等待（最多 540s，15s 轮询）--
+[2026-12-26 14:24:29] i=4 files=10 | [run] tp2-torch-base_20261226_114849_bs8_in1024_out1024 14:23:44
+[2026-12-26 14:25:29] i=8 files=12 | [run] tp2-torch-base_20261226_114849_bs8_in1024_out1024 14:23:44
+[2026-12-26 14:26:29] i=12 files=12 | [run] tp2-torch-base_20261226_114849_bs8_in1024_out1024 14:23:44
+[2026-12-26 14:27:29] i=16 files=12 | [run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+[2026-12-26 14:28:29] i=20 files=12 | [run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+[2026-12-26 14:29:29] i=24 files=12 | [run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+[2026-12-26 14:30:29] i=28 files=14 | [run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+[2026-12-26 14:31:29] i=32 files=14 | [run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+[2026-12-26 14:32:29] i=36 files=14 | [run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+-- run.log --
+[run] tp2-torch-base_20261226_114849_bs8_in1024_out1024 14:23:44
+[done] tp2-torch-base_20261226_114849_bs8_in1024_out1024 14:27:25
+[run] tp2-torch-base_20261226_114849_bs8_in1_out2048 14:27:25
+
+===== 2. 产物清单 =====
+total 184
+drwxr-xr-x. 2 root root  4096 Dec 26 14:29 .
+drwxr-xr-x. 3 root root  4096 Dec 26 14:23 ..
+-rw-r--r--. 1 root root 13641 Dec 26 14:23 ext_base_20261226_114849_bs8_in1024_out1024.json
+-rw-r--r--. 1 root root 13602 Dec 26 14:23 ext_base_20261226_114849_bs8_in1_out2048.json
+-rw-r--r--. 1 root root   795 Dec 26 14:23 ext_base_20261226_114849_bs8_in2048_out1.json
+-rw-r--r--. 1 root root 13294 Dec 26 14:23 ext_opt_20261226_125416_bs8_in1024_out1024.json
+-rw-r--r--. 1 root root   231 Dec 26 14:25 ext_tp2-torch-base_20261226_114849_bs8_in1024_out1024.err
+-rw-r--r--. 1 root root 13641 Dec 26 14:25 ext_tp2-torch-base_20261226_114849_bs8_in1024_out1024.json
+-rw-r--r--. 1 root root   228 Dec 26 14:29 ext_tp2-torch-base_20261226_114849_bs8_in1_out2048.err
+-rw-r--r--. 1 root root 13602 Dec 26 14:29 ext_tp2-torch-base_20261226_114849_bs8_in1_out2048.json
+-rw-r--r--. 1 root root 13976 Dec 26 14:23 hg_base_20261226_114849_bs8_in1024_out1024.json
+-rw-r--r--. 1 root root 13414 Dec 26 14:23 hg_base_20261226_114849_bs8_in1_out2048.json
+-rw-r--r--. 1 root root 14836 Dec 26 14:23 hg_base_20261226_114849_bs8_in2048_out1.json
+-rw-r--r--. 1 root root 14129 Dec 26 14:23 hg_opt_20261226_125416_bs8_in1024_out1024.json
+-rw-r--r--. 1 root root     0 Dec 26 14:23 hg_opt_20261226_125416_bs8_in1_out2048.json
+-rw-r--r--. 1 root root     0 Dec 26 14:23 hg_opt_20261226_125416_bs8_in2048_out1.json
+-rw-r--r--. 1 root root     0 Dec 26 14:25 hg_tp2-torch-base_20261226_114849_bs8_in1024_out1024.err
+-rw-r--r--. 1 root root 13976 Dec 26 14:27 hg_tp2-torch-base_20261226_114849_bs8_in1024_out1024.json
+-rw-r--r--. 1 root root     0 Dec 26 14:29 hg_tp2-torch-base_20261226_114849_bs8_in1_out2048.err
+-rw-r--r--. 1 root root     0 Dec 26 14:29 hg_tp2-torch-base_20261226_114849_bs8_in1_out2048.json
+-rw-r--r--. 1 root root   193 Dec 26 14:27 run.log
+
+===== 3. 摘要（关键指标，完整 JSON 见 /home/qch/tools/remote-env/235/tmp/tp2torch） =====
+EXT base_20261226_114849_bs8_in1024_out1024: ranks=2 step_ms=13.17 span=366.5 gap_pct=7.11 idle_pct=3.85 kbusy_pct=14.45 sync_share=70.7
+   runtime: cudaEventSynchronize=151.8(26681); cudaStreamSynchronize=128.9(26678); cudaLaunchKernel=3.0(431023); cudaMemcpyAsync=0.9(180236); cudaGraphLaunch=0.8(13249)
+   kernel : cuinfer::impl::kernel::GemvImpl<__ix_b=12.1(12204); void at::native::reduce_kernel<1024, 1=4.1(13338); void cuinfer::impl::kernel::mr_fast_ge=2.0(6336); ixcclDevKernel_AllGather_RING_SIMPLE(i=1.3(13340)
+EXT base_20261226_114849_bs8_in1_out2048: ranks=2 step_ms=12.65 span=674.9 gap_pct=2.17 idle_pct=2.08 kbusy_pct=12.27 sync_share=71.6
+   runtime: cudaEventSynchronize=286.2(53302); cudaStreamSynchronize=240.6(53299); cudaLaunchKernel=3.3(719690); cudaMemcpyAsync=1.5(346502); cudaGraphLaunch=1.5(26650)
+   kernel : cuinfer::impl::kernel::GemvImpl<__ix_b=24.4(24540); void at::native::reduce_kernel<1024, 1=8.3(26650); ixcclDevKernel_AllGather_RING_SIMPLE(i=2.6(26650); cuinfer::impl::kernel::GemvImpl<__ix_b=2.0(2046)
+EXT base_20261226_114849_bs8_in2048_out1: ranks=None step_ms=0.00 span=0.0 gap_pct=0.00 idle_pct=0.00 kbusy_pct=0.00 sync_share=0.0
+   runtime: 
+   kernel : 
+EXT opt_20261226_125416_bs8_in1024_out1024: ranks=2 step_ms=12.17 span=338.1 gap_pct=2.95 idle_pct=1.97 kbusy_pct=3.15 sync_share=83.3
+   runtime: cudaEventSynchronize=150.1(26682); cudaStreamSynchronize=139.9(13340); cudaGraphLaunch=0.9(26589); cudaLaunchKernel=0.6(124453); cudaMemcpyAsync=0.5(140220)
+   kernel : void cuinfer::impl::kernel::mr_fast_ge=2.0(6336); void cuinfer::impl::kernel::mr_fast_ge=0.7(10799); void cuinfer::impl::kernel::mr_fast_ge=0.7(6336); void cuinfer::impl::kernel::compute_fl=0.4(3168)
+EXT tp2-torch-base_20261226_114849_bs8_in1024_out1024: ranks=2 step_ms=13.17 span=366.5 gap_pct=7.11 idle_pct=3.85 kbusy_pct=14.45 sync_share=70.7
+   runtime: cudaEventSynchronize=151.8(26681); cudaStreamSynchronize=128.9(26678); cudaLaunchKernel=3.0(431023); cudaMemcpyAsync=0.9(180236); cudaGraphLaunch=0.8(13249)
+   kernel : cuinfer::impl::kernel::GemvImpl<__ix_b=12.1(12204); void at::native::reduce_kernel<1024, 1=4.1(13338); void cuinfer::impl::kernel::mr_fast_ge=2.0(6336); ixcclDevKernel_AllGather_RING_SIMPLE(i=1.3(13340)
+EXT tp2-torch-base_20261226_114849_bs8_in1_out2048: ranks=2 step_ms=12.65 span=674.9 gap_pct=2.17 idle_pct=2.08 kbusy_pct=12.27 sync_share=71.6
+   runtime: cudaEventSynchronize=286.2(53302); cudaStreamSynchronize=240.6(53299); cudaLaunchKernel=3.3(719690); cudaMemcpyAsync=1.5(346502); cudaGraphLaunch=1.5(26650)
+   kernel : cuinfer::impl::kernel::GemvImpl<__ix_b=24.4(24540); void at::native::reduce_kernel<1024, 1=8.3(26650); ixcclDevKernel_AllGather_RING_SIMPLE(i=2.6(26650); cuinfer::impl::kernel::GemvImpl<__ix_b=2.0(2046)
+HG base_20261226_114849_bs8_in1024_out1024: T=172.9 S=128.9 H=44.0 scopes=13345 cat={'python_function': 23.1, 'cpu_op': 16.3, 'cuda_runtime': 4.6, 'cuda_driver': 0.0}
+   owner: 366): build=9.06; 1981): _prepare_inputs=7.60; 138): copy_to_gpu=2.96; 4154): execute_model=2.17; 96): all_gather=1.39; 1805): _prepare_input_ids=1.22
+HG base_20261226_114849_bs8_in1_out2048: T=316.7 S=240.6 H=76.1 scopes=26656 cat={'python_function': 39.7, 'cpu_op': 30.0, 'cuda_runtime': 6.3, 'cuda_driver': 0.1}
+   owner: 366): build=18.02; 1981): _prepare_inputs=15.12; 138): copy_to_gpu=5.85; 4154): execute_model=4.31; 96): all_gather=2.72; 1805): _prepare_input_ids=2.40
+HG base_20261226_114849_bs8_in2048_out1: T=15.1 S=0.0 H=15.1 scopes=103 cat={'python_function': 3.3, 'cpu_op': 1.2, 'cuda_runtime': 10.6, 'cuda_driver': 0.0}
+   owner: 238): dynamic_scaled_int8_quan=2.64; 389): all_reduce=2.37; 97): w8a8_gemm=2.23; 157): _residual_rms_norm_ixfor=1.55; 69): flash_attn_varlen_func=0.70; 1888): vllm_rotary_embedding=0.60
+HG opt_20261226_125416_bs8_in1024_out1024: T=161.9 S=139.9 H=22.0 scopes=13345 cat={'python_function': 14.9, 'cpu_op': 5.2, 'cuda_runtime': 1.9, 'cuda_driver': 0.0}
+   owner: 4246): execute_model=1.86; 1999): _prepare_inputs=1.83; 465): _corex_fast_build=1.55; 141): replay=1.35; 687): stage=1.14; 1816): _prepare_input_ids=0.96
+HG opt_20261226_125416_bs8_in1_out2048 ERROR Expecting value: line 1 column 1 (char 0)
+HG opt_20261226_125416_bs8_in2048_out1 ERROR Expecting value: line 1 column 1 (char 0)
+HG tp2-torch-base_20261226_114849_bs8_in1024_out1024: T=172.9 S=128.9 H=44.0 scopes=13345 cat={'python_function': 23.1, 'cpu_op': 16.3, 'cuda_runtime': 4.6, 'cuda_driver': 0.0}
+   owner: 366): build=9.06; 1981): _prepare_inputs=7.60; 138): copy_to_gpu=2.96; 4154): execute_model=2.17; 96): all_gather=1.39; 1805): _prepare_input_ids=1.22
+HG tp2-torch-base_20261226_114849_bs8_in1_out2048 ERROR Expecting value: line 1 column 1 (char 0)
+
+### 完成：235 TP2 torch trace 提取（结果文件在 235/tmp/tp2torch/）
