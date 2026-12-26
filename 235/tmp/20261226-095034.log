@@ -1,0 +1,584 @@
+### server: 235
+### host:   localhost.localdomain
+### time:   2026-12-26T01:50:34Z
+### 只读：235 硬件侧对齐检查（TP2 950 vs 920B）
+
+===== 1. 内核 / cmdline =====
+Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.aarch64 #1 SMP Mon Dec 29 23:09:17 CST 2025 aarch64 aarch64 aarch64 GNU/Linux
+BOOT_IMAGE=/vmlinuz-6.6.0-132.0.0.111.oe2403sp3.aarch64 root=/dev/mapper/openeuler-root ro rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=1024M,high smmu.bypassdev=0x1000:0x17 smmu.bypassdev=0x1000:0x15 arm64.nopauth nospectre_bhb rhgb quiet console=tty0
+
+===== 2. lscpu =====
+Architecture:                         aarch64
+CPU op-mode(s):                       64-bit
+Byte Order:                           Little Endian
+CPU(s):                               384
+On-line CPU(s) list:                  0-383
+Vendor ID:                            HiSilicon
+BIOS Vendor ID:                       HiSilicon
+Model name:                           -
+BIOS Model name:                      Kunpeng 950 7592C To Be Filled By O.E.M. CPU @ 2.3GHz
+BIOS CPU family:                      280
+Model:                                0
+Thread(s) per core:                   2
+Core(s) per socket:                   96
+Socket(s):                            2
+Stepping:                             0x0
+Frequency boost:                      disabled
+CPU(s) scaling MHz:                   100%
+CPU max MHz:                          2300.0000
+CPU min MHz:                          1200.0000
+BogoMIPS:                             200.00
+Flags:                                fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm ssbs sb dcpodp sve2 sveaes svepmull svebitperm svesha3 svesm4 flagm2 frint svei8mm svebf16 i8mm bf16 dgh rng ecv afp rpres wfxt rprfm hbc ls64 ls64_v
+L1d cache:                            12 MiB (192 instances)
+L1i cache:                            24 MiB (192 instances)
+L2 cache:                             192 MiB (192 instances)
+L3 cache:                             546 MiB (24 instances)
+NUMA node(s):                         4
+NUMA node0 CPU(s):                    0-95
+NUMA node1 CPU(s):                    96-191
+NUMA node2 CPU(s):                    192-287
+NUMA node3 CPU(s):                    288-383
+-- lscpu -e 采样（0-3 / 90-100 / 190-200 / 285-295）--
+CPU NODE SOCKET CORE L1d:L1i:L2:L3   ONLINE    MAXMHZ    MINMHZ       MHZ
+  0    0      0    0 3:2:4:1            yes 2300.0000 1200.0000 2298.8411
+  1    0      0    0 3:2:4:1            yes 2300.0000 1200.0000 2298.8411
+  2    0      0    1 6:5:7:1            yes 2300.0000 1200.0000 2299.4480
+  3    0      0    1 6:5:7:1            yes 2300.0000 1200.0000 2299.4480
+ 88    0      0   44 140:139:141:126    yes 2300.0000 1200.0000 2300.2161
+ 89    0      0   44 140:139:141:126    yes 2300.0000 1200.0000 2300.2161
+ 90    0      0   45 143:142:144:126    yes 2300.0000 1200.0000 2297.3960
+ 91    0      0   45 143:142:144:126    yes 2300.0000 1200.0000 2297.3960
+ 92    0      0   46 146:145:147:126    yes 2300.0000 1200.0000 2299.1899
+ 93    0      0   46 146:145:147:126    yes 2300.0000 1200.0000 2299.1899
+ 94    0      0   47 149:148:150:126    yes 2300.0000 1200.0000 2299.0891
+ 95    0      0   47 149:148:150:126    yes 2300.0000 1200.0000 2299.0891
+ 96    1      0   48 153:152:154:151    yes 2300.0000 1200.0000 2300.1580
+ 97    1      0   48 153:152:154:151    yes 2300.0000 1200.0000 2300.1580
+ 98    1      0   49 156:155:157:151    yes 2300.0000 1200.0000 2299.0271
+188    1      0   94 296:295:297:276    yes 2300.0000 1200.0000 2299.4250
+189    1      0   94 296:295:297:276    yes 2300.0000 1200.0000 2299.4250
+190    1      0   95 299:298:300:276    yes 2300.0000 1200.0000 2297.7080
+191    1      0   95 299:298:300:276    yes 2300.0000 1200.0000 2297.7080
+192    2      1   96 303:302:304:301    yes 2300.0000 1200.0000 2299.1931
+193    2      1   96 303:302:304:301    yes 2300.0000 1200.0000 2299.1931
+194    2      1   97 306:305:307:301    yes 2300.0000 1200.0000 2298.7849
+195    2      1   97 306:305:307:301    yes 2300.0000 1200.0000 2298.7849
+196    2      1   98 309:308:310:301    yes 2300.0000 1200.0000 2299.4729
+197    2      1   98 309:308:310:301    yes 2300.0000 1200.0000 2299.4729
+198    2      1   99 312:311:313:301    yes 2300.0000 1200.0000 2298.9460
+283    2      1  141 443:442:444:426    yes 2300.0000 1200.0000 2298.8279
+284    2      1  142 446:445:447:426    yes 2300.0000 1200.0000 2298.1750
+285    2      1  142 446:445:447:426    yes 2300.0000 1200.0000 2298.1750
+286    2      1  143 449:448:450:426    yes 2300.0000 1200.0000 2299.4939
+287    2      1  143 449:448:450:426    yes 2300.0000 1200.0000 2299.4939
+288    3      1  144 453:452:454:451    yes 2300.0000 1200.0000 2299.0649
+289    3      1  144 453:452:454:451    yes 2300.0000 1200.0000 2299.0649
+290    3      1  145 456:455:457:451    yes 2300.0000 1200.0000 2298.7151
+291    3      1  145 456:455:457:451    yes 2300.0000 1200.0000 2298.7151
+292    3      1  146 459:458:460:451    yes 2300.0000 1200.0000 2299.4651
+293    3      1  146 459:458:460:451    yes 2300.0000 1200.0000 2299.4651
+
+===== 3. NUMA =====
+node 3 size: 386014 MB
+node 3 free: 380467 MB
+node distances:
+node   0   1   2   3 
+  0:  10  15  20  20 
+  1:  15  10  20  20 
+  2:  20  20  10  15 
+  3:  20  20  15  10 
+
+===== 4. cpufreq =====
+/sys/devices/system/cpu/cpufreq/policy0 gov=performance cur=2300175 max=2300000 min=1200000
+/sys/devices/system/cpu/cpufreq/policy96 gov=performance cur=2298803 max=2300000 min=1200000
+/sys/devices/system/cpu/cpufreq/policy192 gov=performance cur=2296842 max=2300000 min=1200000
+/sys/devices/system/cpu/cpufreq/policy288 gov=performance cur=2299065 max=2300000 min=1200000
+boost=0
+
+===== 5. 内核开关 =====
+thp.enabled:    [always] madvise never
+thp.defrag:     always defer defer+madvise [madvise] never
+mthp:           
+numa_balancing: 1
+zswap.enabled:  N
+aspm.policy:    [default] performance powersave powersupersave 
+clocksource:    arch_sys_counter
+cpuidle:        available_governors=, current_driver=, current_governor=, current_governor_ro=, 
+irqbalance:     17957 /usr/sbin/irqbalance --hintpolicy=subset --pid=/var/run/irqbalance.pid
+meminfo huge:   AnonHugePages:    161792 kB FileHugePages:   6053888 kB HugePages_Total:       0 Hugepagesize:       2048 kB 
+
+===== 6. IOMMU / SMMU =====
+iommu_groups=0
+[    0.000000] Kernel command line: BOOT_IMAGE=/vmlinuz-6.6.0-132.0.0.111.oe2403sp3.aarch64 root=/dev/mapper/openeuler-root ro rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=1024M,high smmu.bypassdev=0x1000:0x17 smmu.bypassdev=0x1000:0x15 arm64.nopauth nospectre_bhb rhgb quiet console=tty0
+[    5.617348] iommu: Default domain type: Translated
+[    5.617350] iommu: DMA domain TLB invalidation policy: lazy mode
+
+===== 7. ixsmi =====
+Timestamp    Sat Dec 26 09:50:35 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  33C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  33C   P0       91W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+
+===== 8. ixsmi topo -m =====
+        [4mGPU0[0m    [4mGPU1[0m    [4mGPU2[0m    [4mGPU3[0m    [4mCPU Affinity[0m     [4mNUMA Affinity[0m    
+GPU0     X      INTE    SYS     SYS     0-95             0
+GPU1    INTE     X      SYS     SYS     0-95             0
+GPU2    SYS     SYS      X      INTE    192-287          2
+GPU3    SYS     SYS     INTE     X      192-287          2
+
+Legend:
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  INTE = Connection traversing at most a single on-board PCIe bridge
+  IX#  = Connection traversing a bonded set of # IXLinks
+
+===== 9. ixsmi topo -t =====
+
+CPU[0-95],Host Bridge[0000:20]
+    |----Bridge[20:10.0][24.0GB/s]
+             |----Bridge[27:00.0][24.0GB/s]
+                      |----Bridge[28:00.0][24.0GB/s]
+                      |        |----Bridge[29:00.0][24.0GB/s]
+                      |                 |----Bridge[2A:00.0][24.0GB/s]
+                      |                          |----GPU 0[Iluvatar BI-V150][2B:00.0][24.0GB/s]
+                      |----Bridge[28:04.0][24.0GB/s]
+                               |----Bridge[2C:00.0][24.0GB/s]
+                                        |----Bridge[2D:00.0][24.0GB/s]
+                                                 |----GPU 1[Iluvatar BI-V150][2E:00.0][24.0GB/s]
+
+CPU[192-287],Host Bridge[0000:A0]
+    |----Bridge[A0:08.0][24.0GB/s]
+             |----Bridge[A1:00.0][24.0GB/s]
+                      |----Bridge[A2:00.0][24.0GB/s]
+                      |        |----Bridge[A3:00.0][24.0GB/s]
+                      |                 |----Bridge[A4:00.0][24.0GB/s]
+                      |                          |----GPU 2[Iluvatar BI-V150][A5:00.0][24.0GB/s]
+                      |----Bridge[A2:04.0][24.0GB/s]
+                               |----Bridge[A6:00.0][24.0GB/s]
+                                        |----Bridge[A7:00.0][24.0GB/s]
+                                                 |----GPU 3[Iluvatar BI-V150][A8:00.0][24.0GB/s]
+
+
+===== 10. GPU PCIe 链路 / 参数 / NUMA =====
+-- GPU 2b:00.0
+	NUMA node: 0
+		DevCap:	MaxPayload 256 bytes, PhantFunc 0, Latency L0s unlimited, L1 unlimited
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+		LnkSta:	Speed 16GT/s, Width x16
+  numa=0 cpulist=0-95 power=on
+-- GPU 2e:00.0
+	NUMA node: 0
+		DevCap:	MaxPayload 256 bytes, PhantFunc 0, Latency L0s unlimited, L1 unlimited
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+		LnkSta:	Speed 16GT/s, Width x16
+  numa=0 cpulist=0-95 power=on
+-- GPU a5:00.0
+	NUMA node: 2
+		DevCap:	MaxPayload 256 bytes, PhantFunc 0, Latency L0s unlimited, L1 unlimited
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+		LnkSta:	Speed 16GT/s, Width x16
+  numa=2 cpulist=192-287 power=on
+-- GPU a8:00.0
+	NUMA node: 2
+		DevCap:	MaxPayload 256 bytes, PhantFunc 0, Latency L0s unlimited, L1 unlimited
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <64us
+		LnkCtl:	ASPM Disabled; RCB 64 bytes, Disabled- CommClk-
+		LnkSta:	Speed 16GT/s, Width x16
+  numa=2 cpulist=192-287 power=on
+
+===== 11. 上游桥链路 / ACS 控制位（GPU 路径）=====
+-- root port 20:10.0
+		DevCap:	MaxPayload 512 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM L1, Exit Latency L1 <8us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- root port a0:08.0
+		DevCap:	MaxPayload 512 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 512 bytes
+		LnkCap:	Port #0, Speed 32GT/s, Width x16, ASPM L1, Exit Latency L1 <8us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge 27:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #16, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+-- bridge 28:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #224, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge 28:04.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #225, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge 29:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #232, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+-- bridge 2a:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge 2c:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #233, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+-- bridge 2d:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #32, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge a1:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #16, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+-- bridge a2:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #224, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge a2:04.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #225, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge a3:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #232, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+-- bridge a4:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #0, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+-- bridge a6:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #233, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+-- bridge a7:00.0
+		DevCap:	MaxPayload 2048 bytes, PhantFunc 0
+			MaxPayload 256 bytes, MaxReadReq 128 bytes
+		LnkCap:	Port #32, Speed 16GT/s, Width x16, ASPM L0s L1, Exit Latency L0s <4us, L1 <32us
+		LnkSta:	Speed 16GT/s, Width x16
+		ACSCtl:	SrcValid- TransBlk- ReqRedir- CmpltRedir- UpstreamFwd- EgressCtrl- DirectTrans-
+
+===== 12. ixsmi -q（GPU 0-3：PCIe gen / 时钟 / 功耗 / ECC）=====
+-- GPU 0
+        Bus Id                                  : 00000000:2B:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+    Memory Usage
+        Memory                                  : 1 %
+    Ecc Mode
+        Current                                 : Enabled
+        GPU Current Temp                        : 33 C
+        Memory Current Temp                     : 31 C
+        Memory Max Operating Temp               : N/A
+        GPU Power Draw                          : 32 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 91 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+-- GPU 1
+        Bus Id                                  : 00000000:2E:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+    Memory Usage
+        Memory                                  : 1 %
+    Ecc Mode
+        Current                                 : Enabled
+        GPU Current Temp                        : 33 C
+        Memory Current Temp                     : 32 C
+        Memory Max Operating Temp               : N/A
+        GPU Power Draw                          : 31 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 90 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+-- GPU 2
+        Bus Id                                  : 00000000:A5:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+    Memory Usage
+        Memory                                  : 1 %
+    Ecc Mode
+        Current                                 : Enabled
+        GPU Current Temp                        : 30 C
+        Memory Current Temp                     : 29 C
+        Memory Max Operating Temp               : N/A
+        GPU Power Draw                          : 31 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 90 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+-- GPU 3
+        Bus Id                                  : 00000000:A8:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+    Memory Usage
+        Memory                                  : 1 %
+    Ecc Mode
+        Current                                 : Enabled
+        GPU Current Temp                        : 30 C
+        Memory Current Temp                     : 30 C
+        Memory Max Operating Temp               : N/A
+        GPU Power Draw                          : 30 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 90 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+
+===== 13. 容器与驱动版本 =====
+corex5-v0.23.0 Up 4 days corex:5.0.0
+iluvatar             1675264  0
+filename:       /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64/kernel/drivers/misc/iluvatar.ko
+version:        5.0.0
+parm:           mem_size:Set the memory size on Chip, 4/8/16/32 are available (ulong)
+parm:           upgrade_fw:Upgrade the firmware, 1 --> all device or device's BDF (int)
+parm:           real_chip:for real chip, used by mailbox registers (int)
+parm:           power:for power efficiency (int)
+parm:           itr_uva:UVA (Unified Virtual Address) (int)
+parm:           itr_cp_hung_timeout_ms:used to judge gpu cp if hung (ulong)
+parm:           itr_limit_perf:use limited perf mode. (int)
+parm:           itr_disable_wc:Disable wc mapping of vmem. (int)
+parm:           itr_disable_codec:Disable codec function. (int)
+parm:           itr_multi_compute_engine:Enable multi compute engine. (int)
+parm:           itr_adjust_aip_pte_size:adjust aip pte mem size according to sys mem size. 1 for enable, 0 for disable (bool)
+parm:           itr_text_mem_size:set reserved text mem size for bi card. unit is MB, defaultl is 512M, legal range is [32MB 1G] (int)
+parm:           itr_jpu_event_mode:jpu event mode. 0:interrupt mod, 1:polling mode, 2:interrupt and polling, (int)
+parm:           itr_dis_ipf_wc:Disable IP feature: write combine. (int)
+parm:           itr_fw_timeout:cp firmware timeout in times. (int)
+parm:           itr_disable_kthread_affinity:Disable kernel thread cpu affinity. (int)
+parm:           itr_disable_fixed_map:Disable mmu fixed mapping. (int)
+parm:           itr_disable_dynamic_dma_remap:Disable IOMMU mapping. Only affects peer MMIO DMA mappings, and not system memory mappings. (int)
+parm:           itr_p2p_disable_link_port:Disable p2p link port. (int)
+parm:           itr_p2p_disable_switch_port:Disable p2p switch port. (int)
+parm:           itr_enable_vmm_va:umd va or not (bool)
+parm:           itr_vm_addr_check:vm_addr_check or not (int)
+parm:           itr_reserve_codec_mem:Reserve device memory for codec to improve performance. (int)
+parm:           itr_disable_probe_warmreset:Disable warm-reset during insmod (int)
+parm:           ecc_reserve_en:Reserve ECC error pages (int)
+parm:           itr_pgt_engine:Advise PTE copy engine. 0. CPU, 1. SDMA, 2. SDDMA, 3. CP, 4. DCPU (int)
+parm:           itr_vmid_policy:vmid policy. 0: context bound vmid, 1: context switch vmid. (int)
+parm:           itr_disable_pte_prefetch:Disable prefetch pte. (int)
+parm:           itr_enhance_tlb_inval:Enhance TLB invalidation. (int)
+parm:           itr_fw_sig_verify:verify firmware signature or not. (int)
+parm:           itr_nsu_addr_trans:North scale-up address translation. 0: translated by IMEX, 1: translated by Driver. (int)
+parm:           rebind_on_last_close:Reset each card (PCI unbind+rebind) when its last process exits. 0: disable, 1: enable. (int)
+parm:           itr_sched_policy:Cmd schedule policy. 0: round robin, 1: fifo. Default 0. (int)
+parm:           itr_process_exit_timeout:Timeout in seconds on process exit. Default 90, range (0, 300]. <=0 uses default, >300 clamps to 300.
+-- GPU 0-3 板卡信息（Board ID / Serial / Position / VBIOS）--
+-- GPU 0
+    Serial Number                               : 2430007880215E
+    VBIOS Version                               : 2.0.0
+    MultiGPU Board                              : Yes
+    Board ID                                    : 0x2700
+    Board Part Number                           : BI-V150-00
+    GPU Position                                : 1
+        Bus Id                                  : 00000000:2B:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+        Current                                 : Enabled
+        GPU Current Temp                        : 33 C
+        Memory Current Temp                     : 31 C
+        Current GPU Power Limit                 : 150 W
+        Current Board Power Limit               : 350 W
+-- GPU 1
+    Serial Number                               : 2430007880215E
+    VBIOS Version                               : 2.0.0
+    MultiGPU Board                              : Yes
+    Board ID                                    : 0x2700
+    Board Part Number                           : BI-V150-00
+    GPU Position                                : 0
+        Bus Id                                  : 00000000:2E:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+        Current                                 : Enabled
+        GPU Current Temp                        : 33 C
+        Memory Current Temp                     : 32 C
+        Current GPU Power Limit                 : 150 W
+        Current Board Power Limit               : 350 W
+-- GPU 2
+    Serial Number                               : 2430007815215E
+    VBIOS Version                               : 2.0.0
+    MultiGPU Board                              : Yes
+    Board ID                                    : 0xa100
+    Board Part Number                           : BI-V150-00
+    GPU Position                                : 1
+        Bus Id                                  : 00000000:A5:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+        Current                                 : Enabled
+        GPU Current Temp                        : 30 C
+        Memory Current Temp                     : 29 C
+        Current GPU Power Limit                 : 150 W
+        Current Board Power Limit               : 350 W
+-- GPU 3
+    Serial Number                               : 2430007815215E
+    VBIOS Version                               : 2.0.0
+    MultiGPU Board                              : Yes
+    Board ID                                    : 0xa100
+    Board Part Number                           : BI-V150-00
+    GPU Position                                : 0
+        Bus Id                                  : 00000000:A8:00.0
+            PCIe Generation                     
+                Max                             : 4
+                Current                         : 4
+            Link Width                          
+                Max                             : 16x
+                Current                         : 16x
+        Current                                 : Enabled
+        GPU Current Temp                        : 31 C
+        Memory Current Temp                     : 29 C
+        Current GPU Power Limit                 : 150 W
+        Current Board Power Limit               : 350 W
+
+===== 13a. iluvatar 驱动模块参数 =====
+ecc_reserve_en=1
+itr_adjust_aip_pte_size=Y
+itr_cp_hung_timeout_ms=0
+itr_disable_codec=0
+itr_disable_dynamic_dma_remap=0
+itr_disable_fixed_map=0
+itr_disable_kthread_affinity=0
+itr_disable_probe_warmreset=0
+itr_disable_pte_prefetch=1
+itr_disable_wc=0
+itr_dis_ipf_wc=0
+itr_enable_vmm_va=Y
+itr_enhance_tlb_inval=0
+itr_fw_timeout=16
+itr_jpu_event_mode=0
+itr_limit_perf=0
+itr_multi_compute_engine=1
+itr_p2p_disable_link_port=0
+itr_p2p_disable_switch_port=0
+itr_pgt_engine=3
+itr_process_exit_timeout=90
+itr_reserve_codec_mem=0
+itr_sched_policy=0
+itr_text_mem_size=512
+itr_uva=0
+itr_vm_addr_check=0
+itr_vmid_policy=0
+mem_size=0
+power=0
+real_chip=1
+rebind_on_last_close=0
+upgrade_fw=0
+
+===== 14. 当前 GPU 占用 / 进程 =====
+| N/A  33C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  33C   P0       91W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  31C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
+|  No running processes found                                                    |
+1017785 bash /home/z00992651/kperf_watcher.sh /home/z00992651/vllmBench/litehost_case_20261224_155315
+1017786 docker exec corex5-v0.23.0 bash -c  unset PYTHONPATH PYTHONHOME export PYTHONNOUSERSITE=1 source /home/z00992651/opt/corex311/bin/activate cd /home/z00992651 export MODEL_PATH=/home/models/Qwen3-32B-W8A8 export TEST_ID=litehost_case_20261224_155315 export PYTHON_BIN=/home/z00992651/opt/corex311/bin/python export CPU_RANGE=0-191 export CASES_FILE=/home/z00992651/lite_cases.txt bash ./litehost_perf/vllmBench_lite.sh 
+
+### 完成：235 硬件侧对齐检查
