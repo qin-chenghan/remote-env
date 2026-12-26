@@ -1,0 +1,172 @@
+### server: 235
+### time:   2026-12-26T03:45:36Z
+### 只读：235 litehost CSV 结构排查 + 拆分重算
+
+===== 1. base litehost 目录树（前 3 层）=====
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048
+f       3420 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/window.json
+f    6785366 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank1_pid137018.csv
+f        979 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank1_pid137018.meta.json
+f        995 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/case.json
+f      18835 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/benchmark_hooked.py.txt
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report
+f        714 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report/four_rank_totals.csv
+f       1272 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report/per_rank.csv
+f       1005 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report/report.txt
+f       6000 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report/summary.json
+f    6784679 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank0_pid137017.csv
+f        979 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank0_pid137017.meta.json
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024
+f       3418 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/window.json
+f    3369484 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/rank1_pid137018.csv
+f        978 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/rank1_pid137018.meta.json
+f        993 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/case.json
+f      18835 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/benchmark_hooked.py.txt
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report
+f        679 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report/four_rank_totals.csv
+f       1261 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report/per_rank.csv
+f       1001 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report/report.txt
+f       5953 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report/summary.json
+f    3368022 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/rank0_pid137017.csv
+f        978 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/rank0_pid137017.meta.json
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128
+f       3409 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/window.json
+f     428199 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/rank1_pid137018.csv
+f        975 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/rank1_pid137018.meta.json
+f        993 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/case.json
+f      18835 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/benchmark_hooked.py.txt
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/host_report
+f        684 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/host_report/four_rank_totals.csv
+f       1229 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/host_report/per_rank.csv
+f        985 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/host_report/report.txt
+f       5926 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/host_report/summary.json
+f     428215 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/rank0_pid137017.csv
+f        975 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/rank0_pid137017.meta.json
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048
+f       3419 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/window.json
+f    6815604 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/rank1_pid137018.csv
+f        979 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/rank1_pid137018.meta.json
+f        995 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/case.json
+f      18835 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/benchmark_hooked.py.txt
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/host_report
+f        693 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/host_report/four_rank_totals.csv
+f       1285 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/host_report/per_rank.csv
+f       1005 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/host_report/report.txt
+f       5992 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/host_report/summary.json
+f    6815227 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/rank0_pid137017.csv
+f        979 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in2048_out2048/rank0_pid137017.meta.json
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048
+f       3417 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048/window.json
+f    6755782 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048/rank1_pid137018.csv
+f        978 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048/rank1_pid137018.meta.json
+f        993 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048/case.json
+f      18835 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048/benchmark_hooked.py.txt
+d       4096 /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out2048/host_report
+
+===== 2. 一个 case 里的文件 =====
+total 6672
+drwxr-xr-x.  3 root root    4096 Dec 25 16:46 .
+drwxr-xr-x. 11 root root    4096 Dec 25 17:02 ..
+-rw-r--r--.  1 root root   18835 Dec 25 16:42 benchmark_hooked.py.txt
+-rw-------.  1 root root     995 Dec 25 16:46 case.json
+drwxr-xr-x.  2 root root    4096 Dec 25 16:46 host_report
+-rw-------.  1 root root 3391213 Dec 25 16:46 rank0_pid137017.csv
+-rw-------.  1 root root     979 Dec 25 16:46 rank0_pid137017.meta.json
+-rw-------.  1 root root 3391221 Dec 25 16:46 rank1_pid137018.csv
+-rw-------.  1 root root     979 Dec 25 16:46 rank1_pid137018.meta.json
+-rw-------.  1 root root    3421 Dec 25 16:46 window.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/window.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/rank1_pid137018.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/rank1_pid137018.meta.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/case.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/benchmark_hooked.py.txt
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/host_report/four_rank_totals.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/host_report/per_rank.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/host_report/report.txt
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/host_report/summary.json
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/rank0_pid137017.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out1024/rank0_pid137017.meta.json
+
+===== 3. 找所有 csv 及其表头 =====
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank1_pid137018.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report/four_rank_totals.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/host_report/per_rank.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank0_pid137017.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/rank1_pid137018.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report/four_rank_totals.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/host_report/per_rank.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in128_out1024/rank0_pid137017.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/rank1_pid137018.csv
+/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out128/host_report/four_rank_totals.csv
+-- head --
+file=/home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost/bs8_in1024_out2048/rank1_pid137018.csv
+session_id,case_id,run_id,rank,pid,tid,iteration,formal_iteration,phase,scope,scheduled_requests,scheduled_tokens,finished_requests,start_ns,end_ns,thread_cpu_ns,sync_ns,stream_sync_ns,event_sync_ns,other_sync_ns,sync_calls,stream_sync_calls,event_sync_calls,other_sync_calls,graph_launch_calls,total_ns,error
+f70b5ddde2934fc29af581d9f4771ad7,bs8_in1024_out2048,30a0e23ab67d492ca62a08c1e566f997,1,137018,137018,69569,1,formal_work,execute_context_1(1024)_generation_0(0),1,1024,0,345090781001530,345090795066280,14044490,1430,0,1430,0,1,0,1,0,0,14064750,
+f70b5ddde2934fc29af581d9f4771ad7,bs8_in1024_out2048,30a0e23ab67d492ca62a08c1e566f997,1,137018,137018,69570,2,formal_work,execute_context_0(0)_generation_1(1),1,1,0,345090795444590,345090860469730,64961590,63984740,63983250,1490,0,3,2,1,0,1,65025140,
+
+===== 4. host_report 结构 =====
+total 92
+drwxr-xr-x. 2 root root  4096 Dec 25 17:09 .
+drwxr-xr-x. 6 root root  4096 Dec 25 17:09 ..
+-rw-r--r--. 1 root root  4309 Dec 25 17:09 four_rank_totals.csv
+-rw-r--r--. 1 root root  9723 Dec 25 17:09 per_rank.csv
+-rw-r--r--. 1 root root  6381 Dec 25 17:09 report.txt
+-rw-------. 1 root root 53272 Dec 25 17:09 summary.json
+total 28
+drwxr-xr-x. 2 root root 4096 Dec 25 16:46 .
+drwxr-xr-x. 3 root root 4096 Dec 25 16:46 ..
+-rw-r--r--. 1 root root  685 Dec 25 16:46 four_rank_totals.csv
+-rw-r--r--. 1 root root 1272 Dec 25 16:46 per_rank.csv
+-rw-r--r--. 1 root root 1003 Dec 25 16:46 report.txt
+-rw-------. 1 root root 5971 Dec 25 16:46 summary.json
+{
+  "status": "complete",
+  "run_id": "4ab8fada714f4ed8b032a5dd3f8acdce",
+  "case_id": "bs8_in1024_out1024",
+  "session_id": "f70b5ddde2934fc29af581d9f4771ad7",
+  "benchmark_source_sha256": "13d77a29c7637006bd483831fbe506e5b668507e8321bcb0712ec6d4fa51434d",
+  "num_warmups": 16,
+  "arm_acks": [
+    {
+      "version": "0.4.0-compat",
+      "session_id": "f70b5ddde2934fc29af581d9f4771ad7",
+      "rank": 0,
+      "pid": 137017,
+      "native_hash": "b70d07e38c4e1f2665d6aa407a82e751209fb9af67e0ca70a5a74e0bd1e3048d",
+      "run_id": "4ab8fada714f4ed8b032a5dd3f8acdce",
+      "arm_ns": 344788047064340,
+      "warmup_excluded": 2058,
+      "pending": 0
+    },
+    {
+
+===== 5. 拆分重算（用 lh_split 同款逻辑，先探列名）=====
+ROOT /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-base_20261225_162654/litehost csv_files 36
+ first: bs8_in1024_out1024/host_report/four_rank_totals.csv
+ header: ['case_id', 'run_id', 'group', 'link_percent', 'ranks', 'formal_scopes_per_rank', 'four_rank_mean_T_total_s', 'four_rank_mean_S_total_s', 'four_rank_mean_total_H_s', 'four_rank_mean_G_total_s', 'four_rank_mean_H_plus_G_total_s', 'min_rank_total_H_s', 'max_rank_total_H_s']
+ row: ['bs8_in1024_out1024', '4ab8fada714f4ed8b032a5dd3f8acdce', 'all_formal', '0.0', '2', '13342', '170.94944224', '156.37751953999998', '14.5719227', '5.175668225', '19.747590925', '14.25357914', '14.89026626']
+CASE bs8_in1024_out1024 | decode n=26502 T=327.896 S=301.453 H=26.443 ; prefill n=182 T=14.003 S=11.302 H=2.701
+CASE bs8_in1024_out128 | decode n=3206 T=40.796 S=37.595 H=3.202 ; prefill n=182 T=13.924 S=11.248 H=2.677
+CASE bs8_in1024_out2048 | decode n=53126 T=677.620 S=624.244 H=53.376 ; prefill n=182 T=14.071 S=11.359 H=2.713
+CASE bs8_in128_out1024 | decode n=26628 T=306.927 S=280.421 H=26.506 ; prefill n=52 T=0.952 S=0.211 H=0.741
+CASE bs8_in128_out128 | decode n=3332 T=37.955 S=34.648 H=3.307 ; prefill n=52 T=0.943 S=0.212 H=0.731
+CASE bs8_in128_out2048 | decode n=53252 T=636.697 S=583.957 H=52.740 ; prefill n=52 T=0.957 S=0.211 H=0.746
+CASE bs8_in2048_out1024 | decode n=26460 T=347.140 S=320.783 H=26.357 ; prefill n=250 T=33.222 S=29.573 H=3.648
+CASE bs8_in2048_out128 | decode n=3164 T=40.230 S=37.066 H=3.164 ; prefill n=250 T=33.154 S=29.538 H=3.616
+CASE bs8_in2048_out2048 | decode n=53084 T=719.412 S=666.916 H=52.495 ; prefill n=250 T=33.309 S=29.668 H=3.641
+ROOT /home/qch/scripts/litehost_perf/vllmBench-tp2/tp2-opt_20261225_162654/litehost csv_files 36
+ first: bs8_in1024_out1024/host_report/four_rank_totals.csv
+ header: ['case_id', 'run_id', 'group', 'link_percent', 'ranks', 'formal_scopes_per_rank', 'four_rank_mean_T_total_s', 'four_rank_mean_S_total_s', 'four_rank_mean_total_H_s', 'four_rank_mean_G_total_s', 'four_rank_mean_H_plus_G_total_s', 'min_rank_total_H_s', 'max_rank_total_H_s']
+ row: ['bs8_in1024_out1024', '1ff8fd45c22f4c96b085dd0b1d193af2', 'all_formal', '0.0', '2', '13342', '162.09524351', '152.8245987', '9.27064481', '3.7606197100000003', '13.03126452', '8.77565906', '9.76563056']
+CASE bs8_in1024_out1024 | decode n=26502 T=311.520 S=294.856 H=16.664 ; prefill n=182 T=12.671 S=10.794 H=1.877
+CASE bs8_in1024_out128 | decode n=3206 T=38.710 S=36.694 H=2.016 ; prefill n=182 T=12.586 S=10.756 H=1.830
+CASE bs8_in1024_out2048 | decode n=53126 T=644.750 S=611.112 H=33.638 ; prefill n=182 T=12.734 S=10.849 H=1.886
+CASE bs8_in128_out1024 | decode n=26602 T=290.466 S=273.702 H=16.763 ; prefill n=78 T=1.375 S=0.593 H=0.782
+CASE bs8_in128_out128 | decode n=3332 T=35.813 S=33.713 H=2.101 ; prefill n=52 T=0.933 S=0.433 H=0.500
+CASE bs8_in128_out2048 | decode n=53252 T=603.621 S=570.157 H=33.464 ; prefill n=52 T=0.990 S=0.472 H=0.518
+CASE bs8_in2048_out1024 | decode n=26460 T=330.996 S=314.376 H=16.619 ; prefill n=250 T=30.384 S=27.879 H=2.505
+CASE bs8_in2048_out128 | decode n=3164 T=38.446 S=36.421 H=2.025 ; prefill n=250 T=30.298 S=27.817 H=2.482
+CASE bs8_in2048_out2048 | decode n=53084 T=687.162 S=653.913 H=33.249 ; prefill n=250 T=30.458 S=27.953 H=2.506
+
+=== 完成：235 litehost CSV 结构排查 ===
