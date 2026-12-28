@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。等 235 TP2 base torch 128/128（重采 105938）跑完并提取导出
-#   （extract_torch_regex + hg_self），一个指令跑完即结束。
+# 本次：**只读**（仅起 8 秒短时 matmul 负载采样，不写文件）。
+#   诊断 235 上 12-28 两次 base torch 128/128 异常（kernel 普遍慢 ~50%）：
+#   1) 当前 GPU 温度/功耗/时钟（空闲态）+ 负载态采样；
+#   2) dmesg 里 iluvatar/thermal/fan/ECC 异常；
+#   3) 同 12-26 的 8s matmul 基准（12-26：GPU0 5378 iters/8s；32：5377）；
+#   4) 同 12-26 的 CPU 单线程微基准。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,76 +15,86 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
-P=/home/qch/scripts/litehost_perf
-EX="$DIR/../192"
-DEST="$DIR/tmp/tp2torch"
-mkdir -p "$DEST"
+PYBIN=/home/z00992651/opt/corex311/bin/python3
+IX="$(command -v ixsmi 2>/dev/null || true)"
+[ -z "$IX" ] && [ -x /usr/local/corex/bin/ixsmi ] && IX=/usr/local/corex/bin/ixsmi
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：等 235 base torch 128/128（105938）跑完并提取"
+  echo "### 只读：235 GPU 温度/降频诊断 + 8s matmul 基准"
   echo
 
-  echo "===== 0. 等跑完（最多 900s，15s 轮询） ====="
-  docker exec "$CT" bash -lc "
-    log=\$(ls -t $P/torch_base128_235_20261228_105938.log 2>/dev/null | head -1)
-    for i in \$(seq 1 60); do
-      if ! pgrep -f '[v]llmBench_lite_torch_base_tp2' >/dev/null 2>&1; then echo \"done i=\$i\"; break; fi
-      if [ \$((i % 4)) -eq 0 ]; then echo \"[\$(date '+%F %T')] i=\$i \$(tail -1 \$log 2>/dev/null | cut -c1-110)\"; fi
-      sleep 15
-    done
-    echo '-- log tail --'; tail -12 \"\$log\" 2>/dev/null
-  " 2>&1
+  echo "===== 0. 空闲态 GPU ====="
+  "$IX" 2>&1 | sed -n '1,80p'
+  echo "-- query 全卡 --"
+  "$IX" --query-gpu=index,temperature.gpu,temperature.memory,clocks.sm,clocks.mem,gpu.power.draw,power.draw,fan.speed --format=csv 2>&1 | head -10
+  echo "-- dmesg 温度/风扇/ECC 相关（最近 200 行过滤）--"
+  dmesg 2>/dev/null | grep -iE 'iluvatar|thermal|fan|throttl|ecc|overheat|awdt' | tail -15 || echo "(无)"
+  echo "-- 传感器 --"
+  command -v sensors >/dev/null && sensors 2>&1 | head -30 || echo "(无 sensors)"
+  echo "-- 负载 --"
+  uptime
   echo
 
-  echo "===== 1. 产物目录 ====="
-  docker exec "$CT" bash -lc "
-    d=$P/vllmBench-tp2-final/tp2-torch-base128_20261228_105938
-    ls -la \$d 2>/dev/null
-    ls -la \$d/bs8_in128_out128/ 2>/dev/null
-    ls -la \$d/bs8_in128_out128/trace/ 2>/dev/null
-  " 2>&1
-  echo
-
-  echo "===== 2. bench 指标 ====="
-  docker exec "$CT" bash -lc "
-    d=$P/vllmBench-tp2-final/tp2-torch-base128_20261228_105938
-    cat \$d/bs8_in128_out128/bs8_in128_out128.json 2>/dev/null; echo
-    grep -E 'Benchmark duration|Successful|output token|mean_ttft|mean_tpot' \$d/bs8_in128_out128/bench.log 2>/dev/null | head -8
-  " 2>&1
-  echo
-
-  echo "===== 3. 提取（host 上跑 extract_torch_regex + hg_self） ====="
-  d="$P/vllmBench-tp2-final/tp2-torch-base128_20261228_105938"
-  if [ -d "$d/bs8_in128_out128/trace" ]; then
-    name="base128_20261228_105938"
-    timeout 900 python3 "$EX/extract_torch_regex.py" --torch "$d/bs8_in128_out128/trace" --out "$DEST/ext_$name.json" > /tmp/ext_128.log 2>&1 && echo "  ext ok" || tail -2 /tmp/ext_128.log
-    r0=$(ls "$d"/bs8_in128_out128/trace/rank0.*.pt.trace.json.gz 2>/dev/null | head -1)
-    [ -n "$r0" ] && timeout 900 python3 "$EX/hg_self.py" "$r0" --top 30 > "$DEST/hg_$name.json" 2>/tmp/hg_128.log && echo "  hg ok"
-    python3 - "$DEST" "$name" <<'PY' 2>&1
-import json, sys, os
-D, name = sys.argv[1], sys.argv[2]
-p = os.path.join(D, f'ext_{name}.json')
-if os.path.exists(p):
-    d = json.load(open(p))['torch']
-    a = d['aggregate']
-    print('EXT: ranks=%s step_med=%.3fms span=%.1fs kbusy=%.2f%% gap=%.2f%% idle=%.2f%%' % (
-        a['ranks'], a['step_period_median_ms_mean'], a['span_s_total'], a['visible_kernel_busy_pct'],
-        a['inter_gap_pct'], a['inter_gap_idle_pct']))
-    for r in d['ranks']:
-        print('  %s steps=%d step_med=%.2f gap%%=%.1f idle%%=%.1f' % (
-            r['file'][:5], r['steps'], r['step_period_median_ms'], r['inter_gap_share_pct'], r['inter_gap_idle_pct']))
-        print('   runtime:', [(x['name'], round(x['s'],2), x['count']) for x in r['cuda_runtime_top'][:4]])
-        print('   kernel:', [(x['name'][:40], round(x['s']/x['count']*1000,3), x['count']) for x in r['kernel_top'][:3]])
-p = os.path.join(D, f'hg_{name}.json')
-if os.path.exists(p):
-    d = json.load(open(p))
-    print('HG: T=%.1f S=%.1f H=%.1f cat=%s' % (d['T_s'], d['S_s'], d['H_s'], {k: round(v,1) for k,v in d['self_by_cat'].items()}))
+  echo "===== 1. GPU 负载态时钟/温度/功耗采样（GPU0，8s matmul，同 12-26）====="
+  docker exec -i "$CT" "$PYBIN" - 0 8 <<'PY' &
+import sys, time
+gpus = [int(x) for x in sys.argv[1].split(",") if x.strip() != ""]
+dur = float(sys.argv[2])
+import torch
+dev = gpus[0]
+torch.cuda.set_device(dev)
+x = torch.randn(4096, 4096, dtype=torch.bfloat16, device="cuda")
+y = torch.randn(4096, 4096, dtype=torch.bfloat16, device="cuda")
+torch.cuda.synchronize()
+t0 = time.perf_counter(); n = 0
+while time.perf_counter() - t0 < dur:
+    z = x @ y
+    torch.cuda.synchronize(); n += 1
+print("matmul iters", n, "elapsed", round(time.perf_counter() - t0, 2), flush=True)
 PY
-  else
-    echo "trace 目录不存在：$d/bs8_in128_out128/trace"
-  fi
+  LP=$!
+  sleep 3
+  for i in 1 2 3 4 5 6; do
+    echo "sample $i: $("$IX" --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,gpu.power.draw --format=csv,noheader -i 0 2>&1)"
+    sleep 1
+  done
+  wait $LP
+  echo "-- 负载后空闲态 --"
+  "$IX" --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,gpu.power.draw --format=csv,noheader 2>&1
   echo
-  echo "### 完成：235 base torch 128/128（105938）导出"
+
+  echo "===== 2. CPU 单线程微基准（同 12-26）====="
+  cat > /tmp/micro_cpu.py <<'PY'
+import os, time
+os.sched_setaffinity(0, {int(os.environ.get("PIN", "0"))})
+d = {i: i for i in range(1024)}
+def f(x):
+    return x + 1
+N = 3000000
+t0 = time.perf_counter(); s = 0
+for i in range(N):
+    s = f(d[i & 1023])
+t1 = time.perf_counter()
+print("dict+call ns/iter", round((t1 - t0) / N * 1e9, 1))
+class C: pass
+c = C(); c.a = 1
+t0 = time.perf_counter()
+for i in range(N):
+    s = c.a + c.a
+t1 = time.perf_counter()
+print("attr ns/iter", round((t1 - t0) / N * 1e9, 1))
+t0 = time.perf_counter()
+for i in range(N):
+    s = i * 2 + 1
+t1 = time.perf_counter()
+print("int loop ns/iter", round((t1 - t0) / N * 1e9, 1))
+PY
+  for i in 1 2 3; do
+    echo -n "run $i: "
+    docker exec -i -e PIN=0 "$CT" "$PYBIN" - < /tmp/micro_cpu.py 2>&1 | tr '\n' ' '; echo
+  done
+  echo
+  echo "### 完成：235 GPU 温度/降频诊断"
 } 2>&1 | tee "$OUT"
