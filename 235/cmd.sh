@@ -37,18 +37,17 @@ RUNDIR=""
     local g line temp
     for g in 0 1; do
       line=$(timeout 10 "$IX" --query-gpu=index,temperature.gpu,memory.used,clocks.sm --format=csv,noheader -i "$g" 2>/dev/null | tr -d '\r')
-      echo "gpu$g: $line"
       temp=$(echo "$line" | awk -F, '{gsub(/ /,"",$2); print $2}')
-      [[ "$temp" =~ ^[0-9]+$ ]] || echo 99
+      if [[ "$temp" =~ ^[0-9]+$ ]]; then echo "$temp"; else echo 99; fi
     done
   }
   if [ -n "$IX" ]; then
     for i in $(seq 1 60); do
-      readarray -t tl < <(chk_temp)
+      mapfile -t tl < <(chk_temp)
       hi=0
       for t in "${tl[@]}"; do [ "$t" -gt 60 ] && hi=1; done
-      [ "$hi" -eq 0 ] && break
-      echo "[$(date '+%F %T')] GPU 温度仍 >60C（$((i*15))s/900s），等降温..."
+      if [ "$hi" -eq 0 ]; then echo "GPU 0/1 当前温度 (${tl[*]}) ≤60C"; break; fi
+      echo "[$(date '+%F %T')] GPU 0/1 温度 (${tl[*]}) 仍 >60C（$((i*15))s/900s），等降温..."
       sleep 15
     done
   fi
