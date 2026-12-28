@@ -1,0 +1,100 @@
+### server: 235
+### time:   2026-12-28T07:49:45Z
+### 写入：B 组验证 — 235 TP2 opt CPU_RANGE=192-255（64 线程）单 case 1024/1024
+
+===== 1. 预检 =====
+Timestamp    Mon Dec 28 15:49:45 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       99W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+0 30 66
+1 30 66
+2 29 66
+3 30 66
+gpu0: temp=30C mem=66MiB
+gpu1: temp=30C mem=66MiB
+gpu2: temp=29C mem=66MiB
+gpu3: temp=30C mem=66MiB
+ 15:49:45 up 1 day, 21:19,  4 users,  load average: 0.02, 0.02, 0.06
+OK: 空闲，可启动
+
+===== 2. 前台跑 opt 1024/1024（CPU_RANGE=192-255，64 线程）=====
+[2026-12-28 15:49:45] multi_engine=1 | CPU_RANGE=192-255
+[2026-12-28 15:49:45] HOST_PATH=on | HOST_OPT=on | POSITIONS=on | ARENA=on | MIMALLOC=on | PLUGINS=on
+[2026-12-28 15:49:45] TEST_ID=serial-opt64_1024_20261228_154945 | MODE=lite | WARMUP=16 | CPU_RANGE=192-255
+[2026-12-28 15:49:45] prefix cache=OFF | backend=vllm | 同一服务运行 1 个 case | RUN_DIR=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt64_1024_20261228_154945
+[2026-12-28 15:49:46] WARNING: ixsmi 不可用，跳过显存预检
+[2026-12-28 15:49:46] 服务 PID=4115；所有 case 复用；日志=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt64_1024_20261228_154945/logs/server.log
+[2026-12-28 15:50:21] 服务就绪 (35s)
+[2026-12-28 15:50:21] hugetext reports=6
+PREPARED: /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt64_1024_20261228_154945/litehost/bs8_in1024_out1024
+[2026-12-28 15:50:21] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-28 15:53:44] 完成 bs8_in1024_out1024 → /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt64_1024_20261228_154945/bs8_in1024_out1024.json
+[2026-12-28 15:53:44] 停止本次服务 PID=4115（不使用全局 pkill）
+[2026-12-28 15:53:46] ========== 所有 case 最终结果（仅此处打印一次） ==========
+===== Benchmark：吞吐与延迟（全部 case）=====
+bs8_in1024_out1024: output_tok/s=617.135 TTFT_mean=233.931ms TPOT_mean=12.303ms ITL_mean=12.303ms
+===== LiteHost：四 rank、所有 case 的 H 与 H+G =====
+H = T - S + S * 0/100. Formal scopes only. Unit = SECONDS.
+G = sum(start_next - end_current) across adjacent formal scopes on EACH rank.
+H+G = H_total + G_total (gap wall time included; sync/idle within G NOT removed).
+Primary H remains unchanged; rank-count means are TOTAL seconds, NOT per iteration or instance latency.
+
+CASE: bs8_in1024_out1024  run_id=3481054a3a4d456e88c9d810cc699e13
+  rank0 pid=4401 formal=13342 warmup_excluded=2058 T_total=161.730853s S_total=152.018052s H_total=9.712800s G_total=4.188782s H+G=13.901582s
+  rank1 pid=4402 formal=13342 warmup_excluded=2058 T_total=162.541808s S_total=153.681667s H_total=8.860141s G_total=3.377805s H+G=12.237946s
+  all_formal       ranks=2 rank_mean_total_H_s=9.286471
+  graph_formal     ranks=2 rank_mean_total_H_s=9.286239
+  no_graph_formal  ranks=2 rank_mean_total_H_s=0.000232
+FINAL [bs8_in1024_out1024]: ranks=2 rank_mean_total_H_s = 9.286471 s G_total=3.783293s H+G=13.069764s (all_formal, no warmup, gap sync NOT subtracted)
+
+[2026-12-28 15:53:46] 全部完成 | benchmark=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt64_1024_20261228_154945/summary.csv | host=/home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt64_1024_20261228_154945/host_summary/report.txt
+
+===== 3. 结果 =====
+total 52
+drwxr-xr-x. 7 root root 4096 Dec 28 15:53 .
+drwxr-xr-x. 7 root root 4096 Dec 28 15:49 ..
+-rw-------. 1 root root   76 Dec 28 15:50 bench.process.json
+-rw-r--r--. 1 root root 1037 Dec 28 15:53 bs8_in1024_out1024.json
+-rw-r--r--. 1 root root 1035 Dec 28 15:49 config.txt
+drwxr-xr-x. 2 root root 4096 Dec 28 15:50 control
+drwxr-xr-x. 2 root root 4096 Dec 28 15:53 host_summary
+drwxr-xr-x. 2 root root 4096 Dec 28 15:50 hugetext
+drwxr-xr-x. 3 root root 4096 Dec 28 15:50 litehost
+drwxr-xr-x. 2 root root 4096 Dec 28 15:53 logs
+-rw-------. 1 root root   76 Dec 28 15:49 server.process.json
+-rw-------. 1 root root  914 Dec 28 15:49 session.json
+-rw-r--r--. 1 root root  556 Dec 28 15:53 summary.csv
+
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+serial-opt64_1024_20261228_154945,bs8_in1024_out1024,100,165.92812255999888,0.6026705928878358,617.1346871171438,1234.2693742342876,233.9306152993231,224.16093001083937,568.027281294053,12.30253609521112,12.347095410573047,12.481220243400532,12.302536362560101,12.024510011542588,12.567421483690845
+
+  rank0 pid=4401 formal=13342 warmup_excluded=2058 T_total=161.730853s S_total=152.018052s H_total=9.712800s G_total=4.188782s H+G=13.901582s
+  rank1 pid=4402 formal=13342 warmup_excluded=2058 T_total=162.541808s S_total=153.681667s H_total=8.860141s G_total=3.377805s H+G=12.237946s
+FINAL [bs8_in1024_out1024]: ranks=2 rank_mean_total_H_s = 9.286471 s G_total=3.783293s H+G=13.069764s (all_formal, no warmup, gap sync NOT subtracted)
+
+===== 4. 逐 step T/S/H（litehost CSV，formal_work + decode scope）=====
+
+### 完成：B 组（64 线程）单 case 结果
