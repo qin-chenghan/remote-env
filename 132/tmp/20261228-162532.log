@@ -1,0 +1,44 @@
+### server: 132
+### host:   master
+### time:   2026-12-28T08:25:32Z
+### script: 132 只读：确认宿主能否直接跑 CPU-only bench（cpython-311 + numpy）
+
+== 1. 候选 python 解释器 ==
+-- python3: Python 3.13.5 numpy=2.1.3
+-- /usr/bin/python3: Python 3.6.8 numpy=Traceback (most recent call last):
+-- /usr/local/python3.11.10/bin/python3: (missing)
+-- /home/l30071344/Anaconda/bin/python3: Python 3.13.5 numpy=2.1.3
+
+== 2. 宿主 python3 搜索 cpython-311 ==
+/usr/local/python3.11.10
+ls: 无法访问'/usr/local/python3.11.10/bin/python3*': 没有那个文件或目录
+/opt/python311/bin/python3.11
+
+== 3. _kernels 能否被候选 python 加载（不初始化 NPU） ==
+-- python3:
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'cpu_moe_compute._kernels'
+-- /usr/bin/python3:
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'cpu_moe_compute._kernels'
+
+== 4. 模型与脚本还在？ ==
+/data/weights/DeepSeek-V4.1-Flash-1017
+-rwxr-xr-x 1 root root  2503 12月 23 12:58 /home/qch/moe-offload/ab_bench.sh
+-rw-r--r-- 1 root root  5116 12月 22 18:52 /home/qch/moe-offload/apply_v41_patch.py
+-rw-r--r-- 1 root root 16672 12月 28 16:17 /home/qch/moe-offload/cpu_only_bench.py
+-rwxr-xr-x 1 root root  1982 12月 23 11:48 /home/qch/moe-offload/cpu_only_bench.sh
+-rwxr-xr-x 1 root root  2011 12月 28 16:17 /home/qch/moe-offload/robust_bench.sh
+-rwxr-xr-x 1 root root  9608 12月 22 19:24 /home/qch/moe-offload/run_cpu_moe_v41.sh
+-rwxr-xr-x 1 root root  4897 12月 22 18:52 /home/qch/moe-offload/setup_build.sh
+
+== 5. docker start 预检（只读，不启动）：容器设备映射 ==
+/dev/davinci0 /dev/davinci1 /dev/davinci2 /dev/davinci3 /dev/davinci4 /dev/davinci5 /dev/davinci6 /dev/davinci7 /dev/davinci_manager /dev/hisi_hdc 
+LD_LIBRARY_PATH=/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling:/usr/local/Ascend/driver/lib64/common/:/usr/local/Ascend/driver/lib64/driver/:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/lib:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/examples:/usr/local/Ascend/nnal/atb/latest/atb/cxx_abi_0/tests/atbopstest:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64:/usr/local/Ascend/ascend-toolkit/latest/tools/aml/lib64/plugin:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/nnengine:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe/op_tiling/lib/linux/:/usr/local/Ascend/ascend-toolkit/latest/lib64:/usr/local/Ascend/ascend-toolkit/latest/lib64/plugin/opskernel:/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/lib::/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:/usr/local/lib:
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/ascend-toolkit/latest
+PYTHONPATH=/usr/local/Ascend/ascend-toolkit/latest/python/site-packages:/usr/local/Ascend/ascend-toolkit/latest/opp/built-in/op_impl/ai_core/tbe:
+ASCEND_AICPU_PATH=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_OPP_PATH=/usr/local/Ascend/ascend-toolkit/latest/opp
+ASCEND_HOME_PATH=/usr/local/Ascend/ascend-toolkit/latest
+
+### 完成：宿主 CPU-only bench 可行性确认
