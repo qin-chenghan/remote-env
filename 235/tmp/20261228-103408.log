@@ -1,0 +1,62 @@
+### server: 235
+### time:   2026-12-28T02:34:08Z
+### 只读：等 235 base torch 128/128 完成并提取
+
+===== 0. 等跑完（最多 600s，15s 轮询） =====
+[2026-12-28 10:34:53] i=4 [2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+[2026-12-28 10:35:53] i=8 [2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+[2026-12-28 10:36:53] i=12 [2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+[2026-12-28 10:37:53] i=16 [2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+[2026-12-28 10:38:53] i=20 [2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+done i=24
+-- log tail --
+[2026-12-28 10:31:21] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-28 10:31:21] ---- [1/1] bs8_in128_out128 ----
+[2026-12-28 10:31:21] 服务 PID=355 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121/bs8_in128_out128/trace
+[2026-12-28 10:32:01] 服务就绪 (40s)
+[2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+[2026-12-28 10:39:36] 完成 bs8_in128_out128
+[2026-12-28 10:39:36] bs8_in128_out128 结束，停服务落盘...
+[2026-12-28 10:39:36] 停止服务 PID=355（等 profiler 落盘）
+[2026-12-28 10:39:42] torch trace 文件数=2 (274M)
+[2026-12-28 10:39:42] 全部结束：mode=torch elapsed=8min
+===== 采集清单 =====
+bs8_in128_out128: bench_duration=71.6s artifact=274M
+
+===== 1. 产物目录 =====
+dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121
+===== 采集清单 =====
+bs8_in128_out128: bench_duration=71.6s artifact=274M
+
+total 28
+drwxr-xr-x. 4 root root 4096 Dec 28 10:39 .
+drwxr-xr-x. 4 root root 4096 Dec 28 10:39 ..
+-rw-r--r--. 1 root root 6580 Dec 28 10:39 bench.log
+-rw-r--r--. 1 root root 1027 Dec 28 10:39 bs8_in128_out128.json
+drwxr-xr-x. 2 root root 4096 Dec 28 10:31 hugetext
+drwxr-xr-x. 2 root root 4096 Dec 28 10:39 trace
+total 279612
+drwxr-xr-x. 2 root root      4096 Dec 28 10:39 .
+drwxr-xr-x. 4 root root      4096 Dec 28 10:39 ..
+-rw-r--r--. 1 root root     20652 Dec 28 10:35 profiler_out_0.txt
+-rw-r--r--. 1 root root     20653 Dec 28 10:39 profiler_out_1.txt
+-rw-r--r--. 1 root root  80819080 Dec 28 10:35 rank0.1798425220526310820.pt.trace.json.gz
+-rw-r--r--. 1 root root 205431700 Dec 28 10:38 rank1.1798425257637705660.pt.trace.json.gz
+
+===== 2. bench 指标 =====
+{"date": "20261228-103933", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/qwen3-8b-w8a8", "tokenizer_id": "/home/models/qwen3-8b-w8a8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 71.57304194002063, "completed": 100, "failed": 0, "total_input_tokens": 12800, "total_output_tokens": 12800, "request_throughput": 1.397174093617561, "request_goodput": null, "output_throughput": 178.8382839830478, "total_token_throughput": 357.6765679660956, "max_output_tokens_per_s": 488.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 536.2095658990438, "median_ttft_ms": 487.26444999920204, "std_ttft_ms": 361.21652479778845, "p99_ttft_ms": 1367.8360946974135, "mean_tpot_ms": 37.45646171023845, "median_tpot_ms": 33.48211492123046, "std_tpot_ms": 20.36018791374352, "p99_tpot_ms": 84.54456905972106, "mean_itl_ms": 37.456462644091, "median_itl_ms": 16.461499995784834, "std_itl_ms": 109.07670715841681, "p99_itl_ms": 692.4800135803525}
+Successful requests:                     100       
+Benchmark duration (s):                  71.57     
+Peak output token throughput (tok/s):    488.00    
+
+===== 3. 提取（host 上跑 extract_torch_regex + hg_self） =====
+dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121
+  ext ok
+  hg ok
+EXT: ranks=2 step_med=16.458ms span=143.0s kbusy=11.28% gap=30.40% idle=25.64%
+   kernel_top: [('cuinfer::impl::kernel::GemvImpl<__ix_bfl', 2.39, 1512), ('void at::native::reduce_kernel<1024, 1, ', 0.51, 1690), ('void cuinfer::impl::kernel::mr_fast_gemm', 0.29, 864), ('ixcclDevKernel_AllGather_RING_SIMPLE(ixc', 0.2, 1690)]
+   runtime: [('cudaStreamSynchronize', 55.11, 3354), ('cudaEventSynchronize', 25.78, 3382), ('cudaEventQuery', 8.11, 1742), ('cudaLaunchKernel', 0.9, 62127), ('cudaMemcpyAsync', 0.2, 23868)]
+HG: T=62.2 S=55.1 H=7.1 cat={'python_function': 3.8, 'cpu_op': 2.1, 'cuda_runtime': 1.2, 'cuda_driver': 0.0}
+   owner_top: [('build', 1.08), ('_prepare_inputs', 0.93), ('linear', 0.64), ('copy_to_gpu', 0.36), ('execute_model', 0.27), ('w8a8_gemm', 0.25)]
+
+### 完成：235 base torch 128/128 导出
