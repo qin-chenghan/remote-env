@@ -1,0 +1,32 @@
+### server: 235
+### time:   2026-12-28T02:31:21Z
+### 写入：235 TP2 base torch 单 case 128/128
+
+===== 1. 预检 =====
+8848 free
+302 bash -lc 
+    ss -lnt 2>/dev/null | grep -E ':(8848)[[:space:]]' || echo '8848 free'
+    ( ixsmi 2>/dev/null |
+-rw-r--r--. 1 root root  1696 Dec 23 15:25 /home/qch/scripts/litehost_perf/procutil.py
+-rwxr-xr-x. 1 root root 20549 Dec 26 11:48 /home/qch/scripts/litehost_perf/vllmBench_lite_torch_base_tp2.sh
+lrwxrwxrwx. 1 root root 10 Dec 17 15:05 /home/z00992651/opt/corex311/bin/python3 -> python3.11
+/dev/mapper/openeuler-home  6.9T  191G  6.4T   3% /home
+
+===== 2. 后台启动单 case 128/128 =====
+log=/home/qch/scripts/litehost_perf/torch_base128_235_20261228_103121.log
+started pid=336
+-- 日志 --
+[2026-12-28 10:31:21] MODE=torch | prefix cache=OFF | CPU_RANGE=0-95 | GPU=0,1 | port=8848
+[2026-12-28 10:31:21] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121 | 每个 case 重启一次服务 | 1 个 case
+[2026-12-28 10:31:21] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-28 10:31:21] ---- [1/1] bs8_in128_out128 ----
+[2026-12-28 10:31:21] 服务 PID=355 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121/bs8_in128_out128/trace
+[2026-12-28 10:32:01] 服务就绪 (40s)
+[2026-12-28 10:32:01] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+-- 进程 --
+336 bash /home/qch/scripts/litehost_perf/vllmBench_lite_torch_base_tp2.sh
+1456 bash -lc 
+    pgrep -af 'vllmBench_lite_torch_base_tp2' | grep -v pgrep | head -3 || echo '无脚本进程'
+    for f in
+
+### 完成：235 TP2 base torch 128/128 已启动（约 4 分钟）
