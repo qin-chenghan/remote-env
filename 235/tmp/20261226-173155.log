@@ -1,0 +1,66 @@
+### server: 235
+### time:   2026-12-26T09:31:55Z
+### 只读：等串行复测跑完 + 导出对比
+
+===== 0. 等链结束（最多 1500s；只读轮询） =====
+[2026-12-26 17:32:25] i=2 [2026-12-26 17:29:49] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-26 17:33:25] i=4 [2026-12-26 17:33:24] 停止本次服务 PID=172039（不使用全局 pkill）
+[2026-12-26 17:34:25] i=6 2026-12-26 17:33:27 END base rc=0
+[2026-12-26 17:35:25] i=8 [2026-12-26 17:35:02] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-26 17:36:25] i=10 [2026-12-26 17:35:02] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-26 17:37:25] i=12 [2026-12-26 17:35:02] ==== bs8_in1024_out1024 | mode=lite | warmup=16 | 同一服务 ====
+[2026-12-26 17:38:25] i=14 [2026-12-26 17:38:25] 停止本次服务 PID=173327（不使用全局 pkill）
+[2026-12-26 17:39:25] i=16 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:40:25] i=18 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:41:25] i=20 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:42:25] i=22 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:43:25] i=24 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:44:25] i=26 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:45:25] i=28 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:46:25] i=30 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:47:25] i=32 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:48:25] i=34 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:49:25] i=36 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:50:25] i=38 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:51:25] i=40 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:52:25] i=42 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:53:25] i=44 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:54:25] i=46 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:55:25] i=48 2026-12-26 17:38:26 ALL DONE
+[2026-12-26 17:56:25] i=50 2026-12-26 17:38:26 ALL DONE
+
+===== 1. 链日志 =====
+log=/home/qch/scripts/litehost_perf/chain_235_serial_check_20261226_172914.log
+2026-12-26 17:29:14 START base (serial)
+[2026-12-26 17:29:49] 服务就绪 (35s)
+[2026-12-26 17:33:24] 完成 bs8_in1024_out1024 → /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_172914/bs8_in1024_out1024.json
+[2026-12-26 17:33:24] 停止本次服务 PID=172039（不使用全局 pkill）
+2026-12-26 17:33:27 END base rc=0
+2026-12-26 17:34:27 START opt (serial)
+[2026-12-26 17:35:02] 服务就绪 (35s)
+[2026-12-26 17:38:25] 完成 bs8_in1024_out1024 → /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt_1024_20261226_173427/bs8_in1024_out1024.json
+[2026-12-26 17:38:25] 停止本次服务 PID=173327（不使用全局 pkill）
+2026-12-26 17:38:26 END opt rc=0
+2026-12-26 17:38:26 ALL DONE
+
+===== 2. serial-* 结果 =====
+== /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-base_1024_20261226_172914
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+serial-base_1024_20261226_172914,bs8_in1024_out1024,100,176.279173810035,0.5672819870812631,580.8967547712134,1161.7935095424268,266.1947854014579,255.7614000106696,648.3593527862104,13.054265702444424,13.099920889584599,13.25715502312103,13.054265877032696,12.734880001517013,13.210821876418775
+  rank0 pid=172325 formal=13342 warmup_excluded=2058 T_total=170.603439s S_total=155.706280s H_total=14.897160s G_total=5.665459s H+G=20.562619s
+  rank1 pid=172326 formal=13342 warmup_excluded=2058 T_total=171.456664s S_total=156.989860s H_total=14.466804s G_total=4.812209s H+G=19.279013s
+FINAL [bs8_in1024_out1024]: ranks=2 rank_mean_total_H_s = 14.681982 s G_total=5.238834s H+G=19.920816s (all_formal, no warmup, gap sync NOT subtracted)
+== /home/qch/scripts/litehost_perf/vllmBench-tp2/serial-opt_1024_20261226_173427
+test_id,case,successful_requests,benchmark_duration_s,request_throughput_req_s,output_token_throughput_tok_s,total_token_throughput_tok_s,mean_ttft_ms,median_ttft_ms,p99_ttft_ms,mean_tpot_ms,median_tpot_ms,p99_tpot_ms,mean_itl_ms,median_itl_ms,p99_itl_ms
+serial-opt_1024_20261226_173427,bs8_in1024_out1024,100,165.9399213899742,0.6026277411870694,617.0908069755591,1234.1816139511182,243.76763379841577,233.70434998651035,593.6914949043421,12.2946919086973,12.33810176440166,12.487105498921567,12.294692061682172,12.00061000417918,12.475360210519284
+  rank0 pid=173619 formal=13342 warmup_excluded=2058 T_total=161.697500s S_total=151.755465s H_total=9.942035s G_total=4.233601s H+G=14.175636s
+  rank1 pid=173620 formal=13342 warmup_excluded=2058 T_total=162.637626s S_total=153.872131s H_total=8.765494s G_total=3.293426s H+G=12.058920s
+FINAL [bs8_in1024_out1024]: ranks=2 rank_mean_total_H_s = 9.353765 s G_total=3.763513s H+G=13.117278s (all_formal, no warmup, gap sync NOT subtracted)
+
+===== 3. 逐 step T/S/H 对比（串行 vs 12-25 并行） =====
+serial-base (1024/1024)        T/step=  12.378  S/step=  11.373  H/step=   1.006  n=13251 ranks=2  ts=serial-base_1024_20261226_172914
+serial-opt  (1024/1024)        T/step=  11.760  S/step=  11.124  H/step=   0.636  n=13251 ranks=2  ts=serial-opt_1024_20261226_173427
+12-25 并行 base (162654)         T/step=  12.373  S/step=  11.375  H/step=   0.998  n=13251 ranks=2  ts=tp2-base_20261225_162654
+12-25 并行 opt  (162654)         T/step=  11.755  S/step=  11.126  H/step=   0.629  n=13251 ranks=2  ts=tp2-opt_20261225_162654
+
+### 完成：串行复测导出
