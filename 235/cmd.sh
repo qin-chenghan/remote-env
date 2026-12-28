@@ -33,13 +33,31 @@ RUNDIR=""
   if [ -n "$IX" ]; then
     timeout 15 "$IX" 2>&1 | sed -n '1,40p'
   fi
-  busy=0
-  if [ -n "$IX" ]; then
+  chk_temp() {
+    local g line temp
     for g in 0 1; do
       line=$(timeout 10 "$IX" --query-gpu=index,temperature.gpu,memory.used,clocks.sm --format=csv,noheader -i "$g" 2>/dev/null | tr -d '\r')
       echo "gpu$g: $line"
       temp=$(echo "$line" | awk -F, '{gsub(/ /,"",$2); print $2}')
+      [[ "$temp" =~ ^[0-9]+$ ]] || echo 99
+    done
+  }
+  if [ -n "$IX" ]; then
+    for i in $(seq 1 60); do
+      readarray -t tl < <(chk_temp)
+      hi=0
+      for t in "${tl[@]}"; do [ "$t" -gt 60 ] && hi=1; done
+      [ "$hi" -eq 0 ] && break
+      echo "[$(date '+%F %T')] GPU 温度仍 >60C（$((i*15))s/900s），等降温..."
+      sleep 15
+    done
+  fi
+  busy=0
+  if [ -n "$IX" ]; then
+    for g in 0 1; do
+      line=$(timeout 10 "$IX" --query-gpu=index,temperature.gpu,memory.used,clocks.sm --format=csv,noheader -i "$g" 2>/dev/null | tr -d '\r')
       used=$(echo "$line" | awk -F, '{gsub(/ /,"",$3); print $3}')
+      temp=$(echo "$line" | awk -F, '{gsub(/ /,"",$2); print $2}')
       if [[ "$used" =~ ^[0-9]+$ ]] && [ "$used" -gt 200 ]; then echo "gpu$g 显存已被占用 ${used} MiB"; busy=1; fi
       if [[ "$temp" =~ ^[0-9]+$ ]] && [ "$temp" -gt 60 ]; then echo "gpu$g 温度过高 ${temp}C（需 <60C）"; busy=1; fi
     done
