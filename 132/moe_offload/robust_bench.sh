@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Robustness check for the NZMOE CPU kernel: same kernel, different expert sets / layers / seeds.
-# Run inside container cpu_moe. Compares reference build vs the vpermw variant (x86_a7.cpp).
+# Compares reference build vs the vpermw variant (x86_a7.cpp).
+# Works on the host (no container) when PY points at a cpython-311 interpreter.
 set -euo pipefail
-[[ -f /.dockerenv ]] || { echo "[env] ERROR: run inside cpu_moe container" >&2; exit 1; }
 
 WORK=/home/qch/moe-offload
-PY=python3
+PY=${PY:-python3}
 MODEL=/data/weights/DeepSeek-V4.1-Flash-1017
 REF="$WORK/work_cpu_only/package"
 VAR="${VAR:-$WORK/work_a7/package}"
