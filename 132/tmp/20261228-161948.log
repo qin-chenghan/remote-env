@@ -1,0 +1,128 @@
+### server: 132
+### host:   master
+### time:   2026-12-28T08:19:48Z
+### script: 132 只读确认容器 cpu_moe 状态（上次 exec 报 not running）
+
+== 1. docker ps -a（名称/状态/镜像） ==
+x00896935-dsv41-s1-20261222-ssd-w2a8-bench1	Up 48 minutes	ae7b4d548562
+j00937307-dsv41-sixlane-prefix-r47	Exited (137) 7 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-prefix-r46	Exited (137) 9 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-prefix-r45	Exited (137) 11 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-native-r58-noop	Exited (137) 11 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-native-r56-no-profile	Exited (137) 11 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-native-r55-bytes	Exited (137) 11 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-native-r52-routes	Exited (137) 12 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r49-all-layers	Exited (137) 12 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r47-raw-w13	Exited (137) 13 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r46-native-compare	Exited (137) 13 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r44-active-routes	Exited (137) 13 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-prefix-r13	Exited (137) 14 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-prefix-r12	Exited (1) 16 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r42-active-routes	Exited (1) 16 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r41-liveinput	Exited (0) 17 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r40-cpuref	Exited (0) 17 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r39-resident	Exited (139) 18 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r38-compare	Exited (137) 18 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r37-w2route	Exited (0) 18 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r36-private	Exited (0) 19 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r35-pointers	Exited (0) 19 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r34-groups-sf	Exited (0) 19 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r33-groups-sf	Exited (137) 19 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r31-groups	Exited (0) 19 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r30-w13-groups	Exited (137) 20 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r28-w2	Exited (137) 20 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r27-w13	Exited (137) 20 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r26-w13-1layer	Exited (0) 20 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r25-w13	Exited (0) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r24-native	Exited (137) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r23-native	Exited (137) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r22-native	Exited (137) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r21-native	Exited (137) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r20-1layer	Exited (137) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r19-4layers	Exited (0) 21 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r18	Exited (0) 22 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r17	Exited (0) 22 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r16	Exited (0) 22 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r15-eager	Exited (137) 22 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r14	Exited (0) 23 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r13	Exited (0) 24 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r12	Exited (1) 24 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r11	Exited (1) 24 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r10	Exited (0) 25 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r9	Exited (0) 26 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r8	Exited (0) 26 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r7	Exited (0) 26 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r6	Exited (0) 27 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r5	Exited (1) 27 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r4	Exited (1) 27 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r3	Exited (1) 27 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r2	Exited (0) 27 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-sixlane-r1	Exited (1) 28 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-r11	Exited (137) 28 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-r10	Exited (1) 30 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-r9	Exited (1) 30 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-r8	Exited (1) 30 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-r7	Exited (1) 30 hours ago	j00937307/vllm-ascend:r333-buildtools
+j00937307-dsv41-offload-r6	Exited (137) 31 hours ago	j00937307/vllm-ascend:r333-buildtools
+
+== 2. cpu_moe 容器是否存在 ==
+/cpu_moe status=exited running=false image=vllm-ascend-dsv4-vllm030rc2:latest started=2026-11-30T13:36:31.228717764Z finished=2026-12-25T14:19:46.649693929+08:00
+
+== 3. cpu_moe 挂载/设备/特权（若存在） ==
+/home/share -> /home/share
+/root/.cache -> /root/.cache
+/run -> /run
+/usr/local/Ascend/driver/tools/hccn_tool -> /usr/local/Ascend/driver/tools/hccn_tool
+/data -> /data
+/etc/ascend_install.info -> /etc/ascend_install.info
+/home -> /home
+/usr/local/Ascend/driver/version.info -> /usr/local/Ascend/driver/version.info
+/usr/local/bin/npu-smi -> /usr/local/bin/npu-smi
+/usr/local/dcmi -> /usr/local/dcmi
+/mnt -> /mnt
+/usr/local/Ascend/driver/lib64 -> /usr/local/Ascend/driver/lib64
+/usr/local/Ascend/driver/topo -> /usr/local/Ascend/driver/topo
+
+privileged=true ipc=private shm=1073741824 devices=10
+
+== 4. NPU 设备节点与占用 ==
+crw-rw---- 1 HwHiAiUser HwHiAiUser 235, 0 12月 25 14:50 /dev/davinci0
+crw-rw---- 1 HwHiAiUser HwHiAiUser 235, 1 12月 25 14:50 /dev/davinci1
+crw-rw---- 1 HwHiAiUser HwHiAiUser 235, 2 12月 25 14:50 /dev/davinci2
+crw-rw---- 1 HwHiAiUser HwHiAiUser 235, 3 12月 25 14:50 /dev/davinci3
+crw-rw---- 1 HwHiAiUser HwHiAiUser 236, 0 12月 25 14:50 /dev/davinci_manager
++------------------------------------------------------------------------------------------------------------------+
+| npu-smi 25.7.rc1.b999                            Version: 25.7.rc1.b999                                          |
++--------+------------------+---------------+----------------------------------------------------------------------+
+| NPU ID | Name             | Health        | Power(W)              Temp(C)                  Hugepages-Usage(page) |
+|        |                  | Bus-Id        | NPU Util(%)           Memory-Usage(MB)         HBM-Usage(MB)         |
++========+==================+===============+======================================================================+
+| 0      | Ascend950PR      | OK            | 196.0                 54                       0     / 0             |
+|        |                  | 0000:71:00.0  | 0                     0     / 0                33831 / 131072        |
++===========================+===============+======================================================================+
+| 1      | Ascend950PR      | OK            | 279.6                 63                       0     / 0             |
+|        |                  | 0000:61:00.0  | 99                    0     / 0                117425/ 131072        |
++===========================+===============+======================================================================+
+| 2      | Ascend950PR      | OK            | 197.9                 54                       0     / 0             |
+|        |                  | 0000:11:00.0  | 0                     0     / 0                5177  / 131072        |
++===========================+===============+======================================================================+
+| 3      | Ascend950PR      | OK            | 339.7                 70                       0     / 0             |
+|        |                  | 0000:F1:00.0  | 62                    0     / 0                105583/ 131072        |
++===========================+===============+======================================================================+
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU ID                    | Process id    | Process name       | Process memory(MB)    | Process id in container |
++===========================+===============+======================================================================+
+| 0                         | 3769062       | VLLMEngineCor      | 28685                 | NA                      |
++===========================+===============+======================================================================+
+| 1                         | 3750310       | VLLMEngineCor      | 112306                | NA                      |
++===========================+===============+======================================================================+
+| No running processes found in NPU 2                                                                              |
++===========================+===============+======================================================================+
+| 3                         | 3639887       | VLLMEngineCor      | 100437                | NA                      |
++===========================+===============+======================================================================+
+
+== 5. /home/qch/moe-offload 构建产物还在？ ==
+-rw-r--r-- 1 root root 580024 12月 23 10:58 /home/qch/moe-offload/work_cpu_only/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+-rw-r--r-- 1 root root 580080 12月 23 12:52 /home/qch/moe-offload/work_a7/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+
+### 完成：容器状态确认
