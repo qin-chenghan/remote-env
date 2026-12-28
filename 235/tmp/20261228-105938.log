@@ -1,0 +1,100 @@
+### server: 235
+### time:   2026-12-28T02:59:38Z
+### 写入：重采 235 TP2 base torch 单 case 128/128（含 GPU 预检）
+
+===== 1. 只读预检：GPU / 进程 / 端口 / 容器 =====
+ixsmi=/usr/local/bin/ixsmi
+Timestamp    Mon Dec 28 10:59:38 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  82C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  81C   P0       108W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  90C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1450MHz   1600MHz    |
+| N/A  91C   P0       126W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+gpu0 memory.used=66 MiB
+gpu1 memory.used=66 MiB
+-- 端口 8848/8849 --
+8848/8849 free
+-- 相关进程 --
+无 qwen3-8b-w8a8 进程
+-- 负载 --
+ 10:59:38 up 1 day, 16:29,  4 users,  load average: 0.01, 0.06, 0.29
+-- 容器 --
+true
+
+===== 2. 上次异常运行的只读线索 =====
+dir exists: /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121
+mode=torch
+started=2026-12-28T10:31:21+08:00
+prefix=/home/z00992651/opt/corex311
+multi_engine=1
+cpu_range=0-95
+model_path=/home/models/qwen3-8b-w8a8
+gpus=0,1 tp=2 port=8848
+prompts=100 concurrency=8 warmups=16 interval=60
+total 80
+drwxr-xr-x. 2 root root  4096 Dec 28 10:31 .
+drwxr-xr-x. 4 root root  4096 Dec 28 10:39 ..
+-rw-r--r--. 1 root root 67317 Dec 28 10:39 server_bs8_in128_out128.log
+-- /home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_103121/logs/server_bs8_in128_out128.log
+  error-ish lines: 4
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+(APIServer pid=355) WARNING 12-28 10:31:28 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_USE_V1
+(APIServer pid=355) WARNING 12-28 10:31:28 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_RPC_TIMEOUT
+(APIServer pid=355) WARNING 12-28 10:31:28 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_HOST_OPT
+(APIServer pid=355) WARNING 12-28 10:31:28 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_HOST_OPT_INPUTS
+(APIServer pid=355) WARNING 12-28 10:31:28 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_HOST_OPT_ARENA
+(APIServer pid=355) WARNING 12-28 10:31:28 [envs.py:2005] Unknown vLLM environment variable detected: VLLM_HOST_OPT_BOOKKEEPING
+/home/z00992651/opt/python-3.11.6/lib/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== 3. 判定是否可启动 =====
+OK: GPU 0/1 空闲，可启动
+
+===== 4. 旧目录挪到 _bad/ =====
+moved
+
+===== 5. 后台启动 base torch 128/128 =====
+log=/home/qch/scripts/litehost_perf/torch_base128_235_20261228_105938.log
+started pid=1647
+-- 日志 --
+[2026-12-28 10:59:38] MODE=torch | prefix cache=OFF | CPU_RANGE=0-95 | GPU=0,1 | port=8848
+[2026-12-28 10:59:38] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_105938 | 每个 case 重启一次服务 | 1 个 case
+[2026-12-28 10:59:38] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-28 10:59:38] ---- [1/1] bs8_in128_out128 ----
+[2026-12-28 10:59:38] 服务 PID=1666 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_105938/bs8_in128_out128/trace
+[2026-12-28 11:00:13] 服务就绪 (35s)
+[2026-12-28 11:00:13] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+-- 进程 --
+1647 bash /home/qch/scripts/litehost_perf/vllmBench_lite_torch_base_tp2.sh
+1666 /home/z00992651/opt/corex311/bin/python3 -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --
+2775 bash -lc 
+      pgrep -af 'vllmBench_lite_torch_base_tp2' | grep -v pgrep | head -3 || echo '无脚本进程'
+-- 运行中 ixsmi 采样 --
+| N/A  92C   P0       N/A / N/A    | 30348MiB / 32768MiB  | 84%       Default    |
+| N/A  89C   P0       209W / 350W  | 30348MiB / 32768MiB  | 93%       Default    |
+| N/A  90C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+| N/A  91C   P0       125W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
+|  GPU        PID      Process name                                   Usage(MiB) |
+
+### 完成：235 TP2 base torch 128/128 已重采启动（约 8-10 分钟）
