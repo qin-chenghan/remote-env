@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**（起短时 GPU 负载采样，不写数据）。A 验证：最小 CUDA 循环
-#   (graph replay + cudaStreamSynchronize) 对比 235 上不同 GPU/绑核：
-#   - GPU 2,3 + CPU 192-287（opt 基线配置）
-#   - GPU 2,3 + CPU 192-255（64 线程）
-#   - GPU 0,1 + CPU 0-95  （base 基线配置）
-#   每个配置测：graph 设备时长(events)、每轮 replay+sync 墙钟、sync 调用时长、replay 调用时长。
+# 本次：**只读**（短时 GPU 负载采样）。A2 验证：放大版最小循环，模拟真实 decode 步
+#   - 设备：1 个 ~10.5 ms 的图（4096² bf16 matmul ×7）或 2 个图（×3 + ×4，同 opt 的 2 次 graph launch）
+#   - 相位：replay → [host 忙等 0.85 ms 模拟 H] → stream.sync → [event.sync]
+#   量 wall、sync、launch、wall−dev（固定开销），分布 p10/p50/p90。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,85 +20,102 @@ IX="$(command -v ixsmi 2>/dev/null || true)"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：A 验证 — 最小 graph replay + stream sync 循环"
+  echo "### 只读：A2 放大版最小循环（device ~10.5ms graph + host busy + sync）"
   echo
 
   echo "===== 1. 预检 ====="
   if [ -n "$IX" ]; then timeout 15 "$IX" 2>&1 | sed -n '1,40p'; fi
   uptime
   ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo "8848/8849 free"
+  echo
 
-  cat > /tmp/micro_sync.py <<'PY'
+  cat > /home/qch/micro_big.py <<'PY'
 import os, sys, time, statistics, torch
 
 def med(v): return statistics.median(v)
 
-def bench_graph(dev, k_mm, iters=300, label=""):
-    torch.cuda.set_device(dev)
-    torch.cuda.synchronize()
-    a = torch.randn(1024, 1024, dtype=torch.bfloat16, device="cuda")
-    b = torch.randn(1024, 1024, dtype=torch.bfloat16, device="cuda")
+def busy(ms):
+    end = time.perf_counter() + ms / 1000.0
+    x = 0
+    while time.perf_counter() < end:
+        x += 1
+    return x
+
+def build_graph(n_mm, a, b, size):
     c = a @ b
     torch.cuda.synchronize()
     g = torch.cuda.CUDAGraph()
     with torch.cuda.graph(g):
-        for _ in range(k_mm):
+        for _ in range(n_mm):
             c = a @ b
-    for _ in range(20):
-        g.replay(); torch.cuda.synchronize()
-    ev_t = []
-    for _ in range(30):
-        s = torch.cuda.Event(enable_timing=True); e = torch.cuda.Event(enable_timing=True)
-        s.record(); g.replay(); e.record(); torch.cuda.synchronize()
-        ev_t.append(s.elapsed_time(e))
-    stream = torch.cuda.current_stream()
-    wall = []; syn = []; rep = []
-    for i in range(iters):
-        t0 = time.perf_counter(); g.replay(); t1 = time.perf_counter(); stream.synchronize(); t2 = time.perf_counter()
-        rep.append((t1 - t0) * 1e3); syn.append((t2 - t1) * 1e3); wall.append((t2 - t0) * 1e3)
-    print("%-30s graph k=%-2d dev=%.3fms wall=%.3f sync=%.3f replay=%.3f | wall p10=%.3f p90=%.3f" % (
-        label, k_mm, med(ev_t), med(wall), med(syn), med(rep),
-        sorted(wall)[len(wall)//10], sorted(wall)[len(wall)*9//10]), flush=True)
+    return g
 
-def bench_nograph(dev, k_mm, iters=300, label=""):
-    torch.cuda.set_device(dev)
-    a = torch.randn(1024, 1024, dtype=torch.bfloat16, device="cuda")
-    b = torch.randn(1024, 1024, dtype=torch.bfloat16, device="cuda")
-    c = a @ b
-    torch.cuda.synchronize()
+def dev_time(g, n=30):
+    ev = []
+    for _ in range(n):
+        s = torch.cuda.Event(enable_timing=True)
+        e = torch.cuda.Event(enable_timing=True)
+        s.record(); g.replay(); e.record(); torch.cuda.synchronize()
+        ev.append(s.elapsed_time(e))
+    return med(ev)
+
+def loop(name, graphs, host_ms, do_event, iters=200):
     stream = torch.cuda.current_stream()
-    wall = []; syn = []; rep = []
-    for i in range(iters):
+    for g in graphs:
+        for _ in range(15):
+            g.replay(); stream.synchronize()
+    wall = []; syn = []; rep = []; evs = []
+    for _ in range(iters):
         t0 = time.perf_counter()
-        for _ in range(k_mm): c = a @ b
+        for g in graphs:
+            g.replay()
         t1 = time.perf_counter()
-        stream.synchronize()
+        if host_ms > 0:
+            busy(host_ms)
         t2 = time.perf_counter()
-        rep.append((t1 - t0) * 1e3); syn.append((t2 - t1) * 1e3); wall.append((t2 - t0) * 1e3)
-    print("%-30s plain k=%-2d wall=%.3f sync=%.3f launch=%.3f | wall p10=%.3f p90=%.3f" % (
-        label, k_mm, med(wall), med(syn), med(rep),
-        sorted(wall)[len(wall)//10], sorted(wall)[len(wall)*9//10]), flush=True)
+        stream.synchronize()
+        t3 = time.perf_counter()
+        if do_event:
+            e = torch.cuda.Event()
+            e.record(stream)
+            e.synchronize()
+        t4 = time.perf_counter()
+        rep.append((t1 - t0) * 1e3); syn.append((t3 - t2) * 1e3)
+        wall.append((t4 - t0) * 1e3)
+    s = sorted(wall)
+    p = lambda q: s[int(len(s) * q)]
+    print("%-34s host=%.2fms n=%d wall_med=%.3f p10=%.3f p90=%.3f sync_med=%.3f launch_med=%.3f" % (
+        name, host_ms, iters, med(wall), p(.1), p(.9), med(syn), med(rep)), flush=True)
 
 dev = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 lab = sys.argv[2] if len(sys.argv) > 2 else ""
-print("torch", torch.__version__, "pin", sorted(os.sched_getaffinity(0))[:2], "...", len(os.sched_getaffinity(0)), "cpus", flush=True)
-for k in (0, 1, 4, 8):
-    bench_graph(dev, k, label=lab)
-for k in (1, 8):
-    bench_nograph(dev, k, label=lab)
+torch.cuda.set_device(dev)
+print("=== %s: torch %s, affinity cpus=%d ===" % (lab, torch.__version__, len(os.sched_getaffinity(0))), flush=True)
+size = 4096
+a = torch.randn(size, size, dtype=torch.bfloat16, device="cuda")
+b = torch.randn(size, size, dtype=torch.bfloat16, device="cuda")
+
+# 2 graphs: 3 + 4 matmuls  (~4.5ms + ~6ms ≈ 10.5ms)
+g3 = build_graph(3, a, b, size)
+g4 = build_graph(4, a, b, size)
+g7 = build_graph(7, a, b, size)
+d3, d4, d7 = dev_time(g3), dev_time(g4), dev_time(g7)
+print("dev graph: g3=%.3fms g4=%.3fms g7=%.3fms (sum g3+g4=%.3f)" % (d3, d4, d7, d3 + d4), flush=True)
+
+loop("g7 sync", [g7], 0, False)
+loop("g7 busy0.85 sync", [g7], 0.85, False)
+loop("g3+g4 sync+evsync", [g3, g4], 0, True)
+loop("g3+g4 busy0.85 sync+evsync", [g3, g4], 0.85, True)
 PY
   echo
 
   run_cfg() {
     local gpus="$1" cpus="$2" tag="$3"
     echo "===== cfg: $tag (CUDA_VISIBLE_DEVICES=$gpus, taskset $cpus) ====="
-    docker exec -e CUDA_VISIBLE_DEVICES="$gpus" "$CT" bash -lc "unset PYTHONPATH PYTHONHOME; taskset -c $cpus $PYBIN /home/qch/micro_sync.py 0 '$tag'" 2>&1 | tail -8
+    docker exec -e CUDA_VISIBLE_DEVICES="$gpus" "$CT" bash -lc "unset PYTHONPATH PYTHONHOME; taskset -c $cpus $PYBIN /home/qch/micro_big.py 0 '$tag'" 2>&1 | tail -12
     echo
   }
-  # copy script into container-visible path
-  cp /tmp/micro_sync.py /home/qch/micro_sync.py
   run_cfg "2,3" "192-287" "gpu23_cpu192-287(96thr)"
   run_cfg "2,3" "192-255" "gpu23_cpu192-255(64thr)"
-  run_cfg "0,1" "0-95" "gpu01_cpu0-95(96thr)"
-  echo "### 完成：A 验证最小循环"
+  echo "### 完成：A2 放大版最小循环"
 } 2>&1 | tee "$OUT"
