@@ -1,0 +1,17 @@
+### server: 132
+### host:   master
+### time:   2026-12-28T08:17:23Z
+### script: 132 内核鲁棒性检查（随机专家集/不同层/多专家）
+
+== 1. 部署脚本 ==
+syntax ok
+
+== 2. 确认构建产物存在（ref 与 a7） ==
+-rw-r--r-- 1 root root 580024 12月 23 10:58 /home/qch/moe-offload/work_cpu_only/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+-rw-r--r-- 1 root root 580080 12月 23 12:52 /home/qch/moe-offload/work_a7/package/cpu_moe_compute/_kernels.cpython-311-x86_64-linux-gnu.so
+
+== 3. 鲁棒性检查（ref vs a7） ==
+Error response from daemon: Container 962e2f1fe46e11b112fe3140cc7bd926c481c1182402fe4147f9432725c5b3ea is not running
+robust_rc=1
+
+### 完成：鲁棒性检查
