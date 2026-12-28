@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**写入**（起服务跑压测，不改环境）。采 235 TP2 base torch 单 case 128/128（补齐
-#   与 32 的 tp2-torch-base128_20261228_100545 对齐的 950 侧数据）。
+# 本次：**只读**。等 235 TP2 base torch 128/128 跑完并导出：日志、产物、
+#   bench 指标，以及 trace 提取（extract_torch_regex + hg_self）成 JSON。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,44 +12,72 @@ mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
 P=/home/qch/scripts/litehost_perf
+EX="$DIR/../192"
+DEST="$DIR/tmp/tp2torch"
+mkdir -p "$DEST"
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：235 TP2 base torch 单 case 128/128"
+  echo "### 只读：等 235 base torch 128/128 完成并提取"
   echo
 
-  echo "===== 1. 预检 ====="
+  echo "===== 0. 等跑完（最多 600s，15s 轮询） ====="
   docker exec "$CT" bash -lc "
-    ss -lnt 2>/dev/null | grep -E ':(8848)[[:space:]]' || echo '8848 free'
-    ( ixsmi 2>/dev/null || /usr/local/corex/bin/ixsmi 2>/dev/null ) | grep -E 'MiB /' | head -4
-    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done | head -3
-    ls -l $P/vllmBench_lite_torch_base_tp2.sh $P/procutil.py 2>&1
-    ls -l /home/z00992651/opt/corex311/bin/python3 2>&1
-    df -h /home | tail -1
+    log=\$(ls -t $P/torch_base128_235_*.log 2>/dev/null | head -1)
+    for i in \$(seq 1 40); do
+      if ! pgrep -f '[v]llmBench_lite_torch_base_tp2' >/dev/null 2>&1; then echo \"done i=\$i\"; break; fi
+      if [ \$((i % 4)) -eq 0 ]; then echo \"[\$(date '+%F %T')] i=\$i \$(tail -1 \$log 2>/dev/null | cut -c1-110)\"; fi
+      sleep 15
+    done
+    echo '-- log tail --'; tail -12 \"\$log\" 2>/dev/null
   " 2>&1
   echo
 
-  echo "===== 2. 后台启动单 case 128/128 ====="
+  echo "===== 1. 产物目录 ====="
   docker exec "$CT" bash -lc "
-    cd $P
-    printf '128 128\\n' > $P/case_only_128_128.txt
-    STAMP=\$(date +%Y%m%d_%H%M%S)
-    LOG=$P/torch_base128_235_\$STAMP.log
-    echo log=\$LOG
-    nohup env PREFIX=/home/z00992651/opt/corex311 GPU_LIST=0,1 CPU_RANGE=0-95 PORT=8848 \\
-      CASES_FILE=$P/case_only_128_128.txt TEST_ID=tp2-torch-base128_\$STAMP \\
-      bash $P/vllmBench_lite_torch_base_tp2.sh > \$LOG 2>&1 &
-    echo started pid=\$!
-  " 2>&1
-  sleep 50
-  echo "-- 日志 --"
-  docker exec "$CT" bash -lc "ls -t $P/torch_base128_235_*.log 2>/dev/null | head -1 | xargs -r tail -12" 2>&1
-  echo "-- 进程 --"
-  docker exec "$CT" bash -lc "
-    pgrep -af 'vllmBench_lite_torch_base_tp2' | grep -v pgrep | head -3 || echo '无脚本进程'
-    for f in /proc/[0-9]*/cmdline; do pid=\${f#/proc/}; pid=\${pid%/cmdline}; cl=\$(tr '\0' ' ' < \$f 2>/dev/null || true); case \"\$cl\" in *api_server*qwen3-8b-w8a8*) echo \"\$pid \${cl:0:110}\";; esac; done | head -3
+    d=\$(ls -dt $P/vllmBench-tp2-final/tp2-torch-base128_* 2>/dev/null | head -1)
+    echo \"dir=\$d\"
+    [ -n \"\$d\" ] && { cat \$d/manifest.txt 2>/dev/null; echo; ls -la \$d/bs8_in128_out128/ 2>/dev/null; ls -la \$d/bs8_in128_out128/trace/ 2>/dev/null; }
   " 2>&1
   echo
-  echo "### 完成：235 TP2 base torch 128/128 已启动（约 4 分钟）"
+
+  echo "===== 2. bench 指标 ====="
+  docker exec "$CT" bash -lc "
+    d=\$(ls -dt $P/vllmBench-tp2-final/tp2-torch-base128_* 2>/dev/null | head -1)
+    [ -n \"\$d\" ] && cat \$d/bs8_in128_out128/bs8_in128_out128.json 2>/dev/null
+    echo
+    [ -n \"\$d\" ] && grep -E 'Benchmark duration|Successful|output token|mean_ttft|mean_tpot' \$d/bs8_in128_out128/bench.log 2>/dev/null | head -8
+  " 2>&1
+  echo
+
+  echo "===== 3. 提取（host 上跑 extract_torch_regex + hg_self） ====="
+  d=$(ls -dt "$P"/vllmBench-tp2-final/tp2-torch-base128_* 2>/dev/null | head -1)
+  echo "dir=$d"
+  if [ -n "$d" ] && [ -d "$d/bs8_in128_out128/trace" ]; then
+    name="base128_$(basename "$d" | sed 's/^tp2-torch-//')"
+    timeout 900 python3 "$EX/extract_torch_regex.py" --torch "$d/bs8_in128_out128/trace" --out "$DEST/ext_$name.json" > /tmp/ext_128.log 2>&1 && echo "  ext ok" || tail -2 /tmp/ext_128.log
+    r0=$(ls "$d"/bs8_in128_out128/trace/rank0.*.pt.trace.json.gz 2>/dev/null | head -1)
+    [ -n "$r0" ] && timeout 900 python3 "$EX/hg_self.py" "$r0" --top 30 > "$DEST/hg_$name.json" 2>/tmp/hg_128.log && echo "  hg ok"
+    python3 - "$DEST" "$name" <<'PY' 2>&1
+import json, sys, os
+D, name = sys.argv[1], sys.argv[2]
+p = os.path.join(D, f'ext_{name}.json')
+if os.path.exists(p):
+    d = json.load(open(p))['torch']
+    a = d['aggregate']; r = d['ranks'][0]
+    print('EXT: ranks=%s step_med=%.3fms span=%.1fs kbusy=%.2f%% gap=%.2f%% idle=%.2f%%' % (
+        a['ranks'], a['step_period_median_ms_mean'], a['span_s_total'], a['visible_kernel_busy_pct'],
+        a['inter_gap_pct'], a['inter_gap_idle_pct']))
+    print('   kernel_top:', [(x['name'][:40], round(x['s'],2), x['count']) for x in r['kernel_top'][:4]])
+    print('   runtime:', [(x['name'], round(x['s'],2), x['count']) for x in r['cuda_runtime_top'][:5]])
+p = os.path.join(D, f'hg_{name}.json')
+if os.path.exists(p):
+    d = json.load(open(p))
+    print('HG: T=%.1f S=%.1f H=%.1f cat=%s' % (d['T_s'], d['S_s'], d['H_s'], {k: round(v,1) for k,v in d['self_by_cat'].items()}))
+    print('   owner_top:', [(x['name'].split('): ')[-1][:32], round(x['s'],2)) for x in d['owner_top'][:6]])
+PY
+  fi
+  echo
+  echo "### 完成：235 base torch 128/128 导出"
 } 2>&1 | tee "$OUT"
