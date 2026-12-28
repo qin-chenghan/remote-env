@@ -1,0 +1,21 @@
+### server: 132
+### host:   master
+### time:   2026-12-28T08:28:00Z
+### script: 132 宿主直接跑 CPU-only 鲁棒性检查（/opt/python311）
+
+== 1. 部署脚本 ==
+syntax ok
+
+== 2. /opt/python311 版本与依赖 ==
+Python 3.11.13
+numpy 2.4.6
+
+== 3. 加载 _kernels（不初始化 NPU） ==
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ImportError: libhwloc.so.15: cannot open shared object file: No such file or directory
+load_rc=1
+
+!! 宿主 python311 无法加载 _kernels，停止（需要另找解释器或恢复容器）
+
+### 完成：宿主 CPU-only 鲁棒性检查
