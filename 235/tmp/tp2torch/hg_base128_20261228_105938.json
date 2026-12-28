@@ -1,0 +1,401 @@
+{
+ "trace": "/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_105938/bs8_in128_out128/trace/rank0.1798426870271402210.pt.trace.json.gz",
+ "main_tid": 1952,
+ "scopes": 1693,
+ "T_s": 28.498402838867186,
+ "S_s": 23.17422608203125,
+ "H_s": 5.3242384873046875,
+ "events_in_H": 2295125,
+ "self_top": [
+  {
+   "cat": "cpu_op",
+   "name": "aten::copy_",
+   "s": 0.311817134765625,
+   "n": 27046
+  },
+  {
+   "cat": "cuda_runtime",
+   "name": "cudaLaunchKernel",
+   "s": 0.2787008623046875,
+   "n": 57065
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/worker/gpu_model_runner.py(1981): _prepare_inputs",
+   "s": 0.251346421875,
+   "n": 1690
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::empty",
+   "s": 0.23799766015625,
+   "n": 23353
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::slice",
+   "s": 0.1568220576171875,
+   "n": 92520
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::empty_strided",
+   "s": 0.1473909228515625,
+   "n": 14474
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::cumsum",
+   "s": 0.1461682265625,
+   "n": 3368
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::fill_",
+   "s": 0.1242496376953125,
+   "n": 13560
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(366): build",
+   "s": 0.1208295498046875,
+   "n": 1690
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::index",
+   "s": 0.1162383291015625,
+   "n": 3394
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/worker/gpu_model_runner.py(4154): execute_model",
+   "s": 0.1055828193359375,
+   "n": 1692
+  },
+  {
+   "cat": "cuda_runtime",
+   "name": "cudaMemcpyAsync",
+   "s": 0.0912226767578125,
+   "n": 22180
+  },
+  {
+   "cat": "cuda_runtime",
+   "name": "cudaGraphLaunch",
+   "s": 0.087847453125,
+   "n": 1664
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::sub",
+   "s": 0.0812563251953125,
+   "n": 3447
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/worker/gpu_model_runner.py(1805): _prepare_input_ids",
+   "s": 0.080076517578125,
+   "n": 1690
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/worker/gpu_model_runner.py(2313): _build_attention_metadata",
+   "s": 0.0781252490234375,
+   "n": 1690
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::max",
+   "s": 0.07578381640625,
+   "n": 3354
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::add",
+   "s": 0.07477718359375,
+   "n": 5070
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/utils.py(138): copy_to_gpu",
+   "s": 0.0742417841796875,
+   "n": 10166
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method copy_ of Tensor object at 0xff7d3c2d2940>",
+   "s": 0.069313810546875,
+   "n": 13521
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method all_gather of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cx",
+   "s": 0.0614498544921875,
+   "n": 1691
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::as_strided",
+   "s": 0.05057065625,
+   "n": 108461
+  },
+  {
+   "cat": "cpu_op",
+   "name": "aten::_local_scalar_dense",
+   "s": 0.0496720693359375,
+   "n": 3433
+  },
+  {
+   "cat": "python_function",
+   "name": "triton/runtime/jit.py(729): run",
+   "s": 0.048883845703125,
+   "n": 1690
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method w8a8_gemm of PyCapsule object at 0xfffe80275cb0>",
+   "s": 0.0480256171875,
+   "n": 3745
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method _record_function_enter_new of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx",
+   "s": 0.046065056640625,
+   "n": 1718
+  },
+  {
+   "cat": "python_function",
+   "name": "<built-in method scaled_int8_quant of PyCapsule object at 0xfffe80275d10>",
+   "s": 0.0459623330078125,
+   "n": 3744
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/attention/backends/utils.py(637): reorder_batch_to_split_decodes_and_prefills",
+   "s": 0.0444511357421875,
+   "n": 1692
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(651): forward",
+   "s": 0.0435934150390625,
+   "n": 936
+  },
+  {
+   "cat": "python_function",
+   "name": "vllm/v1/worker/gpu_model_runner.py(1160): _update_states",
+   "s": 0.0435103857421875,
+   "n": 1692
+  }
+ ],
+ "owner_top": [
+  {
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(366): build",
+   "s": 0.9032283994140625
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(1981): _prepare_inputs",
+   "s": 0.8052233359375
+  },
+  {
+   "name": "vllm/v1/utils.py(138): copy_to_gpu",
+   "s": 0.3174861171875
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(4154): execute_model",
+   "s": 0.2487226572265625
+  },
+  {
+   "name": "vllm/iluvatar/distributed/device_communicators/ilu_cuda_communicator.py(96): all_gather",
+   "s": 0.150979912109375
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(1805): _prepare_input_ids",
+   "s": 0.143488970703125
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(2313): _build_attention_metadata",
+   "s": 0.1310831318359375
+  },
+  {
+   "name": "torch/cuda/graphs.py(141): replay",
+   "s": 0.1184790361328125
+  },
+  {
+   "name": "vllm/iluvatar/patch/ilu_custom_ops.py(362): scaled_int8_quant",
+   "s": 0.10891757421875
+  },
+  {
+   "name": "ixformer/inference/functions/linear.py(57): linear",
+   "s": 0.10221797265625
+  },
+  {
+   "name": "ixformer/inference/functions/w8a8.py(97): w8a8_gemm",
+   "s": 0.098108578125
+  },
+  {
+   "name": "ixformer/inference/functions/rms_norm.py(157): _residual_rms_norm_ixformer_perf",
+   "s": 0.084963744140625
+  },
+  {
+   "name": "ixformer/distributed/_distributed.py(444): all_gather_into_tensor",
+   "s": 0.0812005927734375
+  },
+  {
+   "name": "triton/runtime/jit.py(729): run",
+   "s": 0.0756603388671875
+  },
+  {
+   "name": "ixformer/inference/functions/w8a8.py(238): dynamic_scaled_int8_quant",
+   "s": 0.0732811484375
+  },
+  {
+   "name": "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(265): apply_",
+   "s": 0.07168889453125
+  },
+  {
+   "name": "vllm/v1/attention/backends/ilu_flash_attn.py(651): forward",
+   "s": 0.06811443359375
+  },
+  {
+   "name": "ixformer/distributed/_distributed.py(389): all_reduce",
+   "s": 0.0639222978515625
+  },
+  {
+   "name": "vllm/v1/attention/backends/utils.py(637): reorder_batch_to_split_decodes_and_prefills",
+   "s": 0.058332470703125
+  },
+  {
+   "name": "torch/_ops.py(1197): __call__",
+   "s": 0.046231337890625
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(1160): _update_states",
+   "s": 0.0458723544921875
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(4102): _get_slot_mapping",
+   "s": 0.045061166015625
+  },
+  {
+   "name": "torch/nn/modules/module.py(1780): _call_impl",
+   "s": 0.04063764453125
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(3537): _preprocess",
+   "s": 0.0370235732421875
+  },
+  {
+   "name": "triton/backends/iluvatar/driver.py(472): __call__",
+   "s": 0.0358008359375
+  },
+  {
+   "name": "vllm/model_executor/models/qwen3.py(152): forward",
+   "s": 0.0338458193359375
+  },
+  {
+   "name": "ixformer/contrib/vllm_flash_attn/flash_attn_interface.py(69): flash_attn_varlen_func",
+   "s": 0.0299905390625
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(2484): _build_attn_group_metadata",
+   "s": 0.026953294921875
+  },
+  {
+   "name": "vllm/v1/worker/gpu_model_runner.py(2354): _get_block_table",
+   "s": 0.026292701171875
+  },
+  {
+   "name": "torch/utils/_contextlib.py(120): decorate_context",
+   "s": 0.0260865498046875
+  }
+ ],
+ "owner_all": {
+  "vllm/v1/attention/backends/ilu_flash_attn.py(366): build": 0.9032283994140625,
+  "vllm/v1/worker/gpu_model_runner.py(1981): _prepare_inputs": 0.8052233359375,
+  "vllm/v1/utils.py(138): copy_to_gpu": 0.3174861171875,
+  "vllm/v1/worker/gpu_model_runner.py(4154): execute_model": 0.2487226572265625,
+  "vllm/iluvatar/distributed/device_communicators/ilu_cuda_communicator.py(96): all_gather": 0.150979912109375,
+  "vllm/v1/worker/gpu_model_runner.py(1805): _prepare_input_ids": 0.143488970703125,
+  "vllm/v1/worker/gpu_model_runner.py(2313): _build_attention_metadata": 0.1310831318359375,
+  "torch/cuda/graphs.py(141): replay": 0.1184790361328125,
+  "vllm/iluvatar/patch/ilu_custom_ops.py(362): scaled_int8_quant": 0.10891757421875,
+  "ixformer/inference/functions/linear.py(57): linear": 0.10221797265625,
+  "ixformer/inference/functions/w8a8.py(97): w8a8_gemm": 0.098108578125,
+  "ixformer/inference/functions/rms_norm.py(157): _residual_rms_norm_ixformer_perf": 0.084963744140625,
+  "ixformer/distributed/_distributed.py(444): all_gather_into_tensor": 0.0812005927734375,
+  "triton/runtime/jit.py(729): run": 0.0756603388671875,
+  "ixformer/inference/functions/w8a8.py(238): dynamic_scaled_int8_quant": 0.0732811484375,
+  "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(265): apply_": 0.07168889453125,
+  "vllm/v1/attention/backends/ilu_flash_attn.py(651): forward": 0.06811443359375,
+  "ixformer/distributed/_distributed.py(389): all_reduce": 0.0639222978515625,
+  "vllm/v1/attention/backends/utils.py(637): reorder_batch_to_split_decodes_and_prefills": 0.058332470703125,
+  "torch/_ops.py(1197): __call__": 0.046231337890625,
+  "vllm/v1/worker/gpu_model_runner.py(1160): _update_states": 0.0458723544921875,
+  "vllm/v1/worker/gpu_model_runner.py(4102): _get_slot_mapping": 0.045061166015625,
+  "torch/nn/modules/module.py(1780): _call_impl": 0.04063764453125,
+  "vllm/v1/worker/gpu_model_runner.py(3537): _preprocess": 0.0370235732421875,
+  "triton/backends/iluvatar/driver.py(472): __call__": 0.0358008359375,
+  "vllm/model_executor/models/qwen3.py(152): forward": 0.0338458193359375,
+  "ixformer/contrib/vllm_flash_attn/flash_attn_interface.py(69): flash_attn_varlen_func": 0.0299905390625,
+  "vllm/v1/worker/gpu_model_runner.py(2484): _build_attn_group_metadata": 0.026953294921875,
+  "vllm/v1/worker/gpu_model_runner.py(2354): _get_block_table": 0.026292701171875,
+  "torch/utils/_contextlib.py(120): decorate_context": 0.0260865498046875,
+  "vllm/model_executor/layers/layernorm.py(57): rms_norm_qk": 0.0260457861328125,
+  "torch/nn/modules/module.py(1952): __getattr__": 0.025634529296875,
+  "vllm/model_executor/layers/attention/attention.py(461): forward": 0.023873453125,
+  "numpy/core/fromnumeric.py(53): _wrapfunc": 0.0237689580078125,
+  "vllm/model_executor/layers/logits_processor.py(89): _get_logits": 0.022478296875,
+  "ixformer/inference/functions/rms_norm.py(305): _rms_norm_qk_ixformer_perf": 0.0205838662109375,
+  "ixformer/inference/functions/act_and_mul.py(71): silu_and_mul": 0.01947331640625,
+  "numpy/core/_methods.py(47): _sum": 0.018630337890625,
+  "ixformer/inference/functions/vllm.py(1888): vllm_rotary_embedding": 0.01818531640625,
+  "ixformer/inference/functions/linear.py(42): gemv_conditions": 0.0172275029296875,
+  "ixformer/inference/functions/vllm.py(277): vllm_paged_attention_ixinfer": 0.0171594287109375,
+  "vllm/v1/cudagraph_dispatcher.py(235): dispatch": 0.017035599609375,
+  "vllm/model_executor/models/qwen3.py(226): forward": 0.016919279296875,
+  "ixformer/inference/functions/vllm.py(2441): reshape_and_cache_flash": 0.0168058408203125,
+  "vllm/model_executor/layers/quantization/compressed_tensors/schemes/iluvatar/compressed_tensors_w8a8_int8.py(63): _get_la": 0.0167034443359375,
+  "vllm/compilation/cuda_graph.py(233): __call__": 0.016521466796875,
+  "vllm/model_executor/layers/activation.py(145): forward_cuda": 0.01620753125,
+  "numpy/core/_methods.py(39): _amax": 0.0162060302734375,
+  "triton/runtime/jit.py(460): mangle_type": 0.015703064453125,
+  "copy.py(66): copy": 0.015413931640625,
+  "vllm/v1/worker/gpu_model_runner.py(3864): synchronize_input_prep": 0.0151276513671875,
+  "ixformer/core/config.py(111): _get": 0.01467102734375,
+  "vllm/v1/worker/block_table.py(203): get_device_tensor": 0.01466505078125,
+  "torch/_ops.py(1031): __call__": 0.0146614404296875,
+  "vllm/v1/worker/gpu_input_batch.py(352): req_ids": 0.014251501953125,
+  "vllm/v1/worker/gpu_input_batch.py(539): update_req_spec_token_ids": 0.0128007998046875,
+  "numpy/core/numeric.py(136): ones": 0.0126293974609375,
+  "vllm/v1/worker/gpu_worker.py(807): execute_model": 0.012567619140625,
+  "torch/utils/_pytree.py(694): is_namedtuple_class": 0.0125672353515625,
+  "torch/_tensor.py(1051): split": 0.01232055859375,
+  "vllm/v1/worker/block_table.py(141): compute_slot_mapping": 0.01224823046875,
+  "vllm/v1/worker/gpu_model_runner.py(1764): _get_cumsum_and_arange": 0.0120759619140625,
+  "numpy/core/fromnumeric.py(40): _wrapit": 0.0120716259765625,
+  "torch/autograd/profiler.py(806): __exit__": 0.0116249501953125,
+  "vllm/model_executor/models/qwen3.py(338): compute_logits": 0.0113464580078125,
+  "ixformer/inference/functions/w8a8.py(418): w8a8": 0.011011537109375,
+  "vllm/v1/worker/gpu_model_runner.py(4071): _get_slot_mappings": 0.0106642158203125,
+  "vllm/v1/cudagraph_dispatcher.py(132): _create_padded_batch_descriptor": 0.0106396943359375,
+  "torch/utils/_pytree.py(1462): tree_iter": 0.0105055341796875,
+  "contextlib.py(141): __exit__": 0.0099743544921875,
+  "vllm/forward_context.py(249): set_forward_context": 0.00988950390625,
+  "torch/cuda/__init__.py(1110): current_device": 0.0097852392578125,
+  "vllm/v1/worker/gpu_model_runner.py(1790): _compute_prev_positions": 0.00977844921875,
+  "vllm/config/compilation.py(95): valid_runtime_modes": 0.009555939453125,
+  "vllm/v1/worker/gpu_model_runner.py(3921): _determine_batch_execution_and_padding": 0.0094397392578125,
+  "contextlib.py(104): __init__": 0.0091726328125,
+  "vllm/model_executor/models/qwen2.py(113): forward": 0.0090844697265625,
+  "vllm/forward_context.py(204): create_forward_context": 0.0088015439453125,
+  "triton/compiler/compiler.py(397): __getattribute__": 0.0085648154296875,
+  "vllm/model_executor/layers/quantization/compressed_tensors/compressed_tensors.py(954): apply": 0.0085195224609375
+ },
+ "self_by_cat": {
+  "python_function": 3.0528501513671875,
+  "cpu_op": 1.776703654296875,
+  "cuda_runtime": 0.488928380859375,
+  "cuda_driver": 0.006256783203125
+ }
+}
