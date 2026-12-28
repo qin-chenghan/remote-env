@@ -28,7 +28,9 @@ IX="$(command -v ixsmi 2>/dev/null || true)"
   echo "===== 0. 空闲态 GPU ====="
   "$IX" 2>&1 | sed -n '1,80p'
   echo "-- query 全卡 --"
-  "$IX" --query-gpu=index,temperature.gpu,temperature.memory,clocks.sm,clocks.mem,gpu.power.draw,power.draw,fan.speed --format=csv 2>&1 | head -10
+  "$IX" --query-gpu=index,temperature.gpu,clocks.sm,clocks.mem,gpu.power.draw --format=csv 2>&1 | head -10
+  echo "-- 可选字段试探（失败不影响上面）--"
+  "$IX" --query-gpu=index,temperature.memory,power.draw,fan.speed --format=csv 2>&1 | head -10
   echo "-- dmesg 温度/风扇/ECC 相关（最近 200 行过滤）--"
   dmesg 2>/dev/null | grep -iE 'iluvatar|thermal|fan|throttl|ecc|overheat|awdt' | tail -15 || echo "(无)"
   echo "-- 传感器 --"
