@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**（仅起 8 秒短时 matmul 负载采样，不写文件）。
-#   诊断 235 上 12-28 两次 base torch 128/128 异常（kernel 普遍慢 ~50%）：
-#   1) 当前 GPU 温度/功耗/时钟（空闲态）+ 负载态采样；
-#   2) dmesg 里 iluvatar/thermal/fan/ECC 异常；
-#   3) 同 12-26 的 8s matmul 基准（12-26：GPU0 5378 iters/8s；32：5377）；
-#   4) 同 12-26 的 CPU 单线程微基准。
+# 本次：**写入**（起服务跑压测，不改环境）。重跑 235 TP2 base torch 单 case 128/128：
+#   一条指令跑完：预检（GPU 温度/显存/端口/进程）→ 旧异常目录挪 _bad → 前台采集 →
+#   extract_torch_regex + hg_self 提取并打印摘要 → 结束。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,88 +12,114 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
-PYBIN=/home/z00992651/opt/corex311/bin/python3
+P=/home/qch/scripts/litehost_perf
+EX="$DIR/../192"
+DEST="$DIR/tmp/tp2torch"
+mkdir -p "$DEST"
 IX="$(command -v ixsmi 2>/dev/null || true)"
 [ -z "$IX" ] && [ -x /usr/local/corex/bin/ixsmi ] && IX=/usr/local/corex/bin/ixsmi
+RERUN=0
+NAME=""
+RUNDIR=""
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：235 GPU 温度/降频诊断 + 8s matmul 基准"
+  echo "### 写入：重跑 235 TP2 base torch 128/128（含预检与提取）"
   echo
 
-  echo "===== 0. 空闲态 GPU ====="
-  "$IX" 2>&1 | sed -n '1,80p'
-  echo "-- query 全卡 --"
-  "$IX" --query-gpu=index,temperature.gpu,clocks.sm,clocks.mem,gpu.power.draw --format=csv 2>&1 | head -10
-  echo "-- 可选字段试探（失败不影响上面）--"
-  "$IX" --query-gpu=index,temperature.memory,power.draw,fan.speed --format=csv 2>&1 | head -10
-  echo "-- dmesg 温度/风扇/ECC 相关（最近 200 行过滤）--"
-  dmesg 2>/dev/null | grep -iE 'iluvatar|thermal|fan|throttl|ecc|overheat|awdt' | tail -15 || echo "(无)"
-  echo "-- 传感器 --"
-  command -v sensors >/dev/null && sensors 2>&1 | head -30 || echo "(无 sensors)"
-  echo "-- 负载 --"
+  echo "===== 1. 预检：GPU 温度/显存、端口、进程、容器 ====="
+  echo "ixsmi=$IX"
+  if [ -n "$IX" ]; then
+    timeout 15 "$IX" 2>&1 | sed -n '1,40p'
+  fi
+  busy=0
+  if [ -n "$IX" ]; then
+    for g in 0 1; do
+      line=$(timeout 10 "$IX" --query-gpu=index,temperature.gpu,memory.used,clocks.sm --format=csv,noheader -i "$g" 2>/dev/null | tr -d '\r')
+      echo "gpu$g: $line"
+      temp=$(echo "$line" | awk -F, '{gsub(/ /,"",$2); print $2}')
+      used=$(echo "$line" | awk -F, '{gsub(/ /,"",$3); print $3}')
+      if [[ "$used" =~ ^[0-9]+$ ]] && [ "$used" -gt 200 ]; then echo "gpu$g 显存已被占用 ${used} MiB"; busy=1; fi
+      if [[ "$temp" =~ ^[0-9]+$ ]] && [ "$temp" -gt 60 ]; then echo "gpu$g 温度过高 ${temp}C（需 <60C）"; busy=1; fi
+    done
+  fi
+  if ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' >/dev/null; then echo "端口被占用"; busy=1; fi
+  if pgrep -f 'qwen3-8b-w8a8' >/dev/null 2>&1; then echo "存在 qwen3-8b-w8a8 进程"; busy=1; fi
+  if [ "$(docker inspect -f '{{.State.Running}}' "$CT" 2>/dev/null)" != "true" ]; then
+    echo "容器未运行，尝试 docker start"
+    docker start "$CT" >/dev/null 2>&1 && sleep 5 || true
+  fi
   uptime
+  if [ "$busy" -ne 0 ]; then
+    echo "ABORT: GPU 忙碌/过热或端口占用，不启动"
+  else
+    echo "OK: GPU 0/1 空闲且温度正常，可启动"
+    RERUN=1
+  fi
   echo
 
-  echo "===== 1. GPU 负载态时钟/温度/功耗采样（GPU0，8s matmul，同 12-26）====="
-  docker exec -i "$CT" "$PYBIN" - 0 8 <<'PY' &
-import sys, time
-gpus = [int(x) for x in sys.argv[1].split(",") if x.strip() != ""]
-dur = float(sys.argv[2])
-import torch
-dev = gpus[0]
-torch.cuda.set_device(dev)
-x = torch.randn(4096, 4096, dtype=torch.bfloat16, device="cuda")
-y = torch.randn(4096, 4096, dtype=torch.bfloat16, device="cuda")
-torch.cuda.synchronize()
-t0 = time.perf_counter(); n = 0
-while time.perf_counter() - t0 < dur:
-    z = x @ y
-    torch.cuda.synchronize(); n += 1
-print("matmul iters", n, "elapsed", round(time.perf_counter() - t0, 2), flush=True)
-PY
-  LP=$!
-  sleep 3
-  for i in 1 2 3 4 5 6; do
-    echo "sample $i: $("$IX" --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,gpu.power.draw --format=csv,noheader -i 0 2>&1)"
-    sleep 1
-  done
-  wait $LP
-  echo "-- 负载后空闲态 --"
-  "$IX" --query-gpu=index,clocks.sm,clocks.mem,temperature.gpu,gpu.power.draw --format=csv,noheader 2>&1
-  echo
+  if [ "$RERUN" -eq 1 ]; then
+    echo "===== 2. 旧异常目录挪到 _bad/ ====="
+    docker exec "$CT" bash -lc "
+      mkdir -p $P/vllmBench-tp2-final/_bad
+      for d in $P/vllmBench-tp2-final/tp2-torch-base128_20261228_105938; do
+        [ -d \"\$d\" ] && { mv \"\$d\" $P/vllmBench-tp2-final/_bad/\$(basename \"\$d\")_gpu_contention && echo \"moved \$(basename \"\$d\")\"; }
+      done
+    " 2>&1
+    echo
 
-  echo "===== 2. CPU 单线程微基准（同 12-26）====="
-  cat > /tmp/micro_cpu.py <<'PY'
-import os, time
-os.sched_setaffinity(0, {int(os.environ.get("PIN", "0"))})
-d = {i: i for i in range(1024)}
-def f(x):
-    return x + 1
-N = 3000000
-t0 = time.perf_counter(); s = 0
-for i in range(N):
-    s = f(d[i & 1023])
-t1 = time.perf_counter()
-print("dict+call ns/iter", round((t1 - t0) / N * 1e9, 1))
-class C: pass
-c = C(); c.a = 1
-t0 = time.perf_counter()
-for i in range(N):
-    s = c.a + c.a
-t1 = time.perf_counter()
-print("attr ns/iter", round((t1 - t0) / N * 1e9, 1))
-t0 = time.perf_counter()
-for i in range(N):
-    s = i * 2 + 1
-t1 = time.perf_counter()
-print("int loop ns/iter", round((t1 - t0) / N * 1e9, 1))
+    echo "===== 3. 前台采集 base torch 128/128（跑完才继续） ====="
+    STAMP=$(date +%Y%m%d_%H%M%S)
+    NAME="base128_${STAMP}"
+    RUNDIR="$P/vllmBench-tp2-final/tp2-torch-base128_${STAMP}"
+    docker exec "$CT" bash -lc "
+      unset PYTHONPATH PYTHONHOME
+      cd $P
+      printf '128 128\n' > $P/case_only_128_128.txt
+      env PREFIX=/home/z00992651/opt/corex311 GPU_LIST=0,1 CPU_RANGE=0-95 PORT=8848 \
+        CASES_FILE=$P/case_only_128_128.txt TEST_ID=tp2-torch-base128_${STAMP} \
+        bash $P/vllmBench_lite_torch_base_tp2.sh
+    " 2>&1 | tail -25
+    echo "-- 结果目录 --"
+    docker exec "$CT" bash -lc "ls -la $RUNDIR/bs8_in128_out128/ 2>/dev/null; ls -la $RUNDIR/bs8_in128_out128/trace/ 2>/dev/null"
+    echo "-- bench 指标 --"
+    docker exec "$CT" bash -lc "
+      cat $RUNDIR/bs8_in128_out128/bs8_in128_out128.json 2>/dev/null; echo
+      grep -E 'Benchmark duration|Successful|output token|mean_ttft|mean_tpot' $RUNDIR/bs8_in128_out128/bench.log 2>/dev/null | head -8
+    "
+    echo
+
+    echo "===== 4. 提取（host 上跑 extract_torch_regex + hg_self） ====="
+    if [ -d "$RUNDIR/bs8_in128_out128/trace" ]; then
+      timeout 900 python3 "$EX/extract_torch_regex.py" --torch "$RUNDIR/bs8_in128_out128/trace" --out "$DEST/ext_$NAME.json" > /tmp/ext_128.log 2>&1 && echo "  ext ok" || tail -2 /tmp/ext_128.log
+      r0=$(ls "$RUNDIR"/bs8_in128_out128/trace/rank0.*.pt.trace.json.gz 2>/dev/null | head -1)
+      [ -n "$r0" ] && timeout 900 python3 "$EX/hg_self.py" "$r0" --top 30 > "$DEST/hg_$NAME.json" 2>/tmp/hg_128.log && echo "  hg ok"
+      python3 - "$DEST" "$NAME" <<'PY' 2>&1
+import json, sys, os
+D, name = sys.argv[1], sys.argv[2]
+p = os.path.join(D, f'ext_{name}.json')
+if os.path.exists(p):
+    d = json.load(open(p))['torch']
+    a = d['aggregate']
+    print('EXT: ranks=%s step_med=%.3fms span=%.1fs kbusy=%.2f%% gap=%.2f%% idle=%.2f%%' % (
+        a['ranks'], a['step_period_median_ms_mean'], a['span_s_total'], a['visible_kernel_busy_pct'],
+        a['inter_gap_pct'], a['inter_gap_idle_pct']))
+    for r in d['ranks']:
+        print('  %s steps=%d step_med=%.2f gap%%=%.1f idle%%=%.1f' % (
+            r['file'][:5], r['steps'], r['step_period_median_ms'], r['inter_gap_share_pct'], r['inter_gap_idle_pct']))
+        print('   kernel:', [(x['name'][:38], round(x['s']/x['count']*1000,3), x['count']) for x in r['kernel_top'][:4]])
+p = os.path.join(D, f'hg_{name}.json')
+if os.path.exists(p):
+    d = json.load(open(p))
+    print('HG: T=%.1f S=%.1f H=%.1f cat=%s' % (d['T_s'], d['S_s'], d['H_s'], {k: round(v,1) for k,v in d['self_by_cat'].items()}))
 PY
-  for i in 1 2 3; do
-    echo -n "run $i: "
-    docker exec -i -e PIN=0 "$CT" "$PYBIN" - < /tmp/micro_cpu.py 2>&1 | tr '\n' ' '; echo
-  done
-  echo
-  echo "### 完成：235 GPU 温度/降频诊断"
+    else
+      echo "trace 目录不存在：$RUNDIR/bs8_in128_out128/trace"
+    fi
+    echo
+    echo "### 完成：235 base torch 128/128（$NAME）采集与提取"
+  else
+    echo "### 未启动：预检未通过（GPU 忙碌/过热/端口占用）"
+  fi
 } 2>&1 | tee "$OUT"
