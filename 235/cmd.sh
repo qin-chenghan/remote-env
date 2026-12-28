@@ -33,13 +33,26 @@ RUNDIR=""
   if [ -n "$IX" ]; then
     timeout 15 "$IX" 2>&1 | sed -n '1,40p'
   fi
+  # 从 ixsmi 列表解析 GPU 0/1 的温度与显存（本机 ixsmi 不支持 --query-gpu 的 temperature.gpu）
+  gpu_info() {
+    timeout 15 "$IX" 2>/dev/null | awk '
+      /^\| *[0-9]+ +Iluvatar/ { idx=$2+0; next }
+      idx>=0 && idx<=1 && /^\| N\/A/ {
+        # 行格式: | N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
+        n=split($0, a, "|")
+        if (n>=3) {
+          t=a[2]; sub(/^ *N\/A +/, "", t); sub(/C.*/, "", t)
+          m=a[3]; sub(/^ */, "", m); sub(/MiB.*/, "", m)
+          print idx, t, m
+        }
+        idx=-1
+      }' 2>/dev/null
+  }
   chk_temp() {
-    local g line temp
-    for g in 0 1; do
-      line=$(timeout 10 "$IX" --query-gpu=index,temperature.gpu,memory.used,clocks.sm --format=csv,noheader -i "$g" 2>/dev/null | tr -d '\r')
-      temp=$(echo "$line" | awk -F, '{gsub(/ /,"",$2); print $2}')
-      if [[ "$temp" =~ ^[0-9]+$ ]]; then echo "$temp"; else echo 99; fi
-    done
+    local g t m
+    while read -r g t m; do
+      if [[ "$t" =~ ^[0-9]+$ ]]; then echo "$t"; else echo 99; fi
+    done < <(gpu_info)
   }
   if [ -n "$IX" ]; then
     for i in $(seq 1 60); do
@@ -53,13 +66,11 @@ RUNDIR=""
   fi
   busy=0
   if [ -n "$IX" ]; then
-    for g in 0 1; do
-      line=$(timeout 10 "$IX" --query-gpu=index,temperature.gpu,memory.used,clocks.sm --format=csv,noheader -i "$g" 2>/dev/null | tr -d '\r')
-      used=$(echo "$line" | awk -F, '{gsub(/ /,"",$3); print $3}')
-      temp=$(echo "$line" | awk -F, '{gsub(/ /,"",$2); print $2}')
-      if [[ "$used" =~ ^[0-9]+$ ]] && [ "$used" -gt 200 ]; then echo "gpu$g 显存已被占用 ${used} MiB"; busy=1; fi
-      if [[ "$temp" =~ ^[0-9]+$ ]] && [ "$temp" -gt 60 ]; then echo "gpu$g 温度过高 ${temp}C（需 <60C）"; busy=1; fi
-    done
+    while read -r g t m; do
+      echo "gpu$g: temp=${t}C mem_used=${m}MiB"
+      if [[ "$m" =~ ^[0-9]+$ ]] && [ "$m" -gt 200 ]; then echo "gpu$g 显存已被占用 ${m} MiB"; busy=1; fi
+      if [[ "$t" =~ ^[0-9]+$ ]] && [ "$t" -gt 60 ]; then echo "gpu$g 温度过高 ${t}C（需 <60C）"; busy=1; fi
+    done < <(gpu_info)
   fi
   if ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' >/dev/null; then echo "端口被占用"; busy=1; fi
   if pgrep -f 'qwen3-8b-w8a8' >/dev/null 2>&1; then echo "存在 qwen3-8b-w8a8 进程"; busy=1; fi
