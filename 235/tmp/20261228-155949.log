@@ -1,0 +1,65 @@
+### server: 235
+### time:   2026-12-28T07:59:49Z
+### 只读：A 验证 — 最小 graph replay + stream sync 循环
+
+===== 1. 预检 =====
+Timestamp    Mon Dec 28 15:59:49 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  31C   P0       101W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+ 15:59:49 up 1 day, 21:29,  4 users,  load average: 0.04, 0.56, 0.53
+8848/8849 free
+
+===== cfg: gpu23_cpu192-287(96thr) (CUDA_VISIBLE_DEVICES=2,3, taskset 192-287) =====
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/cuda/graphs.py:130: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /home/corex/sw_home/apps/pytorch/aten/src/ATen/cuda/CUDAGraph.cpp:143.)
+  super().capture_end()
+gpu23_cpu192-287(96thr)        graph k=0  dev=0.014ms wall=0.005 sync=0.002 replay=0.002 | wall p10=0.005 p90=0.005
+gpu23_cpu192-287(96thr)        graph k=1  dev=0.035ms wall=0.053 sync=0.047 replay=0.006 | wall p10=0.052 p90=0.053
+gpu23_cpu192-287(96thr)        graph k=4  dev=0.121ms wall=0.139 sync=0.132 replay=0.006 | wall p10=0.138 p90=0.139
+gpu23_cpu192-287(96thr)        graph k=8  dev=0.236ms wall=0.253 sync=0.247 replay=0.006 | wall p10=0.252 p90=0.253
+gpu23_cpu192-287(96thr)        plain k=1  wall=0.055 sync=0.050 launch=0.006 | wall p10=0.055 p90=0.056
+gpu23_cpu192-287(96thr)        plain k=8  wall=0.304 sync=0.263 launch=0.041 | wall p10=0.303 p90=0.305
+
+===== cfg: gpu23_cpu192-255(64thr) (CUDA_VISIBLE_DEVICES=2,3, taskset 192-255) =====
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/cuda/graphs.py:130: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /home/corex/sw_home/apps/pytorch/aten/src/ATen/cuda/CUDAGraph.cpp:143.)
+  super().capture_end()
+gpu23_cpu192-255(64thr)        graph k=0  dev=0.015ms wall=0.005 sync=0.002 replay=0.002 | wall p10=0.005 p90=0.005
+gpu23_cpu192-255(64thr)        graph k=1  dev=0.033ms wall=0.051 sync=0.045 replay=0.006 | wall p10=0.050 p90=0.051
+gpu23_cpu192-255(64thr)        graph k=4  dev=0.113ms wall=0.131 sync=0.124 replay=0.006 | wall p10=0.130 p90=0.131
+gpu23_cpu192-255(64thr)        graph k=8  dev=0.221ms wall=0.238 sync=0.232 replay=0.007 | wall p10=0.238 p90=0.239
+gpu23_cpu192-255(64thr)        plain k=1  wall=0.054 sync=0.048 launch=0.006 | wall p10=0.053 p90=0.054
+gpu23_cpu192-255(64thr)        plain k=8  wall=0.290 sync=0.249 launch=0.041 | wall p10=0.289 p90=0.290
+
+===== cfg: gpu01_cpu0-95(96thr) (CUDA_VISIBLE_DEVICES=0,1, taskset 0-95) =====
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/cuda/graphs.py:130: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /home/corex/sw_home/apps/pytorch/aten/src/ATen/cuda/CUDAGraph.cpp:143.)
+  super().capture_end()
+gpu01_cpu0-95(96thr)           graph k=0  dev=0.014ms wall=0.005 sync=0.002 replay=0.002 | wall p10=0.005 p90=0.005
+gpu01_cpu0-95(96thr)           graph k=1  dev=0.036ms wall=0.054 sync=0.048 replay=0.006 | wall p10=0.053 p90=0.054
+gpu01_cpu0-95(96thr)           graph k=4  dev=0.121ms wall=0.139 sync=0.133 replay=0.006 | wall p10=0.138 p90=0.139
+gpu01_cpu0-95(96thr)           graph k=8  dev=0.235ms wall=0.254 sync=0.247 replay=0.006 | wall p10=0.253 p90=0.254
+gpu01_cpu0-95(96thr)           plain k=1  wall=0.056 sync=0.050 launch=0.006 | wall p10=0.055 p90=0.056
+gpu01_cpu0-95(96thr)           plain k=8  wall=0.304 sync=0.263 launch=0.041 | wall p10=0.303 p90=0.305
+
+### 完成：A 验证最小循环
