@@ -1,0 +1,19 @@
+### server: 235
+### time:   2026-12-28T01:49:11Z
+### 只读：S 内部结构对比（litehost CSV + torch trace scope 拆分）
+
+===== 1. litehost 逐 step CSV：S 的构成（serial-opt / serial-base） =====
+235 serial-opt         rank0_ n=13249 T=11.726 S=11.046 H=0.680 S_p10=10.583 p50=10.986 p90=11.374 p99=11.457 | stream=11.045 event=0.001 other=0.000 | stream_calls=1.00 graph=2.00
+235 serial-opt         rank1_ n=13249 T=11.797 S=11.205 H=0.592 S_p10=10.738 p50=11.146 p90=11.534 p99=11.628 | stream=11.204 event=0.001 other=0.000 | stream_calls=1.00 graph=2.00
+235 serial-base        rank0_ n=13249 T=12.349 S=11.326 H=1.023 S_p10=10.876 p50=11.269 p90=11.652 p99=11.750 | stream=11.324 event=0.001 other=0.000 | stream_calls=2.00 graph=1.00
+235 serial-base        rank1_ n=13249 T=12.412 S=11.423 H=0.989 S_p10=10.968 p50=11.365 p90=11.754 p99=11.847 | stream=11.421 event=0.001 other=0.000 | stream_calls=2.00 graph=1.00
+235 par-opt 12-25      rank0_ n=13249 T=11.722 S=11.055 H=0.666 S_p10=10.599 p50=10.993 p90=11.379 p99=11.463 | stream=11.054 event=0.001 other=0.000 | stream_calls=1.00 graph=2.00
+235 par-opt 12-25      rank1_ n=13249 T=11.791 S=11.200 H=0.591 S_p10=10.735 p50=11.141 p90=11.526 p99=11.608 | stream=11.199 event=0.001 other=0.000 | stream_calls=1.00 graph=2.00
+235 par-base 12-25     rank0_ n=13249 T=12.338 S=11.316 H=1.022 S_p10=10.867 p50=11.257 p90=11.643 p99=11.729 | stream=11.315 event=0.001 other=0.000 | stream_calls=2.00 graph=1.00
+235 par-base 12-25     rank1_ n=13249 T=12.410 S=11.437 H=0.974 S_p10=10.983 p50=11.378 p90=11.766 p99=11.848 | stream=11.436 event=0.001 other=0.000 | stream_calls=2.00 graph=1.00
+
+===== 2. torch trace：decode scope 内 pre-sync / sync / post-sync（235 串行 trace） =====
+235 torch-opt          n=13252 median: scope_dur=11.630 pre_sync=0.879 sync=10.206 post_sync=0.549 | mean: pre=0.881 sync=10.235 post=0.549
+235 torch-base         n=13252 median: scope_dur=12.384 pre_sync=2.080 sync=9.465 post_sync=0.833 | mean: pre=2.084 sync=9.464 post=0.836
+
+### 完成：S 内部结构对比
