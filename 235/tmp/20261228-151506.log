@@ -1,0 +1,51 @@
+### server: 235
+### time:   2026-12-28T07:15:06Z
+### 只读：补齐 235 TP2 torch-opt 的 1/2048、2048/1 提取
+
+===== 0. 源 trace 确认 =====
+-- bs8_in1_out2048
+total 1584016
+drwxr-xr-x. 2 root root      4096 Dec 26 13:22 .
+drwxr-xr-x. 4 root root      4096 Dec 26 13:22 ..
+-rw-r--r--. 1 root root     13138 Dec 26 13:22 profiler_out_0.txt
+-rw-r--r--. 1 root root     13129 Dec 26 13:19 profiler_out_1.txt
+-rw-r--r--. 1 root root 878876285 Dec 26 13:18 rank0.1798261401672561060.pt.trace.json.gz
+-rw-r--r--. 1 root root 743101535 Dec 26 13:15 rank1.1798261383098967900.pt.trace.json.gz
+-- bs8_in2048_out1
+total 88592
+drwxr-xr-x. 2 root root     4096 Dec 26 13:25 .
+drwxr-xr-x. 4 root root     4096 Dec 26 13:25 ..
+-rw-r--r--. 1 root root    15903 Dec 26 13:25 profiler_out_0.txt
+-rw-r--r--. 1 root root    15901 Dec 26 13:25 profiler_out_1.txt
+-rw-r--r--. 1 root root 45409075 Dec 26 13:25 rank0.1798262679600205320.pt.trace.json.gz
+-rw-r--r--. 1 root root 45264114 Dec 26 13:25 rank1.1798262679575423460.pt.trace.json.gz
+
+===== 1. 提取 torch-opt 1/2048 与 2048/1 =====
+-- tp2-torch-opt_20261226_125416 bs8_in1_out2048
+total 1584016
+drwxr-xr-x. 2 root root      4096 Dec 26 13:22 .
+drwxr-xr-x. 4 root root      4096 Dec 26 13:22 ..
+-rw-r--r--. 1 root root     13138 Dec 26 13:22 profiler_out_0.txt
+-rw-r--r--. 1 root root     13129 Dec 26 13:19 profiler_out_1.txt
+-rw-r--r--. 1 root root 878876285 Dec 26 13:18 rank0.1798261401672561060.pt.trace.json.gz
+-rw-r--r--. 1 root root 743101535 Dec 26 13:15 rank1.1798261383098967900.pt.trace.json.gz
+   ext ok
+   hg ok
+-- tp2-torch-opt_20261226_125416 bs8_in2048_out1
+total 88592
+drwxr-xr-x. 2 root root     4096 Dec 26 13:25 .
+drwxr-xr-x. 4 root root     4096 Dec 26 13:25 ..
+-rw-r--r--. 1 root root    15903 Dec 26 13:25 profiler_out_0.txt
+-rw-r--r--. 1 root root    15901 Dec 26 13:25 profiler_out_1.txt
+-rw-r--r--. 1 root root 45409075 Dec 26 13:25 rank0.1798262679600205320.pt.trace.json.gz
+-rw-r--r--. 1 root root 45264114 Dec 26 13:25 rank1.1798262679575423460.pt.trace.json.gz
+   ext ok
+   hg ok
+
+===== 2. 摘要 =====
+EXT opt_125416_bs8_in1_out2048: step=11.660ms span=622.1s kbusy=0.21% gap=1.30% idle=1.30% sync=84.2%
+HG  opt_125416_bs8_in1_out2048: T=297.0 S=261.1 H=35.9 cat={'python_function': 24.4, 'cpu_op': 8.2, 'cuda_runtime': 3.3, 'cuda_driver': 0.0}
+EXT opt_125416_bs8_in2048_out1: step=147.843ms span=29.3s kbusy=61.27% gap=18.93% idle=8.35% sync=78.9%
+HG  opt_125416_bs8_in2048_out1: T=14.5 S=11.6 H=2.9 cat={'python_function': 1.9, 'cpu_op': 0.8, 'cuda_runtime': 0.3, 'cuda_driver': 0.0}
+
+### 完成：235 torch-opt 两档提取

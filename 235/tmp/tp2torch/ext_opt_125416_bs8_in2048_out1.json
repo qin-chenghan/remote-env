@@ -1,0 +1,431 @@
+{
+  "torch": {
+    "aggregate": {
+      "ranks": 2,
+      "span_s_total": 29.33313799121094,
+      "step_period_median_ms_mean": 147.84327441406248,
+      "inter_gap_s_total": 5.5521555761718755,
+      "inter_gap_pct": 18.927929149058183,
+      "inter_gap_pct_min": 18.683842456825293,
+      "inter_gap_pct_max": 19.17200049266748,
+      "inter_gap_idle_s_total": 2.4484190546875,
+      "inter_gap_idle_pct": 8.346938726504876,
+      "visible_kernel_busy_pct": 61.26855211965898,
+      "sync_wait_share_pct_mean": 78.91287760896346
+    },
+    "ranks": [
+      {
+        "file": "rank0.1798262679600205320.pt.trace.json.gz",
+        "_events": {
+          "kernel": 48000,
+          "cuda_runtime": 57307,
+          "cpu_op": 234910,
+          "kernels_dev": [
+            [
+              0,
+              48000
+            ]
+          ]
+        },
+        "graph_launches": 100,
+        "steps": 100,
+        "step_period_median_ms": 147.86626953125,
+        "span_s": 14.666107850585938,
+        "sync_wait_share_pct": 79.16622092297658,
+        "inter_gap_count": 99,
+        "inter_gap_s": 2.7401924853515625,
+        "inter_gap_share_pct": 18.683842456825293,
+        "inter_gap_median_ms": 27.648119140625,
+        "inter_gap_idle_s": 1.2125465966796876,
+        "inter_gap_idle_pct": 8.267678166782634,
+        "inter_gap_busy_pct": 10.416164290042657,
+        "kernel_busy_pct_of_span": 61.28945946762134,
+        "kernel_busy_pct_of_kspan": 60.664544309393946,
+        "kernels": 48000,
+        "cuda_runtime_top": [
+          {
+            "name": "cudaEventSynchronize",
+            "s": 11.951917290000004,
+            "count": 203
+          },
+          {
+            "name": "cudaStreamSynchronize",
+            "s": 11.61054248,
+            "count": 100
+          },
+          {
+            "name": "cudaLaunchKernel",
+            "s": 0.22412823999999892,
+            "count": 47900
+          },
+          {
+            "name": "cudaMemcpyAsync",
+            "s": 0.046789740000000114,
+            "count": 8300
+          },
+          {
+            "name": "cudaGraphLaunch",
+            "s": 0.0025822399999999995,
+            "count": 100
+          },
+          {
+            "name": "cudaStreamWaitEvent",
+            "s": 0.0011135399999999999,
+            "count": 100
+          },
+          {
+            "name": "cudaEventRecord",
+            "s": 0.0007019699999999998,
+            "count": 403
+          },
+          {
+            "name": "cudaEventQuery",
+            "s": 0.00016539000000000007,
+            "count": 100
+          },
+          {
+            "name": "cudaDeviceSynchronize",
+            "s": 6.086e-05,
+            "count": 1
+          },
+          {
+            "name": "cudaStreamIsCapturing",
+            "s": 5.818999999999999e-05,
+            "count": 100
+          }
+        ],
+        "cpu_op_top": [
+          {
+            "name": "aten::copy_",
+            "s": 11.63787547,
+            "count": 1300
+          },
+          {
+            "name": "aten::to",
+            "s": 11.627300929999992,
+            "count": 1000
+          },
+          {
+            "name": "aten::_to_copy",
+            "s": 11.626606609999998,
+            "count": 400
+          },
+          {
+            "name": "aten::empty",
+            "s": 0.4833663499999979,
+            "count": 43599
+          },
+          {
+            "name": "aten::empty_like",
+            "s": 0.1318732899999995,
+            "count": 11000
+          },
+          {
+            "name": "aten::empty_strided",
+            "s": 0.12667075999999983,
+            "count": 11500
+          },
+          {
+            "name": "aten::slice",
+            "s": 0.029163500000000283,
+            "count": 25506
+          },
+          {
+            "name": "Torch-Compiled Region: 0/1",
+            "s": 0.02373071,
+            "count": 100
+          },
+          {
+            "name": "aten::unbind",
+            "s": 0.022676859999999986,
+            "count": 3600
+          },
+          {
+            "name": "aten::view",
+            "s": 0.020474379999999733,
+            "count": 76000
+          },
+          {
+            "name": "aten::index_select",
+            "s": 0.020131399999999983,
+            "count": 400
+          },
+          {
+            "name": "aten::as_strided",
+            "s": 0.01502853000000034,
+            "count": 44605
+          }
+        ],
+        "kernel_top": [
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, ",
+            "s": 4.406633077000019,
+            "count": 7200
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, ",
+            "s": 1.2620503839999868,
+            "count": 7200
+          },
+          {
+            "name": "void cuinfer::impl::kernel::compute_flash_attn<256u, 128u, 16u, 128u, 128u, 128u",
+            "s": 1.1768467129999933,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_smoothquant_kernel<__ix_bfloat1",
+            "s": 0.8102697279999994,
+            "count": 7100
+          },
+          {
+            "name": "void ixformer::kernels::infer::act_and_mul_quant_kernel<__ix_bfloat16, 8, 2, &(_",
+            "s": 0.5381614310000004,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::comm::allreduce_two_card_kernel<__ix_bfloat16, 4>(ixformer::comm:",
+            "s": 0.39565764100000117,
+            "count": 7300
+          },
+          {
+            "name": "void ixformer::kernels::infer::rms_norm_qk_rotary_embedding_kernel<__ix_bfloat16",
+            "s": 0.14508885000000127,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_bfloat16, true, 1>(__",
+            "s": 0.12526035400000016,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::reshape_and_cache_kernel<__ix_bfloat16, 2, true>(",
+            "s": 0.08899928200000043,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_kernel<__ix_bfloat16, 8u, 2u, f",
+            "s": 0.013115478999999998,
+            "count": 100
+          },
+          {
+            "name": "void at::native::elementwise_kernel<512, 4, at::native::corex::try_corex_ele_noc",
+            "s": 0.011337645000000004,
+            "count": 100
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_smoothquant_kernel<__ix_bfloat1",
+            "s": 0.006096686999999999,
+            "count": 100
+          }
+        ],
+        "_seconds": 3.4
+      },
+      {
+        "file": "rank1.1798262679575423460.pt.trace.json.gz",
+        "_events": {
+          "kernel": 47999,
+          "cuda_runtime": 57205,
+          "cpu_op": 234910,
+          "kernels_dev": [
+            [
+              1,
+              47999
+            ]
+          ]
+        },
+        "graph_launches": 100,
+        "steps": 100,
+        "step_period_median_ms": 147.820279296875,
+        "span_s": 14.667030140625,
+        "sync_wait_share_pct": 78.65953429495033,
+        "inter_gap_count": 99,
+        "inter_gap_s": 2.8119630908203126,
+        "inter_gap_share_pct": 19.17200049266748,
+        "inter_gap_median_ms": 28.2838603515625,
+        "inter_gap_idle_s": 1.2358724580078124,
+        "inter_gap_idle_pct": 8.426194302176219,
+        "inter_gap_busy_pct": 10.745806190491258,
+        "kernel_busy_pct_of_span": 61.24764608638941,
+        "kernel_busy_pct_of_kspan": 60.62689381532662,
+        "kernels": 47999,
+        "cuda_runtime_top": [
+          {
+            "name": "cudaStreamSynchronize",
+            "s": 11.53695431,
+            "count": 100
+          },
+          {
+            "name": "cudaLaunchKernel",
+            "s": 0.24678938000000022,
+            "count": 47899
+          },
+          {
+            "name": "cudaMemcpyAsync",
+            "s": 0.05444586000000011,
+            "count": 8299
+          },
+          {
+            "name": "cudaGraphLaunch",
+            "s": 0.00259712,
+            "count": 100
+          },
+          {
+            "name": "cudaStreamWaitEvent",
+            "s": 0.0010733100000000003,
+            "count": 100
+          },
+          {
+            "name": "cudaEventRecord",
+            "s": 0.0005927400000000003,
+            "count": 403
+          },
+          {
+            "name": "cudaEventSynchronize",
+            "s": 0.00013481999999999993,
+            "count": 103
+          },
+          {
+            "name": "cudaEventQuery",
+            "s": 0.00012552,
+            "count": 100
+          },
+          {
+            "name": "cudaDeviceSynchronize",
+            "s": 6.33e-05,
+            "count": 1
+          },
+          {
+            "name": "cudaStreamIsCapturing",
+            "s": 5.637999999999999e-05,
+            "count": 100
+          }
+        ],
+        "cpu_op_top": [
+          {
+            "name": "aten::copy_",
+            "s": 11.57510047999998,
+            "count": 1300
+          },
+          {
+            "name": "aten::to",
+            "s": 11.557048729999991,
+            "count": 1000
+          },
+          {
+            "name": "aten::_to_copy",
+            "s": 11.556352640000002,
+            "count": 400
+          },
+          {
+            "name": "aten::empty",
+            "s": 0.5005550800000031,
+            "count": 43600
+          },
+          {
+            "name": "aten::empty_like",
+            "s": 0.13523587999999953,
+            "count": 11000
+          },
+          {
+            "name": "aten::empty_strided",
+            "s": 0.12967904999999996,
+            "count": 11500
+          },
+          {
+            "name": "aten::slice",
+            "s": 0.030678210000000046,
+            "count": 25506
+          },
+          {
+            "name": "Torch-Compiled Region: 0/1",
+            "s": 0.024426830000000007,
+            "count": 100
+          },
+          {
+            "name": "aten::view",
+            "s": 0.021346609999999856,
+            "count": 75998
+          },
+          {
+            "name": "aten::unbind",
+            "s": 0.021270570000000048,
+            "count": 3600
+          },
+          {
+            "name": "aten::index_select",
+            "s": 0.01978459,
+            "count": 400
+          },
+          {
+            "name": "aten::as_strided",
+            "s": 0.015146329999999665,
+            "count": 44606
+          }
+        ],
+        "kernel_top": [
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, ",
+            "s": 4.405476910000019,
+            "count": 7199
+          },
+          {
+            "name": "void cuinfer::impl::kernel::mr_fast_gemm_f_f_i8_i8_h_tcuh<256u, 256u, 64u, 64u, ",
+            "s": 1.261867248999987,
+            "count": 7200
+          },
+          {
+            "name": "void cuinfer::impl::kernel::compute_flash_attn<256u, 128u, 16u, 128u, 128u, 128u",
+            "s": 1.1776674929999946,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_smoothquant_kernel<__ix_bfloat1",
+            "s": 0.8103692750000002,
+            "count": 7100
+          },
+          {
+            "name": "void ixformer::kernels::infer::act_and_mul_quant_kernel<__ix_bfloat16, 8, 2, &(_",
+            "s": 0.5381665579999982,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::comm::allreduce_two_card_kernel<__ix_bfloat16, 4>(ixformer::comm:",
+            "s": 0.39046072600000026,
+            "count": 7300
+          },
+          {
+            "name": "void ixformer::kernels::infer::rms_norm_qk_rotary_embedding_kernel<__ix_bfloat16",
+            "s": 0.14509625100000076,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::scaled_int8_quant_opt1<__ix_bfloat16, true, 1>(__",
+            "s": 0.12530112299999996,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::reshape_and_cache_kernel<__ix_bfloat16, 2, true>(",
+            "s": 0.0890499690000005,
+            "count": 3600
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_kernel<__ix_bfloat16, 8u, 2u, f",
+            "s": 0.013110901000000003,
+            "count": 100
+          },
+          {
+            "name": "void at::native::elementwise_kernel<512, 4, at::native::corex::try_corex_ele_noc",
+            "s": 0.011300566000000001,
+            "count": 100
+          },
+          {
+            "name": "void ixformer::kernels::infer::residual_rms_norm_smoothquant_kernel<__ix_bfloat1",
+            "s": 0.006107004,
+            "count": 100
+          }
+        ],
+        "_seconds": 3.3
+      }
+    ]
+  }
+}
