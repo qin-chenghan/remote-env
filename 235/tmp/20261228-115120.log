@@ -1,0 +1,88 @@
+### server: 235
+### time:   2026-12-28T03:51:20Z
+### 写入：重跑 235 TP2 base torch 128/128（含预检与提取）
+
+===== 1. 预检：GPU 温度/显存、端口、进程、容器 =====
+ixsmi=/usr/local/bin/ixsmi
+Timestamp    Mon Dec 28 11:51:20 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       99W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+GPU 0/1 当前温度 (29 29) ≤60C
+gpu0: temp=29C mem_used=66MiB
+gpu1: temp=29C mem_used=66MiB
+ 11:51:20 up 1 day, 17:21,  4 users,  load average: 0.03, 0.06, 0.07
+OK: GPU 0/1 空闲且温度正常，可启动
+
+===== 2. 旧异常目录挪到 _bad/ =====
+moved tp2-torch-base128_20261228_105938
+
+===== 3. 前台采集 base torch 128/128（跑完才继续） =====
+[2026-12-28 11:51:21] MODE=torch | prefix cache=OFF | CPU_RANGE=0-95 | GPU=0,1 | port=8848
+[2026-12-28 11:51:21] OUT=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_115121 | 每个 case 重启一次服务 | 1 个 case
+[2026-12-28 11:51:21] PROFILE_ACTIVE_ITERATIONS=2000（仅覆盖 warmup 之后的前 N 个迭代窗口）
+[2026-12-28 11:51:21] ---- [1/1] bs8_in128_out128 ----
+[2026-12-28 11:51:21] 服务 PID=2913 | profiler_dir=/home/qch/scripts/litehost_perf/vllmBench-tp2-final/tp2-torch-base128_20261228_115121/bs8_in128_out128/trace
+[2026-12-28 11:51:56] 服务就绪 (35s)
+[2026-12-28 11:51:56] ==== bs8_in128_out128 | mode=torch | warmup=16 ====
+[2026-12-28 11:54:50] 完成 bs8_in128_out128
+[2026-12-28 11:54:50] bs8_in128_out128 结束，停服务落盘...
+[2026-12-28 11:54:50] 停止服务 PID=2913（等 profiler 落盘）
+[2026-12-28 11:54:56] torch trace 文件数=2 (147M)
+[2026-12-28 11:54:56] 全部结束：mode=torch elapsed=3min
+===== 采集清单 =====
+bs8_in128_out128: bench_duration=21.6s artifact=147M
+-- 结果目录 --
+total 28
+drwxr-xr-x. 4 root root 4096 Dec 28 11:54 .
+drwxr-xr-x. 4 root root 4096 Dec 28 11:54 ..
+-rw-r--r--. 1 root root 6519 Dec 28 11:54 bench.log
+-rw-r--r--. 1 root root 1034 Dec 28 11:54 bs8_in128_out128.json
+drwxr-xr-x. 2 root root 4096 Dec 28 11:51 hugetext
+drwxr-xr-x. 2 root root 4096 Dec 28 11:54 trace
+total 150104
+drwxr-xr-x. 2 root root     4096 Dec 28 11:54 .
+drwxr-xr-x. 4 root root     4096 Dec 28 11:54 ..
+-rw-r--r--. 1 root root    20652 Dec 28 11:54 profiler_out_0.txt
+-rw-r--r--. 1 root root    20652 Dec 28 11:54 profiler_out_1.txt
+-rw-r--r--. 1 root root 80682392 Dec 28 11:54 rank0.1798429963957248380.pt.trace.json.gz
+-rw-r--r--. 1 root root 72958430 Dec 28 11:54 rank1.1798429962426599630.pt.trace.json.gz
+-- bench 指标 --
+{"date": "20261228-115448", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/models/qwen3-8b-w8a8", "tokenizer_id": "/home/models/qwen3-8b-w8a8", "num_prompts": 100, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 8, "duration": 21.63210121000884, "completed": 100, "failed": 0, "total_input_tokens": 12800, "total_output_tokens": 12800, "request_throughput": 4.622759436505018, "request_goodput": null, "output_throughput": 591.7132078726423, "total_token_throughput": 1183.4264157452847, "max_output_tokens_per_s": 664.0, "max_concurrent_requests": 16, "rtfx": 0.0, "mean_ttft_ms": 120.95351869997103, "median_ttft_ms": 128.42019500385504, "std_ttft_ms": 23.772328129931775, "p99_ttft_ms": 149.68738220399246, "mean_tpot_ms": 12.171007660616327, "median_tpot_ms": 12.12137255908859, "std_tpot_ms": 0.1915950090895259, "p99_tpot_ms": 12.66123233470281, "mean_itl_ms": 12.171008528336722, "median_itl_ms": 12.110410010791384, "std_itl_ms": 2.124024079437636, "p99_itl_ms": 12.713637014385313}
+Successful requests:                     100       
+Benchmark duration (s):                  21.63     
+Peak output token throughput (tok/s):    664.00    
+
+===== 4. 提取（host 上跑 extract_torch_regex + hg_self） =====
+  ext ok
+  hg ok
+EXT: ranks=2 step_med=12.108ms span=43.1s kbusy=16.04% gap=6.72% idle=3.89%
+  rank0 steps=1664 step_med=12.11 gap%=6.7 idle%=3.9
+   kernel: [('cuinfer::impl::kernel::GemvImpl<__ix_b', 0.996, 1512), ('void at::native::reduce_kernel<1024, 1', 0.305, 1690), ('void cuinfer::impl::kernel::mr_fast_ge', 0.285, 864), ('ixcclDevKernel_AllGather_RING_SIMPLE(i', 0.101, 1690)]
+  rank1 steps=1664 step_med=12.11 gap%=6.7 idle%=3.9
+   kernel: [('cuinfer::impl::kernel::GemvImpl<__ix_b', 1.004, 1512), ('void at::native::reduce_kernel<1024, 1', 0.305, 1690), ('void cuinfer::impl::kernel::mr_fast_ge', 0.287, 864), ('void ixformer::comm::allreduce_two_car', 0.105, 1898)]
+HG: T=20.3 S=14.4 H=5.9 cat={'python_function': 3.3, 'cpu_op': 2.2, 'cuda_runtime': 0.5, 'cuda_driver': 0.0}
+
+### 完成：235 base torch 128/128（base128_20261228_115121）采集与提取
