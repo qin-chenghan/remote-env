@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**。补齐 235 TP2 torch-opt 的 1/2048、2048/1 两档提取
-#   （extract_torch_regex + hg_self + memcpy/gap 同口径），输出到 235/tmp/tp2torch/。
+# 本次：**写入**（起服务跑压测，不改环境）。验证 B：235 TP2 opt 绑核收窄到 64 线程
+#   （CPU_RANGE=192-255，同 32 的 192-255；基线 opt 是 192-287=96 线程），单 case 1024/1024，
+#   GPU 仍 2,3（NUMA2）。一条指令：预检→前台跑→导出逐 step T/S/H + bench 指标。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,79 +13,86 @@ mkdir -p "$DIR/tmp"
 
 CT=corex5-v0.23.0
 P=/home/qch/scripts/litehost_perf
-ROOT=$P/vllmBench-tp2-final
-EX="$DIR/../192"
-DEST="$DIR/tmp/tp2torch"
-mkdir -p "$DEST"
-
-extract_one() {
-  local mode="$1" tag="$2" case_name="$3" out_name="$4"
-  local trace_dir
-  if [ "$mode" = torch ]; then
-    trace_dir="$ROOT/$tag/$case_name/trace"
-  else
-    trace_dir="$ROOT/$tag/$case_name"
-  fi
-  echo "-- $tag $case_name"
-  if [ "$mode" = torch ]; then
-    docker exec "$CT" bash -lc "ls -la $trace_dir 2>/dev/null | head -8"
-    timeout 1200 python3 "$EX/extract_torch_regex.py" --torch "$trace_dir" --out "$DEST/ext_$out_name.json" > /tmp/ext_$out_name.log 2>&1 \
-      && echo "   ext ok" || { echo "   ext FAIL"; tail -3 /tmp/ext_$out_name.log; }
-    local r0
-    r0=$(ls "$trace_dir"/rank0.*.pt.trace.json.gz 2>/dev/null | head -1)
-    [ -n "$r0" ] && timeout 1200 python3 "$EX/hg_self.py" "$r0" --top 30 > "$DEST/hg_$out_name.json" 2>/tmp/hg_$out_name.log \
-      && echo "   hg ok"
-  else
-    docker exec "$CT" bash -lc "ls -la $trace_dir 2>/dev/null | head -8"
-    timeout 1200 python3 "$EX/extract_case.py" --ixsys "$trace_dir" --out "$DEST/ixsys_$case_name.json" > /tmp/ixsys_$out_name.log 2>&1 \
-      && echo "   ixsys ok" || { echo "   ixsys FAIL"; tail -3 /tmp/ixsys_$out_name.log; }
-  fi
-}
+IX="$(command -v ixsmi 2>/dev/null || true)"
+[ -z "$IX" ] && [ -x /usr/local/corex/bin/ixsmi ] && IX=/usr/local/corex/bin/ixsmi
+STAMP=$(date +%Y%m%d_%H%M%S)
+TID="serial-opt64_1024_${STAMP}"
+RUN_DIR="$P/vllmBench-tp2/$TID"
+RERUN=0
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：补齐 235 TP2 torch-opt 的 1/2048、2048/1 提取"
+  echo "### 写入：B 组验证 — 235 TP2 opt CPU_RANGE=192-255（64 线程）单 case 1024/1024"
   echo
 
-  echo "===== 0. 源 trace 确认 ====="
-  docker exec "$CT" bash -lc "
-    for c in bs8_in1_out2048 bs8_in2048_out1; do
-      echo \"-- \$c\"
-      ls -la $ROOT/tp2-torch-opt_20261226_125416/\$c/trace/ 2>/dev/null | head -8
-    done
-  " 2>&1
+  echo "===== 1. 预检 ====="
+  if [ -n "$IX" ]; then timeout 15 "$IX" 2>&1 | sed -n '1,40p'; fi
+  busy=0
+  if [ -n "$IX" ]; then
+    timeout 15 "$IX" 2>/dev/null | awk '
+      /^\| *[0-9]+ +Iluvatar/ { idx=$2+0; next }
+      idx>=0 && idx<=3 && /^\| N\/A/ {
+        n=split($0,a,"|"); if(n>=3){ t=a[2]; sub(/^ *N\/A +/,"",t); sub(/C.*/,"",t); m=a[3]; sub(/^ */,"",m); sub(/MiB.*/,"",m); print idx, t, m }
+        idx=-1
+      }' > /tmp/gpu_info.txt
+    cat /tmp/gpu_info.txt
+    while read -r g t m; do
+      echo "gpu$g: temp=${t}C mem=${m}MiB"
+      if [[ "$m" =~ ^[0-9]+$ ]] && [ "$m" -gt 200 ]; then echo "gpu$g 显存被占用 ${m}MiB"; busy=1; fi
+      if [[ "$t" =~ ^[0-9]+$ ]] && [ "$t" -gt 60 ]; then echo "gpu$g 温度过高 ${t}C"; busy=1; fi
+    done < /tmp/gpu_info.txt
+  fi
+  if ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' >/dev/null; then echo "端口被占用"; busy=1; fi
+  if pgrep -f 'qwen3-8b-w8a8' >/dev/null 2>&1; then echo "存在 qwen3-8b-w8a8 进程"; busy=1; fi
+  if [ "$(docker inspect -f '{{.State.Running}}' "$CT" 2>/dev/null)" != "true" ]; then
+    docker start "$CT" >/dev/null 2>&1 && sleep 5 || true
+  fi
+  uptime
+  if [ "$busy" -ne 0 ]; then
+    echo "ABORT: GPU/端口/进程不空闲"
+  else
+    echo "OK: 空闲，可启动"
+    RERUN=1
+  fi
   echo
 
-  echo "===== 1. 提取 torch-opt 1/2048 与 2048/1 ====="
-  extract_one torch tp2-torch-opt_20261226_125416 bs8_in1_out2048 opt_125416_bs8_in1_out2048
-  extract_one torch tp2-torch-opt_20261226_125416 bs8_in2048_out1 opt_125416_bs8_in2048_out1
-  echo
+  if [ "$RERUN" -eq 1 ]; then
+    echo "===== 2. 前台跑 opt 1024/1024（CPU_RANGE=192-255，64 线程）====="
+    docker exec "$CT" bash -lc "
+      unset PYTHONPATH PYTHONHOME
+      cd $P
+      printf '1024 1024\n' > $P/case_only_1024.txt
+      env GPU_LIST=2,3 CPU_RANGE=192-255 PORT=8849 CASES_FILE=$P/case_only_1024.txt \
+        TEST_ID=$TID bash $P/vllmBench_lite_opt_tp2.sh
+    " 2>&1 | tail -30
+    echo
 
-  echo "===== 2. 摘要 ====="
-  python3 - "$DEST" <<'PY' 2>&1
-import json, os, sys
-D = sys.argv[1]
-for name in ["opt_125416_bs8_in1_out2048", "opt_125416_bs8_in2048_out1"]:
-    p = os.path.join(D, f'ext_{name}.json')
-    if os.path.exists(p):
-        try:
-            d = json.load(open(p))['torch']
-            a = d['aggregate']
-            print('EXT %s: step=%.3fms span=%.1fs kbusy=%.2f%% gap=%.2f%% idle=%.2f%% sync=%.1f%%' % (
-                name, a['step_period_median_ms_mean'], a['span_s_total'], a['visible_kernel_busy_pct'],
-                a['inter_gap_pct'], a['inter_gap_idle_pct'], a['sync_wait_share_pct_mean']))
-        except Exception as e:
-            print('EXT %s: parse error %s' % (name, e))
-    p = os.path.join(D, f'hg_{name}.json')
-    if os.path.exists(p):
-        try:
-            d = json.load(open(p))
-            print('HG  %s: T=%.1f S=%.1f H=%.1f cat=%s' % (
-                name, d['T_s'], d['S_s'], d['H_s'], {k: round(v, 1) for k, v in d['self_by_cat'].items()}))
-        except Exception as e:
-            print('HG %s: parse error %s' % (name, e))
+    echo "===== 3. 结果 ====="
+    docker exec "$CT" bash -lc "ls -la $RUN_DIR 2>/dev/null | head -15; echo; cat $RUN_DIR/summary.csv 2>/dev/null; echo; grep -E '^FINAL|^  rank' $RUN_DIR/host_summary/report.txt 2>/dev/null | head -6"
+    echo
+
+    echo "===== 4. 逐 step T/S/H（litehost CSV，formal_work + decode scope）====="
+    docker exec "$CT" python3 - "$RUN_DIR" <<'PY' 2>&1
+import csv, glob, os, sys
+root = sys.argv[1]
+for f in sorted(glob.glob(os.path.join(root, 'litehost', 'bs8_in1024_out1024', 'rank*_pid*.csv'))):
+    rows = [r for r in csv.DictReader(open(f)) if r['phase'] == 'formal_work' and 'execute_context_0' in r['scope']]
+    n = len(rows)
+    if not n: continue
+    def m(k): return sum(int(r[k] or 0) for r in rows) / n / 1e6
+    S = sorted(int(r['sync_ns'] or 0) / 1e6 for r in rows)
+    T = sorted(int(r['total_ns']) / 1e6 for r in rows)
+    pc = lambda v, p: v[int(n * p)]
+    print('%s n=%d T=%.3f S=%.3f H=%.3f | S p10=%.3f p50=%.3f p90=%.3f p99=%.3f | sync_calls=%.2f graph=%.2f' % (
+        os.path.basename(f)[:6], n, m('total_ns'), m('sync_ns'), m('total_ns') - m('sync_ns'),
+        pc(S, .1), pc(S, .5), pc(S, .9), pc(S, .99),
+        sum(int(r['stream_sync_calls'] or 0) for r in rows) / n,
+        sum(int(r['graph_launch_calls'] or 0) for r in rows) / n))
 PY
-  echo
-  echo "### 完成：235 torch-opt 两档提取"
+    echo
+    echo "### 完成：B 组（64 线程）单 case 结果"
+  else
+    echo "### 未启动：预检未通过"
+  fi
 } 2>&1 | tee "$OUT"
