@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Agent: 每次覆盖本文件，命令写进下方的标记区间。
-# 本次：**只读**（短时 GPU 负载采样）。A2 验证：放大版最小循环，模拟真实 decode 步
-#   - 设备：1 个 ~10.5 ms 的图（4096² bf16 matmul ×7）或 2 个图（×3 + ×4，同 opt 的 2 次 graph launch）
-#   - 相位：replay → [host 忙等 0.85 ms 模拟 H] → stream.sync → [event.sync]
-#   量 wall、sync、launch、wall−dev（固定开销），分布 p10/p50/p90。
+# Agent: 每次覆盖本文件，命令写进下面的标记区间。
+# 本次：**只读**（短时 GPU 负载采样）。A3：在 235 上把 microbench 的额外开销拆到具体 API：
+#   纯 stream.sync / 纯 event.sync / 两者 / 单图 vs 双图 / 空图 / 小图；
+#   全部不做 host 忙等（先排除调度干扰），每组 200 轮取中位+p10/p90。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,7 +19,7 @@ IX="$(command -v ixsmi 2>/dev/null || true)"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：A2 放大版最小循环（device ~10.5ms graph + host busy + sync）"
+  echo "### 只读：A3 microbench 拆分（sync vs evsync / 单图 vs 双图 / 空图 / 小图）"
   echo
 
   echo "===== 1. 预检 ====="
@@ -29,19 +28,14 @@ IX="$(command -v ixsmi 2>/dev/null || true)"
   ss -lnt 2>/dev/null | grep -E ':(8848|8849)[[:space:]]' || echo "8848/8849 free"
   echo
 
-  cat > /home/qch/micro_big.py <<'PY'
+  cat > /home/qch/micro_api.py <<'PY'
 import os, sys, time, statistics, torch
 
 def med(v): return statistics.median(v)
+def pct(v, q):
+    s = sorted(v); return s[int(len(s) * q)]
 
-def busy(ms):
-    end = time.perf_counter() + ms / 1000.0
-    x = 0
-    while time.perf_counter() < end:
-        x += 1
-    return x
-
-def build_graph(n_mm, a, b, size):
+def build_graph(n_mm, a, b):
     c = a @ b
     torch.cuda.synchronize()
     g = torch.cuda.CUDAGraph()
@@ -53,69 +47,70 @@ def build_graph(n_mm, a, b, size):
 def dev_time(g, n=30):
     ev = []
     for _ in range(n):
-        s = torch.cuda.Event(enable_timing=True)
-        e = torch.cuda.Event(enable_timing=True)
+        s = torch.cuda.Event(enable_timing=True); e = torch.cuda.Event(enable_timing=True)
         s.record(); g.replay(); e.record(); torch.cuda.synchronize()
         ev.append(s.elapsed_time(e))
     return med(ev)
 
-def loop(name, graphs, host_ms, do_event, iters=200):
+def loop(name, graphs, mode, dev, iters=200):
     stream = torch.cuda.current_stream()
     for g in graphs:
         for _ in range(15):
-            g.replay(); stream.synchronize()
-    wall = []; syn = []; rep = []; evs = []
+            g.replay()
+            stream.synchronize() if mode != "evsync" else torch.cuda.Event().record(stream)
+    wall = []; a = []; b = []
     for _ in range(iters):
         t0 = time.perf_counter()
         for g in graphs:
             g.replay()
         t1 = time.perf_counter()
-        if host_ms > 0:
-            busy(host_ms)
+        if mode in ("sync", "both"):
+            stream.synchronize()
         t2 = time.perf_counter()
-        stream.synchronize()
+        if mode in ("evsync", "both"):
+            e = torch.cuda.Event(); e.record(stream); e.synchronize()
         t3 = time.perf_counter()
-        if do_event:
-            e = torch.cuda.Event()
-            e.record(stream)
-            e.synchronize()
-        t4 = time.perf_counter()
-        rep.append((t1 - t0) * 1e3); syn.append((t3 - t2) * 1e3)
-        wall.append((t4 - t0) * 1e3)
-    s = sorted(wall)
-    p = lambda q: s[int(len(s) * q)]
-    print("%-34s host=%.2fms n=%d wall_med=%.3f p10=%.3f p90=%.3f sync_med=%.3f launch_med=%.3f" % (
-        name, host_ms, iters, med(wall), p(.1), p(.9), med(syn), med(rep)), flush=True)
+        if mode == "both":
+            a.append((t2 - t1) * 1e3); b.append((t3 - t2) * 1e3)
+        elif mode == "sync":
+            a.append((t2 - t1) * 1e3)
+        else:
+            b.append((t3 - t1) * 1e3)
+        wall.append((t3 - t0) * 1e3)
+    print("%-26s mode=%-6s dev=%.3f wall_med=%.3f p10=%.3f p90=%.3f%s" % (
+        name, mode, dev, med(wall), pct(wall, .1), pct(wall, .9),
+        (" a_med=%.3f" % med(a)) if a else (" b_med=%.3f" % med(b)) if b else ""), flush=True)
 
 dev = int(sys.argv[1]) if len(sys.argv) > 1 else 0
-lab = sys.argv[2] if len(sys.argv) > 2 else ""
 torch.cuda.set_device(dev)
-print("=== %s: torch %s, affinity cpus=%d ===" % (lab, torch.__version__, len(os.sched_getaffinity(0))), flush=True)
-size = 4096
-a = torch.randn(size, size, dtype=torch.bfloat16, device="cuda")
-b = torch.randn(size, size, dtype=torch.bfloat16, device="cuda")
+print("torch", torch.__version__, "decode seg: tests run all variants with host=0", flush=True)
 
-# 2 graphs: 3 + 4 matmuls  (~4.5ms + ~6ms ≈ 10.5ms)
-g3 = build_graph(3, a, b, size)
-g4 = build_graph(4, a, b, size)
-g7 = build_graph(7, a, b, size)
-d3, d4, d7 = dev_time(g3), dev_time(g4), dev_time(g7)
-print("dev graph: g3=%.3fms g4=%.3fms g7=%.3fms (sum g3+g4=%.3f)" % (d3, d4, d7, d3 + d4), flush=True)
+sz = 4096
+a = torch.randn(sz, sz, dtype=torch.bfloat16, device="cuda")
+b = torch.randn(sz, sz, dtype=torch.bfloat16, device="cuda")
+g0 = build_graph(0, a, b)
+g1 = build_graph(1, a, b)
+g3 = build_graph(3, a, b)
+g4 = build_graph(4, a, b)
+g7 = build_graph(7, a, b)
+d0, d1, d3, d4, d7 = dev_time(g0), dev_time(g1), dev_time(g3), dev_time(g4), dev_time(g7)
+print("dev: g0=%.3f g1=%.3f g3=%.3f g4=%.3f g7=%.3f (g3+g4=%.3f)" % (d0, d1, d3, d4, d7, d3 + d4), flush=True)
 
-loop("g7 sync", [g7], 0, False)
-loop("g7 busy0.85 sync", [g7], 0.85, False)
-loop("g3+g4 sync+evsync", [g3, g4], 0, True)
-loop("g3+g4 busy0.85 sync+evsync", [g3, g4], 0.85, True)
+loop("g0 (empty)", [g0], "sync", d0)
+loop("g0 (empty)", [g0], "evsync", d0)
+loop("g1 (small)", [g1], "sync", d1)
+loop("g1 (small)", [g1], "evsync", d1)
+loop("g7", [g7], "sync", d7)
+loop("g7", [g7], "evsync", d7)
+loop("g7", [g7], "both", d7)
+loop("g3+g4", [g3, g4], "sync", d3 + d4)
+loop("g3+g4", [g3, g4], "evsync", d3 + d4)
+loop("g3+g4", [g3, g4], "both", d3 + d4)
 PY
   echo
 
-  run_cfg() {
-    local gpus="$1" cpus="$2" tag="$3"
-    echo "===== cfg: $tag (CUDA_VISIBLE_DEVICES=$gpus, taskset $cpus) ====="
-    docker exec -e CUDA_VISIBLE_DEVICES="$gpus" "$CT" bash -lc "unset PYTHONPATH PYTHONHOME; taskset -c $cpus $PYBIN /home/qch/micro_big.py 0 '$tag'" 2>&1 | tail -12
-    echo
-  }
-  run_cfg "2,3" "192-287" "gpu23_cpu192-287(96thr)"
-  run_cfg "2,3" "192-255" "gpu23_cpu192-255(64thr)"
-  echo "### 完成：A2 放大版最小循环"
+  echo "===== 2. 跑（GPU 2,3 / CPU 192-287）====="
+  docker exec -e CUDA_VISIBLE_DEVICES=2,3 "$CT" bash -lc "unset PYTHONPATH PYTHONHOME; taskset -c 192-287 $PYBIN /home/qch/micro_api.py 0" 2>&1 | tail -20
+  echo
+  echo "### 完成：A3 microbench API 拆分"
 } 2>&1 | tee "$OUT"
