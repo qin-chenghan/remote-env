@@ -1,0 +1,211 @@
+### server: 235
+### time:   2026-12-29T01:51:10Z
+### 只读：A5d — 排查 235 GPU 时钟抖动
+
+===== 1. ixsmi -q（GPU 0-3 全量字段）=====
+-- GPU 0 --
+        Bus Id                                  : 00000000:2B:00.0
+                Max                             : 4
+                Max                             : 16x
+    Fan Speed                                   : N/A
+    Memory Usage
+    Utilization
+        Memory                                  : 1 %
+    Ecc Mode
+    ECC Errors
+        Single Bit ECC                          : N/A
+        Double Bit ECC                          : N/A
+    Temperature
+        GPU Current Temp                        : 29 C
+        GPU Shutdown Temp                       : 105 C
+        GPU Slowdown Temp                       : 100 C
+        GPU Max Operating Temp                  : 95 C
+        Memory Current Temp                     : 27 C
+        Memory Max Operating Temp               : N/A
+    Power Readings
+        GPU Power Draw                          : 32 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 90 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+    Performance State                           : P0
+-- GPU 1 --
+        Bus Id                                  : 00000000:2E:00.0
+                Max                             : 4
+                Max                             : 16x
+    Fan Speed                                   : N/A
+    Memory Usage
+    Utilization
+        Memory                                  : 1 %
+    Ecc Mode
+    ECC Errors
+        Single Bit ECC                          : N/A
+        Double Bit ECC                          : N/A
+    Temperature
+        GPU Current Temp                        : 30 C
+        GPU Shutdown Temp                       : 105 C
+        GPU Slowdown Temp                       : 100 C
+        GPU Max Operating Temp                  : 95 C
+        Memory Current Temp                     : 28 C
+        Memory Max Operating Temp               : N/A
+    Power Readings
+        GPU Power Draw                          : 31 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 89 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+    Performance State                           : P0
+-- GPU 2 --
+        Bus Id                                  : 00000000:A5:00.0
+                Max                             : 4
+                Max                             : 16x
+    Fan Speed                                   : N/A
+    Memory Usage
+    Utilization
+        Memory                                  : 1 %
+    Ecc Mode
+    ECC Errors
+        Single Bit ECC                          : N/A
+        Double Bit ECC                          : N/A
+    Temperature
+        GPU Current Temp                        : 29 C
+        GPU Shutdown Temp                       : 105 C
+        GPU Slowdown Temp                       : 100 C
+        GPU Max Operating Temp                  : 95 C
+        Memory Current Temp                     : 28 C
+        Memory Max Operating Temp               : N/A
+    Power Readings
+        GPU Power Draw                          : 36 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 100 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+    Performance State                           : P0
+-- GPU 3 --
+        Bus Id                                  : 00000000:A8:00.0
+                Max                             : 4
+                Max                             : 16x
+    Fan Speed                                   : N/A
+    Memory Usage
+    Utilization
+        Memory                                  : 1 %
+    Ecc Mode
+    ECC Errors
+        Single Bit ECC                          : N/A
+        Double Bit ECC                          : N/A
+    Temperature
+        GPU Current Temp                        : 31 C
+        GPU Shutdown Temp                       : 105 C
+        GPU Slowdown Temp                       : 100 C
+        GPU Max Operating Temp                  : 95 C
+        Memory Current Temp                     : 30 C
+        Memory Max Operating Temp               : N/A
+    Power Readings
+        GPU Power Draw                          : 36 W
+        Current GPU Power Limit                 : 150 W
+        Default GPU Power Limit                 : 150 W
+        Board Power Draw                        : 101 W
+        Current Board Power Limit               : 350 W
+        Default Board Power Limit               : 350 W
+    Clocks
+        SM                                      : 1500 MHz
+        Memory                                  : 1600 MHz
+    Max Clocks
+        SM                                      : 1600 MHz
+        Memory                                  : 1600 MHz
+    Performance State                           : P0
+
+===== 2. 支持时钟 / 查询上限 =====
+memory [MHz], gpu [MHz]
+Field "power.draw" is not a valid field to query.
+
+
+===== 3. dmesg 告警 =====
+[    5.706406] ACPI: thermal: Thermal Zone [TZ11] (40 C)
+[    7.777840] power_meter ACPI000D:00: Found ACPI power meter.
+[    7.777887] power_meter ACPI000D:00: Ignoring unsafe software power cap!
+[    7.777933] power_meter ACPI000D:01: Found ACPI power meter.
+[    7.777964] power_meter ACPI000D:01: Ignoring unsafe software power cap!
+[    7.868852] hisi-kunpeng-spi HISI03E1:00: hw version:0x30 max-freq:12500 kHz
+[    7.894556] sbsa-gwdt sbsa-gwdt.0: Initialized with 10s timeout @ 100000000 Hz, action=0.
+[    8.108146] nvme nvme0: Shutdown timeout set to 8 seconds
+[   11.789163] systemd[1]: Created slice Slice /system/iluvatarcorex-init.
+[   13.309772] iluvatar: loading out-of-tree module taints kernel.
+[   13.309791] iluvatar: module verification failed: signature and/or required key missing - tainting kernel
+[   13.316953] iluvatar 0000:2b:00.0: enabling device (0140 -> 0142)
+[   14.053293] iluvatar 0000:2b:00.0: DEV-0 is okay.
+[   14.053474] iluvatar 0000:2e:00.0: enabling device (0140 -> 0142)
+[   14.783338] iluvatar 0000:2e:00.0: DEV-1 is okay.
+[   14.783586] iluvatar 0000:a5:00.0: enabling device (0140 -> 0142)
+[   15.515475] iluvatar 0000:a5:00.0: DEV-2 is okay.
+[   15.515603] iluvatar 0000:a8:00.0: enabling device (0140 -> 0142)
+[   16.247017] iluvatar 0000:a8:00.0: DEV-3 is okay.
+[144118.514774] iluvatar 0000:2b:00.0 GPU-8631681a-860d-5d5c-8937-fc4efe2beea4 XID: 8 receive temp alerta : chn_id 4, thm_id 3, temp +96.0
+[144118.594216] iluvatar 0000:2e:00.0 GPU-62e9c670-d402-58b9-972f-f855b246d309 XID: 8 receive temp alerta : chn_id 4, thm_id 1, temp +96.0
+[144120.835140] iluvatar 0000:2b:00.0 GPU-8631681a-860d-5d5c-8937-fc4efe2beea4 XID: 10 receive temp prochot : chn_id 2, thm_id 3, temp +100.3
+[144122.573287] iluvatar 0000:2b:00.0 GPU-8631681a-860d-5d5c-8937-fc4efe2beea4 XID: 10 receive temp prochot : chn_id 4, thm_id 3, temp +100.3
+[144139.172039] iluvatar 0000:2e:00.0 GPU-62e9c670-d402-58b9-972f-f855b246d309 XID: 8 receive temp alerta : chn_id 1, thm_id 1, temp +96.0
+[145844.970314] iluvatar 0000:2b:00.0 GPU-8631681a-860d-5d5c-8937-fc4efe2beea4 XID: 8 receive temp alerta : chn_id 2, thm_id 3, temp +96.0
+
+===== 4. 进程与 GPU 占用 =====
+Timestamp    Tue Dec 29 09:51:11 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  29C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  31C   P0       100W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+  18498 root      2-15:21:03  0.0 /usr/bin/python3 -s /usr/sbin/firewalld --nofork --nopid
+  18609 root      2-15:21:02  0.0 /usr/bin/python3 -Es /usr/sbin/tuned -l -P
+ 348523 root        18:31:23  0.1 watch -n 1 ixsmi
+ 09:51:11 up 2 days, 15:21,  4 users,  load average: 0.02, 0.07, 0.08
+
+===== 5. 空载 5s + 10s 负载再采样（GPU2）=====
+idle: 2, 1500 MHz, 30 C, 36 W
+t1: 2, 1400 MHz, 57 C, 86 W
+t2: 2, 1200 MHz, 47 C, 184 W
+t3: 2, 1050 MHz, 42 C, 123 W
+t4: 2, 1250 MHz, 49 C, 128 W
+t5: 2, 1250 MHz, 49 C, 150 W
+
+### 完成：A5d 时钟排查
