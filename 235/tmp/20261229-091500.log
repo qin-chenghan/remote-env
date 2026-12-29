@@ -1,0 +1,52 @@
+### server: 235
+### time:   2026-12-29T01:15:00Z
+### 只读：A3 microbench 拆分（sync vs evsync / 单图 vs 双图 / 空图 / 小图）
+
+===== 1. 预检 =====
+Timestamp    Tue Dec 29 09:15:00 2026
++--------------------------------------------------------------------------------+
+|  IX-ML: 5.0.0            Driver Version: 5.0.0          CUDA Version: 10.2     |
+|----------------------------------+----------------------+----------------------|
+| GPU  Name                        | Bus-Id               | Clock-SM  Clock-Mem  |
+| Fan  Temp  Perf    Pwr:Usage/Cap |      Memory-Usage    | GPU-Util  Compute M. |
+|==================================+======================+======================|
+| 0    Iluvatar BI-V150            | 00000000:2B:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 1    Iluvatar BI-V150            | 00000000:2E:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       90W / 350W   | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 2    Iluvatar BI-V150            | 00000000:A5:00.0     | 1500MHz   1600MHz    |
+| N/A  30C   P0       N/A / N/A    | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+| 3    Iluvatar BI-V150            | 00000000:A8:00.0     | 1500MHz   1600MHz    |
+| N/A  31C   P0       100W / 350W  | 66MiB / 32768MiB     | 0%        Default    |
++----------------------------------+----------------------+----------------------+
+
++--------------------------------------------------------------------------------+
+| Processes:                                                          GPU Memory |
+|  GPU        PID      Process name                                   Usage(MiB) |
+|================================================================================|
+|  No running processes found                                                    |
++--------------------------------------------------------------------------------+
+ 09:15:00 up 2 days, 14:45,  4 users,  load average: 0.11, 0.06, 0.01
+8848/8849 free
+
+
+===== 2. 跑（GPU 2,3 / CPU 192-287）=====
+torch 2.10.0 decode seg: tests run all variants with host=0
+/home/z00992651/opt/corex311/lib/python3.11/site-packages/torch/cuda/graphs.py:130: UserWarning: The CUDA Graph is empty. This usually means that the graph was attempted to be captured on wrong device or stream. (Triggered internally at /home/corex/sw_home/apps/pytorch/aten/src/ATen/cuda/CUDAGraph.cpp:143.)
+  super().capture_end()
+dev: g0=0.014 g1=1.458 g3=4.360 g4=6.225 g7=10.890 (g3+g4=10.585)
+g0 (empty)                 mode=sync   dev=0.014 wall_med=0.005 p10=0.005 p90=0.005 a_med=0.002
+g0 (empty)                 mode=evsync dev=0.014 wall_med=0.023 p10=0.023 p90=0.023 b_med=0.020
+g1 (small)                 mode=sync   dev=1.458 wall_med=1.580 p10=1.579 p90=1.585 a_med=1.574
+g1 (small)                 mode=evsync dev=1.458 wall_med=1.640 p10=1.639 p90=1.644 b_med=1.633
+g7                         mode=sync   dev=10.890 wall_med=12.726 p10=11.313 p90=16.071 a_med=12.716
+g7                         mode=evsync dev=10.890 wall_med=12.225 p10=12.215 p90=15.763 b_med=12.214
+g7                         mode=both   dev=10.890 wall_med=12.742 p10=12.237 p90=13.303 a_med=12.712
+g3+g4                      mode=sync   dev=10.585 wall_med=12.226 p10=12.219 p90=12.244 a_med=12.211
+g3+g4                      mode=evsync dev=10.585 wall_med=12.735 p10=12.224 p90=13.291 b_med=12.719
+g3+g4                      mode=both   dev=10.585 wall_med=12.242 p10=12.235 p90=12.251 a_med=12.206
+
+### 完成：A3 microbench API 拆分
