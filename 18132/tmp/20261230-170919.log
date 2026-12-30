@@ -1,0 +1,74 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T09:09:19Z
+### 只读监控：等离线 venv 安装结束（30s 一行，结束即退）
+
+[09:09:19Z +0s] running=0 done=yes venv-vllm=9183MB venv-tf=1316MB | == ALL DONE 2026-12-30T09:07:22Z
+
+===== 最终状态 =====
+done: 2026-12-30T09:07:22Z
+-- venv_install.log 尾部 50 行 --
+== 2026-12-30T09:05:20Z start (offline)
+== 2026-12-30T09:05:20Z step1: venv-vllm recreate
+== 2026-12-30T09:05:23Z step2: install torch 2.11.0+cu130 + vllm 0.23.0 (offline)
+Processing /home/qch/wheels/wheelhouse.arm/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_aarch64.whl (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/nvidia_nvjitlink-13.0.88-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/nvidia_nvtx-13.0.85-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2; platform_system == "Linux"->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/cuda_pathfinder-1.10.2-py3-none-any.whl (from cuda-bindings<14,>=13.0.3->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/mpmath-1.3.0-py3-none-any.whl (from sympy>=1.13.3->torch==2.11.0)
+Processing /home/qch/wheels/wheelhouse.arm/markupsafe-3.0.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from jinja2->torch==2.11.0)
+Installing collected packages: torchaudio, nvidia-cusparselt-cu13, mpmath, cuda-toolkit, typing-extensions, triton, sympy, pillow, nvidia-nvtx, nvidia-nvshmem-cu13, nvidia-nvjitlink, nvidia-nccl-cu13, nvidia-curand, nvidia-cufile, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-cupti, nvidia-cublas, numpy, networkx, MarkupSafe, fsspec, filelock, cuda-pathfinder, nvidia-cusparse, nvidia-cufft, nvidia-cudnn-cu13, jinja2, cuda-bindings, nvidia-cusolver, torch, torchvision
+Successfully installed MarkupSafe-3.0.4 cuda-bindings-13.5.1 cuda-pathfinder-1.10.2 cuda-toolkit-13.0.2 filelock-4.7.0 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.6.1 numpy-2.3.5 nvidia-cublas-13.1.0.3 nvidia-cuda-cupti-13.0.85 nvidia-cuda-nvrtc-13.0.88 nvidia-cuda-runtime-13.0.96 nvidia-cudnn-cu13-9.19.0.56 nvidia-cufft-12.0.0.61 nvidia-cufile-1.15.1.6 nvidia-curand-10.4.0.35 nvidia-cusolver-12.0.4.66 nvidia-cusparse-12.6.3.3 nvidia-cusparselt-cu13-0.8.0 nvidia-nccl-cu13-2.28.9 nvidia-nvjitlink-13.0.88 nvidia-nvshmem-cu13-3.4.5 nvidia-nvtx-13.0.85 pillow-13.0.0 sympy-1.14.0 torch-2.11.0 torchaudio-2.11.0 torchvision-0.26.0 triton-3.6.0 typing-extensions-4.16.0
+torch_rc=0
+torch 2.11.0+cu130 cuda True
+== 2026-12-30T09:05:56Z step3: install vllm 0.23.0 (offline)
+Processing /home/qch/wheels/wheelhouse.arm/cffi-2.1.1-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/cuda_core-1.3.1-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl (from cuda-python>=12.8->nvidia-cutlass-dsl-libs-base==4.5.2->nvidia-cutlass-dsl==4.5.2->nvidia-cutlass-dsl[cu13]==4.5.2->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/rignore-0.8.1-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137,>=0.115.0->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/sentry_sdk-3.1.0-py3-none-any.whl (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137,>=0.115.0->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/detect_installer-0.2.1-py3-none-any.whl (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137,>=0.115.0->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/agent_detector-2.0.0-py3-none-any.whl (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137,>=0.115.0->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/markdown_it_py-4.4.0-py3-none-any.whl (from rich>=13.8.0->typer>=0.9.0->fastsafetensors>=0.3.2->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/pygments-2.21.1-py3-none-any.whl (from rich>=13.8.0->typer>=0.9.0->fastsafetensors>=0.3.2->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/pycparser-3.12-py3-none-any.whl (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp->vllm==0.23.0)
+Processing /home/qch/wheels/wheelhouse.arm/mdurl-0.1.2-py3-none-any.whl (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.9.0->fastsafetensors>=0.3.2->vllm==0.23.0)
+Installing collected packages: z3-solver, supervisor, py-cpuinfo, nvidia-ml-py, nvidia-cuda-crt, websockets, uvloop, urllib3, typing-inspection, truststore, tqdm, tokenspeed-triton, tabulate, sniffio, shellingham, setproctitle, sentencepiece, safetensors, rpds-py, rignore, regex, pyzmq, pyyaml, python-multipart, python-json-logger, python-dotenv, pyjwt, pygments, pyelftools, pydantic-core, pycparser, pycountry, pybase64, psutil, protobuf, propcache, prometheus_client, partial-json-parser, packaging, outlines_core, opentelemetry-api, opencv-python-headless, nvidia-nvvm, nvidia-cudnn-frontend, nvidia-cuda-cccl, ninja, multidict, msgspec, ml-dtypes, mdurl, loguru, llvmlite, llguidance, lark, jmespath, jiter, interegular, ijson, idna, httptools, hf-xet, h11, grpcio, frozenlist, flashinfer-cubin, fastar, einops, docstring-parser, dnspython, diskcache, dill, detect-installer, cuda-tile, cuda-core, cloudpickle, click, charset_normalizer, certifi, cbor2, cachetools, blake3, attrs, astor, apache-tvm-ffi, annotated-types, annotated-doc, aiohappyeyeballs, agent-detector, yarl, uvicorn, sentry-sdk, requests, referencing, pydantic, opentelemetry-semantic-conventions, opentelemetry-proto, opentelemetry-exporter-http-transport, nvidia-cuda-nvcc, numba, markdown-it-py, httpcore2, httpcore, googleapis-common-protos, email-validator, depyf, cuda-python, cffi, anyio, aiosignal, watchfiles, tiktoken, starlette, rich, pydantic-settings, pydantic-extra-types, opentelemetry-sdk, opentelemetry-exporter-otlp-proto-common, openai-harmony, nvidia-cutlass-dsl-libs-base, nvidia-cuda-tileiras, mcp-types, lm-format-enforcer, jsonschema-specifications, huggingface-hub, httpx2, httpx, gguf, cryptography, aiohttp, typer, tokenizers, sse-starlette, rich-toolkit, prometheus-fastapi-instrumentator, opentelemetry-semantic-conventions-ai, opentelemetry-exporter-otlp-common, openai, nvidia-cutlass-dsl-libs-cu13, nvidia-cutlass-dsl, jsonschema, fastapi, anthropic, transformers, torch-c-dlpack-ext, tokenspeed-mla, opentelemetry-exporter-otlp-proto-http, opentelemetry-exporter-otlp-proto-grpc, model-hosting-container-standards, mistral_common, mcp, humming-kernels, flashinfer-python, fastsafetensors, fastapi-cloud-cli, fastapi-cli, xgrammar, tilelang, quack-kernels, opentelemetry-exporter-otlp, compressed-tensors, vllm
+Successfully installed agent-detector-2.0.0 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 annotated-doc-0.0.7 annotated-types-0.9.0 anthropic-2.25.0 anyio-4.17.0 apache-tvm-ffi-0.1.9 astor-0.8.1 attrs-26.1.0 blake3-1.0.12 cachetools-8.0.5 cbor2-6.3.0 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 compressed-tensors-0.17.0 cryptography-51.0.1 cuda-core-1.3.1 cuda-python-13.5.1 cuda-tile-1.3.0 depyf-0.20.0 detect-installer-0.2.1 dill-0.4.1 diskcache-5.6.3 dnspython-2.9.2 docstring-parser-0.18.0 einops-0.8.2 email-validator-2.4.0 fastapi-0.136.3 fastapi-cli-0.0.35 fastapi-cloud-cli-0.29.3 fastar-0.12.0 fastsafetensors-0.5.0 flashinfer-cubin-0.6.12 flashinfer-python-0.6.12 frozenlist-1.8.0 gguf-0.19.0 googleapis-common-protos-1.76.0 grpcio-1.86.1 h11-0.16.0 hf-xet-1.8.2 httpcore-1.0.9 httpcore2-2.18.4 httptools-0.9.0 httpx-0.29.0 httpx2-2.18.4 huggingface-hub-0.36.2 humming-kernels-0.1.4 idna-3.22 ijson-3.6.0 interegular-0.3.3 jiter-0.21.0 jmespath-1.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 lark-1.2.2 llguidance-1.7.6 llvmlite-0.47.0 lm-format-enforcer-0.11.3 loguru-0.8.0 markdown-it-py-4.4.0 mcp-2.4.1 mcp-types-2.4.1 mdurl-0.1.2 mistral_common-1.13.1 ml-dtypes-0.7.0 model-hosting-container-standards-0.1.17 msgspec-0.23.0 multidict-7.3.0 ninja-1.13.2 numba-0.65.0 nvidia-cuda-cccl-13.3.5.0.6 nvidia-cuda-crt-13.5.79 nvidia-cuda-nvcc-13.2.86 nvidia-cuda-tileiras-13.2.86 nvidia-cudnn-frontend-1.28.0 nvidia-cutlass-dsl-4.5.2 nvidia-cutlass-dsl-libs-base-4.5.2 nvidia-cutlass-dsl-libs-cu13-4.5.2 nvidia-ml-py-13.620.70 nvidia-nvvm-13.2.86 openai-3.76.1 openai-harmony-0.0.8 opencv-python-headless-5.1.0.95 opentelemetry-api-1.46.2 opentelemetry-exporter-http-transport-0.67b2 opentelemetry-exporter-otlp-1.46.2 opentelemetry-exporter-otlp-common-0.67b2 opentelemetry-exporter-otlp-proto-common-1.46.2 opentelemetry-exporter-otlp-proto-grpc-1.46.2 opentelemetry-exporter-otlp-proto-http-1.46.2 opentelemetry-proto-1.46.2 opentelemetry-sdk-1.46.2 opentelemetry-semantic-conventions-0.67b2 opentelemetry-semantic-conventions-ai-0.5.1 outlines_core-0.2.14 packaging-26.4 partial-json-parser-0.2.1.1.post7 prometheus-fastapi-instrumentator-8.1.1 prometheus_client-0.27.0 propcache-0.5.4 protobuf-7.37.1 psutil-7.2.2 py-cpuinfo-9.0.0 pybase64-1.6.0 pycountry-26.2.16 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-extra-types-2.11.1 pydantic-settings-2.16.4 pyelftools-0.33 pygments-2.21.1 pyjwt-2.15.1 python-dotenv-1.2.5 python-json-logger-4.2.0 python-multipart-0.0.37 pyyaml-6.0.5 pyzmq-27.3.0 quack-kernels-0.5.0 referencing-0.37.0 regex-2026.12.32 requests-2.34.2 rich-15.0.0 rich-toolkit-0.20.6 rignore-0.8.1 rpds-py-2026.9.1 safetensors-0.8.0 sentencepiece-0.2.3 sentry-sdk-3.1.0 setproctitle-1.3.8 shellingham-1.5.4 sniffio-1.3.1 sse-starlette-5.0.0 starlette-1.11.2 supervisor-4.3.0 tabulate-0.10.0 tiktoken-0.14.0 tilelang-0.1.9 tokenizers-0.22.2 tokenspeed-mla-0.1.2 tokenspeed-triton-3.9.10.post20261216 torch-c-dlpack-ext-0.1.5 tqdm-4.70.2 transformers-4.57.6 truststore-0.10.5 typer-0.31.1 typing-inspection-0.4.5 urllib3-2.8.1 uvicorn-0.58.0 uvloop-0.24.0 vllm-0.23.0 watchfiles-1.3.0 websockets-17.4 xgrammar-0.2.5.post1 yarl-1.25.1 z3-solver-4.15.4.0
+vllm_rc=0
+vllm 0.23.0 transformers 4.57.6
+== 2026-12-30T09:07:03Z step4: venv-tf recreate
+== 2026-12-30T09:07:07Z step5: install tensorflow 2.15.1 (offline)
+Processing /home/qch/wheels/wheelhouse-tf/idna-3.22-py3-none-any.whl (from requests<3,>=2.21.0->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/urllib3-2.8.1-py3-none-any.whl (from requests<3,>=2.21.0->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/certifi-2026.11.20-py3-none-any.whl (from requests<3,>=2.21.0->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/markupsafe-3.0.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl (from werkzeug>=1.0.1->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/cffi-2.1.1-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl (from cryptography>=38.0.3->google-auth<3,>=1.6.3->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/pyasn1-0.6.5-py3-none-any.whl (from pyasn1-modules>=0.2.1->google-auth<3,>=1.6.3->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/oauthlib-4.0.1-py3-none-any.whl (from requests-oauthlib>=0.7.0->google-auth-oauthlib<2,>=0.5->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Processing /home/qch/wheels/wheelhouse-tf/pycparser-3.12-py3-none-any.whl (from cffi>=2.0.0->cryptography>=38.0.3->google-auth<3,>=1.6.3->tensorboard<2.16,>=2.15->tensorflow-cpu-aws==2.15.1->tensorflow==2.15.1)
+Installing collected packages: libclang, flatbuffers, wrapt, urllib3, typing-extensions, termcolor, tensorflow-io-gcs-filesystem, tensorflow-estimator, tensorboard-data-server, six, pycparser, pyasn1, protobuf, packaging, opt-einsum, oauthlib, numpy, markupsafe, markdown, keras, idna, gast, charset_normalizer, certifi, absl-py, wheel, werkzeug, requests, pyasn1-modules, ml-dtypes, h5py, grpcio, google-pasta, cffi, requests-oauthlib, cryptography, astunparse, google-auth, google-auth-oauthlib, tensorboard, tensorflow-cpu-aws, tensorflow
+Successfully installed absl-py-2.5.1 astunparse-1.6.3 certifi-2026.11.20 cffi-2.1.1 charset_normalizer-3.5.3 cryptography-51.0.1 flatbuffers-26.12.11 gast-0.7.0 google-auth-2.63.7 google-auth-oauthlib-1.6.0 google-pasta-0.2.0 grpcio-1.86.1 h5py-3.16.0 idna-3.22 keras-2.15.0 libclang-18.1.1 markdown-3.11.5 markupsafe-3.0.4 ml-dtypes-0.3.2 numpy-1.26.4 oauthlib-4.0.1 opt-einsum-3.4.0 packaging-26.4 protobuf-4.25.9 pyasn1-0.6.5 pyasn1-modules-0.4.2 pycparser-3.12 requests-2.34.2 requests-oauthlib-2.0.0 six-1.17.0 tensorboard-2.15.2 tensorboard-data-server-0.7.2 tensorflow-2.15.1 tensorflow-cpu-aws-2.15.1 tensorflow-estimator-2.15.0 tensorflow-io-gcs-filesystem-0.37.1 termcolor-3.4.0 typing-extensions-4.16.0 urllib3-2.8.1 werkzeug-3.1.9 wheel-0.48.0 wrapt-1.14.2
+tf_rc=0
+tf 2.15.1
+== ALL DONE 2026-12-30T09:07:22Z
+
+-- 关键包 --
+[/home/qch/venv-vllm]
+numpy                                    2.3.5
+torch                                    2.11.0
+torchaudio                               2.11.0
+torchvision                              0.26.0
+transformers                             4.57.6
+vllm                                     0.23.0
+[/home/qch/venv-tf]
+numpy                        1.26.4
+tensorflow                   2.15.1
+
+-- 冒烟 --
+torch 2.11.0+cu130 cuda True NVIDIA L20
+vllm 0.23.0 transformers 4.57.6
+tf 2.15.1
+
+### 完成：监控
