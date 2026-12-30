@@ -1,0 +1,134 @@
+### server: 18132
+### time:   2026-12-30T09:59:48Z
+### 只读：找 pyconfig 头文件
+
+===== 1. rpm 内文件列表（含 python3.11/*.h）=====
+/usr/include/python3.11/Python.h
+/usr/include/python3.11/abstract.h
+/usr/include/python3.11/bltinmodule.h
+/usr/include/python3.11/boolobject.h
+/usr/include/python3.11/bytearrayobject.h
+/usr/include/python3.11/bytesobject.h
+/usr/include/python3.11/ceval.h
+/usr/include/python3.11/codecs.h
+/usr/include/python3.11/compile.h
+/usr/include/python3.11/complexobject.h
+/usr/include/python3.11/cpython
+/usr/include/python3.11/cpython/abstract.h
+/usr/include/python3.11/cpython/bytearrayobject.h
+/usr/include/python3.11/cpython/bytesobject.h
+/usr/include/python3.11/cpython/cellobject.h
+/usr/include/python3.11/cpython/ceval.h
+/usr/include/python3.11/cpython/classobject.h
+/usr/include/python3.11/cpython/code.h
+/usr/include/python3.11/cpython/compile.h
+/usr/include/python3.11/cpython/complexobject.h
+/usr/include/python3.11/cpython/context.h
+/usr/include/python3.11/cpython/descrobject.h
+/usr/include/python3.11/cpython/dictobject.h
+/usr/include/python3.11/cpython/fileobject.h
+/usr/include/python3.11/cpython/fileutils.h
+/usr/include/python3.11/cpython/floatobject.h
+/usr/include/python3.11/cpython/frameobject.h
+/usr/include/python3.11/cpython/funcobject.h
+/usr/include/python3.11/cpython/genobject.h
+/usr/include/python3.11/cpython/import.h
+/usr/include/python3.11/cpython/initconfig.h
+/usr/include/python3.11/cpython/listobject.h
+/usr/include/python3.11/cpython/longintrepr.h
+/usr/include/python3.11/cpython/longobject.h
+/usr/include/python3.11/cpython/methodobject.h
+/usr/include/python3.11/cpython/modsupport.h
+/usr/include/python3.11/cpython/object.h
+/usr/include/python3.11/cpython/objimpl.h
+/usr/include/python3.11/cpython/odictobject.h
+/usr/include/python3.11/cpython/picklebufobject.h
+-- rpm 内所有 pyconfig 相关 --
+/usr/include/python3.11/pyconfig.h
+-- rpm 内 .h 数量 --
+189
+
+===== 2. 解包出的目录结构 =====
+-rw-r--r-- 1 root root  6064 Oct  2  2023 pymacro.h
+-rw-r--r-- 1 root root  1979 Oct  2  2023 pymath.h
+-rw-r--r-- 1 root root  3890 Oct  2  2023 pymem.h
+-rw-r--r-- 1 root root 24452 Oct  2  2023 pyport.h
+-rw-r--r-- 1 root root  4635 Oct  2  2023 pystate.h
+-rw-r--r-- 1 root root   436 Oct  2  2023 pystrcmp.h
+-rw-r--r-- 1 root root  1557 Oct  2  2023 pystrtod.h
+-rw-r--r-- 1 root root  2854 Oct  2  2023 Python.h
+-rw-r--r-- 1 root root  1189 Oct  2  2023 pythonrun.h
+-rw-r--r-- 1 root root  4833 Oct  2  2023 pythread.h
+-rw-r--r-- 1 root root   851 Oct  2  2023 pytypedefs.h
+-rw-r--r-- 1 root root   628 Oct  2  2023 rangeobject.h
+-rw-r--r-- 1 root root  1543 Oct  2  2023 setobject.h
+-rw-r--r-- 1 root root  2516 Oct  2  2023 sliceobject.h
+-rw-r--r-- 1 root root  2040 Oct  2  2023 structmember.h
+-rw-r--r-- 1 root root  1388 Oct  2  2023 structseq.h
+-rw-r--r-- 1 root root  1381 Oct  2  2023 sysmodule.h
+-rw-r--r-- 1 root root  2669 Oct  2  2023 token.h
+-rw-r--r-- 1 root root   583 Oct  2  2023 traceback.h
+-rw-r--r-- 1 root root  1114 Oct  2  2023 tracemalloc.h
+-rw-r--r-- 1 root root  1613 Oct  2  2023 tupleobject.h
+-rw-r--r-- 1 root root  2342 Oct  2  2023 typeslots.h
+-rw-r--r-- 1 root root 36032 Oct  2  2023 unicodeobject.h
+-rw-r--r-- 1 root root  1129 Oct  2  2023 warnings.h
+-rw-r--r-- 1 root root  1226 Oct  2  2023 weakrefobject.h
+/home/qch/python3-devel-root/usr/include/python3.11/pyconfig.h
+
+===== 3. 系统里已有 pyconfig / Python.h ？=====
+total 72
+drwxr-xr-x.   2 root root  4096 Oct 29 20:16 .
+drwxr-xr-x. 130 root root 12288 Nov  3 15:00 ..
+-rw-r--r--.   1 root root 55124 Dec 25  2025 pyconfig-64.h
+/usr/include/python3.11/pyconfig-64.h
+/usr/include/python3.11/pyconfig-64.h
+
+===== 4. Python.h 开头 40 行（看它 include 什么）=====
+// Entry point of the Python C API.
+// C extensions should only #include <Python.h>, and not include directly
+// the other Python header files included by <Python.h>.
+
+#ifndef Py_PYTHON_H
+#define Py_PYTHON_H
+
+// Since this is a "meta-include" file, no #ifdef __cplusplus / extern "C" {
+
+// Include Python header files
+#include "patchlevel.h"
+#include "pyconfig.h"
+#include "pymacconfig.h"
+
+#if defined(__sgi) && !defined(_SGI_MP_SOURCE)
+#  define _SGI_MP_SOURCE
+#endif
+
+// stdlib.h, stdio.h, errno.h and string.h headers are not used by Python
+// headers, but kept for backward compatibility. They are excluded from the
+// limited C API of Python 3.11.
+#if !defined(Py_LIMITED_API) || Py_LIMITED_API+0 < 0x030b0000
+#  include <stdlib.h>
+#  include <stdio.h>              // FILE*
+#  include <errno.h>              // errno
+#  include <string.h>             // memcpy()
+#endif
+#ifndef MS_WINDOWS
+#  include <unistd.h>
+#endif
+#ifdef HAVE_STDDEF_H
+#  include <stddef.h>             // size_t
+#endif
+
+#include <assert.h>               // assert()
+#include <wchar.h>                // wchar_t
+
+#include "pyport.h"
+#include "pymacro.h"
+#include "pymath.h"
+#include "pymem.h"
+#include "pytypedefs.h"
+#include "pybuffer.h"
+#include "object.h"
+#include "objimpl.h"
+
+### 完成：找 pyconfig 头
