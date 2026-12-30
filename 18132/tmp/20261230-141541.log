@@ -1,0 +1,42 @@
+### server: 18132
+### time:   2026-12-30T06:15:41Z
+### 只读：检查下载/安装进程状态
+
+===== 1. 进程 =====
+  22171       00:00 S+   bash ./cmd.sh
+  22177       00:00 S+   bash ./cmd.sh
+
+===== 2. 目标文件状态 =====
+-rw-r--r-- 1 root root 2424832 Dec 30 14:14 /root/transfer/NVIDIA-Linux-aarch64-595.84.run
+-- 5 秒内是否增长 --
+size: 2424832 -> 2424832  (delta=0 bytes)
+target=317751308 bytes
+
+===== 3. 最近日志文件 5 秒内是否增长 =====
+latest=/home/qch/tools/remote-env/18132/tmp/20261230-141541.log
+log size: 535 -> 535 (delta=0)
+-- 日志尾部 --
+
+===== 1. 进程 =====
+  22171       00:00 S+   bash ./cmd.sh
+  22177       00:00 S+   bash ./cmd.sh
+
+===== 2. 目标文件状态 =====
+-rw-r--r-- 1 root root 2424832 Dec 30 14:14 /root/transfer/NVIDIA-Linux-aarch64-595.84.run
+-- 5 秒内是否增长 --
+size: 2424832 -> 2424832  (delta=0 bytes)
+target=317751308 bytes
+
+===== 3. 最近日志文件 5 秒内是否增长 =====
+latest=/home/qch/tools/remote-env/18132/tmp/20261230-141541.log
+log size: 535 -> 535 (delta=0)
+-- 日志尾部 --
+
+===== 4. 磁盘与网络 =====
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler00-root  2.9T  2.3T  483G  83% /
+/dev/mapper/openeuler00-root  2.9T  2.3T  483G  83% /
+-- 到代理的连通性 --
+proxy 90.255.89.132:3129 OK
+
+### 完成：状态检查
