@@ -1,0 +1,22 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:30:15Z
+### 写入：后台建 venv-vllm（torch cu130 + vllm 0.23.0）与 venv-tf（TF 2.15.1）
+
+===== 0. 模型下载 / 环境状态 =====
+models download RUNNING pid=71653
+1.5G	/home/qch/models/Qwen3-0.6B
+931M	/home/qch/models/bert-base-uncased
+25G	/home/qch/models/din_mmoe
+[15:17:33] progress 16.3% (1.50 GiB)
+[15:23:22] progress 32.7% (3.00 GiB)
+[15:29:04] progress 49.0% (4.50 GiB)
+
+===== 1. venv 安装状态 =====
+===== 2. 启动后台安装 =====
+started pid=76434, log=/home/qch/venv_install.log
+still running
+== 2026-12-30T07:30:16Z pip cert=/tmp/proxy_chain.pem
+== 2026-12-30T07:30:16Z create venv-vllm (py3.11)
+
+### venv 安装已在后台启动；再跑本脚本查看进度
