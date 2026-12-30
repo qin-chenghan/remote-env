@@ -1,0 +1,20 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:54:34Z
+### 写入：venv 安装第二轮（修 torch 索引 + vllm --no-deps）
+
+===== 1. 杀掉上一轮挂住的安装进程 =====
+kill setup 78561
+kill pip 79401
+残留: 无
+
+===== 2. 启动第二轮后台安装 =====
+started pid=91348
+still running
+== 2026-12-30T07:54:35Z start (ca=/home/qch/env/proxy_ca.pem)
+== 2026-12-30T07:54:35Z step1: pip upgrade
+Requirement already satisfied: wheel in /home/qch/venv-vllm/lib64/python3.11/site-packages (0.48.0)
+Requirement already satisfied: packaging>=24.0 in /home/qch/venv-vllm/lib64/python3.11/site-packages (from wheel) (26.4)
+== 2026-12-30T07:54:35Z step2: torch 2.11.0+cu130 (pytorch index + pypi extra)
+
+### 完成：第二轮安装已启动；再跑此脚本查看进度
