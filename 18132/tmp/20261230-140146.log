@@ -1,0 +1,95 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:01:46Z
+### 只读：L20 新机摸底（不装驱动、不加载模块）
+
+===== 1. 系统 / 内核 =====
+Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.aarch64 #1 SMP Mon Dec 29 23:09:17 CST 2025 aarch64 aarch64 aarch64 GNU/Linux
+NAME="openEuler"
+VERSION="24.03 (LTS-SP3)"
+ID="openEuler"
+VERSION_ID="24.03"
+PRETTY_NAME="openEuler 24.03 (LTS-SP3)"
+ANSI_COLOR="0;31"
+
+-- 已安装内核 --
+elfutils-0.190-10.oe2403sp3.aarch64
+elfutils-debuginfod-client-0.190-10.oe2403sp3.aarch64
+elfutils-default-yama-scope-0.190-10.oe2403sp3.noarch
+elfutils-devel-0.190-10.oe2403sp3.aarch64
+elfutils-extra-0.190-10.oe2403sp3.aarch64
+elfutils-libelf-0.190-10.oe2403sp3.aarch64
+elfutils-libelf-devel-0.190-10.oe2403sp3.aarch64
+elfutils-libs-0.190-10.oe2403sp3.aarch64
+kernel-6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-devel-6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-headers-6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-tools-6.6.0-132.0.0.111.oe2403sp3.aarch64
+-- CPU / 内存 / NUMA --
+256
+Architecture:                         aarch64
+Model name:                           Kunpeng 920 7270Z To be filled by O.E.M. CPU @ 2.9GHz
+BIOS Model name:                      Kunpeng 920 7270Z To be filled by O.E.M. CPU @ 2.9GHz
+Thread(s) per core:                   2
+Core(s) per socket:                   64
+Socket(s):                            2
+NUMA node(s):                         4
+NUMA node0 CPU(s):                    0-63
+NUMA node1 CPU(s):                    64-127
+NUMA node2 CPU(s):                    128-191
+               total        used        free      shared  buff/cache   available
+Mem:           502Gi       5.6Gi       497Gi        21Mi       872Mi       496Gi
+Swap:          4.0Gi          0B       4.0Gi
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63
+node 1 cpus: 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127
+node 2 cpus: 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191
+node 3 cpus: 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255
+-- 磁盘 --
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler00-root  2.9T  2.3T  483G  83% /
+efivarfs                      123K  105K   19K  86% /sys/firmware/efi/efivars
+/dev/nvme1n1p2                974M  193M  715M  22% /boot
+/dev/nvme1n1p1                599M  6.5M  593M   2% /boot/efi
+
+===== 2. PCI 上的 NVIDIA / L20 =====
+lspci: /usr/bin/lspci
+02:00.0 VGA compatible controller: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support] (rev 01)
+96:00.0 3D controller: NVIDIA Corporation Device 26ba (rev a1)
+-- sysfs 找 NVIDIA 设备（vendor 10de）--
+DEV /sys/bus/pci/devices/0000:96:00.0
+  class=0x030200 device=0x26ba
+  driver=
+  numa= numa_node=3
+96:00.0 3D controller: NVIDIA Corporation Device 26ba (rev a1)
+-- kernel 是否识别过 nvidia --
+[    0.585102] pci 0000:96:00.0: [10de:26ba] type 00 class 0x030200
+
+===== 3. 驱动 / 工具现状 =====
+nvidia-smi: 不在 PATH
+-- nvidia 相关包/文件 --
+-- nvidia 模块 --
+(nvidia 模块未加载)
+modinfo: ERROR: Module nvidia not found.
+-- 设备节点 --
+ls: cannot access '/dev/nvidia*': No such file or directory
+
+===== 4. 容器 / 网络 / 用户 =====
+root
+HOME=/root
+/usr/bin/docker
+90.91.181.32 192.168.159.32 192.168.122.1 172.17.0.1 
+-- 外网可达性（只读探测）--
+bash: line 1: mirrors.aliyun.com: Name or service not known
+bash: line 1: /dev/tcp/mirrors.aliyun.com/443: Invalid argument
+aliyun 443 不可达
+bash: line 1: developer.download.nvidia.com: Name or service not known
+bash: line 1: /dev/tcp/developer.download.nvidia.com/443: Invalid argument
+nvidia 443 不可达
+-- dkms / gcc / make（装驱动前提）--
+gcc: /usr/bin/gcc
+make: /usr/bin/make
+dkms: 无
+gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+
+### 完成：18132 L20 摸底
