@@ -1,0 +1,53 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:36:45Z
+### 写入：找上传的驱动并安装（或后台续传）
+
+===== 0. 清理上次残留 =====
+previous run driver file: -rw-r--r-- 1 root root 11980800 Dec 30 14:36 /root/transfer/NVIDIA-Linux-aarch64-595.84.run
+
+===== 1. 找已上传的驱动文件 =====
+candidate: /root/transfer/NVIDIA-Linux-aarch64-595.84.run  size=11980800
+  => sha256 不匹配（可能未传完）
+candidate: /root/transfer/NVIDIA-Linux-aarch64-595.84.run  size=11980800
+  => sha256 不匹配（可能未传完）
+candidate: /home/qch/transfer/NVIDIA-Linux-aarch64-595.84.run  size=317751308
+  => sha256 OK
+
+===== 2. 使用上传文件: /home/qch/transfer/NVIDIA-Linux-aarch64-595.84.run =====
+/root/transfer/NVIDIA-Linux-aarch64-595.84.run: OK
+
+===== 3. 禁用并卸载 nouveau =====
+written /etc/modprobe.d/blacklist-nouveau.conf
+nouveau after: none
+
+===== 4. 安装驱动（--silent）=====
+Verifying archive integrity... OK
+Uncompressing NVIDIA Accelerated Graphics Driver for Linux-aarch64 595.84....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+
+ERROR: An error occurred while performing the step: "Building kernel modules". See /var/log/nvidia-installer.log for details.
+
+
+ERROR: An error occurred while performing the step: "Checking to see whether the nvidia kernel module was successfully built". See /var/log/nvidia-installer.log for details.
+
+
+ERROR: The nvidia kernel module was not created.
+
+
+ERROR: Installation has failed.  Please see the file '/var/log/nvidia-installer.log' for details.  You may find suggestions on fixing installation problems in the README available on the Linux driver download page at www.nvidia.com.
+
+installer_rc=1
+-- installer 日志尾部 --
+(无 installer 日志)
+
+===== 5. 验证 =====
+(无 nvidia 模块)
+ls: cannot access '/dev/nvidia*': No such file or directory
+-- nvidia-smi --
+./cmd.sh: line 113: nvidia-smi: command not found
+written /etc/modules-load.d/nvidia.conf
+(无 nvidia dmesg)
+
+NOTE: 若 nvidia-smi 未列出 L20 且模块未加载，执行 reboot 后再跑 nvidia-smi。
+
+### 完成：18132 驱动安装
