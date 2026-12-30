@@ -1,0 +1,160 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:48:38Z
+### 写入：驱动安装（kernel-open nv-vm.c shrinker 兼容补丁）
+
+===== 0. 前置检查与清理 =====
+/home/qch/transfer/NVIDIA-Linux-aarch64-595.84.run: OK
+kernel=6.6.0-132.0.0.111.oe2403sp3.aarch64
+build=/usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64
+-- Module.symvers shrinker 符号 --
+0xcc6b5128	register_shrinker	vmlinux	EXPORT_SYMBOL	
+0xacfc8988	unregister_shrinker	vmlinux	EXPORT_SYMBOL	
+0x72027d7b	shrinker_alloc	vmlinux	EXPORT_SYMBOL_GPL	
+0x19f29297	shrinker_register	vmlinux	EXPORT_SYMBOL_GPL	
+0xce9185fd	shrinker_free	vmlinux	EXPORT_SYMBOL_GPL	
+-- CONFIG_DEBUG_INFO_BTF --
+CONFIG_DEBUG_INFO=y
+CONFIG_DEBUG_INFO_BTF=y
+# CONFIG_DEBUG_INFO_BTF_MODULES is not set
+
+===== 1. 解包 .run（不执行安装器）=====
+Creating directory NVIDIA-Linux-aarch64-595.84
+Verifying archive integrity... OK
+Uncompressing NVIDIA Accelerated Graphics Driver for Linux-aarch64 595.84....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+extract_rc=0
+-- 解包结果 --
+total 0
+drwxr-xr-x  3 root root   60 Dec 30 14:48 .
+drwxrwxrwt 12 root root  260 Dec 30 14:48 ..
+drwxr-xr-x  9 root root 2080 Jun 11  2026 NVIDIA-Linux-aarch64-595.84
+SRC=/tmp/nvidia-drv-59584/NVIDIA-Linux-aarch64-595.84
+09_nvidia_wayland2.json
+10_nvidia.json
+10_nvidia_wayland.json
+15_nvidia_gbm.json
+20_nvidia_xcb.json
+20_nvidia_xlib.json
+dlsnetparams.csv
+firmware
+html
+kernel
+kernel-open
+libcudadebugger.so.595.84
+libcuda.so.595.84
+libEGL_nvidia.so.595.84
+libEGL.so.1.1.0
+libEGL.so.595.84
+libGLdispatch.so.0
+libGLESv1_CM_nvidia.so.595.84
+libGLESv1_CM.so.1.2.0
+libGLESv2_nvidia.so.595.84
+libGLESv2.so.2.1.0
+libGL.so.1.7.0
+libglvnd_install_checker
+libGLX_nvidia.so.595.84
+libglxserver_nvidia.so.595.84
+libGLX.so.0
+libnvcuvid.so.595.84
+libnvidia-allocator.so.595.84
+libnvidia-api.so.1
+libnvidia-cfg.so.595.84
+nv-vm.c lines=1224
+
+===== 2. 方案 A：nv-vm.c 强制走旧 struct shrinker 兼容路径 =====
+patch A applied
+patchA_rc=0
+--- /tmp/nvidia-drv-59584/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c.orig	2026-12-30 14:48:41.185245960 +0800
++++ /tmp/nvidia-drv-59584/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c	2026-12-30 14:48:41.201245960 +0800
+@@ -26,6 +26,9 @@
+ #include "nv-linux.h"
+ #include "nv-reg.h"
+ 
++/* openEuler 6.6 shrinker API compat: force embedded struct shrinker path */
++#undef NV_SHRINKER_ALLOC_PRESENT
++
+ extern NvU32 NVreg_EnableSystemMemoryPools;
+ 
+ static inline void nv_set_contig_memory_uc(nvidia_pte_t *page_ptr, NvU32 num_pages)
+-- [A] nvidia-installer --silent --
+installer_rc(A)=0
+
+WARNING: nvidia-installer was forced to guess the X library path '/usr/lib64' and X module path '/usr/lib64/xorg/modules'; these paths were not queryable from the system.  If X fails to find the NVIDIA X driver module, please install the `pkg-config` utility and the X.Org SDK/development package for your distribution and reinstall the driver.
+
+
+WARNING: This NVIDIA driver package includes Vulkan components, but no Vulkan ICD loader was detected on this system. The NVIDIA Vulkan ICD will not function without the loader. Most distributions package the Vulkan loader; try installing the "vulkan-loader", "vulkan-icd-loader", or "libvulkan1" package.
+
+-- installer log 尾部 --
+-> Skipping GLVND file: "libGLESv1_CM.so.1.2.0"
+-> Skipping GLVND file: "libGLESv1_CM.so.1"
+-> Skipping GLVND file: "libGLESv1_CM.so"
+-> Skipping GLVND file: "libGLESv2.so.2.1.0"
+-> Skipping GLVND file: "libGLESv2.so.2"
+-> Skipping GLVND file: "libGLESv2.so"
+-> Skipping GLVND file: "libGLdispatch.so.0"
+-> Skipping GLVND file: "libGLX.so.0"
+-> Skipping GLVND file: "libGLX.so"
+-> Skipping GLVND file: "libGL.so.1.7.0"
+-> Skipping GLVND file: "libGL.so.1"
+-> Skipping GLVND file: "libGL.so"
+-> Skipping GLVND file: "libEGL.so.1.1.0"
+-> Skipping GLVND file: "libEGL.so.1"
+-> Skipping GLVND file: "libEGL.so"
+Will install libEGL vendor library config file to /usr/share/glvnd/egl_vendor.d
+-> Searching for conflicting files:
+-> done.
+-> Installing 'NVIDIA Accelerated Graphics Driver for Linux-aarch64' (595.84):
+-> No NVIDIA modules detected in the initramfs.
+-> The initramfs will not be rebuilt.
+   executing: '/usr/sbin/ldconfig'...
+   executing: '/usr/sbin/depmod -a '...
+   executing: '/usr/bin/systemctl daemon-reload'...
+-> done.
+-> Driver file installation is complete.
+-> Running post-install sanity check:
+-> done.
+-> Post-install sanity check passed.
+-> Installation of the NVIDIA Accelerated Graphics Driver for Linux-aarch64 (version: 595.84) is now complete.
+方案 A 安装成功
+
+===== 4. 验证 =====
+-- verify: lsmod --
+nvidia_drm            126976  0
+nvidia_modeset       1880064  1 nvidia_drm
+nvidia              14925824  1 nvidia_modeset
+-- verify: /dev/nvidia* --
+ls: cannot access '/dev/nvidia*': No such file or directory
+-- verify: nvidia-smi --
+Wed Dec 30 14:49:28 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.84                 Driver Version: 595.84         CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L20                     Off |   00000000:96:00.0 Off |                    0 |
+| N/A   36C    P0             87W /  350W |       0MiB /  46068MiB |      3%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+-- verify: dmesg nvidia --
+[16626.351131] nvidia-nvlink: Unregistered Nvlink Core, major device number 510
+[16633.886776] nvidia-nvlink: Nvlink Core is being initialized, major device number 234
+[16633.886784] NVRM: CPUID: unknown implementer/part 0x48/0xd02.
+[16633.895120] The NVIDIA GPU driver for AArch64 has not been qualified on this CPU
+[16633.944518] NVRM: loading NVIDIA UNIX Open Kernel Module for aarch64  595.84  Release Build  (dvs-builder@U22-I3-A15-4-1)  Wed Jun 10 21:34:14 UTC 2026
+[16633.951878] nvidia-modeset: Loading NVIDIA UNIX Open Kernel Mode Setting Driver for aarch64  595.84  Release Build  (dvs-builder@U22-I3-A15-4-1)  Wed Jun 10 21:12:14 UTC 2026
+[16633.955334] [drm] [nvidia-drm] [GPU ID 0x00009600] Loading driver
+[16635.164033] [drm] Initialized nvidia-drm 0.0.0 20160202 for 0000:96:00.0 on minor 1
+[16635.164050] nvidia 0000:96:00.0: [drm] No compatible format found
+[16635.164053] nvidia 0000:96:00.0: [drm] Cannot find any crtc or sizes
+
+### 完成：驱动安装（补丁版）
