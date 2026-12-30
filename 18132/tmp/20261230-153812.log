@@ -1,0 +1,42 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:38:12Z
+### 写入：修 CA 后重跑 venv 安装
+
+===== 1. din_mmoe 完整性（已有文件）=====
+total 10534400
+drwxr-xr-x 2 computinglab_collector_monitor computinglab_collector_monitor        4096 Jun 16  2026 .
+drwxr-xr-x 3 computinglab_collector_monitor computinglab_collector_monitor        4096 Jun 16  2026 ..
+-rw-r--r-- 1 computinglab_collector_monitor computinglab_collector_monitor 10787195600 Jun 16  2026 variables.data-00000-of-00001
+-rw-r--r-- 1 computinglab_collector_monitor computinglab_collector_monitor       13617 Jun 16  2026 variables.index
+-rw-r--r-- 1 root root 9861470090 Dec  7 16:45 /home/qch/models/din_mmoe/saved_model.tar.gz
+-- tar 列表（前 6 行）--
+saved_model/
+saved_model/1/
+saved_model/1/saved_model.pb
+saved_model/1/variables/
+saved_model/1/variables/variables.data-00000-of-00001
+saved_model/1/variables/variables.index
+-- parts 目录 --
+22
+
+===== 2. 构造持久 CA（系统 bundle + 经代理证书链）=====
+CA_PEM=/home/qch/env/proxy_ca.pem certs=343
+-- 用 CA_PEM 测 urllib 访问 pypi（经代理）--
+OK 200 https://pypi.org/simple/pip/
+OK 200 https://download.pytorch.org/whl/cu130/torch/
+-- 用 CA_PEM 测 pip（无副作用：download wheel 到 /tmp）--
+Successfully downloaded wheel
+
+[notice] A new release of pip is available: 23.3.1 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+pip_test_rc=0
+wheel-0.48.0-py3-none-any.whl
+
+===== 3. 启动后台 venv 安装（用 CA_PEM）=====
+started pid=78561
+still running
+== 2026-12-30T07:39:27Z pip cert=/home/qch/env/proxy_ca.pem
+== 2026-12-30T07:39:27Z venv-vllm: upgrade pip
+
+### 完成：CA 修复 + 后台安装已启动
