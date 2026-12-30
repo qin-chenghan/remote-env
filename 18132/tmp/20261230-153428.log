@@ -1,0 +1,28 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:34:28Z
+### 写入：后台建 venv-vllm（torch cu130 + vllm 0.23.0）与 venv-tf（TF 2.15.1）
+
+===== 0. 模型下载 / 环境状态 =====
+models download DONE 2026-12-30T07:32:00Z
+1.5G	/home/qch/models/Qwen3-0.6B
+931M	/home/qch/models/bert-base-uncased
+25G	/home/qch/models/din_mmoe
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>
+== ALL DONE 2026-12-30T07:32:00Z
+
+===== 1. venv 安装状态 =====
+venv install 已结束: 2026-12-30T07:32:23Z
+-- 关键包 --
+[/home/qch/venv-vllm]
+(无 pip/包)
+[/home/qch/venv-tf]
+(无 pip/包)
+-- 冒烟（快速）--
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torch'
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'tensorflow'
+
+### 若上一轮失败可 rm /home/qch/venv_install.done 重跑
