@@ -1,0 +1,26 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:11:41Z
+### 写入：下载三模型到 /home/qch/models（后台）
+
+===== 1. 状态 =====
+===== 2. 启动后台下载 =====
+started pid=71653, log=/home/qch/models/download.log
+-- 15 秒后 --
+still running
+skip /home/qch/models/bert-base-uncased/README.md (10517 B)
+skip /home/qch/models/bert-base-uncased/config.json (570 B)
+skip /home/qch/models/bert-base-uncased/configuration.json (67 B)
+skip /home/qch/models/bert-base-uncased/model.safetensors (440449768 B)
+skip /home/qch/models/bert-base-uncased/rust_model.ot (534240408 B)
+skip /home/qch/models/bert-base-uncased/tokenizer.json (466062 B)
+skip /home/qch/models/bert-base-uncased/tokenizer_config.json (48 B)
+skip /home/qch/models/bert-base-uncased/vocab.txt (231508 B)
+== done: 0 failure(s)
+== modelscope OK
+== 2026-12-30T07:11:44Z start din_mmoe (GitCode LFS)
+[15:11:45] 37 parts, 9.18 GiB -> /home/qch/models/din_mmoe/parts
+1.5G	/home/qch/models/Qwen3-0.6B
+931M	/home/qch/models/bert-base-uncased
+
+### 下载已在后台启动；再跑本脚本查看进度
