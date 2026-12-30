@@ -1,0 +1,43 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T09:05:01Z
+### 写入：离线 wheel 安装 venv
+
+===== 0. 状态 =====
+tarball: 4536802076 bytes Dec 30 17:02
+INSTALL RUNNING pid=104046
+vllm_rc=124
+== 2026-12-30T08:37:32Z step4: vllm 基础依赖
+WARNING: Attempting to resume incomplete download (9.2 MB/14.0 MB, attempt 2)
+Resuming download transformers-5.27.1-py3-none-any.whl (9.2 MB/14.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━╸              9.4/14.0 MB ? eta -:--:--
+WARNING: Connection interrupted while downloading.
+WARNING: Attempting to resume incomplete download (9.4 MB/14.0 MB, attempt 3)
+Resuming download transformers-5.27.1-py3-none-any.whl (9.4 MB/14.0 MB)
+deps_rc=124
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'vllm'
+== 2026-12-30T08:52:32Z step5: venv-tf TF 2.15.1
+      Successfully uninstalled pip-23.3.1
+Successfully installed packaging-26.4 pip-26.3.1 wheel-0.48.0
+-- 运行中的是在线安装（旧版，走代理），将杀掉并改跑离线安装 --
+
+===== 1. 清理旧安装进程 =====
+残留: 无
+
+===== 2. 解包 wheel =====
+extract_rc=0
+wheelhouse.arm: 198 files, 4.0G
+wheelhouse-tf : 43 files, 273M
+-- glibc（manylinux_2_34 wheel 需要 >=2.34）--
+ldd (GNU libc) 2.38
+
+===== 3. 启动后台离线安装 =====
+started pid=131800
+still running
+== 2026-12-30T09:05:20Z start (offline)
+== 2026-12-30T09:05:20Z step1: venv-vllm recreate
+== 2026-12-30T09:05:23Z step2: install torch 2.11.0+cu130 + vllm 0.23.0 (offline)
+
+### 完成：离线安装已启动；再跑此脚本查看进度
