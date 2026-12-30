@@ -1,0 +1,105 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:14:39Z
+### 只读：运行环境前置（Python / docker / nvidia runtime / 代理可达性）
+
+===== 0. 模型下载进度（只看）=====
+download RUNNING pid=71653
+skip /home/qch/models/bert-base-uncased/tokenizer_config.json (48 B)
+skip /home/qch/models/bert-base-uncased/vocab.txt (231508 B)
+== done: 0 failure(s)
+== modelscope OK
+== 2026-12-30T07:11:44Z start din_mmoe (GitCode LFS)
+[15:11:45] 37 parts, 9.18 GiB -> /home/qch/models/din_mmoe/parts
+931M	/home/qch/models/bert-base-uncased
+21G	/home/qch/models/din_mmoe
+4.0K	/home/qch/models/_dl_18132.sh
+4.0K	/home/qch/models/download.log
+4.0K	/home/qch/models/download.pid
+8.0K	/home/qch/models/fetch_modelscope.jsonl
+1.5G	/home/qch/models/Qwen3-0.6B
+
+===== 1. Python / pip / venv =====
+Python 3.11.6
+pip 23.3.1 from /usr/lib/python3.11/site-packages/pip (python 3.11)
+venv ok
+/usr/bin/python3
+/usr/bin/python3.11
+-- 已装的 python 包（关键）--
+numpy               1.24.3
+
+===== 2. Docker =====
+Client:
+ Version:           18.09.0
+ EulerVersion:      18.09.0.357
+ API version:       1.39
+ Go version:        go1.21.4
+ Git commit:        8891e53
+ Built:             Thu Sep 10 19:50:39 2026
+ OS/Arch:           linux/arm64
+ Experimental:      false
+
+Server:
+ Engine:
+-- images --
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/velinux1.4/bytedance_mysql:server-5.7 864MB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler/bytedance_mysql:server-patches 1.47GB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler/bytedance_mysql:server 1.47GB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/velinux1.4/bytedance_mysql:server 1GB
+<none>:<none> 861MB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler22/bytedance_mysql:client 328MB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler24/rocksdb:11.1.1-release 1.64GB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler24/mysql:sysbench_runner 1.46GB
+devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler24/mysql:runner 1.4GB
+-- containers --
+sysbench_runner_root_70994 devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/openeuler22/bytedance_mysql:client Up 8 minutes
+mysql_runner_root_3306 devrepo.devcloud-g.ru-northwest-201-dev.huaweicloud.com/ru-northwest-201_271a9280b6404dae8052e81f67e139fc_docker2_23/velinux1.4/bytedance_mysql:server Up 9 minutes
+-- daemon config --
+{
+	"init-path": "/usr/local/bin/tini"
+}
+-- runtime --
+Cgroup Driver: cgroupfs
+Runtimes: runc
+Default Runtime: runc
+Docker Root Dir: /var/lib/docker
+-- docker root dir 磁盘 --
+/dev/mapper/openeuler00-root  2.9T  2.3T  468G  84% /
+-- nvidia-container-toolkit --
+nvidia-container-runtime 不在 PATH
+
+===== 3. GPU 现状 =====
+NVIDIA L20, 46068 MiB, 595.84
+/dev/nvidia0
+/dev/nvidiactl
+/dev/nvidia-uvm
+/dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+nvidia-cap1
+nvidia-cap2
+nvidia_uvm           1617920  0
+nvidia_drm            126976  0
+nvidia_modeset       1880064  1 nvidia_drm
+nvidia              14925824  2 nvidia_uvm,nvidia_modeset
+
+===== 4. 代理下外部源可达性（走代理链 CA）=====
+200  https://pypi.org/simple/torch/
+200  https://download.pytorch.org/whl/cu130/torch/
+200  https://download.pytorch.org/whl/cu128/torch/
+200  https://mirrors.aliyun.com/pypi/simple/vllm/
+000  https://registry-1.docker.io/v2/
+401  https://nvcr.io/v2/
+000  https://docker.mirrors.ustc.edu.cn/v2/
+200  https://mirrors.aliyun.com/docker-ce/
+-- pip 配置 --
+-- 本机 python 能否走代理访问 pypi（用 urllib + 代理链 CA）--
+pypi urllib FAIL URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))
+
+===== 5. 内核 / CPU 绑定 =====
+6.6.0-132.0.0.111.oe2403sp3.aarch64
+256
+topology ok
+gcc: gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+
+### 完成：运行环境前置探测
