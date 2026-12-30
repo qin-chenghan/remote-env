@@ -1,0 +1,46 @@
+### server: 18132
+### time:   2026-12-30T07:58:54Z
+### 只读：torch 下载卡住诊断
+
+===== 1. 进程 =====
+   4211    05:46:23  0.0 Ssl  /usr/bin/python3 -Es /usr/sbin/tuned -l -P
+  91348       04:18  0.0 S    bash /home/qch/_venv_setup_18132.sh
+  91370       04:18  0.0 S    timeout 1500 /home/qch/venv-vllm/bin/pip install --cert /home/qch/env/proxy_ca.pem --index-url https://download.pytorch.org/whl/cu130 --extra-index-url https://pypi.org/simple torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0
+  91372       04:18  0.8 Sl   /home/qch/venv-vllm/bin/python3 /home/qch/venv-vllm/bin/pip install --cert /home/qch/env/proxy_ca.pem --index-url https://download.pytorch.org/whl/cu130 --extra-index-url https://pypi.org/simple torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0
+
+===== 2. 网络连接（pip 的）=====
+ESTAB 2867   0            90.91.181.32:36716      90.255.89.132:3129  users:(("pip",pid=91372,fd=4))                         
+ESTAB 0      0            90.91.181.32:47606      90.255.89.132:3129  users:(("pip",pid=91372,fd=3))                         
+
+===== 3. pip 下载进度（缓存/临时目录增长）=====
+pip cache=38MB venv=23MB tmp=/tmp/pip-unpack-4u8zh_pv: torch-2.11.0+cu130-cp311-cp311-manylinux_2_28_aarch64.whl  
+8s后: pip cache=38MB (delta 0) venv=23MB (delta 0)
+-- /tmp/pip-* 大小 --
+29MB /tmp/pip-unpack-4u8zh_pv/
+9MB /tmp/pip-unpack-f203552s/
+1MB /tmp/pip-unpack-zyx_q3sy/
+1MB /tmp/pip-unpack-ztb4pf4m/
+1MB /tmp/pip-unpack-zo1rzs8h/
+1MB /tmp/pip-unpack-zmuxuuoh/
+1MB /tmp/pip-unpack-zlp542mi/
+1MB /tmp/pip-unpack-zki5e8c8/
+-- 最近写入的大文件 --
+16515072 2026-12-30 15:59:01.293245960 +0800 /tmp/tmp98mwk3q9
+13369344 2026-12-30 15:58:12.929245960 +0800 /tmp/tmpze7ujpwe
+29884416 2026-12-30 15:59:01.293245960 +0800 /tmp/pip-unpack-4u8zh_pv/torch-2.11.0+cu130-cp311-cp311-manylinux_2_28_aarch64.whl
+
+===== 4. 直接测 torch whl 下载速度（走代理，5 秒）=====
+curl speed=47822 B/s size=478336 code=206
+curl 超时/失败
+-- 代理是否还在（curl pypi 首页）--
+pypi http=200 time=1.088704s
+pytorch-index http=200 time=0.760915s
+
+===== 5. 日志 =====
+== 2026-12-30T07:54:35Z start (ca=/home/qch/env/proxy_ca.pem)
+== 2026-12-30T07:54:35Z step1: pip upgrade
+Requirement already satisfied: wheel in /home/qch/venv-vllm/lib64/python3.11/site-packages (0.48.0)
+Requirement already satisfied: packaging>=24.0 in /home/qch/venv-vllm/lib64/python3.11/site-packages (from wheel) (26.4)
+== 2026-12-30T07:54:35Z step2: torch 2.11.0+cu130 (pytorch index + pypi extra)
+
+### 完成：torch 下载诊断
