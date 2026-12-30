@@ -1,0 +1,15 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:09:47Z
+### 写入：安装 NVIDIA aarch64 595.84 驱动（L20）
+
+===== 0. 前置（只读）=====
+6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-devel: /usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64
+gcc: gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+nvidia-smi before: none
+nouveau              2400256  0
+96:00.0 3D controller: NVIDIA Corporation Device 26ba (rev a1)
+
+===== 1. 下载驱动（走 set_proxy）=====
+https_proxy=http://90.255.89.132:3129
