@@ -1,0 +1,9 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T08:04:05Z
+### 只读监控：等 venv 安装结束（30s 一行，结束即退出）
+
+[08:04:05Z +0s] running=1 done=no venv=23MB tf=23MB pip-tmp=1MB | == 2026-12-30T08:02:32Z step2: torch 2.11.0+cu130 (sjtu find-links + aliyun index)
+[08:04:35Z +30s] running=1 done=no venv=23MB tf=23MB pip-tmp=2MB | == 2026-12-30T08:02:32Z step2: torch 2.11.0+cu130 (sjtu find-links + aliyun index)
+[08:05:05Z +60s] running=1 done=no venv=23MB tf=23MB pip-tmp=2MB | == 2026-12-30T08:02:32Z step2: torch 2.11.0+cu130 (sjtu find-links + aliyun index)
+[08:05:35Z +90s] running=1 done=no venv=23MB tf=23MB pip-tmp=3MB | == 2026-12-30T08:02:32Z step2: torch 2.11.0+cu130 (sjtu find-links + aliyun index)
