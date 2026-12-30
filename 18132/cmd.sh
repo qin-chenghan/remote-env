@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读/本地运行**。抓 Qwen 冒烟失败的完整输出（不 tail 截断），看
-#   EngineCore 真正的 root cause（可能已经是新错误了，Python.h 已 ok）。
+# 本次：**写入（只用 /home/qch）**。Qwen 冒烟新根因：
+#   vLLM 0.23 默认 FlashInfer 采样，首次 JIT 编译要 nvcc，机器无 CUDA toolkit（无 /usr/local/cuda）。
+#   → 用 VLLM_USE_FLASHINFER_SAMPLER=0 关掉 FlashInfer 采样（改原生 torch 采样），重跑 Qwen 冒烟。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,36 +13,36 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 VENV_VLLM=/home/qch/venv-vllm
-RUNLOG=/home/qch/qwen_smoke_full.log
+OUTLOG=/home/qch/qwen_smoke_full.log
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 抓 Qwen 冒烟完整输出"
+  echo "### 写入：关 FlashInfer 采样器，重跑 Qwen 冒烟"
   echo
 
+  echo "===== 0. CUDA toolkit / nvcc 现状 ====="
+  command -v nvcc || echo "nvcc 不在 PATH"
+  ls -d /usr/local/cuda* /usr/local/cuda/bin/nvcc 2>&1 | head -5
+  echo "-- 检查 vllm envs 里的开关默认值 --"
+  grep -n 'VLLM_USE_FLASHINFER_SAMPLER' "$VENV_VLLM/lib64/python3.11/site-packages/vllm/envs.py" 2>/dev/null | head -5
+  echo
+
+  echo "===== 1. 重跑 Qwen3-0.6B 冒烟（VLLM_USE_FLASHINFER_SAMPLER=0）====="
   mkdir -p /home/qch/tmp
   cd /home/qch
   timeout 900 env -u PYTHONPATH -u LD_PRELOAD -u LD_AUDIT \
     CUDA_VISIBLE_DEVICES=0 TMPDIR=/home/qch/tmp \
-    VLLM_LOGGING_LEVEL=INFO \
-    "$VENV_VLLM/bin/python" "$DIR/smoke_models.py" qwen > "$RUNLOG" 2>&1
+    VLLM_USE_FLASHINFER_SAMPLER=0 \
+    "$VENV_VLLM/bin/python" "$DIR/smoke_models.py" qwen > "$OUTLOG" 2>&1
   echo "qwen_rc=$?"
-  echo "log_lines=$(wc -l < "$RUNLOG")"
+  echo "-- 输出尾部 40 行 --"
+  tail -40 "$OUTLOG"
   echo
-
-  echo "===== 1. 错误相关行（grep）====="
-  grep -n -iE 'error|Error|Exception|fatal|Traceback|failed|RuntimeError|assert|CUDA|compil' "$RUNLOG" | head -60
+  echo "-- 错误行 --"
+  grep -n -iE 'error|Traceback|RuntimeError|Exception|OUT:' "$OUTLOG" | tail -15
   echo
-
-  echo "===== 2. 完整输出 前 120 行 ====="
-  head -120 "$RUNLOG"
-  echo
-  echo "===== 3. 完整输出 尾部 120 行 ====="
-  tail -120 "$RUNLOG"
-  echo
-
-  echo "### 完成：Qwen 冒烟完整输出"
+  echo "### 完成：关 FlashInfer 采样器后的 Qwen 冒烟"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
