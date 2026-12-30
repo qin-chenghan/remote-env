@@ -26,6 +26,8 @@ INSTALL_LOG="/var/log/nvidia-installer-18132.log"
   echo
 
   echo "===== 0. 清理上次残留 ====="
+  pkill -f "NVIDIA-Linux-aarch64-595\.84\.run" 2>/dev/null; true
+  sleep 1
   ps -eo pid,etime,args 2>/dev/null | grep -E 'curl.*NVIDIA|nvidia-installer' | grep -v grep | head -5 || true
   echo "previous run driver file: $(ls -la "$DRV" 2>/dev/null || echo none)"
   echo
