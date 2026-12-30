@@ -1,0 +1,141 @@
+### server: 235
+### time:   2026-12-30T01:49:10Z
+### 只读：排查 GPU 设备消失
+
+===== 1. 系统 / 内核 =====
+Linux localhost.localdomain 6.6.0-132.0.0.111.oe2403sp3.aarch64 #1 SMP Mon Dec 29 23:09:17 CST 2025 aarch64 aarch64 aarch64 GNU/Linux
+-- 当前内核 --
+BOOT_IMAGE=/vmlinuz-6.6.0-132.0.0.111.oe2403sp3.aarch64 root=/dev/mapper/openeuler-root ro rd.lvm.lv=openeuler/root rd.lvm.lv=openeuler/swap cgroup_disable=files apparmor=0 crashkernel=1024M,high smmu.bypassdev=0x1000:0x17 smmu.bypassdev=0x1000:0x15 arm64.nopauth nospectre_bhb rhgb quiet console=tty0
+-- 已安装内核 --
+kernel-6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-devel-6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-headers-6.6.0-132.0.0.111.oe2403sp3.aarch64
+kernel-tools-6.6.0-132.0.0.111.oe2403sp3.aarch64
+-- 启动时间 / 负载 --
+ 09:49:10 up 17:01,  3 users,  load average: 0.01, 0.02, 0.00
+
+===== 2. PCI 上的天数卡 =====
+-- lspci 找 Iluvatar / 天数 --
+09:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+21:00.7 Signal processing controller: Huawei Technologies Co., Ltd. Device 1712
+89:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+-- lspci 全量前 40 行 --
+00:00.0 System peripheral: Huawei Technologies Co., Ltd. Device a12d (rev 50)
+00:01.0 System peripheral: Huawei Technologies Co., Ltd. Device a12e (rev 50)
+00:02.0 System peripheral: Huawei Technologies Co., Ltd. Device a12c (rev 50)
+00:08.0 System peripheral: Huawei Technologies Co., Ltd. Device a12d (rev 50)
+00:09.0 System peripheral: Huawei Technologies Co., Ltd. Device a12e (rev 50)
+00:0a.0 System peripheral: Huawei Technologies Co., Ltd. Device a12c (rev 50)
+01:00.0 System peripheral: Huawei Technologies Co., Ltd. Device a12d (rev 50)
+01:01.0 System peripheral: Huawei Technologies Co., Ltd. Device a12e (rev 50)
+01:02.0 System peripheral: Huawei Technologies Co., Ltd. Device a12c (rev 50)
+01:08.0 System peripheral: Huawei Technologies Co., Ltd. Device a12d (rev 50)
+01:09.0 System peripheral: Huawei Technologies Co., Ltd. Device a12e (rev 50)
+01:0a.0 System peripheral: Huawei Technologies Co., Ltd. Device a12c (rev 50)
+08:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30)
+08:01.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30)
+09:00.0 Processing accelerators: Huawei Technologies Co., Ltd. HiSilicon ZIP Engine (rev 30)
+0a:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon HPRE Engine (rev 30)
+0c:00.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCI-PCI Bridge (rev 30)
+0c:03.0 Memory controller: Huawei Technologies Co., Ltd. Device a12f (rev 30)
+0d:00.0 Network and computing encryption device: Huawei Technologies Co., Ltd. HiSilicon SEC Engine (rev 30)
+20:04.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 50)
+20:05.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 50)
+20:06.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 50)
+20:07.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 50)
+20:0c.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 50)
+20:0e.0 PCI bridge: Huawei Technologies Co., Ltd. HiSilicon PCIe Root Port with Gen4 (rev 50)
+21:00.0 VGA compatible controller: Huawei Technologies Co., Ltd. Hi171x Series [iBMC Intelligent Management system chip w/VGA support]
+21:00.1 USB controller: Huawei Technologies Co., Ltd. Device 3770
+21:00.2 USB controller: Huawei Technologies Co., Ltd. Device 3770
+21:00.3 USB controller: Huawei Technologies Co., Ltd. Device 3770
+21:00.4 USB controller: Huawei Technologies Co., Ltd. Device 3770
+21:00.5 USB controller: Huawei Technologies Co., Ltd. Device 37b0
+21:00.6 USB controller: Huawei Technologies Co., Ltd. Device 37f0
+21:00.7 Signal processing controller: Huawei Technologies Co., Ltd. Device 1712
+26:00.0 Non-Volatile memory controller: Huawei Technologies Co., Ltd. Device 3755 (rev 21)
+80:00.0 System peripheral: Huawei Technologies Co., Ltd. Device a12d (rev 50)
+80:01.0 System peripheral: Huawei Technologies Co., Ltd. Device a12e (rev 50)
+80:02.0 System peripheral: Huawei Technologies Co., Ltd. Device a12c (rev 50)
+80:08.0 System peripheral: Huawei Technologies Co., Ltd. Device a12d (rev 50)
+80:09.0 System peripheral: Huawei Technologies Co., Ltd. Device a12e (rev 50)
+80:0a.0 System peripheral: Huawei Technologies Co., Ltd. Device a12c (rev 50)
+-- sysfs GPU 设备 --
+(无 iluvatar 驱动目录)
+
+
+===== 3. iluvatar 驱动 / 模块 =====
+(iluvatar 模块未加载)
+-- module 信息 --
+filename:       /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64/kernel/drivers/misc/iluvatar.ko
+import_ns:      DMA_BUF
+version:        5.0.0
+license:        GPL v2
+author:         Iluvatar CoreX Inc.
+description:    Iluvatar Big Island for PCI Express: f5bcc6dcabd9cef3faed48687545aba71bca1eba 
+import_ns:      CRYPTO_INTERNAL
+import_ns:      DMA_BUF
+(modinfo 无)
+-- 尝试加载（只读探测会失败不修改） --
+
+===== 4. 设备节点 =====
+ls: cannot access '/dev/iluvatar*': No such file or directory
+-- /dev 里其他相关 --
+drwxr-xr-x.  3 root root          80 Dec 29 16:47 dri
+
+===== 5. ixsmi / 驱动态 =====
+/usr/local/bin/ixsmi
+lrwxrwxrwx. 1 root root      32 Dec 17 19:39 /usr/local/bin/ixsmi -> /usr/local/corex-5.0.0/bin/ixsmi
+-rwxr-xr-x. 1 root root 1485896 Dec 17 14:33 /usr/local/corex/bin/ixsmi
+Iluvatar-SMI has failed because it couldn't communicate with the Iluvatar driver. Make sure that the latest Iluvatar driver is installed and running.
+(ixsmi 无输出)
+
+===== 6. dmesg 近期 GPU/PCI/内核异常 =====
+[    5.325696] pcieport 0000:20:0e.0: pciehp: Slot #0 AttnBtn- PwrCtrl+ MRL- AttnInd+ PwrInd+ HotPlug+ Surprise+ Interlock- NoCompl- IbPresDis- LLActRep-
+[    5.326077] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[    5.472474] Initializing XFRM netlink socket
+[    5.855809] input: Keyboard/Mouse KVM 2.0 as /devices/pci0000:20/0000:20:04.0/0000:21:00.1/usb1/1-1/1-1:1.0/0003:12D1:0001.0001/input/input1
+[    6.142350] input: Keyboard/Mouse KVM 2.0 as /devices/pci0000:20/0000:20:04.0/0000:21:00.1/usb1/1-1/1-1:1.1/0003:12D1:0001.0002/input/input2
+[    7.395545] nvme nvme0: pci function 0000:26:00.0
+[   10.662930] SELinux:  policy capability genfs_seclabel_symlinks=1
+[   11.055926] systemd[1]: Created slice Slice /system/iluvatarcorex-init.
+[   12.487028] hisi_pcie_pmu 0000:00:00.0: enabling device (0000 -> 0002)
+[   12.567392] hisi_pcie_pmu 0000:00:08.0: enabling device (0000 -> 0002)
+[   12.638806] hisi_pcie_pmu 0000:01:00.0: enabling device (0000 -> 0002)
+[   12.718308] hisi_pcie_pmu 0000:01:08.0: enabling device (0000 -> 0002)
+[   12.762026] hisi_pcie_pmu 0000:80:00.0: enabling device (0000 -> 0002)
+[   12.813999] hisi_pcie_pmu 0000:80:08.0: enabling device (0000 -> 0002)
+[   12.865575] hisi_pcie_pmu 0000:81:00.0: enabling device (0000 -> 0002)
+[   12.913348] hisi_pcie_pmu 0000:81:08.0: enabling device (0000 -> 0002)
+[   13.803030] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.0.auto: option mask 0x0
+[   13.825885] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.0.auto: Registered PMU @ 0x0000002c08020000 using 8 counters with Individual filter settings
+[   13.825986] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.1.auto: option mask 0x0
+[   13.873015] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.1.auto: Registered PMU @ 0x0000002d08020000 using 8 counters with Individual filter settings
+[   13.873158] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.2.auto: option mask 0x0
+[   13.880928] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.2.auto: Registered PMU @ 0x0000002000020000 using 8 counters with Individual filter settings
+[   13.881015] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.3.auto: option mask 0x0
+[   13.888767] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.3.auto: Registered PMU @ 0x0000002800020000 using 8 counters with Individual filter settings
+[   13.888849] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.4.auto: option mask 0x0
+[   13.896787] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.4.auto: Registered PMU @ 0x0000003002c20000 using 8 counters with Individual filter settings
+[   13.896876] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.5.auto: option mask 0x0
+[   13.908408] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.5.auto: Registered PMU @ 0x0000003200020000 using 8 counters with Individual filter settings
+[   13.908517] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.6.auto: option mask 0x0
+[   13.920727] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.6.auto: Registered PMU @ 0x0000006c08020000 using 8 counters with Individual filter settings
+[   13.920795] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.7.auto: option mask 0x0
+[   13.920869] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.7.auto: Registered PMU @ 0x0000006d08020000 using 8 counters with Individual filter settings
+[   13.920968] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.8.auto: option mask 0x0
+[   13.928819] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.8.auto: Registered PMU @ 0x0000006000020000 using 8 counters with Individual filter settings
+[   13.928885] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.9.auto: option mask 0x0
+[   13.936766] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.9.auto: Registered PMU @ 0x0000006800020000 using 8 counters with Individual filter settings
+[   13.936850] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.10.auto: option mask 0x0
+[   13.936901] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.10.auto: Registered PMU @ 0x0000007002c20000 using 8 counters with Individual filter settings
+[   13.936967] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.11.auto: option mask 0x0
+[   13.944794] arm-smmu-v3-pmcg arm-smmu-v3-pmcg.11.auto: Registered PMU @ 0x0000007200020000 using 8 counters with Individual filter settings
+
+===== 7. 容器与进程 =====
+corex5-v0.23.0 Up 17 hours
+corex5-v0.23.0-old Exited (137) 8 days ago
+-- 相关进程 --
+(无)
+
+### 完成：GPU 设备消失排查
