@@ -1,0 +1,25 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T09:03:15Z
+### 写入：离线 wheel 安装 venv
+
+===== 0. 状态 =====
+tarball: 4536802076 bytes Dec 30 17:02
+INSTALL RUNNING pid=104046
+vllm_rc=124
+== 2026-12-30T08:37:32Z step4: vllm 基础依赖
+WARNING: Attempting to resume incomplete download (9.2 MB/14.0 MB, attempt 2)
+Resuming download transformers-5.27.1-py3-none-any.whl (9.2 MB/14.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━╸              9.4/14.0 MB ? eta -:--:--
+WARNING: Connection interrupted while downloading.
+WARNING: Attempting to resume incomplete download (9.4 MB/14.0 MB, attempt 3)
+Resuming download transformers-5.27.1-py3-none-any.whl (9.4 MB/14.0 MB)
+deps_rc=124
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'vllm'
+== 2026-12-30T08:52:32Z step5: venv-tf TF 2.15.1
+      Successfully uninstalled pip-23.3.1
+Successfully installed packaging-26.4 pip-26.3.1 wheel-0.48.0
+
+### 安装进行中，稍后再跑本脚本
