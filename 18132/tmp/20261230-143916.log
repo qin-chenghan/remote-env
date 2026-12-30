@@ -1,0 +1,219 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:39:17Z
+### 只读：NVIDIA 内核模块编译失败原因
+
+===== 1. installer 日志列表 =====
+-rw-r--r-- 1 root root 150347 Dec 30 14:37 /var/log/nvidia-installer.log
+
+===== 2. /var/log/nvidia-installer.log =====
+lines=1987
+-- 错误/编译相关 --
+1744:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1750:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1756:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1762:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1768:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1774:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1780:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1786:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1792:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1798:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1804:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1810:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1816:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1822:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1828:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1834:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1840:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1846:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1852:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1858:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1864:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1870:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1876:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1882:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1888:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1894:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1900:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1906:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1912:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1918:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1924:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1930:warning: the compiler differs from the one used to build the kernel
+1931:  The kernel was built by: gcc_old (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+1933:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+1939:  CC [M]  /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.o
+1940:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_get_from_shrinker':
+1941:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:415:20: error: 'struct shrinker' has no member named 'private_data'
+1944:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_shrinker_free':
+1945:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:422:31: error: passing argument 1 of 'shrinker_free' from incompatible pointer type [-Werror=incompatible-pointer-types]
+1951:                 from /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/common/inc/nv-pgprot.h:30,
+1952:                 from /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/common/inc/nv-linux.h:33,
+1953:                 from /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:26:
+1957:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_shrinker_alloc':
+1958:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:428:12: error: returning 'struct shrinker_v2 *' from a function with incompatible return type 'struct shrinker *' [-Werror=incompatible-pointer-types]
+1961:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_shrinker_register':
+1962:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:433:14: error: 'struct shrinker' has no member named 'private_data'
+1965:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:434:24: error: passing argument 1 of 'shrinker_register' from incompatible pointer type [-Werror=incompatible-pointer-types]
+1973:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_get_from_shrinker':
+1974:/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:416:1: error: control reaches end of non-void function [-Werror=return-type]
+1977:cc1: some warnings being treated as errors
+1978:make[3]: *** [scripts/Makefile.build:243: /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.o] Error 1
+1979:make[3]: Target '/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/' not remade because of errors.
+1980:make[2]: *** [/usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64/Makefile:1927: /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open] Error 2
+1981:make[2]: Target 'modules' not remade because of errors.
+1982:make[1]: *** [Makefile:234: __sub-make] Error 2
+1983:make[1]: Target 'modules' not remade because of errors.
+1984:make[1]: Leaving directory '/usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64'
+1985:make: *** [Makefile:115: modules] Error 2
+1986:ERROR: The nvidia kernel module was not created.
+1987:ERROR: Installation has failed.  Please see the file '/var/log/nvidia-installer.log' for details.  You may find suggestions on fixing installation problems in the README available on the Linux driver download page at www.nvidia.com.
+-- 尾部 100 行 --
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: gcc_old (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+  You are using:           cc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/pahole.sh: line 66: exec: pahole: not found
+./scripts/pahole-flags.sh: line 12: [: : integer expression expected
+./scripts/pahole-flags.sh: line 16: [: : integer expression expected
+./scripts/pahole-flags.sh: line 19: [: : integer expression expected
+./scripts/pahole-flags.sh: line 22: [: : integer expression expected
+./scripts/pahole-flags.sh: line 26: [: : integer expression expected
+  CC [M]  /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.o
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_get_from_shrinker':
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:415:20: error: 'struct shrinker' has no member named 'private_data'
+  415 |     return shrinker->private_data;
+      |                    ^~
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_shrinker_free':
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:422:31: error: passing argument 1 of 'shrinker_free' from incompatible pointer type [-Werror=incompatible-pointer-types]
+  422 |         shrinker_free(mem_pool->shrinker);
+      |                       ~~~~~~~~^~~~~~~~~~
+      |                               |
+      |                               struct shrinker *
+In file included from ./include/linux/mm.h:20,
+                 from /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/common/inc/nv-pgprot.h:30,
+                 from /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/common/inc/nv-linux.h:33,
+                 from /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:26:
+./include/linux/shrinker.h:189:40: note: expected 'struct shrinker_v2 *' but argument is of type 'struct shrinker *'
+  189 | void shrinker_free(struct shrinker_v2 *shrinker);
+      |                    ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_shrinker_alloc':
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:428:12: error: returning 'struct shrinker_v2 *' from a function with incompatible return type 'struct shrinker *' [-Werror=incompatible-pointer-types]
+  428 |     return shrinker_alloc(SHRINKER_NUMA_AWARE, "nv-sysmem-alloc-node-%d-order-%u", mem_pool->node_id, mem_pool->order);
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_shrinker_register':
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:433:14: error: 'struct shrinker' has no member named 'private_data'
+  433 |      shrinker->private_data = mem_pool;
+      |              ^~
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:434:24: error: passing argument 1 of 'shrinker_register' from incompatible pointer type [-Werror=incompatible-pointer-types]
+  434 |      shrinker_register(shrinker);
+      |                        ^~~~~~~~
+      |                        |
+      |                        struct shrinker *
+./include/linux/shrinker.h:188:44: note: expected 'struct shrinker_v2 *' but argument is of type 'struct shrinker *'
+  188 | void shrinker_register(struct shrinker_v2 *shrinker);
+      |                        ~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c: In function 'nv_mem_pool_get_from_shrinker':
+/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.c:416:1: error: control reaches end of non-void function [-Werror=return-type]
+  416 | }
+      | ^
+cc1: some warnings being treated as errors
+make[3]: *** [scripts/Makefile.build:243: /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/nvidia/nv-vm.o] Error 1
+make[3]: Target '/tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open/' not remade because of errors.
+make[2]: *** [/usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64/Makefile:1927: /tmp/makeself.iSGPJthR/NVIDIA-Linux-aarch64-595.84/kernel-open] Error 2
+make[2]: Target 'modules' not remade because of errors.
+make[1]: *** [Makefile:234: __sub-make] Error 2
+make[1]: Target 'modules' not remade because of errors.
+make[1]: Leaving directory '/usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64'
+make: *** [Makefile:115: modules] Error 2
+ERROR: The nvidia kernel module was not created.
+ERROR: Installation has failed.  Please see the file '/var/log/nvidia-installer.log' for details.  You may find suggestions on fixing installation problems in the README available on the Linux driver download page at www.nvidia.com.
+
+===== 3. 临时构建目录 / make.log =====
+/var/log/nvidia-installer.log
+
+===== 4. 内核构建环境 =====
+6.6.0-132.0.0.111.oe2403sp3.aarch64
+total 12
+drwxr-xr-x.  3 root root 4096 Oct 30 10:32 .
+drwxr-xr-x.  4 root root 4096 Oct 29 20:14 ..
+drwxr-xr-x  25 root root 4096 Oct 30 10:32 6.6.0-132.0.0.111.oe2403sp3.aarch64
+gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+GNU Make 4.4.1
+-- 内核构建配置 --
+CONFIG_CC_VERSION_TEXT="gcc_old (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)"
+CONFIG_CC_IS_GCC=y
+CONFIG_LOCALVERSION=""
+# CONFIG_LOCALVERSION_AUTO is not set
+CONFIG_PREEMPT_NONE_BUILD=y
+CONFIG_PREEMPT_NONE=y
+# CONFIG_PREEMPT_VOLUNTARY is not set
+# CONFIG_PREEMPT is not set
+# CONFIG_PREEMPT_DYNAMIC is not set
+CONFIG_MODULE_SIG_FORMAT=y
+CONFIG_MODULE_SIG=y
+# CONFIG_MODULE_SIG_FORCE is not set
+# CONFIG_MODULE_SIG_ALL is not set
+# CONFIG_MODULE_SIG_SHA1 is not set
+# CONFIG_MODULE_SIG_SHA224 is not set
+CONFIG_MODULE_SIG_SHA256=y
+# CONFIG_MODULE_SIG_SHA384 is not set
+# CONFIG_MODULE_SIG_SHA512 is not set
+# CONFIG_MODULE_SIG_SM3 is not set
+CONFIG_MODULE_SIG_HASH="sha256"
+-- build 链接 --
+lrwxrwxrwx 1 root root 52 Dec 29  2025 /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64/build -> /usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64
+lrwxrwxrwx 1 root root  5 Dec 29  2025 /lib/modules/6.6.0-132.0.0.111.oe2403sp3.aarch64/source -> build
+-- Module.symvers / vmlinux --
+-rw-r--r-- 1 root root 1351390 Dec 29  2025 /usr/src/kernels/6.6.0-132.0.0.111.oe2403sp3.aarch64/Module.symvers
+-- 内核 taint / 其他 GPU 模块加载 --
+hibmc_drm              45056  0
+drm_vram_helper        24576  1 hibmc_drm
+drm_ttm_helper         12288  2 hibmc_drm,drm_vram_helper
+drm_display_helper    196608  1 hibmc_drm
+drm_kms_helper        245760  5 hibmc_drm,drm_vram_helper,drm_display_helper
+drm                   712704  7 drm_kms_helper,hibmc_drm,drm_vram_helper,drm_display_helper,drm_ttm_helper,ttm
+
+### 完成：编译失败原因探测
