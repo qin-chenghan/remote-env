@@ -1,0 +1,13 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:48:06Z
+### 只读监控：等 venv 安装结束（每 30s 一行进度，结束即退出）
+
+[07:48:06Z +0s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:48:36Z +30s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:49:06Z +60s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:49:36Z +90s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:50:06Z +120s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:50:36Z +150s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:51:06Z +180s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
+[07:51:36Z +210s] running=1 done=no log_bytes=1018 | == 2026-12-30T07:43:15Z vllm 0.23.0
