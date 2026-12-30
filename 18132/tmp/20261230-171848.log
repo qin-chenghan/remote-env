@@ -1,0 +1,312 @@
+### server: 18132
+### time:   2026-12-30T09:18:48Z
+### 调试：vLLM EngineCore 初始化失败
+
+===== 0. GPU / 驱动 / 设备节点 =====
+Wed Dec 30 17:18:48 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.84                 Driver Version: 595.84         CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L20                     Off |   00000000:96:00.0 Off |                    0 |
+| N/A   34C    P8             36W /  350W |       0MiB /  46068MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+crw-rw-rw- 1 root root 195,   0 Dec 30 14:49 /dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 Dec 30 14:49 /dev/nvidiactl
+crw-rw-rw- 1 root root 510,   0 Dec 30 14:49 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Dec 30 14:49 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+drwxr-xr-x  2 root root     80 Dec 30 14:49 .
+-- driver / cuda 版本 --
+595.84
+torch 2.11.0+cu130
+cuda_available True
+device0 NVIDIA L20 cc (8, 9)
+matmul ok 65.44181823730469
+
+===== 1. 环境变量/污染体检 =====
+(无相关 env)
+-- ldd vllm 扩展 --
+/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/__init__.py
+
+===== 2. 极小例子复现（vllm 0.23 新版 API）=====
+smoke rc=0
+-- debug 输出（前 150 行）--
+VLLM env: {'CUDA_VISIBLE_DEVICES': '0', 'VLLM_LOGGING_LEVEL': 'DEBUG'}
+DEBUG 12-30 17:18:56 [plugins/__init__.py:36] No plugins for group vllm.platform_plugins found.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:37] Checking if TPU platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:56] TPU platform is not available because: No module named 'libtpu'
+DEBUG 12-30 17:18:56 [platforms/__init__.py:62] Checking if CUDA platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:85] Confirmed CUDA platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:113] Checking if ROCm platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:127] ROCm platform is not available because: No module named 'amdsmi'
+DEBUG 12-30 17:18:56 [platforms/__init__.py:134] Checking if XPU platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:165] Checking if CPU platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:62] Checking if CUDA platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:85] Confirmed CUDA platform is available.
+DEBUG 12-30 17:18:56 [platforms/__init__.py:246] Automatically detected platform cuda.
+WARNING 12-30 17:18:57 [transformers_utils/config.py:71] Support for Transformers v4 is deprecated. The Transformers v4 codepath will become unmaintained in vLLM v0.22.0 and will be removed in vLLM v0.24.0. Please upgrade to Transformers v5: pip install --upgrade transformers
+imported vllm
+DEBUG 12-30 17:18:59 [plugins/__init__.py:44] Available plugins for group vllm.general_plugins:
+DEBUG 12-30 17:18:59 [plugins/__init__.py:46] - lora_filesystem_resolver -> vllm.plugins.lora_resolvers.filesystem_resolver:register_filesystem_resolver
+DEBUG 12-30 17:18:59 [plugins/__init__.py:46] - lora_hf_hub_resolver -> vllm.plugins.lora_resolvers.hf_hub_resolver:register_hf_hub_resolver
+DEBUG 12-30 17:18:59 [plugins/__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-30 17:18:59 [entrypoints/.../utils/api_utils.py:273] non-default args: {'max_model_len': 2048, 'gpu_memory_utilization': 0.5, 'disable_log_stats': True, 'enforce_eager': True, 'model': '/home/qch/models/Qwen3-0.6B'}
+DEBUG 12-30 17:18:59 [model_executor/models/registry.py:906] Loaded model info for class vllm.model_executor.models.qwen3.Qwen3ForCausalLM from cache
+DEBUG 12-30 17:18:59 [logging_utils/log_time.py:29] Registry inspect model class: Elapsed time 0.0003406 secs
+INFO 12-30 17:18:59 [config/model.py:611] Resolved architecture: Qwen3ForCausalLM
+INFO 12-30 17:18:59 [config/model.py:1745] Using max model len 2048
+DEBUG 12-30 17:18:59 [config/model.py:1810] Generative models support chunked prefill.
+DEBUG 12-30 17:18:59 [config/model.py:1868] Generative models support prefix caching.
+DEBUG 12-30 17:18:59 [engine/arg_utils.py:2379] Enabling chunked prefill by default
+DEBUG 12-30 17:18:59 [engine/arg_utils.py:2407] Enabling prefix caching by default
+DEBUG 12-30 17:18:59 [engine/arg_utils.py:2555] Defaulting max_num_batched_tokens to 8192 for LLM_CLASS usage context.
+DEBUG 12-30 17:18:59 [engine/arg_utils.py:2565] Defaulting max_num_seqs to 256 for LLM_CLASS usage context.
+INFO 12-30 17:18:59 [config/scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=8192.
+INFO 12-30 17:18:59 [config/vllm.py:999] Asynchronous scheduling is enabled.
+WARNING 12-30 17:18:59 [config/vllm.py:1055] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 12-30 17:18:59 [config/vllm.py:1097] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+DEBUG 12-30 17:18:59 [config/kernel.py:252] Setting platform-specific IR op priority defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), user-defined: IrOpPriorityConfig(rms_norm=[], fused_add_rms_norm=[])
+INFO 12-30 17:18:59 [config/kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+INFO 12-30 17:18:59 [config/vllm.py:1273] Cudagraph is disabled under eager mode
+INFO 12-30 17:18:59 [config/compilation.py:321] Enabled custom fusions: norm_quant, act_quant
+DEBUG 12-30 17:18:59 [v1/engine/llm_engine.py:166] Enabling multiprocessing for LLMEngine.
+DEBUG 12-30 17:18:59 [tokenizers/registry.py:78] Loading CachedHfTokenizer for tokenizer_mode='hf'
+DEBUG 12-30 17:19:00 [renderers/registry.py:58] Loading HfRenderer for renderer_mode='hf'
+(EngineCore pid=134989) DEBUG 12-30 17:19:01 [v1/engine/core.py:1098] Waiting for init message from front-end.
+DEBUG 12-30 17:19:01 [v1/engine/utils.py:1337] HELLO from local core engine process 0.
+(EngineCore pid=134989) DEBUG 12-30 17:19:01 [v1/engine/core.py:1109] Received init message: EngineHandshakeMetadata(addresses=EngineZmqAddresses(inputs=['ipc:///tmp/131603da-8d7f-417e-9480-39b6d65e5856'], outputs=['ipc:///tmp/e5866a8d-02e5-4edf-8faf-1a8eb9b33fe0'], coordinator_input=None, coordinator_output=None, frontend_stats_publish_address=None), parallel_config={})
+(EngineCore pid=134989) DEBUG 12-30 17:19:01 [v1/engine/core.py:908] Has DP Coordinator: False, stats publish address: None
+(EngineCore pid=134989) INFO 12-30 17:19:01 [v1/engine/core.py:113] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/qch/models/Qwen3-0.6B', speculative_config=None, tokenizer='/home/qch/models/Qwen3-0.6B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=2048, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/home/qch/models/Qwen3-0.6B, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': True, 'alignment_asserts': True, 'scalar_asserts': True, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+(EngineCore pid=134989) DEBUG 12-30 17:19:01 [utils/import_utils.py:73] Loading module triton_kernels from /home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/triton_kernels/__init__.py.
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [config/kernel.py:85] Setting IR op priority for rms_norm to ['vllm_c', 'native']
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [ir/op.py:422] Priority for vllm.ir.rms_norm set to ['vllm_c', 'native']
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [config/kernel.py:85] Setting IR op priority for fused_add_rms_norm to ['vllm_c', 'native']
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [ir/op.py:422] Priority for vllm.ir.fused_add_rms_norm set to ['vllm_c', 'native']
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [distributed/parallel_state.py:1524] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://90.91.181.32:54779 backend=nccl
+(EngineCore pid=134989) INFO 12-30 17:19:02 [distributed/parallel_state.py:1568] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://90.91.181.32:54779 backend=nccl
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [distributed/parallel_state.py:1650] Detected 1 nodes in the distributed environment
+(EngineCore pid=134989) INFO 12-30 17:19:02 [distributed/parallel_state.py:1903] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=134989) INFO 12-30 17:19:02 [v1/worker/gpu_worker.py:303] Using V2 Model Runner
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [v1/worker/gpu_worker.py:315] worker init memory snapshot: torch_peak=0.0GiB, free_memory=44.11GiB, total_memory=44.39GiB, cuda_memory=0.29GiB, torch_memory=0.0GiB, non_torch_memory=0.29GiB, timestamp=1798622342.6597514, auto_measure=True
+(EngineCore pid=134989) DEBUG 12-30 17:19:02 [v1/worker/gpu_worker.py:316] worker requested memory: 22.2GiB
+(EngineCore pid=134989) INFO 12-30 17:19:03 [v1/sample/ops/topk_topp_sampler.py:55] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=134989) INFO 12-30 17:19:03 [v1/worker/gpu/model_runner.py:298] Loading model from scratch...
+(EngineCore pid=134989) DEBUG 12-30 17:19:03 [platforms/cuda.py:337] Some attention backends are not valid for cuda with AttentionSelectorConfig(head_size=128, dtype=torch.bfloat16, kv_cache_dtype=auto, block_size=None, use_mla=False, has_sink=False, use_sparse=False, use_mm_prefix=False, use_per_head_quant_scales=False, attn_type=AttentionType.DECODER, use_non_causal=False, use_batch_invariant=False, use_kv_connector=False). Reasons: {TURBOQUANT: [kv_cache_dtype not supported]}.
+(EngineCore pid=134989) INFO 12-30 17:19:03 [platforms/cuda.py:378] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=134989) INFO 12-30 17:19:03 [v1/attention/backends/flash_attn.py:636] Using FlashAttention version 2
+(EngineCore pid=134989) DEBUG 12-30 17:19:03 [config/compilation.py:1286] enabled custom ops: Counter({'rms_norm': 113, 'silu_and_mul': 28, 'rotary_embedding': 1, 'apply_rotary_emb': 1})
+(EngineCore pid=134989) DEBUG 12-30 17:19:03 [config/compilation.py:1287] disabled custom ops: Counter()
+(EngineCore pid=134989) DEBUG 12-30 17:19:03 [model_executor/model_loader/base_loader.py:63] Loading weights on cuda ...
+(EngineCore pid=134989) INFO 12-30 17:19:03 [model_executor/model_loader/weight_utils.py:922] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.40 GiB. Available RAM: 492.90 GiB.
+(EngineCore pid=134989) INFO 12-30 17:19:03 [model_executor/model_loader/weight_utils.py:945] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(EngineCore pid=134989) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=134989) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  6.79it/s]
+(EngineCore pid=134989) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  6.78it/s]
+(EngineCore pid=134989) 
+(EngineCore pid=134989) INFO 12-30 17:19:03 [model_executor/model_loader/default_loader.py:397] Loading weights took 0.15 seconds
+(EngineCore pid=134989) DEBUG 12-30 17:19:03 [model_executor/model_loader/base_loader.py:70] Peak GPU memory after loading weights: 1.28 GiB
+(EngineCore pid=134989) INFO 12-30 17:19:04 [v1/worker/gpu/model_runner.py:319] Model loading took 1.12 GiB and 1.004647 seconds
+/tmp/tmpk8mwfztm/cuda_utils.c:7:10: fatal error: Python.h: No such file or directory
+    7 | #include <Python.h>
+      |          ^~~~~~~~~~
+compilation terminated.
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195] EngineCore failed to start.
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195] Traceback (most recent call last):
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core.py", line 1164, in run_engine_core
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     engine_core = EngineCoreProc(*args, engine_index=dp_rank, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core.py", line 930, in __init__
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     super().__init__(
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core.py", line 132, in __init__
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     kv_cache_config = self._initialize_kv_caches(vllm_config)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core.py", line 257, in _initialize_kv_caches
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     available_gpu_memory = self.model_executor.determine_available_memory()
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/executor/abstract.py", line 147, in determine_available_memory
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return self.collective_rpc("determine_available_memory")
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/executor/uniproc_executor.py", line 92, in collective_rpc
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     result = run_method(self.driver_worker, method, args, kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/serial_utils.py", line 510, in run_method
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu_worker.py", line 410, in determine_available_memory
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     self.model_runner.profile_run()
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/model_runner.py", line 637, in profile_run
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     self._dummy_sampler_run(sample_hidden_states)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return func(*args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/model_runner.py", line 620, in _dummy_sampler_run
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     self.sampler(logits, dummy_input_batch)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 93, in __call__
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     sampled, processed_logits = self.sample(
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                                 ^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 222, in sample
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     sampled = gumbel_sample(
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]               ^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/sample/gumbel.py", line 211, in gumbel_sample
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     _gumbel_sample_kernel[(num_tokens, num_blocks)](
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/jit.py", line 700, in run
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     device = driver.active.get_current_device()
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]              ^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/driver.py", line 28, in active
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     self._active = self.default
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                    ^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/driver.py", line 22, in default
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     self._default = _create_driver()
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                     ^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/driver.py", line 10, in _create_driver
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     return active_drivers[0]()
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]            ^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/backends/nvidia/driver.py", line 720, in __init__
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     self.utils = CudaUtils()  # TODO: make static
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]                  ^^^^^^^^^^^
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/backends/nvidia/driver.py", line 62, in __init__
+(EngineCore pid=134989) ERROR 12-30 17:19:04 [v1/engine/core.py:1195]     mod = compile_module_from_src(
+...
+-- debug 输出（尾部 80 行）--
+(EngineCore pid=134989)     self.model_runner.profile_run()
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=134989)     return func(*args, **kwargs)
+(EngineCore pid=134989)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/model_runner.py", line 637, in profile_run
+(EngineCore pid=134989)     self._dummy_sampler_run(sample_hidden_states)
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+(EngineCore pid=134989)     return func(*args, **kwargs)
+(EngineCore pid=134989)            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/model_runner.py", line 620, in _dummy_sampler_run
+(EngineCore pid=134989)     self.sampler(logits, dummy_input_batch)
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 93, in __call__
+(EngineCore pid=134989)     sampled, processed_logits = self.sample(
+(EngineCore pid=134989)                                 ^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/sample/sampler.py", line 222, in sample
+(EngineCore pid=134989)     sampled = gumbel_sample(
+(EngineCore pid=134989)               ^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/worker/gpu/sample/gumbel.py", line 211, in gumbel_sample
+(EngineCore pid=134989)     _gumbel_sample_kernel[(num_tokens, num_blocks)](
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+(EngineCore pid=134989)     return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+(EngineCore pid=134989)                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/jit.py", line 700, in run
+(EngineCore pid=134989)     device = driver.active.get_current_device()
+(EngineCore pid=134989)              ^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/driver.py", line 28, in active
+(EngineCore pid=134989)     self._active = self.default
+(EngineCore pid=134989)                    ^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/driver.py", line 22, in default
+(EngineCore pid=134989)     self._default = _create_driver()
+(EngineCore pid=134989)                     ^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/driver.py", line 10, in _create_driver
+(EngineCore pid=134989)     return active_drivers[0]()
+(EngineCore pid=134989)            ^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/backends/nvidia/driver.py", line 720, in __init__
+(EngineCore pid=134989)     self.utils = CudaUtils()  # TODO: make static
+(EngineCore pid=134989)                  ^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/backends/nvidia/driver.py", line 62, in __init__
+(EngineCore pid=134989)     mod = compile_module_from_src(
+(EngineCore pid=134989)           ^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/build.py", line 93, in compile_module_from_src
+(EngineCore pid=134989)     so = _build(name, src_path, tmpdir, library_dirs or [], include_dirs or [], libraries or [], ccflags or [])
+(EngineCore pid=134989)          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=134989)   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/triton/runtime/build.py", line 48, in _build
+(EngineCore pid=134989)     subprocess.check_call(cc_cmd, stdout=subprocess.DEVNULL)
+(EngineCore pid=134989)   File "/usr/lib64/python3.11/subprocess.py", line 413, in check_call
+(EngineCore pid=134989)     raise CalledProcessError(retcode, cmd)
+(EngineCore pid=134989) subprocess.CalledProcessError: Command '['/usr/bin/gcc', '/tmp/tmpk8mwfztm/cuda_utils.c', '-O3', '-shared', '-fPIC', '-Wno-psabi', '-o', '/tmp/tmpk8mwfztm/cuda_utils.cpython-311-aarch64-linux-gnu.so', '-l:libcuda.so.1', '-L/home/qch/venv-vllm/lib/python3.11/site-packages/triton/backends/nvidia/lib', '-L/usr/lib64', '-I/home/qch/venv-vllm/lib/python3.11/site-packages/triton/backends/nvidia/include', '-I/tmp/tmpk8mwfztm', '-I/usr/include/python3.11']' returned non-zero exit status 1.
+DEBUG 12-30 17:19:04 [v1/engine/core_client.py:394] [shutdown] MPClient: background resource cleanup start
+DEBUG 12-30 17:19:04 [v1/utils.py:583] [shutdown] Process manager: start process_count=1 timeout=5.0s
+DEBUG 12-30 17:19:04 [v1/utils.py:614] [shutdown] Process manager: complete
+DEBUG 12-30 17:19:04 [v1/engine/core_client.py:449] [shutdown] MPClient: background resource cleanup complete
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/entrypoints/llm.py", line 349, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/llm_engine.py", line 170, in from_engine_args
+    return cls(
+           ^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/llm_engine.py", line 104, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 102, in make_client
+    return SyncMPClient(vllm_config, executor_class, log_stats)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 771, in __init__
+    super().__init__(
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 570, in __init__
+    with launch_core_engines(
+  File "/usr/lib64/python3.11/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/utils.py", line 1190, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/utils.py", line 1249, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+
+===== 3. vllm 环境检查 =====
+vLLM Build Flags:
+  CUDA Archs: Not Set; ROCm: Disabled; XPU: Disabled
+GPU Topology:
+  	[4mGPU0	NIC0	NIC1	CPU Affinity	NUMA Affinity	GPU NUMA ID[0m
+GPU0	 X 	SYS	SYS	192-255	3		N/A
+NIC0	SYS	 X 	PIX				
+NIC1	SYS	PIX	 X 				
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: rocep23s0f0
+  NIC1: rocep23s0f1
+
+==============================
+     Environment Variables
+==============================
+PYTORCH_NVML_BASED_CUDA_CHECK=1
+TORCHINDUCTOR_COMPILE_THREADS=1
+TORCHINDUCTOR_CACHE_DIR=/tmp/torchinductor_root
+
+
+### 完成：vLLM 调试
