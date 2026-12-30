@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读**。18132 新机摸底：OS/CPU/内存/磁盘/NUMA、PCI 上是否有 NVIDIA L20、
-#   内核与驱动/模块状态（nvidia-smi 是否缺失）、设备节点、容器/网络。
+# 本次：**只读**。18132 第二轮：摸清外网/DNS/代理、dnf 源、是否已有 NVIDIA 驱动包
+#   （本机或可传输位置）、Secure Boot 状态、可用 transfer 目录。为装 aarch64 驱动做准备。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,66 +15,71 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：L20 新机摸底（不装驱动、不加载模块）"
+  echo "### 只读：网络/代理/驱动包来源摸底"
   echo
 
-  echo "===== 1. 系统 / 内核 ====="
-  uname -a
-  cat /etc/os-release 2>/dev/null | head -8
-  echo "-- 已安装内核 --"
-  rpm -qa 2>/dev/null | grep -E "^kernel|nvidia|dkms|elfutils" | sort | head -30 || \
-    dpkg -l 2>/dev/null | grep -E "linux-(image|headers|modules)|nvidia|dkms" | head -30 || true
-  echo "-- CPU / 内存 / NUMA --"
-  nproc; lscpu 2>/dev/null | grep -E "Model name|^Architecture|Socket|NUMA|Thread|Core" | head -10
-  free -h 2>/dev/null | head -5
-  command -v numactl >/dev/null && numactl --hardware | grep -E "available|node [0-9]+ cpus" | head -8 || echo "(无 numactl)"
-  echo "-- 磁盘 --"
-  df -h 2>/dev/null | grep -vE "tmpfs|devtmpfs" | head -15
-  echo
-
-  echo "===== 2. PCI 上的 NVIDIA / L20 ====="
-  command -v lspci >/dev/null && echo "lspci: $(command -v lspci)" || echo "(无 lspci：pciutils 未装)"
-  lspci 2>/dev/null | grep -iE "nvidia|3d controller|vga|display" | head -20 || echo "(lspci 无匹配或无 lspci)"
-  echo "-- sysfs 找 NVIDIA 设备（vendor 10de）--"
-  for d in /sys/bus/pci/devices/*; do
-    [[ -f "$d/vendor" ]] && grep -qi "0x10de" "$d/vendor" 2>/dev/null && {
-      echo "DEV $d"
-      echo "  class=$(cat "$d/class" 2>/dev/null) device=$(cat "$d/device" 2>/dev/null)"
-      echo "  driver=$(basename "$(readlink "$d/driver" 2>/dev/null)" 2>/dev/null || echo none)"
-      echo "  numa=$(basename "$(readlink "$d/numa_node" 2>/dev/null)" 2>/dev/null) numa_node=$(cat "$d/numa_node" 2>/dev/null)"
-      lspci -s "$(basename "$d")" 2>/dev/null | head -1
-    }
+  echo "===== 1. 网络配置 ====="
+  ip -br addr 2>/dev/null | head -10
+  echo "-- 路由 --"
+  ip route 2>/dev/null | head -10
+  echo "-- DNS --"
+  cat /etc/resolv.conf 2>/dev/null | grep -v '^#' | head -10
+  echo "-- 默认网关连通性 --"
+  GW=$(ip route 2>/dev/null | awk '/^default/{print $3; exit}')
+  echo "GW=$GW"
+  [[ -n "$GW" ]] && { ping -c 1 -W 2 "$GW" 2>&1 | tail -2; } || true
+  echo "-- 代理环境变量 --"
+  env | grep -iE 'proxy|no_proxy' || echo "(无 proxy 环境变量)"
+  for f in /etc/environment /etc/profile.d/*proxy* /etc/profile.d/*Proxy*; do
+    [[ -f "$f" ]] && { echo "-- $f"; grep -iE 'proxy' "$f" | head -5; }
+  done 2>/dev/null
+  echo "-- 直接 IP 连通性（绕过 DNS）--"
+  for ip in 223.5.5.5 8.8.8.8 10.0.0.1; do
+    timeout 3 bash -c "</dev/tcp/$ip/443" 2>/dev/null && echo "$ip:443 OK" || echo "$ip:443 不通"
   done
-  echo "-- kernel 是否识别过 nvidia --"
-  dmesg 2>/dev/null | grep -iE "nvidia|L20|10de" | tail -20 || echo "(dmesg 无 nvidia 记录或无权限)"
+  echo "-- 内网常见镜像/跳板机可达性 --"
+  for h in mirrors.aliyun.com mirrors.huaweicloud.com repo.huaweicloud.com; do
+    timeout 5 getent hosts "$h" >/dev/null 2>&1 && echo "DNS $h OK" || echo "DNS $h 失败"
+  done
   echo
 
-  echo "===== 3. 驱动 / 工具现状 ====="
-  command -v nvidia-smi && ls -la "$(command -v nvidia-smi)" || echo "nvidia-smi: 不在 PATH"
-  command -v nvidia-smi >/dev/null && nvidia-smi 2>&1 | head -10 || true
-  echo "-- nvidia 相关包/文件 --"
-  dnf list installed 2>/dev/null | grep -i nvidia | head -10 || true
-  ls -la /usr/local/cuda* /usr/lib/x86_64-linux-gnu/libcuda.so* /usr/lib/aarch64-linux-gnu/libcuda.so* 2>/dev/null | head -10 || true
-  echo "-- nvidia 模块 --"
-  lsmod 2>/dev/null | grep -i nvidia || echo "(nvidia 模块未加载)"
-  modinfo nvidia 2>&1 | head -5 || true
-  echo "-- 设备节点 --"
-  ls -la /dev/nvidia* 2>&1 | head -10
+  echo "===== 2. dnf 源与包可用性（只读）====="
+  ls /etc/yum.repos.d/ 2>/dev/null | head -10
+  timeout 20 dnf repolist 2>&1 | tail -15
+  echo "-- nvidia 相关可安装包 --"
+  timeout 20 dnf list available 2>/dev/null | grep -iE 'nvidia|dkms' | head -15 || echo "(无或 dnf 不可用)"
   echo
 
-  echo "===== 4. 容器 / 网络 / 用户 ====="
-  whoami; echo "HOME=$HOME"
-  command -v docker && docker ps -a --format '{{.Names}} {{.Image}} {{.Status}}' 2>&1 | head -15 || echo "(无 docker)"
-  hostname -I 2>/dev/null | head -2
-  echo "-- 外网可达性（只读探测）--"
-  timeout 5 bash -c "</dev/tcp/mirrors.aliyun.com/443" 2>&1 && echo "aliyun 443 OK" || echo "aliyun 443 不可达"
-  timeout 5 bash -c "</dev/tcp/developer.download.nvidia.com/443" 2>&1 && echo "nvidia 443 OK" || echo "nvidia 443 不可达"
-  echo "-- dkms / gcc / make（装驱动前提）--"
-  for c in gcc make dkms; do command -v $c >/dev/null && echo "$c: $(command -v $c)" || echo "$c: 无"; done
-  gcc --version 2>/dev/null | head -1
-
+  echo "===== 3. Secure Boot / EFI ====="
+  command -v mokutil >/dev/null && mokutil --sb-state 2>&1 | head -5 || echo "(无 mokutil)"
+  ls /sys/firmware/efi/ 2>/dev/null | head -3
   echo
-  echo "### 完成：18132 L20 摸底"
+
+  echo "===== 4. 本机已有的 NVIDIA 驱动包 / 安装器 ====="
+  find / -xdev -maxdepth 4 \( -iname '*NVIDIA*' -o -iname '*.run' \) 2>/dev/null | grep -viE '/proc|/sys' | head -40
+  echo "-- 常见落包目录 --"
+  ls -la /root /root/Downloads /root/transfer /home /opt /usr/local 2>/dev/null | head -40
+  echo "-- 其他用户的 home --"
+  ls -la /home/ 2>/dev/null | head -20
+  echo "-- 磁盘上的大文件(.run/.tar/.zip>100M) --"
+  find / -xdev -size +100M \( -name '*.run' -o -name '*.tar*' -o -name '*.zip' -o -name '*.iso' \) 2>/dev/null | head -20
+  echo
+
+  echo "===== 5. 到其他已知机器的连通性（只读，1 次快速探测）====="
+  for target in 192.168.25.84 47.114.79.32 10.0.0.1; do
+    timeout 2 bash -c "</dev/tcp/$target/22" 2>/dev/null && echo "$target:22 OK" || echo "$target:22 不通"
+  done
+  echo "-- ssh 客户端 --"
+  command -v ssh && command -v scp && ls -la ~/.ssh 2>/dev/null | head -5
+  echo
+
+  echo "===== 6. 容器现状 / 镜像 ====="
+  timeout 15 docker images 2>&1 | head -15 || echo "(docker 不可用)"
+  echo "-- 运行中容器 --"
+  timeout 15 docker ps 2>&1 | head -10
+echo
+
+  echo "### 完成：18132 网络与驱动包来源摸底"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
