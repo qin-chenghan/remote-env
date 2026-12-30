@@ -1,0 +1,26 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:17:42Z
+### 写入：找上传的驱动并安装（或后台续传）
+
+===== 0. 清理上次残留 =====
+previous run driver file: -rw-r--r-- 1 root root 2424832 Dec 30 14:14 /root/transfer/NVIDIA-Linux-aarch64-595.84.run
+
+===== 1. 找已上传的驱动文件 =====
+candidate: /root/transfer/NVIDIA-Linux-aarch64-595.84.run  size=2424832
+  => sha256 不匹配（可能未传完）
+candidate: /root/transfer/NVIDIA-Linux-aarch64-595.84.run  size=2424832
+  => sha256 不匹配（可能未传完）
+-- find 兜底 --
+
+===== 1b. 没有上传文件：后台续传（curl -C -）=====
+started curl pid=22481 -> /root/transfer/dl_18132.log
+-- 10 秒后大小 --
+3383296 2026-12-30 14:17:52.609245960 +0800
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:02 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:03 --:--:--     0  0     0    0     0    0     0      0      0 --:--:--  0:00:04 --:--:--     0  0  300M    0   714    0     0    146      0  24d 23h  0:00:04  24d 23h   146  0  300M    0  192k    0     0  34356      0  2:32:58  0:00:05  2:32:53 40329  0  300M    0  359k    0     0  51541      0  1:41:57  0:00:07  1:41:50 82726  0  300M    0  359k    0     0  45205      0  1:56:15  0:00:08  1:56:07 82726  0  300M    0  361k    0     0  41877      0  2:05:29  0:00:08  2:05:21 89220
+未找到已上传的驱动；后台却在下载。请把 NVIDIA-Linux-aarch64-595.84.run（sha256=1a5a0d74315f997155bb814094d364daacea2cebb0d8de4229ab4a91c4ab4319）传到
+/root/transfer/ 后再跑一次本脚本（会自动校验并安装）。
+
+### 完成：等待上传驱动
