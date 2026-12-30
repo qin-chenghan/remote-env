@@ -1,0 +1,55 @@
+### server: 18132
+### time:   2026-12-30T10:01:24Z
+### 写入：在 /home/qch 解包目录补齐 pyconfig-64.h，验证 gcc，重跑 Qwen 冒烟
+
+===== 1. pyconfig.h 与 pyconfig-64.h =====
+4:#include "pyconfig-32.h"
+6:#include "pyconfig-64.h"
+-rw-r--r-- 1 root root  162 Dec 25  2025 /home/qch/python3-devel-root/usr/include/python3.11/pyconfig.h
+-rw-r--r-- 1 root root 2854 Oct  2  2023 /home/qch/python3-devel-root/usr/include/python3.11/Python.h
+-rw-r--r--. 1 root root 55124 Dec 25  2025 /usr/include/python3.11/pyconfig-64.h
+
+===== 2. 拷 pyconfig-64.h 进 /home/qch include 目录 =====
+cp_rc=0
+-rw-r--r-- 1 root root 55124 Dec 30 18:01 /home/qch/python3-devel-root/usr/include/python3.11/pyconfig-64.h
+
+===== 3. 验证 gcc 编译 Python.h =====
+gcc_rc=0
+
+===== 4. sitecustomize CPATH 确认 =====
+CPATH= /home/qch/python3-devel-root/usr/include/python3.11
+
+===== 5. 重跑 Qwen3-0.6B 冒烟 =====
+    qwen()
+  File "/home/qch/tools/remote-env/18132/smoke_models.py", line 12, in qwen
+    llm = LLM(model=f"{MODELS}/Qwen3-0.6B", max_model_len=2048,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/entrypoints/llm.py", line 349, in __init__
+    self.llm_engine = LLMEngine.from_engine_args(
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/llm_engine.py", line 170, in from_engine_args
+    return cls(
+           ^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/llm_engine.py", line 104, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 102, in make_client
+    return SyncMPClient(vllm_config, executor_class, log_stats)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 771, in __init__
+    super().__init__(
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 570, in __init__
+    with launch_core_engines(
+  File "/usr/lib64/python3.11/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/utils.py", line 1190, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/utils.py", line 1249, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+qwen_rc=1
+
+### 完成：补齐 pyconfig-64.h + Qwen 冒烟
