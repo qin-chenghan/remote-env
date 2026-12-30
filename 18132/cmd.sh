@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入**。18132 三模型冒烟（环境已离线装完）：
-#   Qwen3-0.6B + BERT 用 /home/qch/venv-vllm，din_mmoe 用 /home/qch/venv-tf。
-#   只读跑模型，不改环境、不装包。模型在 /home/qch/models。
+# 本次：**只读调试**。18132 Qwen3-0.6B vLLM 冒烟失败（Engine core initialization failed）：
+#   用更 verbose 的方式重跑一次，抓完整 root cause（不 tail 截断），加设备/驱动/env 体检。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,43 +12,67 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 VENV_VLLM=/home/qch/venv-vllm
-VENV_TF=/home/qch/venv-tf
 MODELS=/home/qch/models
 
 {
   echo "### server: $SERVER"
-  echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：三模型冒烟（Qwen3-0.6B / BERT / din_mmoe）"
+  echo "### 调试：vLLM EngineCore 初始化失败"
   echo
 
-  echo "===== 0. 模型与 venv 检查 ====="
-  for d in "$MODELS/Qwen3-0.6B" "$MODELS/bert-base-uncased" "$MODELS/din_mmoe/saved_model/1"; do
-    echo "$d: $(du -sh "$d" 2>/dev/null | cut -f1) $(ls "$d" 2>/dev/null | head -3 | tr '\n' ' ')"
-  done
-  echo "venv-vllm: $("$VENV_VLLM/bin/python" -c 'import torch,vllm; print(torch.__version__, "cuda", torch.cuda.is_available(), "vllm", vllm.__version__)' 2>&1 | tail -1)"
-  echo "venv-tf  : $("$VENV_TF/bin/python" -c 'import tensorflow as tf; print("tf", tf.__version__)' 2>&1 | tail -1)"
-  nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader 2>&1 | head -2
-  echo "-- 共享卡预检 --"
-  nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>&1 | head -5 || true
+  echo "===== 0. GPU / 驱动 / 设备节点 ====="
+  nvidia-smi 2>&1 | head -18
+  ls -la /dev/nvidia* 2>&1 | head -8
+  echo "-- driver / cuda 版本 --"
+  nvidia-smi --query-gpu=driver_version --format=csv,noheader
+  "$VENV_VLLM/bin/python" - <<'PY'
+import torch
+print("torch", torch.__version__)
+print("cuda_available", torch.cuda.is_available())
+if torch.cuda.is_available():
+    print("device0", torch.cuda.get_device_name(0), "cc", torch.cuda.get_device_capability(0))
+    x = torch.randn(64,64,device="cuda")
+    print("matmul ok", float((x@x).sum()))
+PY
   echo
 
-  echo "===== 1. Qwen3-0.6B 冒烟（venv-vllm, GPU）====="
-  timeout 600 env CUDA_VISIBLE_DEVICES=0 "$VENV_VLLM/bin/python" "$DIR/smoke_models.py" qwen 2>&1 | tail -20
-  echo "qwen_rc=${PIPESTATUS[0]}"
+  echo "===== 1. 环境变量/污染体检 ====="
+  env | grep -iE 'VLLM|CUDA|TORCH|NCCL|LD_PRELOAD|LD_AUDIT' | head -20 || echo "(无相关 env)"
+  echo "-- ldd vllm 扩展 --"
+  "$VENV_VLLM/bin/python" -c 'import vllm, os; print(vllm.__file__)' 2>&1 | tail -1
   echo
 
-  echo "===== 2. BERT 冒烟（venv-vllm, GPU）====="
-  timeout 300 env CUDA_VISIBLE_DEVICES=0 "$VENV_VLLM/bin/python" "$DIR/smoke_models.py" bert 2>&1 | tail -15
-  echo "bert_rc=${PIPESTATUS[0]}"
+  echo "===== 2. 极小例子复现（vllm 0.23 新版 API）====="
+  cd /tmp
+  timeout 600 env -u PYTHONPATH -u LD_PRELOAD -u LD_AUDIT -u VLLM_WORKER_MULTIPROC_METHOD \
+    CUDA_VISIBLE_DEVICES=0 \
+    "$VENV_VLLM/bin/python" - <<'PY' > /tmp/vllm_smoke_debug.txt 2>&1
+import os, traceback
+os.environ["VLLM_LOGGING_LEVEL"] = "DEBUG"
+print("VLLM env:", {k:v for k,v in os.environ.items() if "VLLM" in k or "CUDA" in k})
+try:
+    from vllm import LLM, SamplingParams
+    print("imported vllm")
+    llm = LLM(model="/home/qch/models/Qwen3-0.6B", max_model_len=2048,
+              gpu_memory_utilization=0.5, enforce_eager=True)
+    out = llm.generate(["The capital of France is"], SamplingParams(max_tokens=16, temperature=0))
+    print("GEN OUT:", repr(out[0].outputs[0].text))
+except Exception:
+    traceback.print_exc()
+PY
+  echo "smoke rc=$?"
+  echo "-- debug 输出（前 150 行）--"
+  head -150 /tmp/vllm_smoke_debug.txt
+  echo "..."
+  echo "-- debug 输出（尾部 80 行）--"
+  tail -80 /tmp/vllm_smoke_debug.txt
   echo
 
-  echo "===== 3. din_mmoe 冒烟（venv-tf, CPU）====="
-  timeout 900 "$VENV_TF/bin/python" "$DIR/smoke_models.py" mmoe 2>&1 | tail -20
-  echo "mmoe_rc=${PIPESTATUS[0]}"
-  echo
+  echo "===== 3. vllm 环境检查 ====="
+  "$VENV_VLLM/bin/python" -m vllm.collect_env 2>&1 | tail -30 || true
 
-  echo "### 完成：三模型冒烟"
+  echo
+  echo "### 完成：vLLM 调试"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
