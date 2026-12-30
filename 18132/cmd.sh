@@ -38,12 +38,25 @@ INST_DONE=/home/qch/venv_install.done
     echo "TARBALL MISSING: $TARBALL"
     ls -la /home/qch/transfer/ 2>/dev/null | head -10
   fi
+  RUNNING_PID=""
   if [[ -f "$INST_PID" ]] && kill -0 "$(cat "$INST_PID" 2>/dev/null)" 2>/dev/null; then
-    echo "INSTALL RUNNING pid=$(cat "$INST_PID")"
+    RUNNING_PID=$(cat "$INST_PID")
+    echo "INSTALL RUNNING pid=$RUNNING_PID"
     tail -15 "$INST_LOG" 2>/dev/null
-    echo
-    echo "### 安装进行中，稍后再跑本脚本"
-    exit 0
+    # 判断运行中的 setup 脚本是不是离线版（含 --no-index）；旧在线版则杀掉换离线版
+    if ! grep -q -- '--no-index' /home/qch/_venv_setup_18132.sh 2>/dev/null; then
+      echo "-- 运行中的是在线安装（旧版，走代理），将杀掉并改跑离线安装 --"
+      kill "$RUNNING_PID" 2>/dev/null || true
+      for p in $(pgrep -f '_venv_setup_18132\.sh' 2>/dev/null); do kill "$p" 2>/dev/null || true; done
+      for p in $(pgrep -f 'pip install' 2>/dev/null); do kill "$p" 2>/dev/null || true; done
+      sleep 1
+      for p in $(pgrep -f '_venv_setup_18132\.sh|pip install' 2>/dev/null); do kill -9 "$p" 2>/dev/null || true; done
+      RUNNING_PID=""
+    else
+      echo
+      echo "### 离线安装进行中，稍后再跑本脚本"
+      exit 0
+    fi
   fi
   if [[ -f "$INST_DONE" ]]; then
     echo "INSTALL DONE $(cat "$INST_DONE")"
