@@ -1,0 +1,64 @@
+### server: 18132
+### time:   2026-12-30T10:05:19Z
+### 写入：关 FlashInfer 采样器，重跑 Qwen 冒烟
+
+===== 0. CUDA toolkit / nvcc 现状 =====
+nvcc 不在 PATH
+ls: cannot access '/usr/local/cuda*': No such file or directory
+ls: cannot access '/usr/local/cuda/bin/nvcc': No such file or directory
+-- 检查 vllm envs 里的开关默认值 --
+50:    VLLM_USE_FLASHINFER_SAMPLER: bool = True
+820:    "VLLM_USE_FLASHINFER_SAMPLER": lambda: (
+821:        bool(int(os.environ["VLLM_USE_FLASHINFER_SAMPLER"]))
+822:        if "VLLM_USE_FLASHINFER_SAMPLER" in os.environ
+
+===== 1. 重跑 Qwen3-0.6B 冒烟（VLLM_USE_FLASHINFER_SAMPLER=0）=====
+qwen_rc=0
+-- 输出尾部 40 行 --
+(EngineCore pid=141014) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00, 11.32it/s]
+(EngineCore pid=141014) 
+(EngineCore pid=141014) INFO 12-30 18:05:29 [default_loader.py:397] Loading weights took 0.09 seconds
+(EngineCore pid=141014) INFO 12-30 18:05:29 [model_runner.py:319] Model loading took 1.12 GiB and 1.233699 seconds
+(EngineCore pid=141014) INFO 12-30 18:05:31 [gpu_worker.py:480] Available KV cache memory: 20.75 GiB
+(EngineCore pid=141014) INFO 12-30 18:05:31 [kv_cache_utils.py:1744] GPU KV cache size: 194,288 tokens
+(EngineCore pid=141014) INFO 12-30 18:05:31 [kv_cache_utils.py:1745] Maximum concurrency for 2,048 tokens per request: 94.87x
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408] Module vllm.third_party.deep_gemm was found but failed to import
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408] Traceback (most recent call last):
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/utils/import_utils.py", line 406, in _has_module
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]     importlib.import_module(module_name)
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "/usr/lib64/python3.11/importlib/__init__.py", line 126, in import_module
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]     return _bootstrap._gcd_import(name[level:], package, level)
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/deep_gemm/__init__.py", line 123, in <module>
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]     _find_cuda_home()                           # CUDA home
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]     ^^^^^^^^^^^^^^^^^
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/deep_gemm/__init__.py", line 117, in _find_cuda_home
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]     assert cuda_home is not None
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408] AssertionError
+(EngineCore pid=141014) INFO 12-30 18:05:39 [jit_monitor.py:54] Kernel JIT monitor activated — Triton JIT compilations during inference will be logged as warnings.
+(EngineCore pid=141014) INFO 12-30 18:05:40 [core.py:313] init engine (profile, create kv cache, warmup model) took 10.17 s
+(EngineCore pid=141014) WARNING 12-30 18:05:40 [vllm.py:1055] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+(EngineCore pid=141014) WARNING 12-30 18:05:40 [vllm.py:1097] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=141014) INFO 12-30 18:05:40 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+(EngineCore pid=141014) INFO 12-30 18:05:40 [vllm.py:1273] Cudagraph is disabled under eager mode
+Rendering prompts:   0%|          | 0/1 [00:00<?, ?it/s]Rendering prompts: 100%|██████████| 1/1 [00:00<00:00, 47.65it/s]
+Processed prompts:   0%|          | 0/1 [00:00<?, ?it/s, est. speed input: 0.00 toks/s, output: 0.00 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  3.02it/s, est. speed input: 15.11 toks/s, output: 48.37 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  3.02it/s, est. speed input: 15.11 toks/s, output: 48.37 toks/s]Processed prompts: 100%|██████████| 1/1 [00:00<00:00,  3.02it/s, est. speed input: 15.11 toks/s, output: 48.37 toks/s]
+(EngineCore pid=141014) INFO 12-30 18:05:40 [core.py:1178] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=141014) INFO 12-30 18:05:40 [core.py:1297] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=141014) INFO 12-30 18:05:40 [core.py:1328] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=141014) INFO 12-30 18:05:40 [core.py:1191] [shutdown] EngineCore: exiting busy loop
+OUT: ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid.'
+
+-- 错误行 --
+32:(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408] Traceback (most recent call last):
+50:(EngineCore pid=141014) WARNING 12-30 18:05:31 [import_utils.py:408] AssertionError
+63:OUT: ' Paris. The capital of Italy is Rome. The capital of Spain is Madrid.'
+
+### 完成：关 FlashInfer 采样器后的 Qwen 冒烟
