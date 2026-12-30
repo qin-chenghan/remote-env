@@ -1,0 +1,57 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T09:12:19Z
+### 写入：三模型冒烟（Qwen3-0.6B / BERT / din_mmoe）
+
+===== 0. 模型与 venv 检查 =====
+/home/qch/models/Qwen3-0.6B: 1.5G config.json configuration.json generation_config.json 
+/home/qch/models/bert-base-uncased: 931M config.json configuration.json LICENSE 
+/home/qch/models/din_mmoe/saved_model/1: 11G saved_model.pb variables 
+venv-vllm: 2.11.0+cu130 cuda True vllm 0.23.0
+venv-tf  : tf 2.15.1
+NVIDIA L20, 0 MiB, 46068 MiB
+-- 共享卡预检 --
+
+===== 1. Qwen3-0.6B 冒烟（venv-vllm, GPU）=====
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/llm_engine.py", line 104, in __init__
+    self.engine_core = EngineCoreClient.make_client(
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 102, in make_client
+    return SyncMPClient(vllm_config, executor_class, log_stats)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 771, in __init__
+    super().__init__(
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/core_client.py", line 570, in __init__
+    with launch_core_engines(
+  File "/usr/lib64/python3.11/contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/utils.py", line 1190, in launch_core_engines
+    wait_for_engine_startup(
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/v1/engine/utils.py", line 1249, in wait_for_engine_startup
+    raise RuntimeError(
+RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+qwen_rc=1
+
+===== 2. BERT 冒烟（venv-vllm, GPU）=====
+Some weights of the model checkpoint at /home/qch/models/bert-base-uncased were not used when initializing BertForMaskedLM: ['bert.pooler.dense.bias', 'bert.pooler.dense.weight', 'cls.seq_relationship.bias', 'cls.seq_relationship.weight']
+- This IS expected if you are initializing BertForMaskedLM from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing BertForMaskedLM from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+[bert] device: cuda NVIDIA L20
+[bert] logits: (1, 9, 30522) top5: ['paris', 'lille', 'lyon', 'marseille', 'tours']
+bert_rc=0
+
+===== 3. din_mmoe 冒烟（venv-tf, CPU）=====
+WARNING:tensorflow:From /home/qch/tools/remote-env/18132/smoke_models.py:46: load (from tensorflow.python.saved_model.loader_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.saved_model.load` instead.
+2026-12-30 17:12:48.233075: I tensorflow/compiler/mlir/mlir_graph_optimization_pass.cc:388] MLIR V1 optimization pass is not enabled
+[mmoe] tf 2.15.1 rows: 3 -> output (3, 2)
+[[0.03215043 0.00272474]
+ [0.0321224  0.00273998]
+ [0.03223065 0.00272944]]
+mmoe_rc=0
+
+### 完成：三模型冒烟
