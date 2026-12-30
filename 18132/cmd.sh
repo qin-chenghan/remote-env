@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读**。18132 第二轮：摸清外网/DNS/代理、dnf 源、是否已有 NVIDIA 驱动包
-#   （本机或可传输位置）、Secure Boot 状态、可用 transfer 目录。为装 aarch64 驱动做准备。
+# 本次：**只读**。18132 第三轮：用 /home/qch/env/set_proxy.sh 起代理后，
+#   测试能否直接下载 NVIDIA aarch64 驱动（595.84）与 aliyun/dnf 镜像；确认最终选型。
+#   不装任何东西。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -15,71 +16,66 @@ mkdir -p "$DIR/tmp"
   echo "### server: $SERVER"
   echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：网络/代理/驱动包来源摸底"
+  echo "### 只读：代理 + 驱动下载可达性"
   echo
 
-  echo "===== 1. 网络配置 ====="
-  ip -br addr 2>/dev/null | head -10
-  echo "-- 路由 --"
-  ip route 2>/dev/null | head -10
-  echo "-- DNS --"
-  cat /etc/resolv.conf 2>/dev/null | grep -v '^#' | head -10
-  echo "-- 默认网关连通性 --"
-  GW=$(ip route 2>/dev/null | awk '/^default/{print $3; exit}')
-  echo "GW=$GW"
-  [[ -n "$GW" ]] && { ping -c 1 -W 2 "$GW" 2>&1 | tail -2; } || true
-  echo "-- 代理环境变量 --"
-  env | grep -iE 'proxy|no_proxy' || echo "(无 proxy 环境变量)"
-  for f in /etc/environment /etc/profile.d/*proxy* /etc/profile.d/*Proxy*; do
-    [[ -f "$f" ]] && { echo "-- $f"; grep -iE 'proxy' "$f" | head -5; }
-  done 2>/dev/null
-  echo "-- 直接 IP 连通性（绕过 DNS）--"
-  for ip in 223.5.5.5 8.8.8.8 10.0.0.1; do
-    timeout 3 bash -c "</dev/tcp/$ip/443" 2>/dev/null && echo "$ip:443 OK" || echo "$ip:443 不通"
-  done
-  echo "-- 内网常见镜像/跳板机可达性 --"
-  for h in mirrors.aliyun.com mirrors.huaweicloud.com repo.huaweicloud.com; do
-    timeout 5 getent hosts "$h" >/dev/null 2>&1 && echo "DNS $h OK" || echo "DNS $h 失败"
+  echo "===== 1. 代理脚本 ====="
+  ls -la /home/qch/env/set_proxy.sh 2>&1 | head -2
+  if [[ -f /home/qch/env/set_proxy.sh ]]; then
+    echo "-- 内容（只看 export/赋值行）--"
+    grep -vE '^\s*(#|$)' /home/qch/env/set_proxy.sh | head -30
+    # shellcheck disable=SC1091
+    source /home/qch/env/set_proxy.sh >/dev/null 2>&1 || true
+    echo "-- 生效后 env --"
+    env | grep -iE 'proxy|no_proxy' | head -10
+  else
+    echo "(未找到 /home/qch/env/set_proxy.sh)"
+  fi
+  echo
+
+  echo "===== 2. 走代理的 DNS / 连通性 ====="
+  PROXY_HTTP="${http_proxy:-${HTTP_PROXY:-}}"
+  PROXY_HTTPS="${https_proxy:-${HTTPS_PROXY:-}}"
+  echo "http_proxy=$PROXY_HTTP https_proxy=$PROXY_HTTPS"
+  for h in download.nvidia.com developer.download.nvidia.com mirrors.aliyun.com; do
+    getent hosts "$h" 2>/dev/null | head -1 || echo "DNS $h 失败"
   done
   echo
 
-  echo "===== 2. dnf 源与包可用性（只读）====="
-  ls /etc/yum.repos.d/ 2>/dev/null | head -10
-  timeout 20 dnf repolist 2>&1 | tail -15
-  echo "-- nvidia 相关可安装包 --"
-  timeout 20 dnf list available 2>/dev/null | grep -iE 'nvidia|dkms' | head -15 || echo "(无或 dnf 不可用)"
-  echo
-
-  echo "===== 3. Secure Boot / EFI ====="
-  command -v mokutil >/dev/null && mokutil --sb-state 2>&1 | head -5 || echo "(无 mokutil)"
-  ls /sys/firmware/efi/ 2>/dev/null | head -3
-  echo
-
-  echo "===== 4. 本机已有的 NVIDIA 驱动包 / 安装器 ====="
-  find / -xdev -maxdepth 4 \( -iname '*NVIDIA*' -o -iname '*.run' \) 2>/dev/null | grep -viE '/proc|/sys' | head -40
-  echo "-- 常见落包目录 --"
-  ls -la /root /root/Downloads /root/transfer /home /opt /usr/local 2>/dev/null | head -40
-  echo "-- 其他用户的 home --"
-  ls -la /home/ 2>/dev/null | head -20
-  echo "-- 磁盘上的大文件(.run/.tar/.zip>100M) --"
-  find / -xdev -size +100M \( -name '*.run' -o -name '*.tar*' -o -name '*.zip' -o -name '*.iso' \) 2>/dev/null | head -20
-  echo
-
-  echo "===== 5. 到其他已知机器的连通性（只读，1 次快速探测）====="
-  for target in 192.168.25.84 47.114.79.32 10.0.0.1; do
-    timeout 2 bash -c "</dev/tcp/$target/22" 2>/dev/null && echo "$target:22 OK" || echo "$target:22 不通"
+  echo "===== 3. 关键 URL 可达性（curl -I，走代理）====="
+  for u in \
+    "https://download.nvidia.com/XFree86/Linux-aarch64/595.84/NVIDIA-Linux-aarch64-595.84.run" \
+    "https://download.nvidia.com/XFree86/Linux-aarch64/595.84/NVIDIA-Linux-aarch64-595.84.run.sha256sum" \
+    "https://developer.download.nvidia.com/compute/cuda/repos/" \
+    "https://mirrors.aliyun.com/openeuler/openEuler-24.03-LTS-SP3/OS/aarch64/" ; do
+    code=$(curl -sIL --max-time 20 -o /dev/null -w '%{http_code} %{size_download} %{url_effective}' "$u" 2>&1)
+    echo "$code  <- $u"
   done
-  echo "-- ssh 客户端 --"
-  command -v ssh && command -v scp && ls -la ~/.ssh 2>/dev/null | head -5
   echo
 
-  echo "===== 6. 容器现状 / 镜像 ====="
-  timeout 15 docker images 2>&1 | head -15 || echo "(docker 不可用)"
-  echo "-- 运行中容器 --"
-  timeout 15 docker ps 2>&1 | head -10
-echo
+  echo "===== 4. dnf 元数据（走代理，只读解析）====="
+  timeout 40 dnf -y makecache 2>&1 | tail -8 || echo "(dnf makecache 失败)"
+  timeout 25 dnf repolist 2>&1 | tail -12
+  echo "-- aliyun 源配置 --"
+  grep -rn -E 'aliyun|baseurl|metalink|mirrorlist' /etc/yum.repos.d/*.repo 2>/dev/null | head -15
+  echo
 
-  echo "### 完成：18132 网络与驱动包来源摸底"
+  echo "===== 5. 装驱动环境（只读确认）====="
+  echo "uname -r=$(uname -r)"
+  echo "gcc=$(gcc --version 2>/dev/null | head -1)"
+  echo "make=$(make --version 2>/dev/null | head -1)"
+  echo "kernel-devel=$(ls /usr/src/kernels/ 2>/dev/null | head -3)"
+  command -v dkms && dkms --version || echo "dkms 未安装（.run 可直接编模块，非必须）"
+  command -v mokutil >/dev/null && mokutil --sb-state 2>&1 | head -3 || echo "mokutil 不存在"
+  echo "-- 已加载 nouveau/其他显卡模块 --"
+  lsmod 2>/dev/null | grep -iE 'nouveau|nvidia|ast|drm' | head -5 || echo "(无)"
+  echo "-- /root /home 磁盘余量 --"
+  df -h / /root /home 2>/dev/null | tail -4
+  echo "-- 是否有现成驱动文件 --"
+  ls -la /root/*.run /home/qch/*.run /root/transfer* 2>/dev/null | head -5 || echo "(无)"
+  echo
+
+  echo "### 完成：18132 代理与下载可达性"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
