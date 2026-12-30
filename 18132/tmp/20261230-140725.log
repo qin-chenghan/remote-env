@@ -1,0 +1,96 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T06:07:25Z
+### 只读：代理 + 驱动下载可达性
+
+===== 1. 代理脚本 =====
+-rwxr-xr-x 1 root root 1051 Dec 30 11:10 /home/qch/env/set_proxy.sh
+-- 内容（只看 export/赋值行）--
+export http_proxy=http://90.255.89.132:3129
+export https_proxy=http://90.255.89.132:3129
+export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+export no_proxy="$no_proxy"
+export NO_PROXY="$no_proxy"
+if command -v npm >/dev/null 2>&1; then
+npm config set proxy "$http_proxy"
+npm config set https-proxy "$https_proxy"
+fi
+if command -v git >/dev/null 2>&1; then
+git config --global http.proxy http://90.255.89.132:3129                                                                                                                                                                 
+git config --global https.proxy http://90.255.89.132:3129                                                                                                                                                            
+git config --global --list | grep -i proxy
+fi
+git config --global http.sslVerify false
+git config --global https.sslVerify false
+-- 生效后 env --
+no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+https_proxy=http://90.255.89.132:3129
+NO_PROXY=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+http_proxy=http://90.255.89.132:3129
+
+===== 2. 走代理的 DNS / 连通性 =====
+http_proxy=http://90.255.89.132:3129 https_proxy=http://90.255.89.132:3129
+DNS download.nvidia.com 失败
+DNS developer.download.nvidia.com 失败
+DNS mirrors.aliyun.com 失败
+
+===== 3. 关键 URL 可达性（curl -I，走代理）=====
+200 0 https://download.nvidia.com/XFree86/Linux-aarch64/595.84/NVIDIA-Linux-aarch64-595.84.run  <- https://download.nvidia.com/XFree86/Linux-aarch64/595.84/NVIDIA-Linux-aarch64-595.84.run
+200 0 https://download.nvidia.com/XFree86/Linux-aarch64/595.84/NVIDIA-Linux-aarch64-595.84.run.sha256sum  <- https://download.nvidia.com/XFree86/Linux-aarch64/595.84/NVIDIA-Linux-aarch64-595.84.run.sha256sum
+200 0 https://developer.download.nvidia.cn/compute/cuda/repos/  <- https://developer.download.nvidia.com/compute/cuda/repos/
+200 0 https://mirrors.aliyun.com/openeuler/openEuler-24.03-LTS-SP3/OS/aarch64/  <- https://mirrors.aliyun.com/openeuler/openEuler-24.03-LTS-SP3/OS/aarch64/
+
+===== 4. dnf 元数据（走代理，只读解析）=====
+OS                                              5.5 kB/s | 1.8 kB     00:00    
+everything                                      5.5 kB/s | 1.8 kB     00:00    
+EPOL                                            5.5 kB/s | 1.8 kB     00:00    
+debuginfo                                       3.3 kB/s | 1.8 kB     00:00    
+source                                          918  B/s | 1.8 kB     00:01    
+update                                          873  B/s | 1.5 kB     00:01    
+(dnf makecache 失败)
+repo id                                 repo name
+EPOL                                    EPOL
+OS                                      OS
+debuginfo                               debuginfo
+everything                              everything
+source                                  source
+update                                  update
+update-source                           update-source
+-- aliyun 源配置 --
+12:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/$basearch/
+13:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever/OS&arch=$basearch
+21:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/everything/$basearch/
+22:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever/everything&arch=$basearch
+30:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/EPOL/main/$basearch/
+31:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever/EPOL/main&arch=$basearch
+39:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/debuginfo/$basearch/
+40:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever/debuginfo&arch=$basearch
+48:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/source/
+49:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever&arch=source
+57:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/update/$basearch/
+58:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever/update&arch=$basearch
+66:baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/update/source/
+67:metalink=https://mirrors.openeuler.org/metalink?repo=$releasever&arch=source
+
+===== 5. 装驱动环境（只读确认）=====
+uname -r=6.6.0-132.0.0.111.oe2403sp3.aarch64
+gcc=gcc (GCC) 12.3.1 (openEuler 12.3.1-105.oe2403sp3)
+make=GNU Make 4.4.1
+kernel-devel=6.6.0-132.0.0.111.oe2403sp3.aarch64
+dkms 未安装（.run 可直接编模块，非必须）
+SecureBoot disabled
+-- 已加载 nouveau/其他显卡模块 --
+nouveau              2400256  0
+hibmc_drm              45056  0
+drm_exec               16384  1 nouveau
+drm_vram_helper        24576  1 hibmc_drm
+gpu_sched              57344  1 nouveau
+-- /root /home 磁盘余量 --
+Filesystem                    Size  Used Avail Use% Mounted on
+/dev/mapper/openeuler00-root  2.9T  2.3T  483G  83% /
+/dev/mapper/openeuler00-root  2.9T  2.3T  483G  83% /
+/dev/mapper/openeuler00-root  2.9T  2.3T  483G  83% /
+-- 是否有现成驱动文件 --
+(无)
+
+### 完成：18132 代理与下载可达性
