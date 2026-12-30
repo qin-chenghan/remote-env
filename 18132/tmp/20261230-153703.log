@@ -1,0 +1,179 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-30T07:37:03Z
+### 只读：安装/下载失败原因
+
+===== 1. venv_install.log（尾部 80 行）=====
+-rw-r--r-- 1 root root 9626 Dec 30 15:32 /home/qch/venv_install.log
+== 2026-12-30T07:30:16Z pip cert=/tmp/proxy_chain.pem
+== 2026-12-30T07:30:16Z create venv-vllm (py3.11)
+ERROR: No matching distribution found for wheel
+Could not fetch URL https://pypi.org/simple/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+== install torch 2.11.0+cu130
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))': /whl/cu130/torch/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))': /whl/cu130/torch/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))': /whl/cu130/torch/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))': /whl/cu130/torch/
+Could not fetch URL https://download.pytorch.org/whl/cu130/torch/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='download.pytorch.org', port=443): Max retries exceeded with url: /whl/cu130/torch/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))) - skipping
+ERROR: Could not find a version that satisfies the requirement torch==2.11.0 (from versions: none)
+ERROR: No matching distribution found for torch==2.11.0
+Could not fetch URL https://download.pytorch.org/whl/cu130/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='download.pytorch.org', port=443): Max retries exceeded with url: /whl/cu130/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1006)'))) - skipping
+torch_rc=1
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torch'
+== install vllm 0.23.0
+WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/vllm/
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/vllm/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/vllm/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/vllm/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/vllm/
+Could not fetch URL https://pypi.org/simple/vllm/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/vllm/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+ERROR: Could not find a version that satisfies the requirement vllm==0.23.0 (from versions: none)
+ERROR: No matching distribution found for vllm==0.23.0
+Could not fetch URL https://pypi.org/simple/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+vllm_rc=1
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'vllm'
+== vllm 完整依赖失败，重试 --no-deps + 基础依赖
+ERROR: Could not find a version that satisfies the requirement vllm==0.23.0 (from versions: none)
+ERROR: No matching distribution found for vllm==0.23.0
+Could not fetch URL https://pypi.org/simple/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/transformers/
+Could not fetch URL https://pypi.org/simple/transformers/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/transformers/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+ERROR: Could not find a version that satisfies the requirement transformers>=4.56.0 (from versions: none)
+ERROR: No matching distribution found for transformers>=4.56.0
+Could not fetch URL https://pypi.org/simple/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'vllm'
+== 2026-12-30T07:31:39Z create venv-tf (TF 2.15.1)
+ERROR: No matching distribution found for wheel
+Could not fetch URL https://pypi.org/simple/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+WARNING: Retrying (Retry(total=3, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/numpy/
+WARNING: Retrying (Retry(total=2, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/numpy/
+WARNING: Retrying (Retry(total=1, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/numpy/
+WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))': /simple/numpy/
+Could not fetch URL https://pypi.org/simple/numpy/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/numpy/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+ERROR: Could not find a version that satisfies the requirement numpy<2 (from versions: none)
+ERROR: No matching distribution found for numpy<2
+Could not fetch URL https://pypi.org/simple/pip/: There was a problem confirming the ssl certificate: HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /simple/pip/ (Caused by SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get issuer certificate (_ssl.c:1006)'))) - skipping
+tf_rc=1
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'tensorflow'
+== ALL DONE 2026-12-30T07:32:23Z
+
+===== 2. venv 目录 =====
+-- /home/qch/venv-vllm
+total 24
+drwxr-xr-x 5 root root 4096 Dec 30 15:30 .
+drwxr-xr-x 8 root root 4096 Dec 30 15:32 ..
+drwxr-xr-x 2 root root 4096 Dec 30 15:30 bin
+drwxr-xr-x 3 root root 4096 Dec 30 15:30 include
+drwxr-xr-x 3 root root 4096 Dec 30 15:30 lib
+lrwxrwxrwx 1 root root    3 Dec 30 15:30 lib64 -> lib
+-rw-r--r-- 1 root root  158 Dec 30 15:30 pyvenv.cfg
+activate
+activate.csh
+activate.fish
+Activate.ps1
+pip
+pip3
+pip3.11
+python
+python3
+python3.11
+-- /home/qch/venv-tf
+total 24
+drwxr-xr-x 5 root root 4096 Dec 30 15:31 .
+drwxr-xr-x 8 root root 4096 Dec 30 15:32 ..
+drwxr-xr-x 2 root root 4096 Dec 30 15:31 bin
+drwxr-xr-x 3 root root 4096 Dec 30 15:31 include
+drwxr-xr-x 3 root root 4096 Dec 30 15:31 lib
+lrwxrwxrwx 1 root root    3 Dec 30 15:31 lib64 -> lib
+-rw-r--r-- 1 root root  156 Dec 30 15:31 pyvenv.cfg
+activate
+activate.csh
+activate.fish
+Activate.ps1
+pip
+pip3
+pip3.11
+python
+python3
+python3.11
+
+===== 3. download.log 尾部 40 行 =====
+
+Traceback (most recent call last):
+  File "/home/qch/tools/remote-env/18132/din_lfs_fetch.py", line 165, in <module>
+    main()
+  File "/home/qch/tools/remote-env/18132/din_lfs_fetch.py", line 136, in main
+    done += f.result()
+            ^^^^^^^^^^
+  File "/usr/lib64/python3.11/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/usr/lib64/python3.11/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/tools/remote-env/18132/din_lfs_fetch.py", line 110, in fetch_one
+    hrefs = batch([{"oid": sha, "size": size}])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/tools/remote-env/18132/din_lfs_fetch.py", line 56, in batch
+    with urllib.request.urlopen(req, timeout=60) as r:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 216, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 1391, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib64/python3.11/urllib/request.py", line 1351, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: self-signed certificate in certificate chain (_ssl.c:1006)>
+== ALL DONE 2026-12-30T07:32:00Z
+download.done: 2026-12-30T07:32:00Z
+
+===== 4. 模型目录 =====
+931M	/home/qch/models/bert-base-uncased
+25G	/home/qch/models/din_mmoe
+4.0K	/home/qch/models/_dl_18132.sh
+4.0K	/home/qch/models/download.done
+12K	/home/qch/models/download.log
+4.0K	/home/qch/models/download.pid
+8.0K	/home/qch/models/fetch_modelscope.jsonl
+1.5G	/home/qch/models/Qwen3-0.6B
+-- din_mmoe --
+total 9630364
+drwxr-xr-x 4 root                           root                                 4096 Dec 30 15:11 .
+drwxr-xr-x 5 root                           root                                 4096 Dec 30 15:32 ..
+drwxr-xr-x 2 root                           root                                 4096 Dec 30 15:32 parts
+drwxr-xr-x 3 computinglab_collector_monitor computinglab_collector_monitor       4096 Jun 16  2026 saved_model
+-rw-r--r-- 1 root                           root                           9861470090 Dec  7 16:45 saved_model.tar.gz
+total 1336
+drwxr-xr-x 3 computinglab_collector_monitor computinglab_collector_monitor    4096 Jun 16  2026 .
+drwxr-xr-x 3 computinglab_collector_monitor computinglab_collector_monitor    4096 Jun 16  2026 ..
+-rw-r--r-- 1 computinglab_collector_monitor computinglab_collector_monitor 1352734 Jun 16  2026 saved_model.pb
+drwxr-xr-x 2 computinglab_collector_monitor computinglab_collector_monitor    4096 Jun 16  2026 variables
+total 5767252
+drwxr-xr-x 2 root root      4096 Dec 30 15:32 .
+drwxr-xr-x 4 root root      4096 Dec 30 15:11 ..
+-rw-r--r-- 1 root root 268435456 Dec 30 15:14 saved_model.tar.gz.part-0001
+-rw-r--r-- 1 root root 268435456 Dec 30 15:14 saved_model.tar.gz.part-0002
+-- saved_model.tar.gz 是否存在 --
+-rw-r--r-- 1 root root 9861470090 Dec  7 16:45 /home/qch/models/din_mmoe/saved_model.tar.gz
+-- Qwen / bert 关键文件 --
+-rw-r--r-- 1 root root  440449768 Dec  7 15:43 /home/qch/models/bert-base-uncased/model.safetensors
+-rw-r--r-- 1 root root 1503300328 Dec  7 15:39 /home/qch/models/Qwen3-0.6B/model.safetensors
+
+### 完成：失败原因查看
