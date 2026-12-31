@@ -1,0 +1,23 @@
+### server: 18132
+### time:   2026-12-31T01:39:14Z
+### 写入：Qwen maxbs 重跑（修 ulimit -n）
+
+===== 0. 前置 =====
+0 MiB, 46068 MiB
+current ulimit -n: 1024 (hard: 524288)
+sysctl fs.file-max: 9223372036854775807
+(无残留 server)
+
+===== 1. 清残留 =====
+残留: 无
+
+===== 2. 后台重跑 qwen maxbs（ulimit 65535）=====
+started pid=103467
+still running
+### ulimit -n = 65535
+### qwen maxbs 128/128 start 2026-12-31T01:39:16Z
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## phase probe: max_num_seqs=2500 prompts=2500 conc=2500 2026-12-31T01:39:16Z ##########
+
+### 完成：重跑已启动；再跑本脚本或 scripts/monitor_qwen_maxbs.sh 监控
