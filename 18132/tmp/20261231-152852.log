@@ -1,0 +1,60 @@
+### server: 18132
+### time:   2026-12-31T07:28:52Z
+### 写入：din_mmoe GPU 最大 bs 探测
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+
+===== 1. MMoE GPU maxbs（chroot NGC rootfs）=====
+### mmoe gpu maxbs start 2026-12-31T07:28:52Z
+### gpu: NVIDIA L20, 46068 MiB
+-- probe B=8000 iters=1
+{"batch": 8000, "ok": true, "first_ms": 1063.0, "mean_ms": 83.99, "rows_per_s": 95247.7, "out": [8000, 2], "iters": 1}
+-- probe B=16000 iters=1
+{"batch": 16000, "ok": true, "first_ms": 1077.73, "mean_ms": 164.13, "rows_per_s": 97486.1, "out": [16000, 2], "iters": 1}
+-- probe B=32000 iters=1
+{"batch": 32000, "ok": true, "first_ms": 1110.12, "mean_ms": 321.06, "rows_per_s": 99670.2, "out": [32000, 2], "iters": 1}
+-- probe B=64000 iters=1
+{"batch": 64000, "ok": true, "first_ms": 1158.41, "mean_ms": 645.48, "rows_per_s": 99151.4, "out": [64000, 2], "iters": 1}
+-- probe B=128000 iters=1
+{"batch": 128000, "ok": true, "first_ms": 1640.06, "mean_ms": 1313.2, "rows_per_s": 97471.8, "out": [128000, 2], "iters": 1}
+-- probe B=256000 iters=1
+{"batch": 256000, "ok": true, "first_ms": 2939.87, "mean_ms": 2484.48, "rows_per_s": 103039.6, "out": [256000, 2], "iters": 1}
+-- probe B=512000 iters=1
+{"batch": 512000, "ok": true, "first_ms": 5806.72, "mean_ms": 5090.43, "rows_per_s": 100580.9, "out": [512000, 2], "iters": 1}
+-- probe B=580000 iters=1
+{"batch": 580000, "ok": true, "first_ms": 6557.98, "mean_ms": 6131.26, "rows_per_s": 94597.2, "out": [580000, 2], "iters": 1}
+-- probe B=600000 iters=1
+{"batch": 600000, "ok": true, "first_ms": 6681.52, "mean_ms": 6276.73, "rows_per_s": 95591.2, "out": [600000, 2], "iters": 1}
+-- probe B=700000 iters=1
+{"batch": 700000, "ok": true, "first_ms": 7741.4, "mean_ms": 7168.75, "rows_per_s": 97646.1, "out": [700000, 2], "iters": 1}
+-- probe B=800000 iters=1
+{"batch": 800000, "ok": false, "err": "Graph execution error:\n\nDetected at node 'model/concat_3' defined at (most recent call last):\nNode: 'model/concat_3'\nDetected at node 'model/concat_3' defined at (most recent call last):\nNode: 'model/concat_3'\n2 root error(s) found.\n  (0) RESOURCE_EXHAUSTED: OOM when allocating tensor with shape[800"}
+OOM at B=800000
+STABLE=700000 FAIL=800000
+MAX_BS=793750
+-- probe B=793750 iters=30
+{"batch": 793750, "ok": true, "first_ms": 8903.15, "mean_ms": 7802.1, "rows_per_s": 101735.4, "out": [793750, 2], "iters": 30}
+
+### summary
+{"batch": 8000, "ok": true, "first_ms": 1063.0, "mean_ms": 83.99, "rows_per_s": 95247.7, "out": [8000, 2], "iters": 1}
+{"batch": 16000, "ok": true, "first_ms": 1077.73, "mean_ms": 164.13, "rows_per_s": 97486.1, "out": [16000, 2], "iters": 1}
+{"batch": 32000, "ok": true, "first_ms": 1110.12, "mean_ms": 321.06, "rows_per_s": 99670.2, "out": [32000, 2], "iters": 1}
+{"batch": 64000, "ok": true, "first_ms": 1158.41, "mean_ms": 645.48, "rows_per_s": 99151.4, "out": [64000, 2], "iters": 1}
+{"batch": 128000, "ok": true, "first_ms": 1640.06, "mean_ms": 1313.2, "rows_per_s": 97471.8, "out": [128000, 2], "iters": 1}
+{"batch": 256000, "ok": true, "first_ms": 2939.87, "mean_ms": 2484.48, "rows_per_s": 103039.6, "out": [256000, 2], "iters": 1}
+{"batch": 512000, "ok": true, "first_ms": 5806.72, "mean_ms": 5090.43, "rows_per_s": 100580.9, "out": [512000, 2], "iters": 1}
+{"batch": 580000, "ok": true, "first_ms": 6557.98, "mean_ms": 6131.26, "rows_per_s": 94597.2, "out": [580000, 2], "iters": 1}
+{"batch": 600000, "ok": true, "first_ms": 6681.52, "mean_ms": 6276.73, "rows_per_s": 95591.2, "out": [600000, 2], "iters": 1}
+{"batch": 700000, "ok": true, "first_ms": 7741.4, "mean_ms": 7168.75, "rows_per_s": 97646.1, "out": [700000, 2], "iters": 1}
+{"batch": 800000, "ok": false, "err": "Graph execution error:\n\nDetected at node 'model/concat_3' defined at (most recent call last):\nNode: 'model/concat_3'\nDetected at node 'model/concat_3' defined at (most recent call last):\nNode: 'model/concat_3'\n2 root error(s) found.\n  (0) RESOURCE_EXHAUSTED: OOM when allocating tensor with shape[800"}
+{"batch": 750000, "ok": true, "first_ms": 8494.3, "mean_ms": 7784.77, "rows_per_s": 96342.0, "out": [750000, 2], "iters": 1}
+{"batch": 775000, "ok": true, "first_ms": 8964.26, "mean_ms": 7651.69, "rows_per_s": 101284.8, "out": [775000, 2], "iters": 1}
+{"batch": 787500, "ok": true, "first_ms": 8517.93, "mean_ms": 7739.61, "rows_per_s": 101749.3, "out": [787500, 2], "iters": 1}
+{"batch": 793750, "ok": true, "first_ms": 8899.45, "mean_ms": 8245.84, "rows_per_s": 96260.7, "out": [793750, 2], "iters": 1}
+{"batch": 796875, "ok": false, "err": "Graph execution error:\n\nDetected at node 'model/concat_3' defined at (most recent call last):\nNode: 'model/concat_3'\nDetected at node 'model/concat_3' defined at (most recent call last):\nNode: 'model/concat_3'\n2 root error(s) found.\n  (0) RESOURCE_EXHAUSTED: OOM when allocating tensor with shape[796"}
+{"batch": 793750, "ok": true, "first_ms": 8903.15, "mean_ms": 7802.1, "rows_per_s": 101735.4, "out": [793750, 2], "iters": 30}
+### mmoe gpu maxbs done
+mmoe_maxbs_rc=0
+
+### 完成：MMoE GPU maxbs
