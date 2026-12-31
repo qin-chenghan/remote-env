@@ -1,0 +1,100 @@
+### server: 18132
+### time:   2026-12-31T01:46:45Z
+### 写入：查上次 qwen maxbs 为何没进程 + setsid 重跑
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+(无相关进程)
+-- run.pid / done --
+103467
+
+-rw-r--r-- 1 root root 21 Dec 31 09:41 /home/qch/qwen_maxbs/done
+-- run.log 全文 --
+preempt_count=0
+phase_probe_done
+probe KV=342736 -> BS=1325
+
+########## phase iter1: max_num_seqs=1325 prompts=1325 conc=1325 2026-12-31T01:40:07Z ##########
+server healthy
+gpu_kv_cache_tokens=352112
+(EngineCore pid=104801) INFO 12-31 09:40:25 [kv_cache_utils.py:1745] Maximum concurrency for 4,096 tokens per request: 85.96x
+bench_rc=0
+Failed requests during benchmark run detected (capping to 10):
+Successful requests:                     0         
+Failed requests:                         1325      
+Benchmark duration (s):                  4.45      
+Request throughput (req/s):              0.00      
+Output token throughput (tok/s):         0.00      
+Peak output token throughput (tok/s):    0.00      
+Total token throughput (tok/s):          0.00      
+Median TTFT (ms):                        0.00      
+Median TPOT (ms):                        0.00      
+-- server slice (peak Running/Waiting/KV) --
+samples=0 max_running=0 max_waiting=0 max_kv=%
+preempt_count=0
+phase_iter1_done
+iter1: bs=1325 KV=352112 cap=1361 max_waiting=0
+converged: bs=1325 (waiting=0)
+
+########## final: 在收敛点 bs=1325 再跑一轮复测吞吐 ##########
+
+########## phase final: max_num_seqs=1325 prompts=1325 conc=1325 2026-12-31T01:40:55Z ##########
+server healthy
+gpu_kv_cache_tokens=352112
+(EngineCore pid=105978) INFO 12-31 09:41:13 [kv_cache_utils.py:1745] Maximum concurrency for 4,096 tokens per request: 85.96x
+bench_rc=0
+Failed requests during benchmark run detected (capping to 10):
+Successful requests:                     0         
+Failed requests:                         1325      
+Benchmark duration (s):                  4.55      
+Request throughput (req/s):              0.00      
+Output token throughput (tok/s):         0.00      
+Peak output token throughput (tok/s):    0.00      
+Total token throughput (tok/s):          0.00      
+Median TTFT (ms):                        0.00      
+Median TPOT (ms):                        0.00      
+-- server slice (peak Running/Waiting/KV) --
+samples=0 max_running=0 max_waiting=0 max_kv=%
+preempt_count=0
+phase_final_done
+
+### SUMMARY
+probe_kv=ok
+final_bs=1325
+Failed requests during benchmark run detected (capping to 10):
+Successful requests:                     0         
+Failed requests:                         1325      
+Request throughput (req/s):              0.00      
+Output token throughput (tok/s):         0.00      
+Total token throughput (tok/s):          0.00      
+Median TTFT (ms):                        0.00      
+Median TPOT (ms):                        0.00      
+### qwen maxbs done 2026-12-31T01:41:40Z
+-- logs 目录 --
+total 20
+drwxr-xr-x 5 root root 4096 Dec 31 09:32 .
+drwxr-xr-x 4 root root 4096 Dec 31 09:41 ..
+drwxr-xr-x 2 root root 4096 Dec 31 09:32 final
+drwxr-xr-x 2 root root 4096 Dec 31 09:06 iter1
+drwxr-xr-x 2 root root 4096 Dec 31 09:05 probe
+-- 最近日志文件 --
+-rw-r--r-- 1 root root 20336 Dec 31 09:41 /home/qch/qwen_maxbs/logs/final/server.log
+-rw-r--r-- 1 root root 20336 Dec 31 09:40 /home/qch/qwen_maxbs/logs/iter1/server.log
+-rw-r--r-- 1 root root 20491 Dec 31 09:40 /home/qch/qwen_maxbs/logs/probe/server.log
+-- 系统日志里有没有被杀 --
+
+===== 1. 清残留 =====
+残留: 无
+
+===== 2. setsid 完全脱离会话重跑 =====
+started pid=108375
+-- 12s 后 --
+108375 bash /home/qch/tools/remote-env/18132/scripts/qwen_maxbs_128.sh
+108387 /home/qch/venv-vllm/bin/python -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/qch/models/Qwen3-0.6B --trust-remote-code --dtype auto --max-model-len 4096 --max-num-seqs 2500 --gpu-memory-utilization 0.9 --kv-cache-dtype auto --enable-chunked-prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --tensor-parallel-size 1 --max-num-batched-tokens 2500
+### ulimit -n = 65535
+### qwen maxbs 128/128 start 2026-12-31T01:46:47Z
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## phase probe: max_num_seqs=2500 prompts=2500 conc=2500 2026-12-31T01:46:47Z ##########
+
+### 完成：已 setsid 重跑
