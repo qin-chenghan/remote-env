@@ -1,0 +1,51 @@
+### server: 18132
+### time:   2026-12-31T04:15:12Z
+### 只读：docker 拉镜像能力探测（NGC arm64 路径）
+
+===== 1. docker daemon 代理配置 =====
+{
+	"init-path": "/usr/local/bin/tini"
+}
+(无 drop-in)
+-- /etc/sysconfig/docker
+# /etc/sysconfig/docker
+
+# Modify these options if you want to change the way the docker daemon runs
+OPTIONS='--live-restore'
+
+DOCKER_CERT_PATH=/etc/docker
+
+# If you have a registry secured with https but do not have proper certs
+# distributed, you can tell docker to not look for full authorization by
+# adding the registry to the INSECURE_REGISTRY line and uncommenting it.
+# INSECURE_REGISTRY='--insecure-registry'
+
+# Location used for temporary files, such as those created by
+# docker load and build operations. Default is /var/lib/docker/tmp
+# Can be overridden by setting the following environment variable.
+# DOCKER_TMPDIR=/var/tmp
+-- docker 进程 env（proxy 相关）--
+dockerd pid=8878
+(无)
+-- docker 版本 / experimental --
+18.09.0
+18.09.0
+-- 磁盘余量（/var/lib/docker 所在）--
+/dev/mapper/openeuler00-root  2.9T  2.3T  434G  85% /
+/dev/mapper/openeuler00-root  2.9T  2.3T  434G  85% /
+
+===== 2. 本机 docker pull 小镜像测试（hello-world，看能否联网）=====
+Using default tag: latest
+Error response from daemon: Get "https://registry-1.docker.io/v2/": dial tcp: lookup registry-1.docker.io on [::1]:53: read udp [::1]:52858->[::1]:53: read: connection refused
+pull_rc=1
+
+===== 3. 经代理 curl 拉 nvcr.io arm64 manifest（只读，不下载层）=====
+token_len=477
+idx_http=200 size=745
+   amd64 linux sha256:d78d5b31b7e6c
+   arm64 linux sha256:5d331c1948cde
+
+===== 4. Jetson wheel 是否在本机 =====
+(无)
+
+### 完成：docker 拉镜像能力探测
