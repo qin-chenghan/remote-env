@@ -1,0 +1,134 @@
+### server: 18132
+### time:   2026-12-31T05:51:28Z
+### 只读：NGC 层下载失败诊断
+
+===== 1. manifest layers (idx, size, digest, mediaType) =====
+n= 53 total 9.48 GB
+00 size=28893598 sha256:5b17151e9710ed474 application/vnd.docker.image.rootfs.diff.tar.gzip
+01 size=112561002 sha256:cde9df4d38046c70b application/vnd.docker.image.rootfs.diff.tar.gzip
+02 size=32 sha256:4f4fb700ef54461cf application/vnd.docker.image.rootfs.diff.tar.gzip
+03 size=223858397 sha256:a16c9a87d68f71346 application/vnd.docker.image.rootfs.diff.tar.gzip
+04 size=15623 sha256:788ea56ec7bdca413 application/vnd.docker.image.rootfs.diff.tar.gzip
+05 size=4853410930 sha256:34c2da5359398a10d application/vnd.docker.image.rootfs.diff.tar.gzip
+06 size=11530 sha256:ac737e699a5c6da96 application/vnd.docker.image.rootfs.diff.tar.gzip
+07 size=182 sha256:89475017d0c7616e6 application/vnd.docker.image.rootfs.diff.tar.gzip
+08 size=6271 sha256:f34c271250fde5929 application/vnd.docker.image.rootfs.diff.tar.gzip
+09 size=139293 sha256:e7db7c798a0ac8e8f application/vnd.docker.image.rootfs.diff.tar.gzip
+10 size=36642435 sha256:8b3dde22eb1db6b53 application/vnd.docker.image.rootfs.diff.tar.gzip
+11 size=86655593 sha256:53302149508c83828 application/vnd.docker.image.rootfs.diff.tar.gzip
+12 size=504 sha256:fa20810387cbf403b application/vnd.docker.image.rootfs.diff.tar.gzip
+13 size=471756641 sha256:4d5ab1052240bfe5c application/vnd.docker.image.rootfs.diff.tar.gzip
+14 size=376446 sha256:9868058662c74d441 application/vnd.docker.image.rootfs.diff.tar.gzip
+15 size=8875 sha256:95347f89fef669984 application/vnd.docker.image.rootfs.diff.tar.gzip
+16 size=178892614 sha256:b0ee18b37fc10cdb8 application/vnd.docker.image.rootfs.diff.tar.gzip
+17 size=199 sha256:b878ebf8eee39d40b application/vnd.docker.image.rootfs.diff.tar.gzip
+18 size=9379217 sha256:6082c796d9e57017e application/vnd.docker.image.rootfs.diff.tar.gzip
+19 size=1909817591 sha256:972ad0308b8f5a557 application/vnd.docker.image.rootfs.diff.tar.gzip
+20 size=128590502 sha256:6d9fceb21775922e1 application/vnd.docker.image.rootfs.diff.tar.gzip
+21 size=315022214 sha256:3a3830d93e8831291 application/vnd.docker.image.rootfs.diff.tar.gzip
+22 size=119 sha256:111fab7796446fa4c application/vnd.docker.image.rootfs.diff.tar.gzip
+23 size=3322263 sha256:fc70ff9f8a2ae3dad application/vnd.docker.image.rootfs.diff.tar.gzip
+24 size=525 sha256:fa9992b23af492e6a application/vnd.docker.image.rootfs.diff.tar.gzip
+25 size=378 sha256:60b34f9b15daf1065 application/vnd.docker.image.rootfs.diff.tar.gzip
+26 size=366 sha256:6e970a6f5c5e676de application/vnd.docker.image.rootfs.diff.tar.gzip
+27 size=762250 sha256:018664c44ec71a73c application/vnd.docker.image.rootfs.diff.tar.gzip
+28 size=75745226 sha256:fbf697b6bfae1cdd5 application/vnd.docker.image.rootfs.diff.tar.gzip
+29 size=6892 sha256:8c0b0c9f93fd1b89a application/vnd.docker.image.rootfs.diff.tar.gzip
+30 size=37527 sha256:c767204f3e26b5ea6 application/vnd.docker.image.rootfs.diff.tar.gzip
+31 size=638282325 sha256:5c379b4fd95ec8099 application/vnd.docker.image.rootfs.diff.tar.gzip
+32 size=8563 sha256:0131573ba15d2db57 application/vnd.docker.image.rootfs.diff.tar.gzip
+33 size=10381203 sha256:83bb01e89b7d1ca41 application/vnd.docker.image.rootfs.diff.tar.gzip
+34 size=17472193 sha256:cc2c229a2dca6cbc5 application/vnd.docker.image.rootfs.diff.tar.gzip
+35 size=300843375 sha256:46c4b54e885ee32a8 application/vnd.docker.image.rootfs.diff.tar.gzip
+36 size=638432 sha256:d7e4b748c64d46d1b application/vnd.docker.image.rootfs.diff.tar.gzip
+37 size=2802854 sha256:1b34f383955c93e96 application/vnd.docker.image.rootfs.diff.tar.gzip
+38 size=1122904 sha256:2f9bc097c2185fad2 application/vnd.docker.image.rootfs.diff.tar.gzip
+39 size=15418133 sha256:a14f10f1c0455e4bb application/vnd.docker.image.rootfs.diff.tar.gzip
+40 size=8677 sha256:e8a7ce1ea0e804216 application/vnd.docker.image.rootfs.diff.tar.gzip
+41 size=258 sha256:16a527acba1ca28a9 application/vnd.docker.image.rootfs.diff.tar.gzip
+42 size=32 sha256:4f4fb700ef54461cf application/vnd.docker.image.rootfs.diff.tar.gzip
+43 size=139291 sha256:20e04654600029ee7 application/vnd.docker.image.rootfs.diff.tar.gzip
+44 size=1716 sha256:d9069d5e2e4e80816 application/vnd.docker.image.rootfs.diff.tar.gzip
+45 size=914 sha256:e81bc7622ba402c04 application/vnd.docker.image.rootfs.diff.tar.gzip
+46 size=6362466 sha256:852fd4ae6e33f121f application/vnd.docker.image.rootfs.diff.tar.gzip
+47 size=919 sha256:4e0a220622822ed14 application/vnd.docker.image.rootfs.diff.tar.gzip
+48 size=1816132 sha256:b71c261853a804ede application/vnd.docker.image.rootfs.diff.tar.gzip
+49 size=750998 sha256:fd8039e3b7aedadff application/vnd.docker.image.rootfs.diff.tar.gzip
+50 size=48589713 sha256:a8122c0df292f7640 application/vnd.docker.image.rootfs.diff.tar.gzip
+51 size=14220 sha256:117424fdf621fbf88 application/vnd.docker.image.rootfs.diff.tar.gzip
+52 size=18716 sha256:e08b75468d4ed4240 application/vnd.docker.image.rootfs.diff.tar.gzip
+
+===== 2. 本地 layers 目录 =====
+total 5862112
+drwxr-xr-x 2 root root       4096 Dec 31 12:55 .
+drwxr-xr-x 3 root root       4096 Dec 31 12:43 ..
+-rw-r--r-- 1 root root   28893598 Dec 31 12:43 00_5b17151e9710ed47.tar.gz
+-rw-r--r-- 1 root root  112561002 Dec 31 12:44 01_cde9df4d38046c70.tar.gz
+-rw-r--r-- 1 root root         32 Dec 31 12:43 02_4f4fb700ef54461c.tar.gz
+-rw-r--r-- 1 root root  223858397 Dec 31 12:46 03_a16c9a87d68f7134.tar.gz
+-rw-r--r-- 1 root root      15623 Dec 31 12:44 04_788ea56ec7bdca41.tar.gz
+-rw-r--r-- 1 root root 4853410930 Dec 31 13:34 05_34c2da5359398a10.tar.gz
+-rw-r--r-- 1 root root      11530 Dec 31 12:46 06_ac737e699a5c6da9.tar.gz
+-rw-r--r-- 1 root root        182 Dec 31 12:46 07_89475017d0c7616e.tar.gz
+-rw-r--r-- 1 root root       6271 Dec 31 12:46 08_f34c271250fde592.tar.gz
+-rw-r--r-- 1 root root     139293 Dec 31 12:46 09_e7db7c798a0ac8e8.tar.gz
+-rw-r--r-- 1 root root   36642435 Dec 31 12:46 10_8b3dde22eb1db6b5.tar.gz
+-rw-r--r-- 1 root root   86655593 Dec 31 12:47 11_53302149508c8382.tar.gz
+-rw-r--r-- 1 root root        504 Dec 31 12:47 12_fa20810387cbf403.tar.gz
+-rw-r--r-- 1 root root  471756641 Dec 31 12:52 13_4d5ab1052240bfe5.tar.gz
+-rw-r--r-- 1 root root     376446 Dec 31 12:52 14_9868058662c74d44.tar.gz
+-rw-r--r-- 1 root root       8875 Dec 31 12:52 15_95347f89fef66998.tar.gz
+-rw-r--r-- 1 root root  178892614 Dec 31 12:54 16_b0ee18b37fc10cdb.tar.gz
+-rw-r--r-- 1 root root        199 Dec 31 12:54 17_b878ebf8eee39d40.tar.gz
+-rw-r--r-- 1 root root    9379217 Dec 31 12:54 18_6082c796d9e57017.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 19_972ad0308b8f5a55.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 20_6d9fceb21775922e.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 21_3a3830d93e883129.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 22_111fab7796446fa4.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 23_fc70ff9f8a2ae3da.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 24_fa9992b23af492e6.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 25_60b34f9b15daf106.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 26_6e970a6f5c5e676d.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 27_018664c44ec71a73.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 28_fbf697b6bfae1cdd.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 29_8c0b0c9f93fd1b89.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 30_c767204f3e26b5ea.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 31_5c379b4fd95ec809.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 32_0131573ba15d2db5.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 33_83bb01e89b7d1ca4.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 34_cc2c229a2dca6cbc.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 35_46c4b54e885ee32a.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 36_d7e4b748c64d46d1.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 37_1b34f383955c93e9.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 38_2f9bc097c2185fad.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 39_a14f10f1c0455e4b.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 40_e8a7ce1ea0e80421.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 41_16a527acba1ca28a.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 42_4f4fb700ef54461c.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 43_20e04654600029ee.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 44_d9069d5e2e4e8081.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 45_e81bc7622ba402c0.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 46_852fd4ae6e33f121.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:54 47_4e0a220622822ed1.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:55 48_b71c261853a804ed.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:55 49_fd8039e3b7aedadf.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:55 50_a8122c0df292f764.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:55 51_117424fdf621fbf8.tar.gz
+-rw-r--r-- 1 root root        160 Dec 31 12:55 52_e08b75468d4ed424.tar.gz
+-- 数量/总大小 --
+53
+5.6G	/home/qch/ngc_tf/25.02-tf2-py3/layers
+
+===== 3. layer19 文件内容（160 字节）=====
+file=/home/qch/ngc_tf/25.02-tf2-py3/layers/19_972ad0308b8f5a55.tar.gz
+-rw-r--r-- 1 root root 160 Dec 31 12:54 /home/qch/ngc_tf/25.02-tf2-py3/layers/19_972ad0308b8f5a55.tar.gz
+{"errors":[{"code":"UNAUTHORIZED","message":"authentication required","detail":[{"Type":"repository","Class":"","Name":"nvidia/tensorflow","Action":"pull"}]}]}
+
+
+===== 4. 空文件/小文件 =====
+
+===== 5. fetch.log 里 19 号相关 =====
+41:  [19] downloading 1910MB ...
+42:  [19] done rc=0 size=0MB (target 1910)
+
+### 完成：NGC 层诊断
