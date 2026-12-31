@@ -1,0 +1,53 @@
+### server: 18132
+### host:   localhost.localdomain
+### time:   2026-12-31T01:05:19Z
+### 写入：TF GPU 轮子安装状态 + Qwen maxbs 续跑
+
+===== 0. 现状 =====
+NVIDIA L20, 0 MiB, 46068 MiB
+-- 残留 vllm/api_server 进程 --
+(无)
+-- 端口 8848 --
+-- TF GPU 相关状态 --
+total 6813344
+drwxr-xr-x  2 root root       4096 Dec 31 09:00 .
+drwxr-xr-x 15 root root       4096 Dec 31 09:00 ..
+-rw-r--r--  1 root root  317751308 Dec 30 14:35 NVIDIA-Linux-aarch64-595.84.run
+-rw-r--r--  1 root root 2122286539 Dec 31 08:59 xhs-18132-tf-gpu-wheels-arm64.tar.gz
+-rw-r--r--  1 root root 4536802076 Dec 30 17:02 xhs-18132-wheels-arm64.tar.gz
+/home/qch/venv-tf-gpu
+/home/qch/wheels-tf-gpu
+done
+wheelhouse-tf-gpu
+activate
+activate.csh
+activate.fish
+Activate.ps1
+f2py
+tf 2.19.1 gpus []
+-- Qwen maxbs 目录 --
+total 16
+drwxr-xr-x 4 root root 4096 Dec 30 18:59 .
+drwxr-xr-x 4 root root 4096 Dec 30 18:31 ..
+drwxr-xr-x 2 root root 4096 Dec 30 18:59 iter1
+drwxr-xr-x 2 root root 4096 Dec 30 18:31 probe
+(qwen maxbs 未完成)
+
+===== 1. 清残留：杀掉被打断的 vllm server（只杀本机的 vllm.entrypoints 进程）=====
+残留: 无
+0 MiB
+
+===== 2. TF GPU 轮子安装（若未装好，后台，tee 日志）=====
+TF GPU 已装好（done 存在）
+
+===== 3. Qwen maxbs 续跑（后台，日志 /home/qch/qwen_maxbs/run.log）=====
+started pid=96727
+-- TF 安装日志尾 --
+(无)
+-- qwen 日志尾 --
+### qwen maxbs 128/128 start 2026-12-31T01:05:25Z
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## phase probe: max_num_seqs=2500 prompts=2500 conc=2500 2026-12-31T01:05:26Z ##########
+
+### 完成：状态检查 + 两个后台任务已起
