@@ -31,23 +31,20 @@ echo "### gpu: $(nvidia-smi --query-gpu=name,memory.total --format=csv,noheader 
 
 # 1. 逐档上探（从 8k 起）
 STABLE=0
-for B in 8000 16000 32000 64000 128000 256000 512000 580000 600000; do
+FAIL=0
+for B in 8000 16000 32000 64000 128000 256000 512000 580000 600000 700000 800000 900000 1000000 1200000 1500000; do
   out=$(probe "$B" 1)
-  rc=$?
-  if echo "$out" | grep -q '"ok": true'; then STABLE=$B; else echo "OOM at B=$B"; break; fi
+  echo "$out" | tail -2
+  if echo "$out" | grep -q '"ok": true'; then STABLE=$B; else echo "OOM at B=$B"; FAIL=$B; break; fi
 done
-echo "STABLE=$STABLE"
+echo "STABLE=$STABLE FAIL=$FAIL"
 
 # 2. 在 STABLE 与 下一个失败点之间二分（若失败点是 580k+1 起）
-if [[ "$STABLE" -gt 0 ]]; then
+if [[ "$STABLE" -gt 0 && "$FAIL" -gt 0 ]]; then
   LO=$STABLE
-  HI=$(( STABLE * 5 / 4 ))   # 上界先试 1.25×
-  out=$(probe "$HI" 1); if echo "$out" | grep -q '"ok": true'; then
-    LO=$HI; HI=$(( HI * 5 / 4 ))
-    out=$(probe "$HI" 1); echo "$out" | grep -q '"ok": true' && LO=$HI
-  fi
+  HI=$FAIL
   # 若 HI 也 OOM → 二分 LO..HI
-  local tol=$(( LO / 200 )); (( tol < 1 )) && tol=1
+  tol=$(( LO / 200 )); (( tol < 1 )) && tol=1
   while (( HI - LO > tol )); do
     MID=$(( (LO + HI) / 2 ))
     out=$(probe "$MID" 1)
