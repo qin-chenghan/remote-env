@@ -18,11 +18,14 @@ LIBNVML=/usr/lib64/libnvidia-ml.so.1
 # 挂载点
 mkdir -p "$ROOTFS"/{proc,sys,dev,dev/shm,dev/pts,home/qch/models,home/qch/scripts,tmp,var/run}
 # 宿主驱动库（按真实文件拷贝，符号链接会失败 → 用 -L 跟随；rootfs 可能没有 /usr/lib64 → mkdir -p）
-mkdir -p "$ROOTFS/usr/lib64" "$ROOTFS/usr/lib"
+mkdir -p "$ROOTFS/usr/lib64" "$ROOTFS/usr/lib/aarch64-linux-gnu" "$ROOTFS/usr/local/nvidia/lib64"
 for lib in "$LIBCUDA" "$LIBNVML" /usr/lib64/libcuda.so /usr/lib64/libnvidia-ml.so; do
   [[ -e "$lib" ]] || continue
-  dst="$ROOTFS/usr/lib64/$(basename "$lib")"
-  if [[ ! -s "$dst" ]]; then cp -L "$lib" "$dst" && echo "copied $lib -> $dst"; fi
+  b="$(basename "$lib")"
+  for d in "$ROOTFS/usr/lib64" "$ROOTFS/usr/lib/aarch64-linux-gnu" "$ROOTFS/usr/local/nvidia/lib64"; do
+    dst="$d/$b"
+    if [[ ! -s "$dst" ]]; then cp -L "$lib" "$dst" && echo "copied $lib -> $dst"; fi
+  done
 done
 # 也放进 rootfs 的 ld 搜索路径（/usr/lib + /usr/local/nvidia/lib64 若存在）
 for d in /usr/lib /usr/local/nvidia/lib64 /usr/local/cuda/lib64; do
@@ -60,7 +63,9 @@ ls -la "$ROOTFS"/usr/lib64/libcuda* 2>/dev/null | head -4 || echo "(无)"
 
 echo "### chroot cmd: $CMD"
 # 注意：不要用 env -i（清掉后 chroot 里 /dev/urandom 可能不可用，且需要保留 LD_LIBRARY_PATH 等）
-chroot "$ROOTFS" /bin/bash -lc "export PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:\$PATH; $CMD"
+# ldconfig 让 rootfs 的 ld.so.cache 认识新拷的库
+chroot "$ROOTFS" ldconfig 2>/dev/null || true
+chroot "$ROOTFS" /bin/bash -lc "export PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:\$PATH; export LD_LIBRARY_PATH=/usr/local/nvidia/lib64:/usr/local/cuda/lib64:/usr/lib64:/usr/lib/aarch64-linux-gnu:\${LD_LIBRARY_PATH:-}; $CMD"
 rc=$?
 echo "### chroot rc=$rc"
 exit $rc
