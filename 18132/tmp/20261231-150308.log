@@ -1,0 +1,104 @@
+### server: 18132
+### time:   2026-12-31T07:03:08Z
+### 写入：解 NGC 层 tar → 拼 rootfs
+
+===== 0. 现状 =====
+-rw-r--r-- 1 root root 9480644608 Dec 31 15:00 /home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
+drwxr-xr-x 20 root root       4096 Dec 31 14:16 ..
+-rw-r--r--  1 root root  317751308 Dec 30 14:35 NVIDIA-Linux-aarch64-595.84.run
+-rw-r--r--  1 root root 9480644608 Dec 31 15:00 xhs-18132-ngc-tf-arm64-layers.tar
+-rw-r--r--  1 root root 4536802076 Dec 30 17:02 xhs-18132-wheels-arm64.tar.gz
+/dev/mapper/openeuler00-root  2.9T  2.3T  425G  85% /
+
+===== 1. tar 已到 → 解包拼 rootfs =====
+### setup_ngc_rootfs 2026-12-31T07:03:08Z
+-rw-r--r-- 1 root root 9480644608 Dec 31 15:00 /home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
+-- 解 tar --
+layers: 53, 8.9G
+
+-- 校验所有层 size 与 manifest 一致 --
+bad layers: [] count 0
+
+-- 拼 rootfs（按 layer_order，处理 whiteout）--
+[00] 00_5b17151e9710ed47.tar.gz
+[01] 01_cde9df4d38046c70.tar.gz
+[02] 02_4f4fb700ef54461c.tar.gz
+[03] 03_a16c9a87d68f7134.tar.gz
+[04] 04_788ea56ec7bdca41.tar.gz
+[05] 05_34c2da5359398a10.tar.gz
+[06] 06_ac737e699a5c6da9.tar.gz
+[07] 07_89475017d0c7616e.tar.gz
+[08] 08_f34c271250fde592.tar.gz
+[09] 09_e7db7c798a0ac8e8.tar.gz
+[10] 10_8b3dde22eb1db6b5.tar.gz
+[11] 11_53302149508c8382.tar.gz
+[12] 12_fa20810387cbf403.tar.gz
+[13] 13_4d5ab1052240bfe5.tar.gz
+[14] 14_9868058662c74d44.tar.gz
+[15] 15_95347f89fef66998.tar.gz
+[16] 16_b0ee18b37fc10cdb.tar.gz
+[17] 17_b878ebf8eee39d40.tar.gz
+[18] 18_6082c796d9e57017.tar.gz
+[19] 19_972ad0308b8f5a55.tar.gz
+[20] 20_6d9fceb21775922e.tar.gz
+[21] 21_3a3830d93e883129.tar.gz
+[22] 22_111fab7796446fa4.tar.gz
+[23] 23_fc70ff9f8a2ae3da.tar.gz
+[24] 24_fa9992b23af492e6.tar.gz
+[25] 25_60b34f9b15daf106.tar.gz
+[26] 26_6e970a6f5c5e676d.tar.gz
+[27] 27_018664c44ec71a73.tar.gz
+[28] 28_fbf697b6bfae1cdd.tar.gz
+[29] 29_8c0b0c9f93fd1b89.tar.gz
+[30] 30_c767204f3e26b5ea.tar.gz
+[31] 31_5c379b4fd95ec809.tar.gz
+[32] 32_0131573ba15d2db5.tar.gz
+[33] 33_83bb01e89b7d1ca4.tar.gz
+[34] 34_cc2c229a2dca6cbc.tar.gz
+[35] 35_46c4b54e885ee32a.tar.gz
+[36] 36_d7e4b748c64d46d1.tar.gz
+[37] 37_1b34f383955c93e9.tar.gz
+[38] 38_2f9bc097c2185fad.tar.gz
+[39] 39_a14f10f1c0455e4b.tar.gz
+[40] 40_e8a7ce1ea0e80421.tar.gz
+[41] 41_16a527acba1ca28a.tar.gz
+[42] 42_4f4fb700ef54461c.tar.gz
+[43] 43_20e04654600029ee.tar.gz
+[44] 44_d9069d5e2e4e8081.tar.gz
+[45] 45_e81bc7622ba402c0.tar.gz
+[46] 46_852fd4ae6e33f121.tar.gz
+[47] 47_4e0a220622822ed1.tar.gz
+[48] 48_b71c261853a804ed.tar.gz
+[49] 49_fd8039e3b7aedadf.tar.gz
+[50] 50_a8122c0df292f764.tar.gz
+[51] 51_117424fdf621fbf8.tar.gz
+[52] 52_e08b75468d4ed424.tar.gz
+rootfs ok
+assemble_rc=0
+17G	/home/qch/ngc_tf/25.02-tf2-py3/rootfs
+bin
+boot
+dev
+etc
+home
+lib
+media
+mnt
+opt
+proc
+root
+run
+sbin
+srv
+sys
+tmp
+usr
+var
+workspace
+-- rootfs 里 python/tf --
+/home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/local/lib/python3.12
+
+### setup_ngc_rootfs done
+setup_rc=0
+
+### 完成：NGC rootfs
