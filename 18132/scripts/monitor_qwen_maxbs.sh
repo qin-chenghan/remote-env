@@ -3,7 +3,7 @@
 #   监控对象：/home/qch/qwen_maxbs/run.log、logs/*/server.log、results/*.json、进程、GPU 占用。
 set -uo pipefail
 
-OUTDIR=/home/qch/qwen_maxbs
+OUTDIR="${OUTDIR:-/home/qch/qwen_maxbs}"
 RUNLOG=$OUTDIR/run.log
 DONE=$OUTDIR/done
 MAX_WAIT="${MAX_WAIT:-3600}"
