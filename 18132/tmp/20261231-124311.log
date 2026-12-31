@@ -1,0 +1,60 @@
+### server: 18132
+### time:   2026-12-31T04:43:11Z
+### 写入：拉 NGC arm64 TF 镜像层 → 拼 rootfs（MMoE GPU 用）
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+/dev/mapper/openeuler00-root  2.9T  2.3T  434G  85% /
+(无 /home/qch/ngc_tf/25.02-tf2-py3)
+
+===== 1. setsid 后台下载层（预计 1.7h）=====
+started pid=212956
+### fetch_ngc_tf tag=25.02-tf2-py3 start 2026-12-31T04:43:11Z
+arm64 manifest: sha256:5d331c1948cde320164a1641b0417167b2142d505919086eb2dc0f833ff7694d
+layers: 53 total GB: 9.48
+  [00] downloading 29MB ...
+  [01] downloading 113MB ...
+
+===== 2. 监控（10 分钟一行，结束即退）=====
+[04:43:21Z +0s] proc=212956 layers=2 size=9MB |   [00] downloading 29MB ...   [01] downloading 113MB ... 
+[04:53:21Z +600s] proc=212956 layers=17 size=1764MB |   [15] done rc=0 size=0MB (target 0)   [16] downloading 179MB ... 
+[05:03:22Z +1200s] proc=212956 layers=53 size=2782MB |   [52] downloading 0MB ...   [52] done rc=0 size=0MB (target 0) 
+[05:13:22Z +1801s] proc=212956 layers=53 size=3737MB |   [52] downloading 0MB ...   [52] done rc=0 size=0MB (target 0) 
+[05:23:22Z +2401s] proc=212956 layers=53 size=4693MB |   [52] downloading 0MB ...   [52] done rc=0 size=0MB (target 0) 
+[05:33:22Z +3001s] proc=212956 layers=53 size=5641MB |   [52] downloading 0MB ...   [52] done rc=0 size=0MB (target 0) 
+[05:43:22Z +3601s] proc=no layers=53 size=5725MB | layer 19 size mismatch 160 != 1909817591 !! download failed 
+!! 进程不在
+
+===== fetch.log 尾 30 行 =====
+  [39] done rc=0 size=0MB (target 15)
+  [40] downloading 0MB ...
+  [40] done rc=0 size=0MB (target 0)
+  [41] downloading 0MB ...
+  [41] done rc=0 size=0MB (target 0)
+  [42] downloading 0MB ...
+  [42] done rc=0 size=0MB (target 0)
+  [43] downloading 0MB ...
+  [43] done rc=0 size=0MB (target 0)
+  [44] downloading 0MB ...
+  [44] done rc=0 size=0MB (target 0)
+  [45] downloading 0MB ...
+  [45] done rc=0 size=0MB (target 0)
+  [46] downloading 6MB ...
+  [46] done rc=0 size=0MB (target 6)
+  [47] downloading 0MB ...
+  [47] done rc=0 size=0MB (target 0)
+  [48] downloading 2MB ...
+  [48] done rc=0 size=0MB (target 2)
+  [49] downloading 1MB ...
+  [49] done rc=0 size=0MB (target 1)
+  [50] downloading 49MB ...
+  [50] done rc=0 size=0MB (target 49)
+  [51] downloading 0MB ...
+  [51] done rc=0 size=0MB (target 0)
+  [52] downloading 0MB ...
+  [52] done rc=0 size=0MB (target 0)
+  [05] done rc=0 size=4853MB (target 4853)
+layer 19 size mismatch 160 != 1909817591
+!! download failed
+
+### 完成：NGC TF 镜像拉取
