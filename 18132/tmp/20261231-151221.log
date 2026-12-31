@@ -1,0 +1,61 @@
+### server: 18132
+### time:   2026-12-31T07:12:21Z
+### 写入：chroot NGC rootfs → din_mmoe GPU 冒烟（修 cp -L / env）
+
+===== 1. rootfs 内 python / tf / GPU =====
+copied /usr/lib64/libcuda.so.1 -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so.1
+copied /usr/lib64/libnvidia-ml.so.1 -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libnvidia-ml.so.1
+copied /usr/lib64/libcuda.so -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so
+copied /usr/lib64/libnvidia-ml.so -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libnvidia-ml.so
+-- rootfs /dev/nvidia* --
+crw-rw-rw- 1 root root 195,   0 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidiactl
+crw-rw-rw- 1 root root 510,   0 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-uvm-tools
+
+/home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-caps:
+-- rootfs /usr/lib64/libcuda* --
+-rwxr-xr-x 1 root root 91181360 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so
+-rwxr-xr-x 1 root root 91181360 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so.1
+### chroot cmd: python3 -V; python3 -c "import tensorflow as tf; print(\"tf\", tf.__version__, \"built_cuda\", tf.test.is_built_with_cuda()); print(\"gpus\", tf.config.list_physical_devices(\"GPU\"))" 2>&1 | tail -5
+Python 3.12.3
+2026-12-31 07:12:23.950390: I external/local_xla/xla/stream_executor/cuda/cuda_diagnostics.cc:170] kernel reported version is: NOT_FOUND: could not find kernel module information in driver version file contents: "NVRM version: NVIDIA UNIX Open Kernel Module for aarch64  595.84  Release Build  (dvs-builder@U22-I3-A15-4-1)  Wed Jun 10 21:34:14 UTC 2026
+GCC version:  gcc version 12.3.1 (openEuler 12.3.1-105.oe2403sp3) (GCC) 
+"
+tf 2.17.0 built_cuda True
+gpus []
+### chroot rc=0
+
+===== 2. din_mmoe GPU 前向（rootfs 内）=====
+-- rootfs /dev/nvidia* --
+crw-rw-rw- 1 root root 195,   0 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidiactl
+crw-rw-rw- 1 root root 510,   0 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-uvm-tools
+
+/home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-caps:
+-- rootfs /usr/lib64/libcuda* --
+-rwxr-xr-x 1 root root 91181360 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so
+-rwxr-xr-x 1 root root 91181360 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so.1
+### chroot cmd: cd /home/qch/scripts && python3 /home/qch/scripts/smoke_models.py mmoe
+2026-12-31 07:12:24.718716: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:485] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-12-31 07:12:24.733932: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:8473] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-12-31 07:12:24.740568: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1471] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+2026-12-31 07:12:26.493618: I external/local_xla/xla/stream_executor/cuda/cuda_diagnostics.cc:135] retrieving CUDA diagnostic information for host: localhost.localdomain
+2026-12-31 07:12:26.493636: I external/local_xla/xla/stream_executor/cuda/cuda_diagnostics.cc:142] hostname: localhost.localdomain
+2026-12-31 07:12:26.493683: I external/local_xla/xla/stream_executor/cuda/cuda_diagnostics.cc:166] libcuda reported version is: NOT_FOUND: was unable to find libcuda.so DSO loaded into this program
+2026-12-31 07:12:26.493707: I external/local_xla/xla/stream_executor/cuda/cuda_diagnostics.cc:170] kernel reported version is: NOT_FOUND: could not find kernel module information in driver version file contents: "NVRM version: NVIDIA UNIX Open Kernel Module for aarch64  595.84  Release Build  (dvs-builder@U22-I3-A15-4-1)  Wed Jun 10 21:34:14 UTC 2026
+GCC version:  gcc version 12.3.1 (openEuler 12.3.1-105.oe2403sp3) (GCC) 
+"
+WARNING:tensorflow:From /home/qch/scripts/smoke_models.py:46: load (from tensorflow.python.saved_model.loader_impl) is deprecated and will be removed in a future version.
+Instructions for updating:
+Use `tf.saved_model.load` instead.
+2026-12-31 07:12:28.336157: I tensorflow/compiler/mlir/mlir_graph_optimization_pass.cc:388] MLIR V1 optimization pass is not enabled
+[mmoe] tf 2.17.0 rows: 3 -> output (3, 2)
+[[0.03215044 0.00272474]
+ [0.0321224  0.00273998]
+ [0.03223065 0.00272944]]
+### chroot rc=0
+mmoe_rc=0
+
+### 完成：NGC rootfs MMoE 冒烟（修后）
