@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**只读**。上轮 nvcr blob 307 重定向（未 -L）→ 带 -L 重测拉层速度。
+# 本次：**写入（只用 /home/qch）**。MMoE GPU：经代理 curl 拉 NGC arm64 TF 镜像（25.02-tf2-py3）层
+#   → 拼 rootfs。9.5GB @ ~1.5MB/s ≈ 1.7h。setsid 后台 + 监控（10 分钟一行，结束即退）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,44 +11,60 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+TAG=25.02-tf2-py3
+LOGDIR=/home/qch/ngc_tf/$TAG
+DONE=$LOGDIR/DOWNLOADED
+MAX_WAIT="${MAX_WAIT:-10800}"
+
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 只读：nvcr 拉层速度（-L 跟重定向）"
+  echo "### 写入：拉 NGC arm64 TF 镜像层 → 拼 rootfs（MMoE GPU 用）"
   echo
 
-  source /home/qch/env/set_proxy.sh >/dev/null 2>&1 || true
-  export SSL_CERT_FILE=/home/qch/env/proxy_ca.pem CURL_CA_BUNDLE=/home/qch/env/proxy_ca.pem
-
-  TOKEN=$(curl -s --max-time 30 "https://nvcr.io/proxy_auth?scope=repository:nvidia/tensorflow:pull" | python3 -c "import json,sys; print(json.load(sys.stdin).get('token',''))")
-  BIG=sha256:34c2da5359398a10d9f9d037463b3089aa4251d4bb81679b6dc338ff2155bca0
-  SMALL=$(python3 -c "
-import json,urllib.request
-" 2>/dev/null; echo)
-
-  echo "-- 先看 307 的 Location --"
-  curl -s -D - -o /dev/null --max-time 30 -H "Authorization: Bearer $TOKEN" \
-    "https://nvcr.io/v2/nvidia/tensorflow/blobs/$BIG" 2>&1 | grep -iE 'HTTP/|location' | head -4
-
-  echo "-- 最大层 3MB range（-L）--"
-  curl -sL --max-time 120 -H "Authorization: Bearer $TOKEN" -r 0-3145727 \
-    "https://nvcr.io/v2/nvidia/tensorflow/blobs/$BIG" -o /tmp/ngc_blob_test.bin \
-    -w 'blob speed=%{speed_download} B/s size=%{size_download} code=%{http_code} time=%{time_total}\n' 2>&1 | tail -1
-  ls -la /tmp/ngc_blob_test.bin 2>/dev/null
-  rm -f /tmp/ngc_blob_test.bin
-
-  echo "-- 最大层 20MB range（-L，测稳定速度）--"
-  curl -sL --max-time 120 -H "Authorization: Bearer $TOKEN" -r 0-20971519 \
-    "https://nvcr.io/v2/nvidia/tensorflow/blobs/$BIG" -o /tmp/ngc_blob_test.bin \
-    -w 'blob speed=%{speed_download} B/s size=%{size_download} code=%{http_code} time=%{time_total}\n' 2>&1 | tail -1
-  ls -la /tmp/ngc_blob_test.bin 2>/dev/null
-  rm -f /tmp/ngc_blob_test.bin
-
-  echo "-- 本机有没有 crane / skopeo / ctr --"
-  for c in crane skopeo ctr podman; do command -v $c || true; done
-  echo "(end)"
+  echo "===== 0. 现状 ====="
+  nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | head -2
+  df -h / | tail -1
+  ls -la "$LOGDIR" 2>/dev/null | head -10 || echo "(无 $LOGDIR)"
+  [[ -f "$DONE" ]] && echo "已有 DOWNLOADED $(cat $DONE)"
   echo
-  echo "### 完成：nvcr 拉层速度(-L)"
+
+  if [[ -f "$DONE" ]]; then
+    echo "===== 1. 已下载完 → 直接拼 rootfs ====="
+    bash "$DIR/scripts/assemble_ngc_rootfs.sh" 2>&1 | tail -30
+    echo "assemble_rc=$?"
+  else
+    echo "===== 1. setsid 后台下载层（预计 1.7h）====="
+    mkdir -p "$LOGDIR"
+    rm -f "$LOGDIR/run.pid"
+    setsid nohup env TAG="$TAG" bash "$DIR/scripts/fetch_ngc_tf.sh" > "$LOGDIR/fetch.log" 2>&1 < /dev/null &
+    echo $! > "$LOGDIR/run.pid"
+    disown 2>/dev/null || true
+    echo "started pid=$(cat "$LOGDIR/run.pid")"
+    sleep 10
+    tail -5 "$LOGDIR/fetch.log"
+    echo
+
+    echo "===== 2. 监控（10 分钟一行，结束即退）====="
+    start=$(date +%s)
+    while :; do
+      now=$(date +%s); el=$((now - start))
+      p=$(pgrep -f 'fetch_ngc_tf' | head -1)
+      sz=$(du -sm "$LOGDIR/layers" 2>/dev/null | cut -f1)
+      n=$(ls "$LOGDIR/layers" 2>/dev/null | wc -l)
+      tail_line=$(tail -2 "$LOGDIR/fetch.log" 2>/dev/null | tr '\n' ' ' | cut -c1-120)
+      echo "[$(date -u +%H:%M:%SZ) +${el}s] proc=${p:-no} layers=$n size=${sz:-0}MB | $tail_line"
+      [[ -f "$DONE" ]] && { echo "DOWNLOADED $(cat $DONE)"; break; }
+      if [[ -z "$p" ]]; then echo "!! 进程不在"; break; fi
+      [[ $el -ge $MAX_WAIT ]] && { echo "!! MAX_WAIT=${MAX_WAIT}s"; break; }
+      sleep 600
+    done
+    echo
+    echo "===== fetch.log 尾 30 行 ====="
+    tail -30 "$LOGDIR/fetch.log" 2>/dev/null
+  fi
+  echo
+  echo "### 完成：NGC TF 镜像拉取"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
