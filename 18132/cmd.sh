@@ -33,8 +33,9 @@ SP=/home/qch/env/set_proxy.sh
   echo "===== 2. 生成新 no_proxy（精确 IP + 后缀，无通配符）====="
   # 取本机所有 IPv4 地址
   MYIPS=$(hostname -I 2>/dev/null | tr ' ' '\n' | grep -E '^[0-9]+\.' | tr '\n' ',' )
-  NEWNP="localhost,127.0.0.1,127.0.0.2,::1,${MYIPS}.local,.huawei.com,.athuawei.com"
-  NEWNP="${NEWNP%,}"; NEWNP="${NEWNP//,,/,}"
+  # 通配符形式（curl 认）与精确/后缀形式（Python 认）都保留
+  NEWNP="localhost,127.0.0.1,127.0.0.2,::1,${MYIPS}127.0.0.*,10.*,192.168.*,*.local,.local,*.huawei.com,.huawei.com,*.athuawei.com,.athuawei.com"
+  NEWNP="${NEWNP//,,/,}"
   echo "new no_proxy: $NEWNP"
   # 只替换 export no_proxy= 那一行（保持其余内容不变）
   python3 - "$SP" "$NEWNP" <<'PY'
