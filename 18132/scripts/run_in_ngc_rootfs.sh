@@ -11,42 +11,45 @@ SCRIPTS=/home/qch/tools/remote-env/18132
 [[ -d "$ROOTFS" ]] || { echo "!! rootfs 不存在: $ROOTFS"; exit 10; }
 CMD="${1:-echo hello}"
 
-# 宿主驱动库（NGC 镜像只有 CUDA runtime，没有 driver 层）
 LIBCUDA=/usr/lib64/libcuda.so.1
 LIBNVML=/usr/lib64/libnvidia-ml.so.1
 [[ -e "$LIBCUDA" ]] || { echo "!! 宿主无 $LIBCUDA"; exit 11; }
 
-# 挂载点（chroot 内需要 /proc /sys /dev）
-mkdir -p "$ROOTFS"/{proc,sys,dev,home/qch/models,home/qch/scripts,tmp,dev/shm}
-# 把宿主的 libcuda/libnvidia-ml 放进 rootfs 的 /usr/lib64（只做硬链接/拷贝一次，不覆盖已有）
+# 挂载点
+mkdir -p "$ROOTFS"/{proc,sys,dev,dev/shm,dev/pts,home/qch/models,home/qch/scripts,tmp,var/run}
+# 宿主驱动库（按真实文件拷贝，符号链接会失败 → 用 -L 跟随）
 for lib in "$LIBCUDA" "$LIBNVML" /usr/lib64/libcuda.so /usr/lib64/libnvidia-ml.so; do
   [[ -e "$lib" ]] || continue
   dst="$ROOTFS/usr/lib64/$(basename "$lib")"
-  if [[ ! -e "$dst" ]]; then cp -a "$lib" "$dst"; echo "copied $lib -> $dst"; fi
+  if [[ ! -e "$dst" ]]; then cp -L "$lib" "$dst" && echo "copied $lib -> $dst"; fi
 done
 
-# 设备节点：把 /dev/nvidia* 拷进 rootfs/dev（bind mount 单个文件可能因 /dev 是 devtmpfs 用 --bind）
-for d in /dev/nvidia0 /dev/nvidiactl /dev/nvidia-uvm /dev/nvidia-uvm-tools /dev/nvidia-caps; do
+# 设备节点 bind（单个文件 bind 需要目标文件存在）
+for d in /dev/nvidia0 /dev/nvidiactl /dev/nvidia-uvm /dev/nvidia-uvm-tools; do
   [[ -e "$d" ]] || continue
-  if [[ -d "$d" ]]; then
-    mkdir -p "$ROOTFS$d"
-    mount --bind "$d" "$ROOTFS$d" 2>/dev/null || true
-  else
-    touch "$ROOTFS$d" 2>/dev/null || true
-    mount --bind "$d" "$ROOTFS$d" 2>/dev/null || true
-  fi
+  touch "$ROOTFS$d" 2>/dev/null || true
+  mount --bind "$d" "$ROOTFS$d" 2>/dev/null || true
 done
-
+if [[ -d /dev/nvidia-caps ]]; then
+  mkdir -p "$ROOTFS/dev/nvidia-caps"
+  mount --bind /dev/nvidia-caps "$ROOTFS/dev/nvidia-caps" 2>/dev/null || true
+fi
 mount --bind /proc "$ROOTFS/proc" 2>/dev/null || true
 mount --bind /sys "$ROOTFS/sys" 2>/dev/null || true
+mount --bind /dev/shm "$ROOTFS/dev/shm" 2>/dev/null || true
+mount --bind /dev/pts "$ROOTFS/dev/pts" 2>/dev/null || true
 mount --bind "$MODELS" "$ROOTFS/home/qch/models" 2>/dev/null || true
 mount --bind "$SCRIPTS" "$ROOTFS/home/qch/scripts" 2>/dev/null || true
 
+# 确认设备在 rootfs 里可见
+echo "-- rootfs /dev/nvidia* --"
+ls -la "$ROOTFS"/dev/nvidia* 2>/dev/null | head -6 || echo "(无)"
+echo "-- rootfs /usr/lib64/libcuda* --"
+ls -la "$ROOTFS"/usr/lib64/libcuda* 2>/dev/null | head -4 || echo "(无)"
+
 echo "### chroot cmd: $CMD"
-# 清掉可能干扰的 env；用 rootfs 里的 python
-env -i PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-  HOME=/root \
-  chroot "$ROOTFS" /bin/bash -lc "$CMD"
+# 注意：不要用 env -i（清掉后 chroot 里 /dev/urandom 可能不可用，且需要保留 LD_LIBRARY_PATH 等）
+chroot "$ROOTFS" /bin/bash -lc "export PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:\$PATH; $CMD"
 rc=$?
 echo "### chroot rc=$rc"
 exit $rc
