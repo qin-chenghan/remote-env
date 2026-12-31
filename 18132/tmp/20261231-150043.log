@@ -1,0 +1,15 @@
+### server: 18132
+### time:   2026-12-31T07:00:43Z
+### 写入：解 NGC 层 tar → 拼 rootfs
+
+===== 0. 现状 =====
+TAR 未到: /home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
+drwxr-xr-x 20 root root       4096 Dec 31 14:16 ..
+-rw-r--r--  1 root root  317751308 Dec 30 14:35 NVIDIA-Linux-aarch64-595.84.run
+-rw-r--r--  1 root root 9480644608 Dec 31 15:00 xhs-18132-ngc-tf-arm64-layers.tar1
+-rw-r--r--  1 root root 4536802076 Dec 30 17:02 xhs-18132-wheels-arm64.tar.gz
+/dev/mapper/openeuler00-root  2.9T  2.3T  425G  85% /
+
+===== tar 未到；等传输完成后再执行 =====
+
+### 完成：NGC rootfs
