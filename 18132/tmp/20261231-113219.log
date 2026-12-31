@@ -1,0 +1,80 @@
+### server: 18132
+### time:   2026-12-31T03:32:19Z
+### 写入：2048/2048 吞吐扫描（MAXBS=87 修正）
+
+===== 0. 清残留 =====
+0 MiB, 46068 MiB
+残留: 无
+
+===== 1. setsid 后台启动（MAXBS=87，conc 8/16/32/48/64/87）=====
+started pid=187735
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## c8: in=2048 out=2048 conc=8 max_num_seqs=87 2026-12-31T03:32:21Z ##########
+
+===== 2. 监控（60s 一行，结束即退）=====
+[03:32:29Z +0s] proc=187735 | ########## c8: in=2048 out=2048 conc=8 max_num_seqs=87 2026-12-31T03:32:21Z ##########
+[03:33:30Z +60s] proc=187735 | ########## c8: in=2048 out=2048 conc=8 max_num_seqs=87 2026-12-31T03:32:21Z ##########
+[03:34:30Z +121s] proc=187735 | ########## c16: in=2048 out=2048 conc=16 max_num_seqs=87 2026-12-31T03:33:36Z ##########
+[03:35:30Z +181s] proc=187735 | ########## c32: in=2048 out=2048 conc=32 max_num_seqs=87 2026-12-31T03:34:54Z ##########
+[03:36:30Z +241s] proc=187735 | ########## c48: in=2048 out=2048 conc=48 max_num_seqs=87 2026-12-31T03:36:29Z ##########
+[03:37:30Z +301s] proc=187735 | ########## c48: in=2048 out=2048 conc=48 max_num_seqs=87 2026-12-31T03:36:29Z ##########
+[03:38:30Z +361s] proc=187735 | ########## c64: in=2048 out=2048 conc=64 max_num_seqs=87 2026-12-31T03:38:24Z ##########
+[03:39:30Z +421s] proc=187735 | ########## c64: in=2048 out=2048 conc=64 max_num_seqs=87 2026-12-31T03:38:24Z ##########
+[03:40:30Z +481s] proc=187735 | ########## c64: in=2048 out=2048 conc=64 max_num_seqs=87 2026-12-31T03:38:24Z ##########
+[03:41:30Z +541s] proc=187735 | ########## c87: in=2048 out=2048 conc=87 max_num_seqs=87 2026-12-31T03:40:33Z ##########
+[03:42:31Z +601s] proc=187735 | ########## c87: in=2048 out=2048 conc=87 max_num_seqs=87 2026-12-31T03:40:33Z ##########
+[03:43:31Z +662s] proc=no | ### qwen throughput sweep done 2026-12-31T03:43:08Z
+!! 进程不在
+
+===== run.log 尾 40 行 =====
+
+########## c16: in=2048 out=2048 conc=16 max_num_seqs=87 2026-12-31T03:33:36Z ##########
+server healthy (kv: GPU KV cache size: 361,984)
+bench_rc=0
+ok=16 fail=0 out=1438.15 total=2876.30 ttft=370.62 tpot=10.92 dur=22.78 stats=16,0,9.6 preempt=0
+phase_c16_done
+
+########## c32: in=2048 out=2048 conc=32 max_num_seqs=87 2026-12-31T03:34:54Z ##########
+server healthy (kv: GPU KV cache size: 361,984)
+bench_rc=0
+ok=32 fail=0 out=1670.70 total=3341.40 ttft=730.55 tpot=18.72 dur=39.23 stats=32,0,9.5 preempt=0
+phase_c32_done
+
+########## c48: in=2048 out=2048 conc=48 max_num_seqs=87 2026-12-31T03:36:29Z ##########
+server healthy (kv: GPU KV cache size: 361,984)
+bench_rc=0
+ok=48 fail=0 out=1676.58 total=3353.17 ttft=950.52 tpot=28.05 dur=58.63 stats=48,0,9.6 preempt=0
+phase_c48_done
+
+########## c64: in=2048 out=2048 conc=64 max_num_seqs=87 2026-12-31T03:38:24Z ##########
+server healthy (kv: GPU KV cache size: 361,984)
+bench_rc=0
+ok=64 fail=0 out=1794.39 total=3588.79 ttft=1413.47 tpot=34.77 dur=73.05 stats=64,0,9.4 preempt=0
+phase_c64_done
+
+########## c87: in=2048 out=2048 conc=87 max_num_seqs=87 2026-12-31T03:40:33Z ##########
+server healthy (kv: GPU KV cache size: 361,984)
+bench_rc=0
+ok=87 fail=0 out=1805.53 total=3611.07 ttft=1908.15 tpot=46.81 dur=98.68 stats=87,2,94.3 preempt=0
+phase_c87_done
+
+### sweep summary (/home/qch/qwen_throughput/in2048_out2048/sweep.csv)
+conc,max_num_seqs,ok,failed,out_tok_s,total_tok_s,ttft_med_ms,tpot_med_ms,duration_s,max_running,max_waiting,max_kv_pct,preempt
+8,87,8,0,1148.51,2297.03,221.81,6.85,14.27,8,0,8.8,0
+16,87,16,0,1438.15,2876.30,370.62,10.92,22.78,16,0,9.6,0
+32,87,32,0,1670.70,3341.40,730.55,18.72,39.23,32,0,9.5,0
+48,87,48,0,1676.58,3353.17,950.52,28.05,58.63,48,0,9.6,0
+64,87,64,0,1794.39,3588.79,1413.47,34.77,73.05,64,0,9.4,0
+87,87,87,0,1805.53,3611.07,1908.15,46.81,98.68,87,2,94.3,0
+### qwen throughput sweep done 2026-12-31T03:43:08Z
+
+===== sweep csv (MAXBS=87) =====
+conc,max_num_seqs,ok,failed,out_tok_s,total_tok_s,ttft_med_ms,tpot_med_ms,duration_s,max_running,max_waiting,max_kv_pct,preempt
+8,87,8,0,1148.51,2297.03,221.81,6.85,14.27,8,0,8.8,0
+16,87,16,0,1438.15,2876.30,370.62,10.92,22.78,16,0,9.6,0
+32,87,32,0,1670.70,3341.40,730.55,18.72,39.23,32,0,9.5,0
+48,87,48,0,1676.58,3353.17,950.52,28.05,58.63,48,0,9.6,0
+64,87,64,0,1794.39,3588.79,1413.47,34.77,73.05,64,0,9.4,0
+87,87,87,0,1805.53,3611.07,1908.15,46.81,98.68,87,2,94.3,0
+### 完成：2048/2048 吞吐修正
