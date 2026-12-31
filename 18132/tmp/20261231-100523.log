@@ -1,0 +1,128 @@
+### server: 18132
+### time:   2026-12-31T02:05:23Z
+### 写入：清残留 + 重跑 qwen maxbs（no_proxy 已修）+ 持续监控
+
+===== 0. 现状 =====
+http_proxy=http://90.255.89.132:3129 no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+113945 /home/qch/venv-vllm/bin/python -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/qch/models/Qwen3-0.6B --trust-remote-code --dtype auto --max-model-len 4096 --max-num-seqs 2500 --max-num-batched-tokens 2500 --gpu-memory-utilization 0.9 --kv-cache-dtype auto --enable-chunked-prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --tensor-parallel-size 1
+
+===== 1. 清残留 =====
+kill 113945
+残留: 无
+0 MiB, 46068 MiB
+
+===== 2. setsid 重跑 qwen maxbs =====
+started pid=118792
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## phase probe: max_num_seqs=2500 prompts=2500 conc=2500 2026-12-31T02:05:27Z ##########
+
+===== 3. 持续监控（结束即退）=====
+[02:05:35Z +0s] script=118792 server=118805 bench=no gpu=(0 MiB, 0 %) lastlog=final GPU KV cache size: 352,112 | ########## phase probe: max_num_seqs=2500 prompts=2500 conc=2500 2026-12-31T02:05:27Z ####
+[02:06:06Z +30s] script=118792 server=118805 bench=119575 gpu=(42245 MiB, 100 %) lastlog=final GPU KV cache size: 352,112 | ########## phase probe: max_num_seqs=2500 prompts=2500 conc=2500 2026-12-31T02:05:27Z ####
+[02:06:36Z +61s] script=118792 server=120238 bench=no gpu=(0 MiB, 0 %) lastlog=final GPU KV cache size: 352,112 | ########## phase iter1: max_num_seqs=1325 prompts=1325 conc=1325 2026-12-31T02:06:35Z ####
+[02:07:06Z +91s] script=118792 server=120238 bench=121003 gpu=(42279 MiB, 0 %) lastlog=final GPU KV cache size: 352,112 | ########## phase iter1: max_num_seqs=1325 prompts=1325 conc=1325 2026-12-31T02:06:35Z ####
+[02:07:37Z +121s] script=118792 server=121620 bench=no gpu=(0 MiB, 0 %) lastlog=iter2  | ########## phase iter2: max_num_seqs=1361 prompts=1361 conc=1361 2026-12-31T02:07:28Z ####
+[02:08:07Z +152s] script=118792 server=121620 bench=122382 gpu=(42307 MiB, 100 %) lastlog=iter2 GPU KV cache size: 351,824 | ########## phase iter2: max_num_seqs=1361 prompts=1361 conc=1361 2026-12-31T02:07:28Z ####
+[02:08:37Z +182s] script=118792 server=122999 bench=no gpu=(1247 MiB, 6 %) lastlog=iter3  | ########## phase iter3: max_num_seqs=1360 prompts=1360 conc=1360 2026-12-31T02:08:22Z ####
+[02:09:08Z +212s] script=118792 server=122999 bench=123766 gpu=(44177 MiB, 100 %) lastlog=iter3 GPU KV cache size: 351,840 | ########## phase iter3: max_num_seqs=1360 prompts=1360 conc=1360 2026-12-31T02:08:22Z ####
+[02:09:38Z +243s] script=118792 server=124383 bench=no gpu=(42305 MiB, 0 %) lastlog=iter3 GPU KV cache size: 351,840 | ########## phase final: max_num_seqs=1360 prompts=1360 conc=1360 2026-12-31T02:09:15Z ####
+[02:10:08Z +273s] script=no server=no bench=no gpu=(0 MiB, 0 %) lastlog=iter3 GPU KV cache size: 351,840 | ### qwen maxbs done 2026-12-31T02:10:06Z
+DONE: 2026-12-31T02:10:06Z
+
+===== run.log 尾部 40 行 =====
+Median TPOT (ms):                        77.06     
+-- server slice (peak Running/Waiting/KV) --
+samples=1 max_running=1136 max_waiting=208 max_kv=62.5%
+preempt_count=0
+phase_iter3_done
+iter3: bs=1360 KV=351840 cap=1360 max_waiting=208
+converged(fixed): bs=1360
+
+########## final: 在收敛点 bs=1360 再跑一轮复测吞吐 ##########
+
+########## phase final: max_num_seqs=1360 prompts=1360 conc=1360 2026-12-31T02:09:15Z ##########
+server healthy
+gpu_kv_cache_tokens=351840
+(EngineCore pid=124547) INFO 12-31 10:09:33 [kv_cache_utils.py:1745] Maximum concurrency for 4,096 tokens per request: 85.90x
+bench_rc=0
+Successful requests:                     1360      
+Failed requests:                         0         
+Benchmark duration (s):                  15.27     
+Request throughput (req/s):              89.07     
+Output token throughput (tok/s):         11401.06  
+Peak output token throughput (tok/s):    16419.00  
+Total token throughput (tok/s):          22802.11  
+Median TTFT (ms):                        3339.11   
+Median TPOT (ms):                        76.92     
+-- server slice (peak Running/Waiting/KV) --
+samples=1 max_running=1151 max_waiting=193 max_kv=63.7%
+preempt_count=0
+phase_final_done
+
+### SUMMARY
+probe_kv=ok
+final_bs=1360
+Successful requests:                     1360      
+Failed requests:                         0         
+Request throughput (req/s):              89.07     
+Output token throughput (tok/s):         11401.06  
+Total token throughput (tok/s):          22802.11  
+Median TTFT (ms):                        3339.11   
+Median TPOT (ms):                        76.92     
+### qwen maxbs done 2026-12-31T02:10:06Z
+
+===== 各 phase 结果摘要 =====
+-- final: GPU KV cache size: 351,840
+Successful requests:                     1360      
+Failed requests:                         0         
+Output token throughput (tok/s):         11401.06  
+Total token throughput (tok/s):          22802.11  
+Median TTFT (ms):                        3339.11   
+Median TPOT (ms):                        76.92     
+   max_running=1151 max_waiting=193 max_kv=63.7%
+-- iter1: GPU KV cache size: 352,112
+Successful requests:                     1325      
+Failed requests:                         0         
+Output token throughput (tok/s):         11379.36  
+Total token throughput (tok/s):          22758.72  
+Median TTFT (ms):                        3248.56   
+Median TPOT (ms):                        75.88     
+   max_running=1144 max_waiting=165 max_kv=63.1%
+-- iter2: GPU KV cache size: 351,824
+Successful requests:                     1361      
+Failed requests:                         0         
+Output token throughput (tok/s):         11385.01  
+Total token throughput (tok/s):          22770.02  
+Median TTFT (ms):                        3323.53   
+Median TPOT (ms):                        76.96     
+   max_running=1165 max_waiting=180 max_kv=64.9%
+-- iter3: GPU KV cache size: 351,840
+Successful requests:                     1360      
+Failed requests:                         0         
+Output token throughput (tok/s):         11371.76  
+Total token throughput (tok/s):          22743.52  
+Median TTFT (ms):                        3304.06   
+Median TPOT (ms):                        77.06     
+   max_running=1136 max_waiting=208 max_kv=62.5%
+-- probe: GPU KV cache size: 342,736
+Successful requests:                     2500      
+Failed requests:                         0         
+Output token throughput (tok/s):         10984.39  
+Total token throughput (tok/s):          21968.79  
+Median TTFT (ms):                        8061.69   
+Median TPOT (ms):                        100.45    
+   max_running=1336 max_waiting=777 max_kv=80.7%
+
+===== results json =====
+total 28
+drwxr-xr-x 2 root root 4096 Dec 31 10:09 .
+drwxr-xr-x 4 root root 4096 Dec 31 10:10 ..
+-rw-r--r-- 1 root root 1040 Dec 31 10:10 final.json
+-rw-r--r-- 1 root root 1040 Dec 31 10:07 iter1.json
+-rw-r--r-- 1 root root 1041 Dec 31 10:08 iter2.json
+-rw-r--r-- 1 root root 1040 Dec 31 10:09 iter3.json
+-rw-r--r-- 1 root root 1043 Dec 31 10:06 probe.json
+monitor_rc=0
+
+### 完成：重跑 + 监控
