@@ -10,8 +10,12 @@ echo "=== maxbs 完成；现在测 2048/2048 吞吐 ==="
 MAXBS=$(python3 - <<'PY'
 import json,glob
 try:
-    files=sorted(glob.glob('/home/qch/qwen_maxbs_2048/results/*.json'))
-    d=json.load(open(files[-1]))
+    import os
+    f='/home/qch/qwen_maxbs_2048/results/final.json'
+    if not os.path.exists(f):
+        files=sorted(glob.glob('/home/qch/qwen_maxbs_2048/results/*.json'), key=os.path.getmtime)
+        f=files[-1]
+    d=json.load(open(f))
     print(int(d.get('max_concurrency') or d.get('max_num_seqs') or 87))
 except Exception:
     print(87)
