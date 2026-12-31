@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。用户传完 NGC 层 tar 后执行：
-#   解 tar → 校验层 size → 拼 rootfs（/home/qch/ngc_tf/25.02-tf2-py3/rootfs）。
-#   幂等：rootfs 已就绪（ROOTFS_READY）则只打印现状；tar 不在则提示等待。
+# 本次：**写入（只用 /home/qch）**。NGC rootfs 已就绪 → chroot 跑 din_mmoe GPU 冒烟：
+#   1) rootfs 里 python/tf 版本 + GPU 可见性
+#   2) din_mmoe SavedModel 加载 + 前向（GPU）
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,39 +12,30 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
-TAR=/home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
-if [[ ! -s "$TAR" ]]; then
-  ALT=$(ls -S /home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar* 2>/dev/null | head -1)
-  [[ -n "$ALT" ]] && TAR="$ALT"
-fi
-DEST=/home/qch/ngc_tf/25.02-tf2-py3
+ROOTFS=/home/qch/ngc_tf/25.02-tf2-py3/rootfs
 
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：解 NGC 层 tar → 拼 rootfs"
+  echo "### 写入：chroot NGC rootfs → din_mmoe GPU 冒烟"
   echo
 
   echo "===== 0. 现状 ====="
-  ls -la "$TAR" 2>/dev/null || echo "TAR 未到: $TAR"
-  ls -la /home/qch/transfer/ 2>/dev/null | tail -4
-  df -h / | tail -1
-  [[ -f "$DEST/ROOTFS_READY" ]] && echo "ROOTFS_READY 已存在 $(cat $DEST/ROOTFS_READY)"
+  du -sh "$ROOTFS" 2>/dev/null
+  ls "$ROOTFS/usr/local/bin/python"* 2>/dev/null | head -3
+  nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | head -2
   echo
 
-  if [[ -f "$DEST/ROOTFS_READY" ]]; then
-    echo "===== rootfs 已就绪（跳过）====="
-    du -sh "$DEST/rootfs" 2>/dev/null
-    ls "$DEST/rootfs" | head -10
-  elif [[ -s "$TAR" ]]; then
-    echo "===== 1. tar 已到 → 解包拼 rootfs ====="
-    bash "$DIR/scripts/setup_ngc_rootfs_from_tar.sh" 2>&1
-    echo "setup_rc=$?"
-  else
-    echo "===== tar 未到；等传输完成后再执行 ====="
-  fi
+  echo "===== 1. rootfs 内 python / tf / GPU ====="
+  bash "$DIR/scripts/run_in_ngc_rootfs.sh" 'which python python3; python3 -V; python3 -c "import tensorflow as tf; print(\"tf\", tf.__version__, \"built_cuda\", tf.test.is_built_with_cuda()); print(\"gpus\", tf.config.list_physical_devices(\"GPU\"))" 2>&1 | tail -5' 2>&1 | tail -20
   echo
-  echo "### 完成：NGC rootfs"
+
+  echo "===== 2. din_mmoe GPU 前向（rootfs 内）====="
+  bash "$DIR/scripts/run_in_ngc_rootfs.sh" 'cd /home/qch/scripts && python3 /home/qch/scripts/smoke_models.py mmoe' 2>&1 | tail -30
+  echo "mmoe_rc=$?"
+  echo
+
+  echo "### 完成：NGC rootfs MMoE 冒烟"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
