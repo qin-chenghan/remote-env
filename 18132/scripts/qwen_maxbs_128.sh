@@ -48,10 +48,11 @@ run_phase() {
       --tensor-parallel-size 1 \
       "${bat_args[@]}" > "$srv" 2>&1 &
   local SPID=$!
+  # health 轮询用 curl（别再用 $PY：sitecustomize 会加载 vllm 很重、且带 CUDA 初始化）
   local ok=0
   for _ in $(seq 1 240); do
     if ! kill -0 "$SPID" 2>/dev/null; then echo "!! server exited early"; tail -30 "$srv"; return 20; fi
-    if "${CLEAN[@]}" "$PY" -c 'import sys,urllib.request; sys.exit(0 if urllib.request.urlopen("http://127.0.0.1:'"$PORT"'/health",timeout=3).status==200 else 1)' 2>/dev/null; then ok=1; break; fi
+    if curl -sf --noproxy '*' --max-time 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then ok=1; break; fi
     sleep 5
   done
   if [[ $ok -ne 1 ]]; then echo "!! server health timeout"; tail -50 "$srv"; kill $SPID 2>/dev/null; wait $SPID 2>/dev/null; return 21; fi
