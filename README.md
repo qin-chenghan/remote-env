@@ -57,6 +57,16 @@ remote-env/
 - 只写非交互式命令，避免长时间阻塞；需要 `sudo` 时确认该服务器已免密。
 - 命令执行完脚本会打印日志路径。
 
+## 本地高效协作（Claude）
+
+- 本仓物理路径在 `blue-dev` 下，可直接用文件工具读写；`pull` 后只读最新 `tmp` 日志，
+  `push` 用 `git add <server>/cmd.sh && git commit && git push`（不要 `git add -A`）。
+- 有 SSH 直连的机器（如 32：`ssh -p 2224 root@47.114.79.32`）优先直连做只读/脚本，
+  不走 cmd.sh；写入 `cmd.sh` 只给只能由用户执行的机器（如 235）。
+- 工具化的 remote-env 在 `blue-dev/.claude/skills/remote-env/SKILL.md`（工作流 + 幂等约定）。
+- 项目内可用 Claude hook 在每次提交前自动 `git pull --rebase`（`PreToolUse` 拦 git push/commit），
+  当前未配置，需要时再开。
+
 ## 幂等约定（重要，Agent 必读）
 
 同一份 `cmd.sh` 可能被执行多次（用户重跑、误操作重复执行、上次结果不明再执行）。
