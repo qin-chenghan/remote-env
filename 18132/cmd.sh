@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。MMoE 在 rootfs 跑通但看不到 GPU（libcuda NOT_FOUND）→
-#   libcuda 拷到 Ubuntu 的 /usr/lib/aarch64-linux-gnu + ldconfig + LD_LIBRARY_PATH。重跑 GPU 冒烟。
+# 本次：**写入（只用 /home/qch）**。din_mmoe GPU 最大 bs 探测（NGC rootfs chroot 内）：
+#   逐档上探 8k→600k + 二分 + 稳定点 30 次。预估 ~595k（32 卡 580k）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,19 +14,19 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：chroot NGC rootfs → din_mmoe GPU 冒烟（修 cp -L / env）"
+  echo "### 写入：din_mmoe GPU 最大 bs 探测"
   echo
 
-  echo "===== 1. rootfs 内 python / tf / GPU ====="
-  bash "$DIR/scripts/run_in_ngc_rootfs.sh" 'python3 -V; python3 -c "import tensorflow as tf; print(\"tf\", tf.__version__, \"built_cuda\", tf.test.is_built_with_cuda()); print(\"gpus\", tf.config.list_physical_devices(\"GPU\"))" 2>&1 | tail -5' 2>&1 | tail -25
+  echo "===== 0. 现状 ====="
+  nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | head -2
   echo
 
-  echo "===== 2. din_mmoe GPU 前向（rootfs 内）====="
-  bash "$DIR/scripts/run_in_ngc_rootfs.sh" 'cd /home/qch/scripts && python3 /home/qch/scripts/smoke_models.py mmoe' 2>&1 | tail -30
-  echo "mmoe_rc=$?"
+  echo "===== 1. MMoE GPU maxbs（chroot NGC rootfs）====="
+  timeout 3600 bash "$DIR/scripts/mmoe_gpu_maxbs.sh" 2>&1
+  echo "mmoe_maxbs_rc=$?"
   echo
 
-  echo "### 完成：NGC rootfs MMoE 冒烟（修后）"
+  echo "### 完成：MMoE GPU maxbs"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
