@@ -6,6 +6,11 @@
 #   输出：/home/qch/qwen_maxbs/logs/<tag>/ 与 /home/qch/qwen_maxbs/results/<tag>.json
 set -uo pipefail
 
+# 2500 并发会瞬间建立大量 TCP 连接：ulimit -n 不够时 server 端 accept 被拒 → 客户端 Connection reset by peer
+# （现象：warmup 16 条 OK，主 benchmark 全失败、server.log 无任何报错）
+ulimit -n 65535 2>/dev/null || true
+echo "### ulimit -n = $(ulimit -n)"
+
 VENV=/home/qch/venv-vllm
 PY="$VENV/bin/python"
 MODEL=/home/qch/models/Qwen3-0.6B
