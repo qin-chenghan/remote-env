@@ -1,0 +1,65 @@
+### server: 18132
+### time:   2026-12-31T07:14:49Z
+### 写入：chroot NGC rootfs → din_mmoe GPU 冒烟（修 cp -L / env）
+
+===== 1. rootfs 内 python / tf / GPU =====
+copied /usr/lib64/libcuda.so.1 -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/local/nvidia/lib64/libcuda.so.1
+copied /usr/lib64/libnvidia-ml.so.1 -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib/aarch64-linux-gnu/libnvidia-ml.so.1
+copied /usr/lib64/libnvidia-ml.so.1 -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/local/nvidia/lib64/libnvidia-ml.so.1
+copied /usr/lib64/libcuda.so -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib/aarch64-linux-gnu/libcuda.so
+copied /usr/lib64/libcuda.so -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/local/nvidia/lib64/libcuda.so
+copied /usr/lib64/libnvidia-ml.so -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib/aarch64-linux-gnu/libnvidia-ml.so
+copied /usr/lib64/libnvidia-ml.so -> /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/local/nvidia/lib64/libnvidia-ml.so
+-- rootfs /dev/nvidia* --
+crw-rw-rw- 1 root root 195,   0 Dec 31 15:14 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia0
+crw-rw-rw- 1 root root 195, 255 Dec 31 15:14 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidiactl
+crw-rw-rw- 1 root root 510,   0 Dec 31 15:14 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Dec 31 15:14 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-uvm-tools
+
+/home/qch/ngc_tf/25.02-tf2-py3/rootfs/dev/nvidia-caps:
+-- rootfs /usr/lib64/libcuda* --
+-rwxr-xr-x 1 root root 91181360 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so
+-rwxr-xr-x 1 root root 91181360 Dec 31 15:12 /home/qch/ngc_tf/25.02-tf2-py3/rootfs/usr/lib64/libcuda.so.1
+### chroot cmd: python3 -V; python3 -c "import tensorflow as tf; print(\"tf\", tf.__version__, \"built_cuda\", tf.test.is_built_with_cuda()); print(\"gpus\", tf.config.list_physical_devices(\"GPU\"))" 2>&1 | tail -5
+Python 3.12.3
+2026-12-31 07:14:49.655896: E external/local_xla/xla/stream_executor/cuda/cuda_fft.cc:485] Unable to register cuFFT factory: Attempting to register factory for plugin cuFFT when one has already been registered
+2026-12-31 07:14:49.668916: E external/local_xla/xla/stream_executor/cuda/cuda_dnn.cc:8473] Unable to register cuDNN factory: Attempting to register factory for plugin cuDNN when one has already been registered
+2026-12-31 07:14:49.674722: E external/local_xla/xla/stream_executor/cuda/cuda_blas.cc:1471] Unable to register cuBLAS factory: Attempting to register factory for plugin cuBLAS when one has already been registered
+tf 2.17.0 built_cuda True
+gpus [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]
+### chroot rc=0
+
+===== 2. din_mmoe GPU 前向（rootfs 内）=====
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+'+ptx85' is not a recognized feature for this target (ignoring feature)
+[mmoe] tf 2.17.0 rows: 3 -> output (3, 2)
+[[0.03214929 0.00272505]
+ [0.03212113 0.00273876]
+ [0.03222872 0.00273011]]
+### chroot rc=0
+mmoe_rc=0
+
+### 完成：NGC rootfs MMoE 冒烟（修后）
