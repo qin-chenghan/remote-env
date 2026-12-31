@@ -1,0 +1,20 @@
+### server: 18132
+### time:   2026-12-31T04:40:37Z
+### 只读：测 nvcr.io 拉层速度（经代理）
+
+token_len=477
+arm64 digest=sha256:5d331c1948cde320164a1641b0417167b2142d505919086eb2dc0f833ff7694d
+layers: 53 total GB: 9.48
+  top: 4853 MB sha256:34c2da5359398a10d9f9d03
+  top: 1910 MB sha256:972ad0308b8f5a55773da72
+  top: 638 MB sha256:5c379b4fd95ec8099539f25
+test layer=sha256:34c2da5359398a10d9f9d037463b3089aa4251d4bb81679b6dc338ff2155bca0
+blob speed=0 B/s size=0 code=307 time=1.217320
+-rw-r--r-- 1 root root 0 Dec 31 12:40 /tmp/ngc_blob_test.bin
+-- 测试小层完整下载（最小的层）--
+small speed=0 B/s size=0 code=307
+
+-- 本机有没有 crane / skopeo / ctr --
+(end)
+
+### 完成：nvcr 拉层速度
