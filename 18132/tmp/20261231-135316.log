@@ -1,0 +1,70 @@
+### server: 18132
+### time:   2026-12-31T05:53:16Z
+### 写入：NGC 层下载续跑（每层刷新 token）
+
+===== 0. 现状 =====
+53
+5.6G	/home/qch/ngc_tf/25.02-tf2-py3/layers
+32 /home/qch/ngc_tf/25.02-tf2-py3/layers/02_4f4fb700ef54461c.tar.gz
+182 /home/qch/ngc_tf/25.02-tf2-py3/layers/07_89475017d0c7616e.tar.gz
+504 /home/qch/ngc_tf/25.02-tf2-py3/layers/12_fa20810387cbf403.tar.gz
+199 /home/qch/ngc_tf/25.02-tf2-py3/layers/17_b878ebf8eee39d40.tar.gz
+160 /home/qch/ngc_tf/25.02-tf2-py3/layers/19_972ad0308b8f5a55.tar.gz
+160 /home/qch/ngc_tf/25.02-tf2-py3/layers/20_6d9fceb21775922e.tar.gz
+160 /home/qch/ngc_tf/25.02-tf2-py3/layers/21_3a3830d93e883129.tar.gz
+160 /home/qch/ngc_tf/25.02-tf2-py3/layers/22_111fab7796446fa4.tar.gz
+160 /home/qch/ngc_tf/25.02-tf2-py3/layers/23_fc70ff9f8a2ae3da.tar.gz
+160 /home/qch/ngc_tf/25.02-tf2-py3/layers/24_fa9992b23af492e6.tar.gz
+-- 清掉 160B 坏文件 --
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/45_e81bc7622ba402c0.tar.gz
+rm 199 /home/qch/ngc_tf/25.02-tf2-py3/layers/17_b878ebf8eee39d40.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/35_46c4b54e885ee32a.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/27_018664c44ec71a73.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/21_3a3830d93e883129.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/46_852fd4ae6e33f121.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/23_fc70ff9f8a2ae3da.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/36_d7e4b748c64d46d1.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/22_111fab7796446fa4.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/31_5c379b4fd95ec809.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/25_60b34f9b15daf106.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/37_1b34f383955c93e9.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/41_16a527acba1ca28a.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/42_4f4fb700ef54461c.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/32_0131573ba15d2db5.tar.gz
+rm 32 /home/qch/ngc_tf/25.02-tf2-py3/layers/02_4f4fb700ef54461c.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/49_fd8039e3b7aedadf.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/28_fbf697b6bfae1cdd.tar.gz
+rm 182 /home/qch/ngc_tf/25.02-tf2-py3/layers/07_89475017d0c7616e.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/30_c767204f3e26b5ea.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/47_4e0a220622822ed1.tar.gz
+rm 504 /home/qch/ngc_tf/25.02-tf2-py3/layers/12_fa20810387cbf403.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/33_83bb01e89b7d1ca4.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/39_a14f10f1c0455e4b.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/40_e8a7ce1ea0e80421.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/29_8c0b0c9f93fd1b89.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/48_b71c261853a804ed.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/44_d9069d5e2e4e8081.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/50_a8122c0df292f764.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/38_2f9bc097c2185fad.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/24_fa9992b23af492e6.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/19_972ad0308b8f5a55.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/52_e08b75468d4ed424.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/43_20e04654600029ee.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/26_6e970a6f5c5e676d.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/20_6d9fceb21775922e.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/34_cc2c229a2dca6cbc.tar.gz
+rm 160 /home/qch/ngc_tf/25.02-tf2-py3/layers/51_117424fdf621fbf8.tar.gz
+-- 剩余层数（按 size 校验）--
+missing: 38 of 53
+
+===== 1. setsid 后台续跑 =====
+started pid=227391
+  [12] ok 0MB
+  [13] cached 472MB
+  [14] cached 0MB
+  [15] cached 0MB
+  [16] cached 179MB
+
+===== 2. 监控（10 分钟一行，结束即退）=====
+[05:53:27Z +0s] proc=227391 size=5725MB |   [02] ok 0MB   [18] cached 9MB 
+[06:03:27Z +600s] proc=227391 size=7514MB |   [30] ok 0MB   [31] attempt0 downloading 638MB ... 

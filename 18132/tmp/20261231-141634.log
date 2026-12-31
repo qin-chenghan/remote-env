@@ -1,0 +1,47 @@
+### server: 18132
+### time:   2026-12-31T06:16:34Z
+### 写入：清理 NGC 下载残留
+
+===== 0. 清理前 =====
+8.9G	/home/qch/ngc_tf
+total 40
+drwxr-xr-x 3 root root  4096 Dec 31 13:53 .
+drwxr-xr-x 3 root root  4096 Dec 31 12:43 ..
+-rw-r--r-- 1 root root  2262 Dec 31 14:16 fetch2.log
+-rw-r--r-- 1 root root  3702 Dec 31 13:34 fetch.log
+drwxr-xr-x 2 root root  4096 Dec 31 14:16 layers
+-rw-r--r-- 1 root root 10746 Dec 31 13:53 manifest.json
+-rw-r--r-- 1 root root   745 Dec 31 13:53 manifest_list.json
+-- 进程 --
+227391 bash /home/qch/tools/remote-env/18132/scripts/fetch_ngc_tf.sh
+-- transfer 现状（不删，只看）--
+total 4740792
+drwxr-xr-x  2 root root       4096 Dec 31 09:33 .
+drwxr-xr-x 21 root root       4096 Dec 31 12:43 ..
+-rw-r--r--  1 root root  317751308 Dec 30 14:35 NVIDIA-Linux-aarch64-595.84.run
+-rw-r--r--  1 root root 4536802076 Dec 30 17:02 xhs-18132-wheels-arm64.tar.gz
+/dev/mapper/openeuler00-root  2.9T  2.3T  425G  85% /
+
+===== 1. 停 fetch 进程 =====
+kill 227391
+残留: 无
+
+===== 2. 删除 /home/qch/ngc_tf（之前下的层/半成品）=====
+已删除 /home/qch/ngc_tf
+-- 其它相关残留 --
+(无其它)
+
+===== 3. 清理后 =====
+22G	/home/qch/models
+9.0G	/home/qch/venv-vllm
+4.6G	/home/qch/transfer
+4.0G	/home/qch/wheels
+130M	/home/qch/python3-devel-root
+30M	/home/qch/tools
+1.7M	/home/qch/qwen_throughput
+936K	/home/qch/qwen_maxbs
+536K	/home/qch/env
+272K	/home/qch/bert_maxbs
+/dev/mapper/openeuler00-root  2.9T  2.3T  434G  85% /
+
+### 完成：清理 NGC 残留
