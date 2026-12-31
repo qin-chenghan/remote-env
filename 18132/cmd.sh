@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。清理 18132 上之前 NGC 下载的残留（/home/qch/ngc_tf 全部），
-#   停旧 fetch 进程；不动 /home/qch/transfer 里用户正在传的 tar。
+# 本次：**写入（只用 /home/qch）**。用户传完 NGC 层 tar 后执行：
+#   解 tar → 校验层 size → 拼 rootfs（/home/qch/ngc_tf/25.02-tf2-py3/rootfs）。
+#   幂等：rootfs 已就绪（ROOTFS_READY）则只打印现状；tar 不在则提示等待。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,41 +12,35 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
+TAR=/home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
+DEST=/home/qch/ngc_tf/25.02-tf2-py3
+
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：清理 NGC 下载残留"
+  echo "### 写入：解 NGC 层 tar → 拼 rootfs"
   echo
 
-  echo "===== 0. 清理前 ====="
-  du -sh /home/qch/ngc_tf 2>/dev/null || echo "(无 ngc_tf)"
-  ls -la /home/qch/ngc_tf/25.02-tf2-py3 2>/dev/null | head -8
-  echo "-- 进程 --"
-  pgrep -af 'fetch_ngc_tf' | grep -v pgrep | head -3 || echo "(无 fetch 进程)"
-  echo "-- transfer 现状（不删，只看）--"
-  ls -la /home/qch/transfer/ 2>/dev/null | tail -5
+  echo "===== 0. 现状 ====="
+  ls -la "$TAR" 2>/dev/null || echo "TAR 未到: $TAR"
+  ls -la /home/qch/transfer/ 2>/dev/null | tail -4
   df -h / | tail -1
+  [[ -f "$DEST/ROOTFS_READY" ]] && echo "ROOTFS_READY 已存在 $(cat $DEST/ROOTFS_READY)"
   echo
 
-  echo "===== 1. 停 fetch 进程 ====="
-  for p in $(pgrep -f 'fetch_ngc_tf' 2>/dev/null); do echo "kill $p"; kill "$p" 2>/dev/null || true; done
-  sleep 1
-  for p in $(pgrep -f 'fetch_ngc_tf' 2>/dev/null); do kill -9 "$p" 2>/dev/null || true; done
-  echo "残留: $(pgrep -af 'fetch_ngc_tf' | grep -v pgrep | head -2 || echo 无)"
+  if [[ -f "$DEST/ROOTFS_READY" ]]; then
+    echo "===== rootfs 已就绪（跳过）====="
+    du -sh "$DEST/rootfs" 2>/dev/null
+    ls "$DEST/rootfs" | head -10
+  elif [[ -s "$TAR" ]]; then
+    echo "===== 1. tar 已到 → 解包拼 rootfs ====="
+    bash "$DIR/scripts/setup_ngc_rootfs_from_tar.sh" 2>&1
+    echo "setup_rc=$?"
+  else
+    echo "===== tar 未到；等传输完成后再执行 ====="
+  fi
   echo
-
-  echo "===== 2. 删除 /home/qch/ngc_tf（之前下的层/半成品）====="
-  rm -rf /home/qch/ngc_tf 2>/dev/null || true
-  ls -d /home/qch/ngc_tf 2>/dev/null && echo "!! 仍存在" || echo "已删除 /home/qch/ngc_tf"
-  echo "-- 其它相关残留 --"
-  ls -d /home/qch/ngc* /home/qch/wheels-tf-gpu 2>/dev/null || echo "(无其它)"
-  echo
-
-  echo "===== 3. 清理后 ====="
-  du -sh /home/qch/* 2>/dev/null | sort -rh | head -10
-  df -h / | tail -1
-  echo
-  echo "### 完成：清理 NGC 残留"
+  echo "### 完成：NGC rootfs"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
