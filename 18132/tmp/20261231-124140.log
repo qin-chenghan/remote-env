@@ -1,0 +1,18 @@
+### server: 18132
+### time:   2026-12-31T04:41:40Z
+### 只读：nvcr 拉层速度（-L 跟重定向）
+
+-- 先看 307 的 Location --
+HTTP/1.1 200 Connection established
+HTTP/1.1 307 Temporary Redirect
+location: https://layers.nvcr.io/registry/docker/registry/v2/blobs/sha256/34/34c2da5359398a10d9f9d037463b3089aa4251d4bb81679b6dc338ff2155bca0/data?Expires=1798694039&Signature=YXAVC0imqOzC56JRTCOgoDedgEDFa9Niax1YzILOTJKNoU-oIwc4jzJWKfkUb4H-hKV~J-pkWmoIJv3mqB3lbc-Agv4BTP-mBArftho2E2JFvfd6TKuJW7VwJBvzJWiMWfZotsJUwquXHQqZWbng6ZiKqwj6SrgpLvOcEArDJEsVGFss4330DqFUU4Mu2dxy5EX6xAvjLqw3NLzqydkEhKwORDen-lGFQ8Hoxo4iD4g3lbKp0I2YFyD2e7DwWVOfox2wMe-A8ZyqzXIiWfC51XgU3T3cqfHiQzXkBUkKwjmydlbbP5ByBI4V-qDrA7hzaXCQz1wDYahwGVmnYzLxmQ__&Key-Pair-Id=APKAJF5VNQ2FE23PGITA
+-- 最大层 3MB range（-L）--
+blob speed=490589 B/s size=3145728 code=206 time=6.412134
+-rw-r--r-- 1 root root 3145728 Dec 31 12:41 /tmp/ngc_blob_test.bin
+-- 最大层 20MB range（-L，测稳定速度）--
+blob speed=1516647 B/s size=20971520 code=206 time=13.827549
+-rw-r--r-- 1 root root 20971520 Dec 31 12:42 /tmp/ngc_blob_test.bin
+-- 本机有没有 crane / skopeo / ctr --
+(end)
+
+### 完成：nvcr 拉层速度(-L)
