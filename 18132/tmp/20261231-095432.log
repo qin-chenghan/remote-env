@@ -1,0 +1,48 @@
+### server: 18132
+### time:   2026-12-31T01:54:32Z
+### 写入：Qwen 并发阶梯探测
+
+===== 0. 前置 =====
+0 MiB, 46068 MiB
+(无残留)
+-- 清理残留 --
+残留: 无
+
+===== 1. 并发阶梯探测 =====
+### conc probe start 2026-12-31T01:54:34Z ulimit=65535
+### kernel: tcp_abort_on_overflow=0 somaxconn=4096 syn_backlog=4096 port_range=32768-60999
+### conntrack: max=262144 count=20
+===== start server (max_num_seqs=2500, max_num_batched_tokens=2500) =====
+server healthy pid=113945
+-- server process limits --
+Max processes             2057018              2057018              processes 
+Max open files            65535                65535                files     
+-- 监听 socket --
+LISTEN 0      2048       127.0.0.1:8848       0.0.0.0:*    users:(("python",pid=113945,fd=26))         
+-- server.log KV --
+(EngineCore pid=114173) INFO 12-31 09:54:52 [kv_cache_utils.py:1744] GPU KV cache size: 342,736 tokens
+(EngineCore pid=114173) INFO 12-31 09:54:52 [kv_cache_utils.py:1745] Maximum concurrency for 4,096 tokens per request: 83.68x
+
+===== conc=16 =====
+bench_rc=0
+Failed requests during benchmark run detected (capping to 10):
+Successful requests:                     0         
+Failed requests:                         16        
+Benchmark duration (s):                  2.09      
+Output token throughput (tok/s):         0.00      
+Median TTFT (ms):                        0.00      
+Median TPOT (ms):                        0.00      
+server alive
+
+===== conc=50 =====
+bench_rc=0
+Failed requests during benchmark run detected (capping to 10):
+Successful requests:                     0         
+Failed requests:                         50        
+Benchmark duration (s):                  2.13      
+Output token throughput (tok/s):         0.00      
+Median TTFT (ms):                        0.00      
+Median TPOT (ms):                        0.00      
+server alive
+
+===== conc=100 =====
