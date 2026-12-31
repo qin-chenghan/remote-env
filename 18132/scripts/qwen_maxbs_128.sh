@@ -29,6 +29,8 @@ command -v taskset >/dev/null && TASKSET="taskset -c $CPU_RANGE"
 mkdir -p "$OUTDIR/logs" "$OUTDIR/results" /home/qch/tmp
 
 CLEAN=(env -u PYTHONPATH -u PYTHONHOME -u LD_PRELOAD -u LD_AUDIT -u LD_DEBUG -u LD_DEBUG_OUTPUT
+       -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY
+       -u no_proxy -u NO_PROXY
        -u LD_BIND_NOT -u LD_PROFILE -u VLLM_TORCH_PROFILER_DIR -u PROFILER_CONFIG -u TORCH_PROFILER_DIR
        CUDA_VISIBLE_DEVICES=0 TMPDIR=/home/qch/tmp VLLM_USE_FLASHINFER_SAMPLER=0)
 
