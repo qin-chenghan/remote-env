@@ -1,0 +1,16 @@
+### server: 18132
+### time:   2026-12-31T07:18:32Z
+### 写入：din_mmoe GPU 最大 bs 探测
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+
+===== 1. MMoE GPU maxbs（chroot NGC rootfs）=====
+### mmoe gpu maxbs start 2026-12-31T07:18:32Z
+### gpu: NVIDIA L20, 46068 MiB
+STABLE=600000
+/home/qch/tools/remote-env/18132/scripts/mmoe_gpu_maxbs.sh: line 50: local: can only be used in a function
+/home/qch/tools/remote-env/18132/scripts/mmoe_gpu_maxbs.sh: line 50: tol: unbound variable
+mmoe_maxbs_rc=1
+
+### 完成：MMoE GPU maxbs
