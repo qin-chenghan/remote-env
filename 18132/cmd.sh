@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。
-#   1) 只读监控 Qwen maxbs（EngineCore 在跑）直到结束——scripts/monitor_qwen_maxbs.sh
-#   2) 清理纯 CPU TF（venv-tf / venv-tf-gpu / wheels-tf-gpu / wheelhouse-tf）——scripts/cleanup_cpu_tf.sh
+# 本次：**只读**。Qwen maxbs 每轮 bench 全部 Failed（1325/1325、2500/2500）：
+#   看 bench.log 里的报错、server.log 里的报错（4xx/5xx/异常）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,29 +13,23 @@ mkdir -p "$DIR/tmp"
 
 {
   echo "### server: $SERVER"
-  echo "### host:   $(hostname 2>/dev/null || echo unknown)"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：监控 Qwen maxbs + 清理纯 CPU TF"
+  echo "### 只读：bench 全失败原因"
   echo
 
-  echo "===== 0. 现状 ====="
-  nvidia-smi --query-gpu=name,memory.used,memory.total --format=csv,noheader | head -2
-  pgrep -af 'vllm|qwen_maxbs' | grep -v pgrep | head -6 || echo "(无 qwen 进程)"
-  echo "-- /home/qch 占用 --"
-  du -sh /home/qch/* 2>/dev/null | sort -rh | head -12
+  for d in probe iter1 final; do
+    echo "===== $d bench.log 尾部 60 行 ====="
+    tail -60 "/home/qch/qwen_maxbs/logs/$d/bench.log" 2>/dev/null
+    echo "----- $d server.log 错误行 -----"
+    grep -n -iE 'error|exception|traceback|500|400|bad request|failed|Traceback' "/home/qch/qwen_maxbs/logs/$d/server.log" 2>/dev/null | tail -20
+    echo "----- $d server.log 尾部 30 行 -----"
+    tail -30 "/home/qch/qwen_maxbs/logs/$d/server.log" 2>/dev/null
+    echo
+  done
+  echo "===== results json ====="
+  cat /home/qch/qwen_maxbs/results/final.json 2>/dev/null
   echo
-
-  echo "===== 1. 清理纯 CPU TF（/home/qch 下）====="
-  bash "$DIR/scripts/cleanup_cpu_tf.sh" 2>&1
-  echo "cleanup_rc=$?"
-  echo
-
-  echo "===== 2. 监控 Qwen maxbs 到结束（30s 一行）====="
-  bash "$DIR/scripts/monitor_qwen_maxbs.sh" 2>&1
-  echo "monitor_rc=$?"
-  echo
-
-  echo "### 完成：清理 + Qwen maxbs 监控"
+  echo "### 完成：bench 失败原因"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
