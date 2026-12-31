@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。修 chroot 两个问题后重跑 MMoE GPU 冒烟：
-#   - 宿主 libcuda 是符号链接 → 用 cp -L 拷实体
-#   - 去掉了 env -i（清了环境后 random_device 报 /dev/urandom 不可用）→ 改保留环境
-#   - 补挂 /dev/shm /dev/pts
+# 本次：**写入（只用 /home/qch）**。修 chroot：rootfs 没有 /usr/lib64（cp 失败）→ mkdir -p 后拷 libcuda；
+#   chroot /dev 是空的 → bind /dev/urandom /dev/random /dev/null /dev/zero /dev/tty。重跑 MMoE GPU 冒烟。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

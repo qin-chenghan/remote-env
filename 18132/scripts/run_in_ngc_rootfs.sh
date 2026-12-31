@@ -17,11 +17,16 @@ LIBNVML=/usr/lib64/libnvidia-ml.so.1
 
 # 挂载点
 mkdir -p "$ROOTFS"/{proc,sys,dev,dev/shm,dev/pts,home/qch/models,home/qch/scripts,tmp,var/run}
-# 宿主驱动库（按真实文件拷贝，符号链接会失败 → 用 -L 跟随）
+# 宿主驱动库（按真实文件拷贝，符号链接会失败 → 用 -L 跟随；rootfs 可能没有 /usr/lib64 → mkdir -p）
+mkdir -p "$ROOTFS/usr/lib64" "$ROOTFS/usr/lib"
 for lib in "$LIBCUDA" "$LIBNVML" /usr/lib64/libcuda.so /usr/lib64/libnvidia-ml.so; do
   [[ -e "$lib" ]] || continue
   dst="$ROOTFS/usr/lib64/$(basename "$lib")"
-  if [[ ! -e "$dst" ]]; then cp -L "$lib" "$dst" && echo "copied $lib -> $dst"; fi
+  if [[ ! -s "$dst" ]]; then cp -L "$lib" "$dst" && echo "copied $lib -> $dst"; fi
+done
+# 也放进 rootfs 的 ld 搜索路径（/usr/lib + /usr/local/nvidia/lib64 若存在）
+for d in /usr/lib /usr/local/nvidia/lib64 /usr/local/cuda/lib64; do
+  mkdir -p "$ROOTFS$d" 2>/dev/null || true
 done
 
 # 设备节点 bind（单个文件 bind 需要目标文件存在）
@@ -34,6 +39,12 @@ if [[ -d /dev/nvidia-caps ]]; then
   mkdir -p "$ROOTFS/dev/nvidia-caps"
   mount --bind /dev/nvidia-caps "$ROOTFS/dev/nvidia-caps" 2>/dev/null || true
 fi
+# /dev 基本节点（chroot 里 /dev 可能是空的；/dev/urandom 等 std::random_device 需要）
+for n in /dev/null /dev/zero /dev/urandom /dev/random /dev/tty; do
+  [[ -e "$n" ]] || continue
+  touch "$ROOTFS$n" 2>/dev/null || true
+  mount --bind "$n" "$ROOTFS$n" 2>/dev/null || true
+done
 mount --bind /proc "$ROOTFS/proc" 2>/dev/null || true
 mount --bind /sys "$ROOTFS/sys" 2>/dev/null || true
 mount --bind /dev/shm "$ROOTFS/dev/shm" 2>/dev/null || true
