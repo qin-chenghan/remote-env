@@ -1,0 +1,134 @@
+### server: 18132
+### time:   2026-12-31T03:01:54Z
+### 写入：Qwen 2048/2048 maxbs + 吞吐 + NGC TF 镜像评估（只读）
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+(无残留)
+残留: 无
+
+===== 1. NGC TF arm64 镜像评估（只读）=====
+18.09.0
+宿主 libcuda 位置:
+lrwxrwxrwx 1 root root       12 Dec 30 14:49 /usr/lib64/libcuda.so -> libcuda.so.1
+lrwxrwxrwx 1 root root       17 Dec 30 14:49 /usr/lib64/libcuda.so.1 -> libcuda.so.595.84
+-rwxr-xr-x 1 root root 91181360 Dec 30 14:49 /usr/lib64/libcuda.so.595.84
+	libcuda.so.1 (libc6,AArch64) => /usr/lib64/libcuda.so.1
+	libcuda.so (libc6,AArch64) => /usr/lib64/libcuda.so
+宿主 nvidia 设备: /dev/nvidia0 /dev/nvidiactl /dev/nvidia-uvm /dev/nvidia-uvm-tools  /dev/nvidia-caps: nvidia-cap1 nvidia-cap2 
+docker 是否配置 nvidia runtime: Runtimes: runc
+nvidia-container-toolkit: 无 / 无
+-- 尝试 docker manifest inspect（不走 pull，只读）--
+docker manifest inspect is only supported on a Docker cli with experimental cli features enabled
+(manifest inspect 失败/不支持)
+-- 网络：能否访问 nvcr.io（经代理）--
+nvcr 401
+
+===== 2. setsid 后台启动 2048/2048 =====
+started pid=168511
+### ulimit -n = 65535
+### qwen maxbs 128/128 start 2026-12-31T03:01:58Z
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## phase probe: max_num_seqs=200 prompts=200 conc=200 2026-12-31T03:01:58Z ##########
+
+===== 3. 监控（60s 一行，结束即退）=====
+[03:02:08Z +0s] proc=168511 | ########## phase probe: max_num_seqs=200 prompts=200 conc=200 2026-12-31T03:01:58Z ##########
+[03:03:08Z +60s] proc=168511 | ########## phase probe: max_num_seqs=200 prompts=200 conc=200 2026-12-31T03:01:58Z ##########
+[03:04:08Z +120s] proc=168511 | ########## phase probe: max_num_seqs=200 prompts=200 conc=200 2026-12-31T03:01:58Z ##########
+[03:05:08Z +180s] proc=168511 | ########## phase probe: max_num_seqs=200 prompts=200 conc=200 2026-12-31T03:01:58Z ##########
+[03:06:08Z +240s] proc=168511 | ########## phase probe: max_num_seqs=200 prompts=200 conc=200 2026-12-31T03:01:58Z ##########
+[03:07:09Z +300s] proc=168511 | ########## phase iter1: max_num_seqs=87 prompts=87 conc=87 2026-12-31T03:06:54Z ##########
+[03:08:09Z +361s] proc=168511 | ########## phase iter1: max_num_seqs=87 prompts=87 conc=87 2026-12-31T03:06:54Z ##########
+[03:09:09Z +421s] proc=168511 | ########## phase iter1: max_num_seqs=87 prompts=87 conc=87 2026-12-31T03:06:54Z ##########
+[03:10:09Z +481s] proc=168511 | ########## phase final: max_num_seqs=87 prompts=87 conc=87 2026-12-31T03:09:33Z ##########
+[03:11:09Z +541s] proc=168511 | ########## phase final: max_num_seqs=87 prompts=87 conc=87 2026-12-31T03:09:33Z ##########
+[03:12:09Z +601s] proc=168511 | ########## phase final: max_num_seqs=87 prompts=87 conc=87 2026-12-31T03:09:33Z ##########
+[03:13:09Z +661s] proc=168511 | ########## c25: in=2048 out=2048 conc=25 max_num_seqs=200 2026-12-31T03:12:09Z ##########
+[03:14:09Z +721s] proc=168511 | ########## c50: in=2048 out=2048 conc=50 max_num_seqs=200 2026-12-31T03:13:42Z ##########
+[03:15:09Z +781s] proc=168511 | ########## c50: in=2048 out=2048 conc=50 max_num_seqs=200 2026-12-31T03:13:42Z ##########
+[03:16:09Z +841s] proc=168511 | ########## c100: in=2048 out=2048 conc=100 max_num_seqs=200 2026-12-31T03:15:37Z ##########
+[03:17:10Z +901s] proc=168511 | ########## c100: in=2048 out=2048 conc=100 max_num_seqs=200 2026-12-31T03:15:37Z ##########
+[03:18:10Z +962s] proc=168511 | ########## c100: in=2048 out=2048 conc=100 max_num_seqs=200 2026-12-31T03:15:37Z ##########
+[03:19:10Z +1022s] proc=168511 | ########## c150: in=2048 out=2048 conc=150 max_num_seqs=200 2026-12-31T03:18:29Z ##########
+[03:20:10Z +1082s] proc=168511 | ########## c150: in=2048 out=2048 conc=150 max_num_seqs=200 2026-12-31T03:18:29Z ##########
+[03:21:10Z +1142s] proc=168511 | ########## c150: in=2048 out=2048 conc=150 max_num_seqs=200 2026-12-31T03:18:29Z ##########
+[03:22:10Z +1202s] proc=168511 | ########## c150: in=2048 out=2048 conc=150 max_num_seqs=200 2026-12-31T03:18:29Z ##########
+[03:23:10Z +1262s] proc=168511 | ########## c200: in=2048 out=2048 conc=200 max_num_seqs=200 2026-12-31T03:22:23Z ##########
+[03:24:10Z +1322s] proc=168511 | ########## c200: in=2048 out=2048 conc=200 max_num_seqs=200 2026-12-31T03:22:23Z ##########
+[03:25:10Z +1382s] proc=168511 | ########## c200: in=2048 out=2048 conc=200 max_num_seqs=200 2026-12-31T03:22:23Z ##########
+[03:26:10Z +1442s] proc=168511 | ########## c200: in=2048 out=2048 conc=200 max_num_seqs=200 2026-12-31T03:22:23Z ##########
+[03:27:11Z +1502s] proc=168511 | ########## c200: in=2048 out=2048 conc=200 max_num_seqs=200 2026-12-31T03:22:23Z ##########
+[03:28:11Z +1563s] proc=no | ### qwen throughput sweep done 2026-12-31T03:27:15Z
+!! 进程不在（可能结束）
+
+===== run.log 尾 60 行 =====
+-- server slice (peak Running/Waiting/KV) --
+samples=12 max_running=87 max_waiting=10 max_kv=96.7%
+preempt_count=0
+phase_final_done
+
+### SUMMARY
+probe_kv=ok
+final_bs=87
+Successful requests:                     87        
+Failed requests:                         0         
+Request throughput (req/s):              0.88      
+Output token throughput (tok/s):         1803.28   
+Total token throughput (tok/s):          3606.56   
+Median TTFT (ms):                        1947.03   
+Median TPOT (ms):                        46.84     
+### qwen maxbs done 2026-12-31T03:12:09Z
+=== maxbs 完成；现在测 2048/2048 吞吐 ===
+MAXBS=200
+CONC_LIST=25 50 100 150 200
+### qwen throughput sweep in=2048 out=2048 MAXBS=200 concs=25 50 100 150 200 2026-12-31T03:12:09Z
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## c25: in=2048 out=2048 conc=25 max_num_seqs=200 2026-12-31T03:12:09Z ##########
+server healthy (kv: GPU KV cache size: 361,088)
+bench_rc=0
+ok=25 fail=0 out=1488.36 total=2976.72 ttft=462.53 tpot=16.54 dur=34.40 stats=25,0,25.8 preempt=0
+phase_c25_done
+
+########## c50: in=2048 out=2048 conc=50 max_num_seqs=200 2026-12-31T03:13:42Z ##########
+server healthy (kv: GPU KV cache size: 361,088)
+bench_rc=0
+ok=50 fail=0 out=1726.92 total=3453.84 ttft=993.75 tpot=28.35 dur=59.30 stats=50,0,9.7 preempt=0
+phase_c50_done
+
+########## c100: in=2048 out=2048 conc=100 max_num_seqs=200 2026-12-31T03:15:37Z ##########
+server healthy (kv: GPU KV cache size: 361,088)
+bench_rc=0
+ok=100 fail=0 out=1781.15 total=3562.31 ttft=2199.63 tpot=52.94 dur=114.98 stats=100,8,99.5 preempt=0
+phase_c100_done
+
+########## c150: in=2048 out=2048 conc=150 max_num_seqs=200 2026-12-31T03:18:29Z ##########
+server healthy (kv: GPU KV cache size: 361,088)
+bench_rc=0
+ok=150 fail=0 out=1735.90 total=3471.80 ttft=3611.80 tpot=63.85 dur=176.97 stats=150,58,99.9 preempt=0
+phase_c150_done
+
+########## c200: in=2048 out=2048 conc=200 max_num_seqs=200 2026-12-31T03:22:23Z ##########
+server healthy (kv: GPU KV cache size: 361,088)
+bench_rc=0
+ok=200 fail=0 out=1753.97 total=3507.94 ttft=5530.94 tpot=64.87 dur=233.53 stats=164,111,99.9 preempt=0
+phase_c200_done
+
+### sweep summary (/home/qch/qwen_throughput/in2048_out2048/sweep.csv)
+conc,max_num_seqs,ok,failed,out_tok_s,total_tok_s,ttft_med_ms,tpot_med_ms,duration_s,max_running,max_waiting,max_kv_pct,preempt
+25,200,25,0,1488.36,2976.72,462.53,16.54,34.40,25,0,25.8,0
+50,200,50,0,1726.92,3453.84,993.75,28.35,59.30,50,0,9.7,0
+100,200,100,0,1781.15,3562.31,2199.63,52.94,114.98,100,8,99.5,0
+150,200,150,0,1735.90,3471.80,3611.80,63.85,176.97,150,58,99.9,0
+200,200,200,0,1753.97,3507.94,5530.94,64.87,233.53,164,111,99.9,0
+### qwen throughput sweep done 2026-12-31T03:27:15Z
+
+===== 2048 sweep csv =====
+conc,max_num_seqs,ok,failed,out_tok_s,total_tok_s,ttft_med_ms,tpot_med_ms,duration_s,max_running,max_waiting,max_kv_pct,preempt
+25,200,25,0,1488.36,2976.72,462.53,16.54,34.40,25,0,25.8,0
+50,200,50,0,1726.92,3453.84,993.75,28.35,59.30,50,0,9.7,0
+100,200,100,0,1781.15,3562.31,2199.63,52.94,114.98,100,8,99.5,0
+150,200,150,0,1735.90,3471.80,3611.80,63.85,176.97,150,58,99.9,0
+200,200,200,0,1753.97,3507.94,5530.94,64.87,233.53,164,111,99.9,0
+### 完成：2048/2048 + NGC 评估
