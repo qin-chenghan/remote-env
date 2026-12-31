@@ -14,9 +14,16 @@ JSONL="$OUTDIR/probe.jsonl"
 probe() { # B iters
   local B=$1 it=$2
   echo "-- probe B=$B iters=$it"
-  bash "$HERE/run_in_ngc_rootfs.sh" "python3 /home/qch/scripts/mmoe_gpu_probe.py $B $it" 2>&1 \
-    | grep -E '^\{' | tail -1 | tee -a "$JSONL"
-  return ${PIPESTATUS[0]}
+  # rootfs 内：$SCRIPTS(18132/) 挂到 /home/qch/scripts → 本脚本目录在 /home/qch/scripts/scripts/
+  local out
+  out=$(bash "$HERE/run_in_ngc_rootfs.sh" "python3 /home/qch/scripts/scripts/mmoe_gpu_probe.py $B $it" 2>&1)
+  local rc=$?
+  echo "$out" | grep -E '^\{' | tail -1 | tee -a "$JSONL"
+  if [[ $rc -ne 0 && -z "$(echo "$out" | grep -E '^\{')" ]]; then
+    echo "-- probe B=$B failed (no JSON), tail:"; echo "$out" | tail -5
+    return 3
+  fi
+  return 0
 }
 
 echo "### mmoe gpu maxbs start $(date -u +%FT%TZ)"

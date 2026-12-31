@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。din_mmoe GPU 最大 bs 探测（NGC rootfs chroot 内）：
-#   逐档上探 8k→600k + 二分 + 稳定点 30 次。预估 ~595k（32 卡 580k）。
+# 本次：**写入（只用 /home/qch）**。din_mmoe GPU 最大 bs 探测（修脚本路径：rootfs 里 /home/qch/scripts/scripts/mmoe_gpu_probe.py）。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
