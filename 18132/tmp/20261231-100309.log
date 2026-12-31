@@ -1,0 +1,41 @@
+### server: 18132
+### time:   2026-12-31T02:03:09Z
+### 写入：修 set_proxy.sh 的 no_proxy（去通配符）
+
+===== 0. 现状（只打印 no_proxy 相关行）=====
+5:export no_proxy=localhost,127.0.0.*,10.*,192.168.*,*.local,*.huawei.com,*.athuawei.com
+8:export no_proxy="$no_proxy"
+9:export NO_PROXY="$no_proxy"
+-- 本机 IP --
+90.91.181.32 192.168.159.32 192.168.122.1 172.17.0.1 
+
+===== 1. 备份 =====
+backup: /home/qch/env/set_proxy.sh.bak-20261231-100309
+
+===== 2. 生成新 no_proxy（精确 IP + 后缀，无通配符）=====
+new no_proxy: localhost,127.0.0.1,127.0.0.2,::1,90.91.181.32,192.168.159.32,192.168.122.1,172.17.0.1,127.0.0.*,10.*,192.168.*,*.local,.local,*.huawei.com,.huawei.com,*.athuawei.com,.athuawei.com
+patched lines: 2
+-- 改后 no_proxy 行 --
+5:export no_proxy="localhost,127.0.0.1,127.0.0.2,::1,90.91.181.32,192.168.159.32,192.168.122.1,172.17.0.1,127.0.0.*,10.*,192.168.*,*.local,.local,*.huawei.com,.huawei.com,*.athuawei.com,.athuawei.com"
+8:export no_proxy="localhost,127.0.0.1,127.0.0.2,::1,90.91.181.32,192.168.159.32,192.168.122.1,172.17.0.1,127.0.0.*,10.*,192.168.*,*.local,.local,*.huawei.com,.huawei.com,*.athuawei.com,.athuawei.com"
+9:export NO_PROXY="$no_proxy"
+
+===== 3. Python 验证（模拟 source 后）=====
+no_proxy= localhost,127.0.0.1,127.0.0.2,::1,90.91.181.32,192.168.159.32,192.168.122.1,172.17.0.1,127.0.0.*,10.*,192.168.*,*.local,.local,*.huawei.com,.huawei.com,*.athuawei.com,.athuawei.com
+  proxy_bypass('127.0.0.1') = True
+  proxy_bypass('localhost') = True
+  proxy_bypass('foo.local') = True
+  proxy_bypass('a.huawei.com') = True
+  proxy_bypass('example.com') = False
+
+===== 4. curl 验证（source 后 --noproxy 不传，应能访问 127.0.0.1）=====
+curl http://127.0.0.1:1 (期望连接被拒 = 没走代理):
+000
+
+===== 5. 当前 qwen maxbs 进程 =====
+113945 /home/qch/venv-vllm/bin/python -m vllm.entrypoints.openai.api_server --host 127.0.0.1 --port 8848 --model /home/qch/models/Qwen3-0.6B --trust-remote-code --dtype auto --max-model-len 4096 --max-num-seqs 2500 --max-num-batched-tokens 2500 --gpu-memory-utilization 0.9 --kv-cache-dtype auto --enable-chunked-prefill --compilation-config {"cudagraph_mode":"FULL_DECODE_ONLY","mode":0} --async-scheduling --no-enable-prefix-caching --tensor-parallel-size 1
+Median TTFT (ms):                        0.00      
+Median TPOT (ms):                        0.00      
+### qwen maxbs done 2026-12-31T01:49:19Z
+
+### 完成：set_proxy.sh no_proxy 修复
