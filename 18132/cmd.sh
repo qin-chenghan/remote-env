@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Agent: 每次覆盖本文件，命令写进下方的标记区间。
 # 标记区间内所有 stdout/stderr 都会写入 tmp/<timestamp>.log。
-# 本次：**写入（只用 /home/qch）**。Qwen bench 全失败（ulimit 65535 后仍失败，server.log 无 POST 记录）：
-#   跑并发阶梯探测（16 → 2500），找阈值 + 采 server limits / 内核 TCP 参数。同步跑（预计几分钟）。
+# 本次：**写入（只用 /home/qch）**。Qwen bench 即使 conc=16 也全失败，curl /health 却 200：
+#   做 HTTP 层诊断——curl 直接打 /v1/completions（非流式/流式）、bench 无 warmup vs 有 warmup、
+#   看 bench 报错细节与 server.log 的 POST 记录、代理环境变量。
 set -uo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,24 +15,12 @@ mkdir -p "$DIR/tmp"
 {
   echo "### server: $SERVER"
   echo "### time:   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  echo "### 写入：Qwen 并发阶梯探测"
+  echo "### 写入：Qwen HTTP 层诊断"
   echo
-
-  echo "===== 0. 前置 ====="
-  nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader | head -2
-  pgrep -af 'vllm.entrypoints|qwen_maxbs' | grep -v pgrep | head -4 || echo "(无残留)"
-  echo "-- 清理残留 --"
-  for p in $(pgrep -f 'vllm.entrypoints|qwen_maxbs_128' 2>/dev/null); do kill "$p" 2>/dev/null || true; done
-  sleep 2
-  for p in $(pgrep -f 'vllm.entrypoints|qwen_maxbs_128' 2>/dev/null); do kill -9 "$p" 2>/dev/null || true; done
-  echo "残留: $(pgrep -af 'vllm.entrypoints|qwen_maxbs' | grep -v pgrep | head -2 || echo 无)"
+  timeout 1200 bash "$DIR/scripts/qwen_http_probe.sh" 2>&1
+  echo "http_probe_rc=$?"
   echo
-
-  echo "===== 1. 并发阶梯探测 ====="
-  timeout 2400 bash "$DIR/scripts/qwen_conc_probe.sh" 2>&1
-  echo "probe_rc=$?"
-  echo
-  echo "### 完成：并发阶梯探测"
+  echo "### 完成：HTTP 层诊断"
 } 2>&1 | tee "$OUT"
 
 rc=${PIPESTATUS[0]}
