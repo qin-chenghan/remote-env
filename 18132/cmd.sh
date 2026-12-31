@@ -13,6 +13,10 @@ OUT="$DIR/tmp/$TS.log"
 mkdir -p "$DIR/tmp"
 
 TAR=/home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
+if [[ ! -s "$TAR" ]]; then
+  ALT=$(ls -S /home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar* 2>/dev/null | head -1)
+  [[ -n "$ALT" ]] && TAR="$ALT"
+fi
 DEST=/home/qch/ngc_tf/25.02-tf2-py3
 
 {

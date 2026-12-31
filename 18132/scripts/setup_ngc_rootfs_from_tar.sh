@@ -5,6 +5,11 @@
 set -uo pipefail
 
 TAR=/home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar
+if [[ ! -s "$TAR" ]]; then
+  # 兼容传输工具加后缀（.tar1/.tar.part 等）：取同名前缀的最大文件
+  ALT=$(ls -S /home/qch/transfer/xhs-18132-ngc-tf-arm64-layers.tar* 2>/dev/null | head -1)
+  [[ -n "$ALT" ]] && { echo "use alternate: $ALT"; TAR="$ALT"; }
+fi
 DEST=/home/qch/ngc_tf/25.02-tf2-py3
 mkdir -p "$DEST/layers"
 
