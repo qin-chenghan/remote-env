@@ -1,0 +1,110 @@
+### server: 18132
+### time:   2026-12-31T02:17:40Z
+### 写入：Qwen 1024/1024 最大并发 + 监控
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+(无残留)
+-- 清理残留 --
+残留: 无
+
+===== 1. setsid 后台启动 1024/1024 maxbs =====
+started pid=128337
+### env: localhost.localdomain NVIDIA L20, 46068 MiB
+
+########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z ##########
+
+===== 2. 持续监控（结束即退）=====
+[02:17:53Z +0s] script=128337 server=128350 bench=no gpu=(0 MiB, 0 %) lastlog=probe  | ########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z #######
+[02:18:23Z +31s] script=128337 server=128350 bench=129118 gpu=(41881 MiB, 100 %) lastlog=probe GPU KV cache size: 359,488 | ########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z #######
+[02:18:53Z +61s] script=128337 server=128350 bench=129118 gpu=(41881 MiB, 100 %) lastlog=probe GPU KV cache size: 359,488 | ########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z #######
+[02:19:24Z +91s] script=128337 server=128350 bench=129118 gpu=(41881 MiB, 100 %) lastlog=probe GPU KV cache size: 359,488 | ########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z #######
+[02:19:54Z +122s] script=128337 server=128350 bench=129118 gpu=(41881 MiB, 100 %) lastlog=probe GPU KV cache size: 359,488 | ########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z #######
+[02:20:24Z +152s] script=128337 server=128350 bench=129118 gpu=(41881 MiB, 100 %) lastlog=probe GPU KV cache size: 359,488 | ########## phase probe: max_num_seqs=400 prompts=400 conc=400 2026-12-31T02:17:42Z #######
+[02:20:55Z +182s] script=128337 server=130495 bench=no gpu=(1941 MiB, 0 %) lastlog=iter1  | ########## phase iter1: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:20:37Z #######
+[02:21:25Z +213s] script=128337 server=130495 bench=131259 gpu=(41627 MiB, 100 %) lastlog=iter1 GPU KV cache size: 361,312 | ########## phase iter1: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:20:37Z #######
+[02:21:55Z +243s] script=128337 server=130495 bench=131259 gpu=(41627 MiB, 100 %) lastlog=iter1 GPU KV cache size: 361,312 | ########## phase iter1: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:20:37Z #######
+[02:22:26Z +273s] script=128337 server=132019 bench=no gpu=(0 MiB, 0 %) lastlog=final  | ########## phase final: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:22:13Z #######
+[02:22:56Z +304s] script=128337 server=132019 bench=132783 gpu=(41627 MiB, 100 %) lastlog=final GPU KV cache size: 361,312 | ########## phase final: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:22:13Z #######
+[02:23:26Z +334s] script=128337 server=132019 bench=132783 gpu=(41627 MiB, 100 %) lastlog=final GPU KV cache size: 361,312 | ########## phase final: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:22:13Z #######
+[02:23:57Z +364s] script=no server=no bench=no gpu=(0 MiB, 0 %) lastlog=final GPU KV cache size: 361,312 | ### qwen maxbs done 2026-12-31T02:23:47Z
+DONE: 2026-12-31T02:23:47Z
+
+===== run.log 尾部 40 行 =====
+Median TPOT (ms):                        47.64     
+-- server slice (peak Running/Waiting/KV) --
+samples=6 max_running=173 max_waiting=0 max_kv=88.7%
+preempt_count=0
+phase_iter1_done
+iter1: bs=173 KV=361312 cap=174 max_waiting=0
+converged: bs=173 (waiting=0)
+
+########## final: 在收敛点 bs=173 再跑一轮复测吞吐 ##########
+
+########## phase final: max_num_seqs=173 prompts=173 conc=173 2026-12-31T02:22:13Z ##########
+server healthy
+gpu_kv_cache_tokens=361312
+(EngineCore pid=132183) INFO 12-31 10:22:31 [kv_cache_utils.py:1745] Maximum concurrency for 4,096 tokens per request: 88.21x
+bench_rc=0
+Successful requests:                     173       
+Failed requests:                         0         
+Benchmark duration (s):                  51.55     
+Request throughput (req/s):              3.36      
+Output token throughput (tok/s):         3436.18   
+Peak output token throughput (tok/s):    4965.00   
+Total token throughput (tok/s):          6872.36   
+Median TTFT (ms):                        1805.65   
+Median TPOT (ms):                        47.63     
+-- server slice (peak Running/Waiting/KV) --
+samples=6 max_running=173 max_waiting=0 max_kv=88.7%
+preempt_count=0
+phase_final_done
+
+### SUMMARY
+probe_kv=ok
+final_bs=173
+Successful requests:                     173       
+Failed requests:                         0         
+Request throughput (req/s):              3.36      
+Output token throughput (tok/s):         3436.18   
+Total token throughput (tok/s):          6872.36   
+Median TTFT (ms):                        1805.65   
+Median TPOT (ms):                        47.63     
+### qwen maxbs done 2026-12-31T02:23:47Z
+
+===== 各 phase 结果摘要 =====
+-- final: GPU KV cache size: 361,312
+Successful requests:                     173       
+Failed requests:                         0         
+Output token throughput (tok/s):         3436.18   
+Total token throughput (tok/s):          6872.36   
+Median TTFT (ms):                        1805.65   
+Median TPOT (ms):                        47.63     
+   max_running=173 max_waiting=0 max_kv=88.7%
+-- iter1: GPU KV cache size: 361,312
+Successful requests:                     173       
+Failed requests:                         0         
+Output token throughput (tok/s):         3436.29   
+Total token throughput (tok/s):          6872.58   
+Median TTFT (ms):                        1791.84   
+Median TPOT (ms):                        47.64     
+   max_running=173 max_waiting=0 max_kv=88.7%
+-- probe: GPU KV cache size: 359,488
+Successful requests:                     400       
+Failed requests:                         0         
+Output token throughput (tok/s):         3209.99   
+Total token throughput (tok/s):          6419.98   
+Median TTFT (ms):                        5799.73   
+Median TPOT (ms):                        70.25     
+   max_running=296 max_waiting=210 max_kv=99.9%
+
+===== results json =====
+total 20
+drwxr-xr-x 2 root root 4096 Dec 31 10:23 .
+drwxr-xr-x 4 root root 4096 Dec 31 10:23 ..
+-rw-r--r-- 1 root root 1036 Dec 31 10:23 final.json
+-rw-r--r-- 1 root root 1039 Dec 31 10:22 iter1.json
+-rw-r--r-- 1 root root 1040 Dec 31 10:20 probe.json
+monitor_rc=0
+
+### 完成：1024/1024 maxbs
