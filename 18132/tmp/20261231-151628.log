@@ -1,0 +1,18 @@
+### server: 18132
+### time:   2026-12-31T07:16:28Z
+### 写入：din_mmoe GPU 最大 bs 探测
+
+===== 0. 现状 =====
+0 MiB, 46068 MiB
+
+===== 1. MMoE GPU maxbs（chroot NGC rootfs）=====
+### mmoe gpu maxbs start 2026-12-31T07:16:28Z
+### gpu: NVIDIA L20, 46068 MiB
+OOM at B=8000
+STABLE=0
+
+### summary
+### mmoe gpu maxbs done
+mmoe_maxbs_rc=0
+
+### 完成：MMoE GPU maxbs
