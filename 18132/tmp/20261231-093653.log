@@ -1,0 +1,303 @@
+### server: 18132
+### time:   2026-12-31T01:36:53Z
+### 只读：bench 全失败原因
+
+===== probe bench.log 尾部 60 行 =====
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+Error 5: Traceback (most recent call last):
+  File "/usr/lib64/python3.11/asyncio/selector_events.py", line 995, in _read_ready__data_received
+    data = self._sock.recv(self.max_size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 197, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+Error 6: Connection refused
+Error 7: Connection refused
+Error 8: Connection refused
+Error 9: Connection refused
+============ Serving Benchmark Result ============
+Successful requests:                     0         
+Failed requests:                         2500      
+Maximum request concurrency:             2500      
+Benchmark duration (s):                  5.10      
+Total input tokens:                      0         
+Total generated tokens:                  0         
+Request throughput (req/s):              0.00      
+Output token throughput (tok/s):         0.00      
+Peak output token throughput (tok/s):    0.00      
+Peak concurrent requests:                0.00      
+Total token throughput (tok/s):          0.00      
+---------------Time to First Token----------------
+Mean TTFT (ms):                          0.00      
+Median TTFT (ms):                        0.00      
+P99 TTFT (ms):                           0.00      
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+----- probe server.log 错误行 -----
+8:(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:273] non-default args: {'host': '127.0.0.1', 'port': 8848, 'model': '/home/qch/models/Qwen3-0.6B', 'trust_remote_code': True, 'max_model_len': 4096, 'gpu_memory_utilization': 0.9, 'enable_prefix_caching': False, 'max_num_batched_tokens': 2500, 'max_num_seqs': 2500, 'enable_chunked_prefill': True, 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+11:(APIServer pid=96739) INFO 12-31 09:05:32 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=2500.
+17:(EngineCore pid=96885) INFO 12-31 09:05:40 [core.py:113] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/qch/models/Qwen3-0.6B', speculative_config=None, tokenizer='/home/qch/models/Qwen3-0.6B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/home/qch/models/Qwen3-0.6B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2500], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+36:(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408] Module vllm.third_party.deep_gemm was found but failed to import
+37:(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408] Traceback (most recent call last):
+55:(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408] AssertionError
+----- probe server.log 尾部 30 行 -----
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /generative_scoring, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=96739) INFO:     Started server process [96739]
+(APIServer pid=96739) INFO:     Waiting for application startup.
+(APIServer pid=96739) INFO:     Application startup complete.
+(APIServer pid=96739) INFO:     127.0.0.1:45884 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:100] [shutdown] API server: shutdown triggered
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:116] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:652] [shutdown] MPClient: start timeout=0s
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:654] [shutdown] MPClient: stopping engine manager
+(APIServer pid=96739) WARNING 12-31 09:06:12 [utils.py:607] [shutdown] Process manager: force killing remaining processes count=1
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1178] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1297] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1328] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1191] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:656] [shutdown] MPClient: engine manager stopped
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:657] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:659] [shutdown] MPClient: complete
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:125] [shutdown] API server: engine client stopped
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:128] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:149] [shutdown] API server: shutting down FastAPI HTTP server
+(APIServer pid=96739) INFO:     Shutting down
+(APIServer pid=96739) INFO:     Waiting for application shutdown.
+(APIServer pid=96739) INFO:     Application shutdown complete.
+/usr/lib64/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== iter1 bench.log 尾部 60 行 =====
+    await resp.start(conn)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+Error 8: Traceback (most recent call last):
+  File "/usr/lib64/python3.11/asyncio/selector_events.py", line 995, in _read_ready__data_received
+    data = self._sock.recv(self.max_size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 197, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+Error 9: Connection refused
+============ Serving Benchmark Result ============
+Successful requests:                     0         
+Failed requests:                         1325      
+Maximum request concurrency:             1325      
+Benchmark duration (s):                  1528.84   
+Total input tokens:                      0         
+Total generated tokens:                  0         
+Request throughput (req/s):              0.00      
+Output token throughput (tok/s):         0.00      
+Peak output token throughput (tok/s):    0.00      
+Peak concurrent requests:                0.00      
+Total token throughput (tok/s):          0.00      
+---------------Time to First Token----------------
+Mean TTFT (ms):                          0.00      
+Median TTFT (ms):                        0.00      
+P99 TTFT (ms):                           0.00      
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+----- iter1 server.log 错误行 -----
+16:(EngineCore pid=98076) INFO 12-31 09:06:30 [core.py:113] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/qch/models/Qwen3-0.6B', speculative_config=None, tokenizer='/home/qch/models/Qwen3-0.6B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/home/qch/models/Qwen3-0.6B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+35:(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408] Module vllm.third_party.deep_gemm was found but failed to import
+36:(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408] Traceback (most recent call last):
+54:(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408] AssertionError
+----- iter1 server.log 尾部 30 行 -----
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /generative_scoring, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=97933) INFO:     Started server process [97933]
+(APIServer pid=97933) INFO:     Waiting for application startup.
+(APIServer pid=97933) INFO:     Application startup complete.
+(APIServer pid=97933) INFO:     127.0.0.1:35520 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:100] [shutdown] API server: shutdown triggered
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:116] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:652] [shutdown] MPClient: start timeout=0s
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:654] [shutdown] MPClient: stopping engine manager
+(APIServer pid=97933) WARNING 12-31 09:32:22 [utils.py:607] [shutdown] Process manager: force killing remaining processes count=1
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1178] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1297] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1328] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1191] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:656] [shutdown] MPClient: engine manager stopped
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:657] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:659] [shutdown] MPClient: complete
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:125] [shutdown] API server: engine client stopped
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:128] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:149] [shutdown] API server: shutting down FastAPI HTTP server
+(APIServer pid=97933) INFO:     Shutting down
+(APIServer pid=97933) INFO:     Waiting for application shutdown.
+(APIServer pid=97933) INFO:     Application shutdown complete.
+/usr/lib64/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== final bench.log 尾部 60 行 =====
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+Error 9: Traceback (most recent call last):
+  File "/usr/lib64/python3.11/asyncio/selector_events.py", line 995, in _read_ready__data_received
+    data = self._sock.recv(self.max_size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 197, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+============ Serving Benchmark Result ============
+Successful requests:                     0         
+Failed requests:                         1325      
+Maximum request concurrency:             1325      
+Benchmark duration (s):                  4.05      
+Total input tokens:                      0         
+Total generated tokens:                  0         
+Request throughput (req/s):              0.00      
+Output token throughput (tok/s):         0.00      
+Peak output token throughput (tok/s):    0.00      
+Peak concurrent requests:                0.00      
+Total token throughput (tok/s):          0.00      
+---------------Time to First Token----------------
+Mean TTFT (ms):                          0.00      
+Median TTFT (ms):                        0.00      
+P99 TTFT (ms):                           0.00      
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          0.00      
+Median TPOT (ms):                        0.00      
+P99 TPOT (ms):                           0.00      
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           0.00      
+Median ITL (ms):                         0.00      
+P99 ITL (ms):                            0.00      
+==================================================
+----- final server.log 错误行 -----
+16:(EngineCore pid=101946) INFO 12-31 09:32:40 [core.py:113] Initializing a V1 LLM engine (v0.23.0) with config: model='/home/qch/models/Qwen3-0.6B', speculative_config=None, tokenizer='/home/qch/models/Qwen3-0.6B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=True, dtype=torch.bfloat16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/home/qch/models/Qwen3-0.6B, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [2048], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native']), enable_flashinfer_autotune=True, moe_backend='auto', linear_backend='auto')
+35:(EngineCore pid=101946) WARNING 12-31 09:32:44 [import_utils.py:408] Module vllm.third_party.deep_gemm was found but failed to import
+36:(EngineCore pid=101946) WARNING 12-31 09:32:44 [import_utils.py:408] Traceback (most recent call last):
+54:(EngineCore pid=101946) WARNING 12-31 09:32:44 [import_utils.py:408] AssertionError
+----- final server.log 尾部 30 行 -----
+(APIServer pid=101803) INFO 12-31 09:32:48 [launcher.py:46] Route: /generative_scoring, Methods: POST
+(APIServer pid=101803) INFO 12-31 09:32:48 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=101803) INFO 12-31 09:32:48 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=101803) INFO 12-31 09:32:48 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=101803) INFO 12-31 09:32:48 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=101803) INFO 12-31 09:32:48 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=101803) INFO:     Started server process [101803]
+(APIServer pid=101803) INFO:     Waiting for application startup.
+(APIServer pid=101803) INFO:     Application startup complete.
+(APIServer pid=101803) INFO:     127.0.0.1:41004 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=101803) INFO 12-31 09:33:10 [launcher.py:100] [shutdown] API server: shutdown triggered
+(APIServer pid=101803) INFO 12-31 09:33:10 [launcher.py:116] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=101803) INFO 12-31 09:33:10 [core_client.py:652] [shutdown] MPClient: start timeout=0s
+(APIServer pid=101803) INFO 12-31 09:33:10 [core_client.py:654] [shutdown] MPClient: stopping engine manager
+(APIServer pid=101803) WARNING 12-31 09:33:10 [utils.py:607] [shutdown] Process manager: force killing remaining processes count=1
+(EngineCore pid=101946) INFO 12-31 09:33:10 [core.py:1178] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=101946) INFO 12-31 09:33:10 [core.py:1297] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=101946) INFO 12-31 09:33:10 [core.py:1328] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=101946) INFO 12-31 09:33:10 [core.py:1191] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=101803) INFO 12-31 09:33:10 [core_client.py:656] [shutdown] MPClient: engine manager stopped
+(APIServer pid=101803) INFO 12-31 09:33:10 [core_client.py:657] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=101803) INFO 12-31 09:33:10 [core_client.py:659] [shutdown] MPClient: complete
+(APIServer pid=101803) INFO 12-31 09:33:10 [launcher.py:125] [shutdown] API server: engine client stopped
+(APIServer pid=101803) INFO 12-31 09:33:10 [launcher.py:128] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=101803) INFO 12-31 09:33:10 [launcher.py:149] [shutdown] API server: shutting down FastAPI HTTP server
+(APIServer pid=101803) INFO:     Shutting down
+(APIServer pid=101803) INFO:     Waiting for application shutdown.
+(APIServer pid=101803) INFO:     Application shutdown complete.
+/usr/lib64/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== results json =====
+{"date": "20261231-093310", "endpoint_type": "vllm", "backend": "vllm", "label": null, "model_id": "/home/qch/models/Qwen3-0.6B", "tokenizer_id": "/home/qch/models/Qwen3-0.6B", "num_prompts": 1325, "request_rate": "inf", "burstiness": 1.0, "max_concurrency": 1325, "duration": 4.047994729997299, "completed": 0, "failed": 1325, "total_input_tokens": 0, "total_output_tokens": 0, "request_throughput": 0.0, "request_goodput": null, "output_throughput": 0.0, "total_token_throughput": 0.0, "max_output_tokens_per_s": 0.0, "max_concurrent_requests": 0, "rtfx": 0.0, "mean_ttft_ms": 0.0, "median_ttft_ms": 0.0, "std_ttft_ms": 0.0, "p99_ttft_ms": 0.0, "mean_tpot_ms": 0.0, "median_tpot_ms": 0.0, "std_tpot_ms": 0.0, "p99_tpot_ms": 0.0, "mean_itl_ms": 0.0, "median_itl_ms": 0.0, "std_itl_ms": 0.0, "p99_itl_ms": 0.0}
+### 完成：bench 失败原因
