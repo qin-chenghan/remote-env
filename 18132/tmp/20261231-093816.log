@@ -1,0 +1,283 @@
+### server: 18132
+### time:   2026-12-31T01:38:16Z
+### 只读：server 崩溃原因
+
+===== 1. probe server.log 行数/全部（过滤掉超长 config 行）=====
+120 /home/qch/qwen_maxbs/logs/probe/server.log
+WARNING 12-31 09:05:30 [config.py:71] Support for Transformers v4 is deprecated. The Transformers v4 codepath will become unmaintained in vLLM v0.22.0 and will be removed in vLLM v0.24.0. Please upgrade to Transformers v5: pip install --upgrade transformers
+(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:339] 
+(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:339]        █     █     █▄   ▄█
+(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:339]  ▄▄ ▄█ █     █     █ ▀▄▀ █  version 0.23.0
+(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:339]   █▄█▀ █     █     █     █  model   /home/qch/models/Qwen3-0.6B
+(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:339]    ▀▀  ▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀
+(APIServer pid=96739) INFO 12-31 09:05:32 [api_utils.py:339] 
+(APIServer pid=96739) INFO 12-31 09:05:32 [model.py:611] Resolved architecture: Qwen3ForCausalLM
+(APIServer pid=96739) INFO 12-31 09:05:32 [model.py:1745] Using max model len 4096
+(APIServer pid=96739) INFO 12-31 09:05:32 [scheduler.py:239] Chunked prefill is enabled with max_num_batched_tokens=2500.
+(APIServer pid=96739) INFO 12-31 09:05:32 [vllm.py:999] Asynchronous scheduling is enabled.
+(APIServer pid=96739) WARNING 12-31 09:05:32 [vllm.py:1097] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(APIServer pid=96739) INFO 12-31 09:05:32 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+(APIServer pid=96739) INFO 12-31 09:05:32 [compilation.py:321] Enabled custom fusions: norm_quant, act_quant
+WARNING 12-31 09:05:38 [config.py:71] Support for Transformers v4 is deprecated. The Transformers v4 codepath will become unmaintained in vLLM v0.22.0 and will be removed in vLLM v0.24.0. Please upgrade to Transformers v5: pip install --upgrade transformers
+(EngineCore pid=96885) INFO 12-31 09:05:41 [parallel_state.py:1568] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://90.91.181.32:38463 backend=nccl
+(EngineCore pid=96885) INFO 12-31 09:05:41 [parallel_state.py:1903] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=96885) INFO 12-31 09:05:41 [gpu_worker.py:303] Using V2 Model Runner
+(EngineCore pid=96885) INFO 12-31 09:05:41 [topk_topp_sampler.py:39] FlashInfer top-p/top-k sampling disabled via VLLM_USE_FLASHINFER_SAMPLER=0.
+(EngineCore pid=96885) INFO 12-31 09:05:42 [model_runner.py:298] Loading model from scratch...
+(EngineCore pid=96885) INFO 12-31 09:05:42 [cuda.py:378] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=96885) INFO 12-31 09:05:42 [flash_attn.py:636] Using FlashAttention version 2
+(EngineCore pid=96885) INFO 12-31 09:05:42 [weight_utils.py:922] Filesystem type for checkpoints: EXT4. Checkpoint size: 1.40 GiB. Available RAM: 494.05 GiB.
+(EngineCore pid=96885) INFO 12-31 09:05:42 [weight_utils.py:945] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+(EngineCore pid=96885) Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+(EngineCore pid=96885) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  2.49it/s]
+(EngineCore pid=96885) Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:00<00:00,  2.48it/s]
+(EngineCore pid=96885) 
+(EngineCore pid=96885) INFO 12-31 09:05:43 [default_loader.py:397] Loading weights took 0.44 seconds
+(EngineCore pid=96885) INFO 12-31 09:05:43 [model_runner.py:319] Model loading took 1.12 GiB and 1.736777 seconds
+(EngineCore pid=96885) INFO 12-31 09:05:44 [gpu_worker.py:480] Available KV cache memory: 36.61 GiB
+(EngineCore pid=96885) INFO 12-31 09:05:44 [kv_cache_utils.py:1744] GPU KV cache size: 342,736 tokens
+(EngineCore pid=96885) INFO 12-31 09:05:44 [kv_cache_utils.py:1745] Maximum concurrency for 4,096 tokens per request: 83.68x
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408] Module vllm.third_party.deep_gemm was found but failed to import
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408] Traceback (most recent call last):
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/utils/import_utils.py", line 406, in _has_module
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]     importlib.import_module(module_name)
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "/usr/lib64/python3.11/importlib/__init__.py", line 126, in import_module
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]     return _bootstrap._gcd_import(name[level:], package, level)
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/deep_gemm/__init__.py", line 123, in <module>
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]     _find_cuda_home()                           # CUDA home
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]     ^^^^^^^^^^^^^^^^^
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/deep_gemm/__init__.py", line 117, in _find_cuda_home
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]     assert cuda_home is not None
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=96885) WARNING 12-31 09:05:44 [import_utils.py:408] AssertionError
+(EngineCore pid=96885) Capturing CUDA graphs (FULL):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   6%|▌         | 3/51 [00:00<00:02, 21.46it/s]Capturing CUDA graphs (FULL):  12%|█▏        | 6/51 [00:00<00:01, 23.08it/s]Capturing CUDA graphs (FULL):  18%|█▊        | 9/51 [00:00<00:01, 23.72it/s]Capturing CUDA graphs (FULL):  24%|██▎       | 12/51 [00:00<00:01, 23.42it/s]Capturing CUDA graphs (FULL):  29%|██▉       | 15/51 [00:00<00:01, 24.00it/s]Capturing CUDA graphs (FULL):  35%|███▌      | 18/51 [00:00<00:01, 24.23it/s]Capturing CUDA graphs (FULL):  41%|████      | 21/51 [00:00<00:01, 24.29it/s]Capturing CUDA graphs (FULL):  47%|████▋     | 24/51 [00:01<00:01, 24.37it/s]Capturing CUDA graphs (FULL):  53%|█████▎    | 27/51 [00:01<00:00, 24.37it/s]Capturing CUDA graphs (FULL):  59%|█████▉    | 30/51 [00:01<00:00, 24.43it/s]Capturing CUDA graphs (FULL):  65%|██████▍   | 33/51 [00:01<00:00, 24.51it/s]Capturing CUDA graphs (FULL):  71%|███████   | 36/51 [00:01<00:00, 24.54it/s]Capturing CUDA graphs (FULL):  76%|███████▋  | 39/51 [00:01<00:00, 24.66it/s]Capturing CUDA graphs (FULL):  82%|████████▏ | 42/51 [00:01<00:00, 24.86it/s]Capturing CUDA graphs (FULL):  88%|████████▊ | 45/51 [00:01<00:00, 24.96it/s]Capturing CUDA graphs (FULL):  94%|█████████▍| 48/51 [00:01<00:00, 23.62it/s]Capturing CUDA graphs (FULL): 100%|██████████| 51/51 [00:02<00:00, 23.86it/s]Capturing CUDA graphs (FULL): 100%|██████████| 51/51 [00:02<00:00, 24.12it/s]
+(EngineCore pid=96885) INFO 12-31 09:05:47 [model_runner.py:701] Graph capturing finished in 2 secs, took 0.28 GiB
+(EngineCore pid=96885) INFO 12-31 09:05:47 [jit_monitor.py:54] Kernel JIT monitor activated — Triton JIT compilations during inference will be logged as warnings.
+(EngineCore pid=96885) INFO 12-31 09:05:47 [core.py:313] init engine (profile, create kv cache, warmup model) took 4.15 s
+(EngineCore pid=96885) INFO 12-31 09:05:48 [vllm.py:999] Asynchronous scheduling is enabled.
+(EngineCore pid=96885) WARNING 12-31 09:05:48 [vllm.py:1097] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=96885) INFO 12-31 09:05:48 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+(EngineCore pid=96885) INFO 12-31 09:05:48 [compilation.py:321] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=96739) INFO 12-31 09:05:48 [api_server.py:579] Supported tasks: ['generate']
+(APIServer pid=96739) WARNING 12-31 09:05:48 [model.py:1502] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=96739) INFO 12-31 09:05:49 [hf.py:548] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=96739) INFO 12-31 09:05:49 [api_server.py:583] Starting vLLM server on http://127.0.0.1:8848
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:37] Available routes are:
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /docs, Methods: GET, HEAD
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /load, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /version, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /health, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /metrics, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /tokenize, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /detokenize, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/models, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /ping, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /ping, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /invocations, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/responses, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/completions, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/messages, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /generative_scoring, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=96739) INFO 12-31 09:05:49 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=96739) INFO:     Started server process [96739]
+(APIServer pid=96739) INFO:     Waiting for application startup.
+(APIServer pid=96739) INFO:     Application startup complete.
+(APIServer pid=96739) INFO:     127.0.0.1:45884 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:100] [shutdown] API server: shutdown triggered
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:116] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:652] [shutdown] MPClient: start timeout=0s
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:654] [shutdown] MPClient: stopping engine manager
+(APIServer pid=96739) WARNING 12-31 09:06:12 [utils.py:607] [shutdown] Process manager: force killing remaining processes count=1
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1178] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1297] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1328] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=96885) INFO 12-31 09:06:12 [core.py:1191] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:656] [shutdown] MPClient: engine manager stopped
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:657] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=96739) INFO 12-31 09:06:12 [core_client.py:659] [shutdown] MPClient: complete
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:125] [shutdown] API server: engine client stopped
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:128] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=96739) INFO 12-31 09:06:12 [launcher.py:149] [shutdown] API server: shutting down FastAPI HTTP server
+(APIServer pid=96739) INFO:     Shutting down
+(APIServer pid=96739) INFO:     Waiting for application shutdown.
+(APIServer pid=96739) INFO:     Application shutdown complete.
+/usr/lib64/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== 2. iter1 server.log 过滤后（尾 80 行）=====
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]     return _bootstrap._gcd_import(name[level:], package, level)
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1204, in _gcd_import
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1176, in _find_and_load
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 1147, in _find_and_load_unlocked
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 690, in _load_unlocked
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/deep_gemm/__init__.py", line 123, in <module>
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]     _find_cuda_home()                           # CUDA home
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]     ^^^^^^^^^^^^^^^^^
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]   File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/third_party/deep_gemm/__init__.py", line 117, in _find_cuda_home
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]     assert cuda_home is not None
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408]            ^^^^^^^^^^^^^^^^^^^^^
+(EngineCore pid=98076) WARNING 12-31 09:06:33 [import_utils.py:408] AssertionError
+(EngineCore pid=98076) Capturing CUDA graphs (FULL):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   6%|▌         | 3/51 [00:00<00:02, 22.28it/s]Capturing CUDA graphs (FULL):  12%|█▏        | 6/51 [00:00<00:01, 23.38it/s]Capturing CUDA graphs (FULL):  18%|█▊        | 9/51 [00:00<00:01, 23.68it/s]Capturing CUDA graphs (FULL):  24%|██▎       | 12/51 [00:00<00:01, 23.55it/s]Capturing CUDA graphs (FULL):  29%|██▉       | 15/51 [00:00<00:01, 24.53it/s]Capturing CUDA graphs (FULL):  35%|███▌      | 18/51 [00:00<00:01, 24.96it/s]Capturing CUDA graphs (FULL):  41%|████      | 21/51 [00:00<00:01, 25.10it/s]Capturing CUDA graphs (FULL):  47%|████▋     | 24/51 [00:00<00:01, 25.26it/s]Capturing CUDA graphs (FULL):  53%|█████▎    | 27/51 [00:01<00:00, 25.28it/s]Capturing CUDA graphs (FULL):  59%|█████▉    | 30/51 [00:01<00:00, 25.36it/s]Capturing CUDA graphs (FULL):  65%|██████▍   | 33/51 [00:01<00:00, 25.47it/s]Capturing CUDA graphs (FULL):  71%|███████   | 36/51 [00:01<00:00, 25.49it/s]Capturing CUDA graphs (FULL):  76%|███████▋  | 39/51 [00:01<00:00, 25.54it/s]Capturing CUDA graphs (FULL):  82%|████████▏ | 42/51 [00:01<00:00, 25.67it/s]Capturing CUDA graphs (FULL):  88%|████████▊ | 45/51 [00:01<00:00, 25.71it/s]Capturing CUDA graphs (FULL):  94%|█████████▍| 48/51 [00:01<00:00, 24.29it/s]Capturing CUDA graphs (FULL): 100%|██████████| 51/51 [00:02<00:00, 24.60it/s]Capturing CUDA graphs (FULL): 100%|██████████| 51/51 [00:02<00:00, 24.84it/s]
+(EngineCore pid=98076) INFO 12-31 09:06:35 [model_runner.py:701] Graph capturing finished in 2 secs, took 0.28 GiB
+(EngineCore pid=98076) INFO 12-31 09:06:36 [jit_monitor.py:54] Kernel JIT monitor activated — Triton JIT compilations during inference will be logged as warnings.
+(EngineCore pid=98076) INFO 12-31 09:06:36 [core.py:313] init engine (profile, create kv cache, warmup model) took 3.92 s
+(EngineCore pid=98076) INFO 12-31 09:06:36 [vllm.py:999] Asynchronous scheduling is enabled.
+(EngineCore pid=98076) WARNING 12-31 09:06:36 [vllm.py:1097] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=98076) INFO 12-31 09:06:36 [kernel.py:270] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'])
+(EngineCore pid=98076) INFO 12-31 09:06:36 [compilation.py:321] Enabled custom fusions: norm_quant, act_quant
+(APIServer pid=97933) INFO 12-31 09:06:36 [api_server.py:579] Supported tasks: ['generate']
+(APIServer pid=97933) WARNING 12-31 09:06:37 [model.py:1502] Default vLLM sampling parameters have been overridden by the model's `generation_config.json`: `{'temperature': 0.6, 'top_k': 20, 'top_p': 0.95}`. If this is not intended, please relaunch vLLM instance with `--generation-config vllm`.
+(APIServer pid=97933) INFO 12-31 09:06:37 [hf.py:548] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(APIServer pid=97933) INFO 12-31 09:06:37 [api_server.py:583] Starting vLLM server on http://127.0.0.1:8848
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:37] Available routes are:
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /openapi.json, Methods: GET, HEAD
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /docs, Methods: GET, HEAD
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /docs/oauth2-redirect, Methods: GET, HEAD
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /redoc, Methods: GET, HEAD
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /load, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /version, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /health, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /metrics, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /tokenize, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /detokenize, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/models, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /ping, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /ping, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /invocations, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/chat/completions, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/chat/completions/batch, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/responses, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/responses/{response_id}, Methods: GET
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/responses/{response_id}/cancel, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/completions, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/messages, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/messages/count_tokens, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /generative_scoring, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /inference/v1/generate, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /scale_elastic_ep, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /is_scaling_elastic_ep, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/chat/completions/render, Methods: POST
+(APIServer pid=97933) INFO 12-31 09:06:37 [launcher.py:46] Route: /v1/completions/render, Methods: POST
+(APIServer pid=97933) INFO:     Started server process [97933]
+(APIServer pid=97933) INFO:     Waiting for application startup.
+(APIServer pid=97933) INFO:     Application startup complete.
+(APIServer pid=97933) INFO:     127.0.0.1:35520 - "GET /health HTTP/1.1" 200 OK
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:100] [shutdown] API server: shutdown triggered
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:116] [shutdown] API server: stopping engine client mode=abort timeout=0s
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:652] [shutdown] MPClient: start timeout=0s
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:654] [shutdown] MPClient: stopping engine manager
+(APIServer pid=97933) WARNING 12-31 09:32:22 [utils.py:607] [shutdown] Process manager: force killing remaining processes count=1
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1178] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1297] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1328] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=98076) INFO 12-31 09:32:22 [core.py:1191] [shutdown] EngineCore: exiting busy loop
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:656] [shutdown] MPClient: engine manager stopped
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:657] [shutdown] MPClient: cleaning up background resources
+(APIServer pid=97933) INFO 12-31 09:32:22 [core_client.py:659] [shutdown] MPClient: complete
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:125] [shutdown] API server: engine client stopped
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:128] [shutdown] API server: signalling HTTP server shutdown
+(APIServer pid=97933) INFO 12-31 09:32:22 [launcher.py:149] [shutdown] API server: shutting down FastAPI HTTP server
+(APIServer pid=97933) INFO:     Shutting down
+(APIServer pid=97933) INFO:     Waiting for application shutdown.
+(APIServer pid=97933) INFO:     Application shutdown complete.
+/usr/lib64/python3.11/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+
+===== 3. dmesg（OOM / kill / cuda）=====
+[   13.251977] NVRM: CPUID: unknown implementer/part 0x48/0xd02.
+[   13.309999] NVRM: loading NVIDIA UNIX Open Kernel Module for aarch64  595.84  Release Build  (dvs-builder@U22-I3-A15-4-1)  Wed Jun 10 21:34:14 UTC 2026
+-- 内存 --
+               total        used        free      shared  buff/cache   available
+Mem:             502           6         483           0          15         496
+Swap:              3           0           3
+-- nvidia-smi 当前 --
+0 MiB, 46068 MiB
+
+===== 4. bench.log 头部 60 行（看 bench 是怎么报错的）=====
+WARNING 12-31 09:05:55 [config.py:71] Support for Transformers v4 is deprecated. The Transformers v4 codepath will become unmaintained in vLLM v0.22.0 and will be removed in vLLM v0.24.0. Please upgrade to Transformers v5: pip install --upgrade transformers
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0xfffd71397740>, trust_remote_code=True, seed=42, num_prompts=2500, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, custom_ensure_client_side_data=False, spec_bench_output_len=256, spec_bench_category=None, sonnet_input_len=550, sonnet_output_len=150, sonnet_prefix_len=200, sharegpt_output_len=None, timed_trace_chunk_hash_size=16, timed_trace_sec_multiplier=1, timed_trace_label_timestamp='timestamp', timed_trace_label_input_length='input_length', timed_trace_label_output_length='output_length', timed_trace_label_hash_ids='hash_ids', blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=128, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='vllm', base_url=None, host='127.0.0.1', port=8848, endpoint='/v1/completions', header=None, max_concurrency=2500, model='/home/qch/models/Qwen3-0.6B', input_len=None, output_len=None, tokenizer=None, tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, disable_tqdm=False, num_warmups=16, profile=False, save_result=True, save_detailed=False, append_result=False, metadata=None, result_dir='/home/qch/qwen_maxbs/results', result_filename='probe.json', ignore_eos=True, self_timed=None, percentile_metrics=None, metric_percentiles='99', goodput=None, request_id_prefix='bench-8de7b1dc-', top_p=1.0, top_k=-1, min_p=None, temperature=0.0, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name=None, lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, chat_template_kwargs=None, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False)
+INFO 12-31 09:05:58 [utils.py:90] Sampling input_len from [128, 128] and output_len from [128, 128]
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Warming up with 16 requests...
+  0%|          | 0/16 [00:00<?, ?it/s]  6%|▋         | 1/16 [00:02<00:31,  2.08s/it]100%|██████████| 16/16 [00:02<00:00,  7.67it/s]
+Warmup run completed.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: 2500
+  0%|          | 0/2500 [00:00<?, ?it/s]  0%|          | 1/2500 [00:00<36:42,  1.13it/s]  5%|▌         | 134/2500 [00:00<00:12, 186.48it/s] 11%|█         | 268/2500 [00:01<00:05, 377.83it/s] 16%|█▌        | 402/2500 [00:01<00:03, 561.76it/s] 21%|██▏       | 537/2500 [00:01<00:02, 730.11it/s] 27%|██▋       | 671/2500 [00:01<00:02, 873.10it/s] 32%|███▏      | 800/2500 [00:01<00:01, 977.08it/s] 37%|███▋      | 931/2500 [00:01<00:01, 1064.56it/s] 43%|████▎     | 1064/2500 [00:01<00:01, 1135.27it/s] 48%|████▊     | 1197/2500 [00:01<00:01, 1189.86it/s] 53%|█████▎    | 1332/2500 [00:01<00:00, 1235.30it/s] 59%|█████▊    | 1466/2500 [00:01<00:00, 1264.03it/s] 64%|██████▍   | 1599/2500 [00:02<00:00, 1135.58it/s] 69%|██████▉   | 1720/2500 [00:02<00:00, 1143.45it/s] 74%|███████▎  | 1839/2500 [00:02<00:00, 1151.17it/s] 78%|███████▊  | 1958/2500 [00:02<00:00, 1155.43it/s] 83%|████████▎ | 2076/2500 [00:04<00:02, 165.77it/s]  86%|████████▋ | 2161/2500 [00:04<00:01, 202.77it/s] 91%|█████████ | 2269/2500 [00:04<00:00, 264.91it/s] 96%|█████████▌| 2394/2500 [00:04<00:00, 355.79it/s]100%|█████████▉| 2492/2500 [00:05<00:00, 426.75it/s]100%|██████████| 2500/2500 [00:05<00:00, 490.29it/s]
+/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/benchmarks/serve.py:932: UserWarning: All requests failed. This is likely due to a misconfiguration on the benchmark arguments.
+  metrics, actual_output_lens = calculate_metrics(
+Failed requests during benchmark run detected (capping to 10):
+Error 0: Traceback (most recent call last):
+  File "/usr/lib64/python3.11/asyncio/selector_events.py", line 995, in _read_ready__data_received
+    data = self._sock.recv(self.max_size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 197, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+    await resp.start(conn)
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client_reqrep.py", line 745, in start
+    message, payload = await protocol.read()  # type: ignore[union-attr]
+                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/streams.py", line 716, in read
+    await self._waiter
+aiohttp.client_exceptions.ClientOSError: [Errno 104] Connection reset by peer
+
+Error 1: Traceback (most recent call last):
+  File "/usr/lib64/python3.11/asyncio/selector_events.py", line 995, in _read_ready__data_received
+    data = self._sock.recv(self.max_size)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ConnectionResetError: [Errno 104] Connection reset by peer
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/vllm/benchmarks/lib/endpoint_request_func.py", line 197, in async_request_openai_completions
+    async with session.post(url=api_url, json=payload, headers=headers) as response:
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 1756, in __aenter__
+    self._resp: _RetType_co = await self._coro
+                              ^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 900, in _request
+    resp = await handler(req)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/qch/venv-vllm/lib64/python3.11/site-packages/aiohttp/client.py", line 878, in _connect_and_send_request
+
+===== 5. 端口/进程状态 =====
+(无)
+
+### 完成：崩溃原因排查
