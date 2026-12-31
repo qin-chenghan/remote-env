@@ -42,28 +42,46 @@ ls=d['layers']
 print("layers:", len(ls), "total GB:", round(sum(l['size'] for l in ls)/1e9,2))
 PY
 
-# 3. 逐层下载（断点续传，并发 2）
-python3 - "$DEST" "$TOKEN" <<'PY'
-import json, os, sys, subprocess, concurrent.futures as cf
-dest, token = sys.argv[1], sys.argv[2]
+# 3. 逐层下载（每层下载前刷新 token——NGC token ~10 分钟过期；断点续传；校验 size）
+python3 - "$DEST" <<'PY'
+import json, os, sys, subprocess, concurrent.futures as cf, time
+dest = sys.argv[1]
 d = json.load(open(os.path.join(dest, 'manifest.json')))
 layers = d['layers']
 laydir = os.path.join(dest, 'layers')
+REPO = 'nvidia/tensorflow'
+TOKEN_URL = f'https://nvcr.io/proxy_auth?scope=repository:{REPO}:pull'
+
+def get_token():
+    r = subprocess.run(['curl','-s','--max-time','30',TOKEN_URL], capture_output=True, text=True)
+    try: return json.loads(r.stdout).get('token','')
+    except Exception: return ''
 
 def fetch(i, l):
     dig = l['digest']; size = l['size']
     f = os.path.join(laydir, f"{i:02d}_{dig.split(':')[1][:16]}.tar.gz")
     if os.path.exists(f) and os.path.getsize(f) == size:
         print(f"  [{i:02d}] cached {size/1e6:.0f}MB", flush=True); return f
-    url = f"https://nvcr.io/v2/nvidia/tensorflow/blobs/{dig}"
-    cmd = ["curl", "-sL", "--retry", "10", "--retry-delay", "5", "--retry-all-errors",
-           "-C", "-", "-H", f"Authorization: Bearer {token}", "-o", f, url]
-    print(f"  [{i:02d}] downloading {size/1e6:.0f}MB ...", flush=True)
-    r = subprocess.run(cmd, timeout=7200)
-    sz = os.path.getsize(f) if os.path.exists(f) else 0
-    print(f"  [{i:02d}] done rc={r.returncode} size={sz/1e6:.0f}MB (target {size/1e6:.0f})", flush=True)
-    if sz != size: raise SystemExit(f"layer {i} size mismatch {sz} != {size}")
-    return f
+    if os.path.exists(f) and os.path.getsize(f) < 4096 and os.path.getsize(f) != size:
+        os.unlink(f)  # 160B UNAUTHORIZED json
+    url = f"https://nvcr.io/v2/{REPO}/blobs/{dig}"
+    for attempt in range(8):
+        tok = get_token()
+        cmd = ["curl", "-sL", "--retry", "5", "--retry-delay", "5", "--retry-all-errors",
+               "-C", "-", "-H", f"Authorization: Bearer {tok}", "-o", f, url]
+        print(f"  [{i:02d}] attempt{attempt} downloading {size/1e6:.0f}MB ...", flush=True)
+        subprocess.run(cmd, timeout=7200)
+        sz = os.path.getsize(f) if os.path.exists(f) else 0
+        if sz == size:
+            print(f"  [{i:02d}] ok {sz/1e6:.0f}MB", flush=True); return f
+        if 0 < sz < 4096 and os.path.exists(f):
+            body = open(f,'rb').read(300)
+            if b'UNAUTHORIZED' in body or b'errors' in body:
+                print(f"  [{i:02d}] token expired (401 body), refresh & retry", flush=True)
+                os.unlink(f); time.sleep(2); continue
+        print(f"  [{i:02d}] size {sz} != {size}, retry", flush=True)
+        time.sleep(3)
+    raise SystemExit(f"layer {i} failed")
 
 files = [None]*len(layers)
 with cf.ThreadPoolExecutor(max_workers=2) as ex:
